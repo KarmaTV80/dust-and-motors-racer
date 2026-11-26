@@ -3121,7 +3121,7 @@ function buildTrack(stage){
       if(w.sec===7&&!w.struct&&i<finIdx-20){let a=i;while(wps[a-1]&&wps[a-1].sec===7) a--;let b=i;while(wps[b+1]&&wps[b+1].sec===7) b++;
         const u=(i-a)/Math.max(1,b-a);
         if(u>0.3&&i%2===0&&rng()<0.25+u*0.6) for(const side of [-1,1]){if(rng()<0.3) continue;const o=w.half+3+rng()*2,x=w.x+Math.cos(n)*o*side,y=w.y+Math.sin(n)*o*side;
-          // (raggio d'urto: l'auto che ci entra lo spazza via e rallenta, vedi dirtbankHit)
+          // (raggio d'urto: l'auto che ci entra lo spazza via e rallenta, vedi snowbankHit)
           if(M.near(x,y)[0]>1.5){const s=0.7+u*0.6+rng()*0.3;props.push({type:'snowbank',x,y,rot:w.heading+(rng()-0.5)*0.2,s,r:4.5*s,fp:1});}}}}}
   props=junctionsCut(railRuns,railPoints,props);   // (imbocchi degli incroci liberi, e chiusi dalle barriere)
   // cartelli di curva dove c'è una barriera da quel lato: arretrati quanto basta perché il pannello, girato verso chi
@@ -4110,10 +4110,22 @@ const TEX={
   metal:canvasTex(64,(g,S,rr)=>{g.fillStyle='#d6dade';g.fillRect(0,0,S,S);
     for(const [y,k] of [[8,0.7],[22,1.1],[32,0.75],[44,1.1],[56,0.7]]){g.fillStyle=rgbS([214,218,222],k,0.7);g.fillRect(0,y-4,S,8);}
     softBlots(g,S,rr,[150,140,120],10,3,10,1,1,0.15,0.3);}),
-  concrete:canvasTex(128,(g,S,rr)=>{g.fillStyle='#cfccc6';g.fillRect(0,0,S,S);softBlots(g,S,rr,[207,204,198],50,6,30,0.82,1.08,0.3,0.5);
-    for(let i=0;i<2500;i++){g.fillStyle=rgbS([160,156,150],0.7+rr()*0.5,0.35);g.fillRect(rr()*S,rr()*S,1,1);}
-    g.fillStyle='rgba(60,58,55,0.35)';g.fillRect(0,S-2,S,2);g.fillRect(S-2,0,2,S);
-    for(let i=0;i<6;i++){const x=rr()*S;g.fillStyle='rgba(90,85,75,0.18)';g.fillRect(x,0,3+rr()*6,S);}},[2,2]),
+  // cemento a vista (dalle foto di gallerie e muri gettati): fasce delle tavole del cassero di tono appena diverso, giunti
+  // dei pannelli, fori dei tiranti in griglia regolare tappati di malta più chiara (con un filo di ruggine che cola),
+  // vuoti d'aria, colature scure e il bianco dell'efflorescenza
+  concrete:canvasTex(256,(g,S,rr)=>{g.fillStyle='#cfccc6';g.fillRect(0,0,S,S);
+    for(let y=0;y<S;y+=16){g.fillStyle=rgbS([207,204,198],0.95+rr()*0.08,0.6);g.fillRect(0,y,S,16);g.fillStyle='rgba(90,86,78,0.14)';g.fillRect(0,y,S,1);}
+    softBlots(g,S,rr,[207,204,198],60,8,50,0.84,1.08,0.25,0.45);
+    for(let i=0;i<5000;i++){g.fillStyle=rgbS([160,156,150],0.7+rr()*0.5,0.3);g.fillRect(rr()*S,rr()*S,1,1);}
+    for(let i=0;i<140;i++){const x=rr()*S,y=rr()*S,q=0.6+rr()*1.6;g.fillStyle='rgba(70,66,60,0.55)';g.beginPath();g.arc(x,y,q,0,6.28);g.fill();
+      g.fillStyle='rgba(240,238,232,0.4)';g.beginPath();g.arc(x+0.4,y+0.5,q*0.7,0,3.14);g.fill();}
+    for(let i=0;i<18;i++){const x=rr()*S,w=1+rr()*3,L=S*(0.3+rr()*0.6),y0=rr()*S,c=rr()<0.7?'70,66,58,':'250,250,246,',a=0.05+rr()*0.05;
+      wrapDraw(S,x,y0,L,(px,py)=>{for(let s=-2;s<=2;s++){const q=px+s*w*0.6+Math.sin(s)*0.5,gr=g.createLinearGradient(0,py,0,py+L);gr.addColorStop(0,'rgba('+c+'0)');gr.addColorStop(0.08,'rgba('+c+a+')');gr.addColorStop(1,'rgba('+c+'0)');g.fillStyle=gr;g.fillRect(q,py,w,L);}});}
+    g.fillStyle='rgba(60,58,55,0.4)';g.fillRect(0,S-2,S,2);g.fillRect(S-2,0,2,S);
+    g.fillStyle='rgba(235,232,225,0.35)';g.fillRect(0,S-3,S,1);g.fillRect(S-3,0,1,S);
+    for(const fx of [0.25,0.75]) for(const fy of [0.25,0.75]){const x=S*fx,y=S*fy,L=30+rr()*40;
+      const gr=g.createLinearGradient(0,y,0,y+L);gr.addColorStop(0,'rgba(120,84,50,0.25)');gr.addColorStop(1,'rgba(120,84,50,0)');g.fillStyle=gr;g.fillRect(x-1.5,y+3,3,L);
+      g.fillStyle='rgba(60,56,50,0.3)';g.beginPath();g.arc(x,y,4.5,0,6.28);g.fill();g.fillStyle=rgbS([200,196,188],0.95+rr()*0.06);g.beginPath();g.arc(x+0.3,y+0.3,3.8,0,6.28);g.fill();}},[2,2]),
   snow:canvasTex(128,(g,S,rr)=>{g.fillStyle='#f4f7fb';g.fillRect(0,0,S,S);softBlots(g,S,rr,[214,224,242],40,8,30,0.95,1.02,0.3,0.6);
     for(let i=0;i<500;i++){g.fillStyle='rgba(255,255,255,0.9)';g.fillRect(rr()*S,rr()*S,1,1);}})
 };
@@ -4123,11 +4135,6 @@ const PM={rock:texMat(TEX.rock),wood:texMat(TEX.wood),planks:texMat(TEX.planks),
   brick:texMat(TEX.brick)};
 // rilievo dalla texture stessa (chiaro = in fuori): fessure della roccia, venature, giunti di mattoni e coppi
 for(const [k,b] of [['rock',3],['wood',1.2],['planks',1.5],['brick',2.5],['tiles',2.5],['plaster',0.8],['straw',1.2]]){PM[k].bumpMap=PM[k].map;PM[k].bumpScale=b;}
-// terra smossa degli argini del Sentiero nel bosco: bruno caldo come lo sterrato, con zolle, sassolini e aghi di pino
-PM.soil=texMat(canvasTex(128,(g,S,rr)=>{g.fillStyle='#b08c62';g.fillRect(0,0,S,S);
-  for(let i=0;i<260;i++){const x=rr()*S,y=rr()*S,r=1+rr()*4;g.fillStyle=rgbS([168,134,94],0.75+rr()*0.45,0.35+rr()*0.4);g.beginPath();g.ellipse(x,y,r*1.5,r,rr()*3,0,6.28);g.fill();}
-  for(let i=0;i<140;i++){const x=rr()*S,y=rr()*S;g.fillStyle=rr()<0.5?'rgba(60,44,30,0.55)':'rgba(190,170,140,0.5)';g.fillRect(x,y,1+rr()*2,1+rr()*2);}
-  for(let i=0;i<40;i++){const x=rr()*S,y=rr()*S,a=rr()*6.28;g.strokeStyle='rgba(120,80,40,0.5)';g.lineWidth=0.8;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*5,y+Math.sin(a)*5);g.stroke();}},[2,1]));
 // terreno ai lati della pista per scenario
 const GROUND_STYLE={
   city:{base:[30,64,25],spk:['20,48,18','46,82,34'],minDist:45},                // prato fitto e scuro
@@ -5062,6 +5069,17 @@ function mcRes(){
         g.strokeStyle=rgbS(cc,0.7,0.5);g.lineWidth=0.3;g.beginPath();g.moveTo(xx+w*0.3,i*h);g.lineTo(xx+w*0.35,i*h+h);g.stroke();});x+=w;}}};
   // (tre varianti per stile, v = 0..2: finestre più strette e alte o a coppie, persiane accostate, balconi o no, travi,
   // nervature e finestre diverse nei tipi particolari; ogni palazzo ne prende una)
+  // lamiera grecata dei capannoni (dalle foto): onde con la luce da una parte e l'ombra dall'altra, zinco a chiazze,
+  // sovrapposizione dei fogli, file di viti sulle travi con la ruggine che cola, ruggine e sporco che salgono dal basso
+  const corrug=(g,W,H,r,sp)=>{
+    for(let x=0;x<W;x+=sp){const gr=g.createLinearGradient(x,0,x+sp,0);gr.addColorStop(0,'rgba(255,255,255,0.14)');gr.addColorStop(0.35,'rgba(255,255,255,0.02)');
+      gr.addColorStop(0.6,'rgba(0,0,0,0.16)');gr.addColorStop(1,'rgba(0,0,0,0.02)');g.fillStyle=gr;g.fillRect(x,0,sp,H);}
+    for(let k=0;k<40;k++){g.fillStyle='rgba('+(r()<0.5?'255,255,255':'60,64,70')+','+(0.03+r()*0.05)+')';g.beginPath();g.ellipse(r()*W,r()*H,3+r()*8,2+r()*5,0,0,6.28);g.fill();}
+    g.fillStyle='rgba(0,0,0,0.22)';g.fillRect(W/2-1,0,1.5,H);g.fillRect(0,H*0.55,W,1.2);
+    for(const fy of [0.05,0.55,0.95]){const y=H*fy;for(let x=sp*0.75;x<W;x+=sp*2){g.fillStyle='rgba(30,30,32,0.6)';g.fillRect(x-0.8,y-0.8,1.6,1.6);
+      if(r()<0.35){const L=6+r()*22,gr=g.createLinearGradient(0,y,0,y+L);gr.addColorStop(0,'rgba(130,70,34,0.45)');gr.addColorStop(1,'rgba(130,70,34,0)');g.fillStyle=gr;g.fillRect(x-1,y,2,L);}}}
+    {let h=H*0.1;for(let x=0;x<W;x+=2){h+=(r()-0.5)*H*0.03;h+=(H*0.1-h)*0.08;const gr=g.createLinearGradient(0,H-h,0,H);gr.addColorStop(0,'rgba(116,72,40,0)');gr.addColorStop(0.5,'rgba(116,72,40,0.18)');gr.addColorStop(1,'rgba(100,62,36,0.32)');g.fillStyle=gr;g.fillRect(x,H-h,2,h);}}
+    const gb=g.createLinearGradient(0,H*0.7,0,H);gb.addColorStop(0,'rgba(110,90,64,0)');gb.addColorStop(1,'rgba(110,90,64,0.35)');g.fillStyle=gb;g.fillRect(0,H*0.7,W,H*0.3);};
   const wall=(g,W,H,r,st,v)=>{const k=st.kind;
     if(k==='stone') stoneWall(g,W,H,r,st.bg,st.bg==='#8e9094');
     else if(k==='brick') brickWall(g,W,H,r,st.bg);
@@ -5100,11 +5118,11 @@ function mcRes(){
       g.fillStyle='#d8d0c4';g.beginPath();g.arc(W/2,H*0.32,W*0.17+3,Math.PI,0);g.fill();g.fillRect(W*0.33-3,H*0.32,W*0.34+6,H*0.45);glass(g,W*0.33,H*0.32,W*0.34,H*0.42);
       g.save();g.beginPath();g.arc(W/2,H*0.32,W*0.17,Math.PI,0);g.clip();glass(g,W*0.33,H*0.15,W*0.34,H*0.18);g.restore();
       if(v===2){g.fillStyle='rgba(30,25,20,0.5)';g.fillRect(0,H*0.82,W,4);}return;}
-    if(st.kind==='shed'){   // lamiera ondulata a nervature, una finestra a nastro in alto
-      const sp=[6,8,5][v];for(let x=0;x<W;x+=sp){g.fillStyle='rgba(0,0,0,'+(x%(sp*2)?0.12:0.03)+')';g.fillRect(x,0,sp/2,H);}
-      g.fillStyle='rgba(40,50,60,0.5)';g.fillRect(0,H*(v===1?0.4:0.08),W,H*0.12);
-      g.fillStyle='rgba(120,70,40,'+(0.15+v*0.08)+')';for(let k=0;k<6;k++) g.fillRect(r()*W,H*0.5+r()*H*0.4,3+r()*6,10+r()*30);   // ruggine colata
-      g.fillStyle='rgba(120,90,60,0.25)';g.fillRect(0,H*0.8,W,H*0.2);return;}
+    if(st.kind==='shed'){   // lamiera grecata (corrug) e una finestra a nastro con i montanti
+      corrug(g,W,H,r,[6.4,8,5.12][v]);
+      const wy=H*(v===1?0.4:0.12),wh=H*0.12;g.fillStyle='rgba(40,50,60,0.6)';g.fillRect(0,wy,W,wh);
+      const gr=g.createLinearGradient(0,wy,0,wy+wh);gr.addColorStop(0,'rgba(200,214,224,0.25)');gr.addColorStop(1,'rgba(200,214,224,0)');g.fillStyle=gr;g.fillRect(0,wy,W,wh);
+      g.fillStyle='rgba(170,176,180,0.8)';g.fillRect(0,wy-1.5,W,1.5);g.fillRect(0,wy+wh,W,1.5);for(let x=0;x<W;x+=16) g.fillRect(x,wy,1.5,wh);return;}
     if(st.kind==='mud'){   // intonaco di fango, finestrelle scure, macchie di sabbia
       for(let k=0;k<40;k++){g.fillStyle='rgba(150,100,60,'+(0.05+r()*0.1)+')';g.beginPath();g.ellipse(r()*W,r()*H,4+r()*12,3+r()*8,0,0,6.28);g.fill();}
       for(let k=0;k<300;k++){g.strokeStyle='rgba(210,180,120,0.35)';g.lineWidth=0.3;const x=r()*W,y=r()*H,a=r()*6.28;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*2,y+Math.sin(a)*2);g.stroke();}   // (paglia nell'impasto)
@@ -5144,7 +5162,7 @@ function mcRes(){
     else if(k==='chalet'||k==='plank'){g.save();g.translate(W,0);g.rotate(Math.PI/2);boards(g,H,W,r,k==='chalet'?st.wood:st.bg,k==='chalet'?8:5.2,0.15);g.restore();}   // (nel timpano le assi sono verticali)
     else wall(g,W,H,r,st,0);
     if(k==='timber'){const bm=(a,b,c,d,w)=>beam(g,r,a,b,c,d,w||7,st.beam);bm(0,4,W,4,7);bm(4,0,4,H);bm(W/2,0,W/2,H);bm(0,H/2,W,H/2);bm(6,H/2,W/2-3,6,6);bm(W-6,H/2,W/2+3,6,6);}
-    else if(k==='shed'){for(let x=0;x<W;x+=6){g.fillStyle='rgba(0,0,0,'+(x%12?0.12:0.03)+')';g.fillRect(x,0,3,H);}}
+    else if(k==='shed') corrug(g,W,H,r,6.4);
     // (colature scure sotto la gronda)
     for(let q=0;q<8;q++){g.fillStyle='rgba(40,34,28,'+(0.06+r()*0.08)+')';g.fillRect(r()*W,0,2+r()*5,H*(0.2+r()*0.5));}},91,2);
   // pianterreno delle case senza negozio: quattro campate, in una il portone (secondo lo stile: portone di legno a due
@@ -5829,7 +5847,7 @@ const lmTex=k=>LM_TEX[k]||(LM_TEX[k]=(()=>{const c=document.createElement('canva
     for(let q=0;q<40;q++){g.fillStyle='rgba('+(r()<0.6?'90,140,112,':'40,34,26,')+(0.2+r()*0.35)+')';g.fillRect(r()*128,r()*128,1+r()*4,8+r()*50);}
     for(let q=0;q<30;q++){g.fillStyle='rgba(190,160,100,'+(0.15+r()*0.25)+')';g.beginPath();g.ellipse(r()*128,r()*128,1+r()*4,1+r()*3,0,0,6.283);g.fill();}}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;sharedRes.add(t);return t;})());
-const lmMat=(c,k)=>LM_MAT[c+(k||'')]||(LM_MAT[c+(k||'')]=(()=>{const m=k==='stone'?weatherMat(new THREE.MeshLambertMaterial({color:c,map:MASONRY_TEX})):
+const lmMat=(c,k)=>LM_MAT[c+(k||'')]||(LM_MAT[c+(k||'')]=(()=>{const m=k==='stone'||k==='marble'?weatherMat(new THREE.MeshLambertMaterial({color:c,map:k==='marble'?MARBLE_TEX:MASONRY_TEX})):
   k==='blocks'?weatherMat(new THREE.MeshLambertMaterial({color:c,map:lmTex('blocks')})):k==='bronze'?new THREE.MeshLambertMaterial({color:c,map:lmTex('bronze')}):new THREE.MeshLambertMaterial({color:c});sharedRes.add(m);return m;})());
 function realLandmark(grp,b,g0,g1,K){
   const c=Math.cos(b.rot),s=Math.sin(b.rot),sd=b.side||1,X=b.x*S3,Z=b.y*S3,W=b.w*S3,D=b.d*S3,y0=g0-0.4;
@@ -5974,11 +5992,11 @@ function realLandmark(grp,b,g0,g1,K){
     case 'sawmill':box(0x7a5a3a,0,0,W*0.8,D*0.7,4.5,y0);cone(0x5a3a2a,0,0,W*0.6,2.4,y0+4.5);
       {const r=add(new THREE.TorusGeometry(2.2,0.35,6,16),lmMat(0x5a3d26),W*0.42,0,y0+2.4,Math.PI/2);r.rotation.y=-b.rot;
        for(let k=0;k<6;k++) box(0x6a4a30,-W*0.6+k*1.4,D*0.55,1.1,1.1,0.9,y0+k%2*0.9);}break;   // segheria con la ruota ad acqua e i tronchi
-    case 'statue':box(0xf2f0ea,0,0,2.6,2.6,2.2,y0,'stone');cyl(0xf4f2ee,0,0,0.55,0.7,2.8,y0+2.2);sph(0xf4f2ee,0,0,0.5,y0+5.3);break;   // monumento di marmo
+    case 'statue':box(0xf2f0ea,0,0,2.6,2.6,2.2,y0,'marble');cyl(0xf4f2ee,0,0,0.55,0.7,2.8,y0+2.2);sph(0xf4f2ee,0,0,0.5,y0+5.3);break;   // monumento di marmo
     case 'quarry':{   // la cava a gradoni di marmo bianco, con le ruspe gialle
-      for(let k=0;k<5;k++) box(0xeceae4,0,k*D*0.12,W*(1-k*0.12),D*(1-k*0.18),g1-y0+2.2+k*3.2,y0,'stone');
+      for(let k=0;k<5;k++) box(0xeceae4,0,k*D*0.12,W*(1-k*0.12),D*(1-k*0.18),g1-y0+2.2+k*3.2,y0,'marble');
       box(0xe2b82a,-W*0.2,-D*0.42,2.4,1.4,1.4,g1+0.1);box(0xe2b82a,W*0.15,-D*0.4,2.6,1.6,1.6,g1+0.1);break;}
-    case 'blocks':for(let k=0;k<6;k++) box(0xf0eee8,(k%3-1)*2.6,(k>2?1.8:0),2.3,1.6,1.4+((k*7)%3)*0.3,y0+(k===4?1.5:0),'stone');break;   // blocchi di marmo squadrati
+    case 'blocks':for(let k=0;k<6;k++) box(0xf0eee8,(k%3-1)*2.6,(k>2&&k!==4?1.8:0),2.3,1.6,1.4+((k*7)%3)*0.3,y0+(k===4?1.7:0),'marble');break;   // blocchi di marmo squadrati (il quinto posato sopra il secondo, alto 1,7)
     case 'train':{   // il treno a vapore dell'Hejaz fermo sui binari: locomotiva nera con la caldaia, il fumaiolo, la
       // cupola del vapore, il parasassi rosso, sei ruote motrici con le bielle, la cabina; il tender e due carrozze di
       // legno con le finestre; traversine e rotaie sulla massicciata
@@ -6727,7 +6745,7 @@ function buildPadMesh(){
   padMesh=chunkMesh(g,m,1500,o=>{o.receiveShadow=true;o.renderOrder=-1;});scene.add(padMesh);
 }
 // sugli spiazzi niente alberi, cespugli, sassi, staccionate e simili (restano cartelli e lampioni della strada)
-const PAD_CLEAR=new Set(['fence','snowbank','dirtbank','snowpole','crag','rock','rocks','bush','drybush','logs','barn','bale','hay','haystack','barrier','tyres','stump','cactus','woodpile']);
+const PAD_CLEAR=new Set(['fence','snowbank','snowpole','crag','rock','rocks','bush','drybush','logs','barn','bale','hay','haystack','barrier','tyres','stump','cactus','woodpile']);
 function padClear(built){
   if(!PADS.length) return;
   const inPad=(x,y)=>{const n=nearestTrack(x,y);return padWeight(n.dist,n.d-n.half,n.side,false)>0.35;};
@@ -8337,8 +8355,6 @@ const propBoxGeo=new THREE.BoxGeometry(1,1,1);propBoxGeo.translate(0,0.5,0);
 // pneumatico sdraiato (a ciambella col foro): raggio esterno 0,37, alto 0,2, centrato
 const propTyreGeo=new THREE.TorusGeometry(0.27,0.1,8,18);propTyreGeo.rotateX(Math.PI/2);
 const propPrismGeo=new THREE.CylinderGeometry(1,1,1,3);propPrismGeo.rotateX(-Math.PI/2);propPrismGeo.translate(0,0.5,0); // tetto a due falde, colmo lungo z
-// cupola bassa (mezza sfera): i pezzi d'argine di terra, messi in fila, formano un argine continuo
-const propBermGeo=new THREE.SphereGeometry(1,14,5,0,Math.PI*2,0,Math.PI/2);
 // (argini di terra: quattro varianti irregolari, così i pezzi in fila non sembrano tutti uguali)
 const propBermGeos=[0,1,2,3].map(v=>{
   const g=new THREE.SphereGeometry(1,18,7,0,Math.PI*2,0,Math.PI/2),P=g.attributes.position,R=mulberry32(4100+v*37);
@@ -9143,7 +9159,7 @@ function buildPropMeshes(props,theme){
     // oggetti appoggiati: sul terreno così com'è disegnato (la griglia di triangoli, non la formula: prima tra le
     // due c'erano anche decine di centimetri e gli oggetti affondavano o restavano sospesi) e che seguono il
     // pendio: ogni pezzo sta alla quota del terreno sotto di sé (balle, tronchi e gomme si adagiano sulla scarpata)
-    const gR={rock:4.5*s,crag:6*s,barrier:9,logs:9,tyres:5,cactus:2,bush:3*s,drybush:2.5*s,adcol:4,snowbank:6*s,dirtbank:6*s}[p.type];
+    const gR={rock:4.5*s,crag:6*s,barrier:9,logs:9,tyres:5,cactus:2,bush:3*s,drybush:2.5*s,adcol:4,snowbank:6*s}[p.type];
     if(gR){const tm=terrainMeshAt,e=Math.max(2,gR*0.6);Y=tm(p.x,p.y);
       gx=Math.max(-0.7,Math.min(0.7,(tm(p.x+e,p.y)-tm(p.x-e,p.y))/(2*e*S3)));gz=Math.max(-0.7,Math.min(0.7,(tm(p.x,p.y+e)-tm(p.x,p.y-e))/(2*e*S3)));
       Y-=p.type==='rock'||p.type==='crag'?0.06:0.03;
@@ -9153,10 +9169,10 @@ function buildPropMeshes(props,theme){
     // (l'auto ferma accanto a una casa: solo su terreno piano, altrimenti lì non c'è, né la sua collisione)
     if(p.type==='pcar'){if(p.ye===undefined){const c=Math.cos(h)*14,s=Math.sin(h)*14;if(Math.abs(terrainMeshAt(p.x+c,p.y+s)-terrainMeshAt(p.x-c,p.y-s))>0.35){p.r=0;continue;}}
       Y=p.ye!==undefined?Math.max(p.ye,terrainMeshAt(p.x,p.y)+0.04):terrainMeshAt(p.x,p.y);gx=gz=0;}
-    if(p.type==='dirtspill'||p.type==='zebra'){Y=nearestTrack(p.x,p.y).elev+(p.type==='zebra'?0.035:0.05);gx=gz=0;}   // (sulla strada, non sul terreno)
+    if(p.type==='zebra'){Y=nearestTrack(p.x,p.y).elev+0.035;gx=gz=0;}   // (sulla strada, non sul terreno)
     curP=BREAKABLE[p.type]&&p.r>0?p:null;
     // (argini di terra e cumuli di neve: si annotano le loro istanze, per schiacciarli e spostarli quando l'auto li urta)
-    curD=p.type==='dirtbank'||p.type==='snowbank'?p:null;if(curD) p._dirt=[];
+    curD=p.type==='snowbank'?p:null;if(curD) p._dirt=[];
     if(p.type==='rock'||p.type==='crag'||p.type==='tyres'||p.type==='barrier') p.cols=null;
     if(curP){p._inst=[];p._base=[X,Y,Z];p.broken=false;}
     // punto locale (lx lungo la strada, lz verso destra) → mondo
@@ -9220,13 +9236,6 @@ function buildPropMeshes(props,theme){
         for(let k=0,n=1+Math.floor(Math.random()*2);k<n;k++)
           part(propBermGeos[(v+k+1)%4],PM.snow,(Math.random()<0.5?-1:1)*(1.4+Math.random()*0.9)*s,-0.03,(Math.random()-0.5)*0.6*s,0,Math.random()*0.6-0.3,0,
             (0.9+Math.random()*0.6)*s,(0.25+Math.random()*0.15)*s,(0.6+Math.random()*0.3)*s,0xf4f7fb);
-        break;}
-      case 'dirtbank':   // (pezzo d'argine: cupola bassa e allungata lungo la strada, di terra smossa)
-        part(propBermGeos[p.v||0],PM.soil,0,-0.05,0,0,0,0,1.75*(p.l||1),0.42*s*(p.h||1),0.95*(0.7+0.3*s)*(p.w||1),p.col||0xffffff);
-        break;
-      case 'dirtspill':{   // (lingua di terra scivolata sulla carreggiata: sottilissima, appoggiata sulla strada)
-        part(propBermGeo,PM.soil,0,0,0,0,0,0,1.6*s,0.05,0.75*s,p.col||0xffffff);
-        part(propBermGeo,PM.soil,0.9*s,0,0.25*s,0,0.5,0,0.9*s,0.04,0.45*s,p.col||0xffffff);
         break;}
       case 'snowpole':
         part(propCylGeo,propMat,0,0,0,0,0,0,0.035,1.7,0.035,0xff5a1f);
@@ -9673,6 +9682,19 @@ const tunnelInnerMat=new THREE.MeshLambertMaterial({color:0x8a867e,map:TEX.concr
 // cima; dal lato del porto aperto: trave della soletta con la sua fila di luci, colonne rotonde bianche, muretto basso
 // con la rete sopra e la luce del mare che entra; guard rail doppio da tutti e due i lati. Le pareti per gli urti
 // restano quelle di sempre (mezza carreggiata + 3), il guard rail ci sta davanti
+// marmo di Carrara (dalle foto delle cave): bianco con venature grigie sottili e ramificate, le pareti piane del filo
+// diamantato con le righe orizzontali fitte, polvere bianca e qualche macchia d'ossido (si stende nelle coordinate del
+// mondo con weatherMat, come la muratura)
+const MARBLE_TEX=canvasTex(256,(g,S,rr)=>{g.fillStyle='#e9e7e2';g.fillRect(0,0,S,S);softBlots(g,S,rr,[226,224,219],60,10,60,0.9,1.06,0.3,0.5);
+  g.lineCap='round';
+  for(let i=0;i<22;i++){const x=rr()*S,y=rr()*S,lw=0.4+rr()*1.4,a=0.1+rr()*0.28,n=8+rr()*10|0,pts=[[0,0]];let qx=0,qy=0,dd=-0.6+rr()*1.2+(rr()<0.5?0:3.14);
+    for(let s=0;s<n;s++){dd+=(rr()-0.5)*0.9;qx+=Math.cos(dd)*8;qy+=Math.sin(dd)*8;pts.push([qx,qy]);}
+    let br=null;if(rr()<0.5){const k=2+rr()*(n-4)|0;br=[pts[k]];let bx=pts[k][0],by=pts[k][1],bd=dd+(rr()-0.5)*2;for(let s=0;s<5;s++){bd+=(rr()-0.5)*0.8;bx+=Math.cos(bd)*6;by+=Math.sin(bd)*6;br.push([bx,by]);}}
+    wrapDraw(S,x,y,150,(px,py)=>{g.strokeStyle='rgba(104,112,124,'+a+')';g.lineWidth=lw;g.beginPath();for(const [u,v] of pts) g.lineTo(px+u,py+v);g.stroke();
+      if(br){g.lineWidth=lw*0.6;g.beginPath();for(const [u,v] of br) g.lineTo(px+u,py+v);g.stroke();}});}
+  for(let y=0;y<S;y+=2+rr()*3){g.fillStyle='rgba('+(rr()<0.5?'120,116,110':'255,255,255')+','+(0.03+rr()*0.06)+')';g.fillRect(0,y,S,1);}
+  for(let i=0;i<2000;i++){g.fillStyle=rgbS([200,198,192],0.7+rr()*0.5,0.28);g.fillRect(rr()*S,rr()*S,1,1);}
+  for(let i=0;i<6;i++){const x=rr()*S,y=rr()*S,q=5+rr()*14;wrapDraw(S,x,y,q,(px,py)=>{const gr=g.createRadialGradient(px,py,0,px,py,q);gr.addColorStop(0,'rgba(196,160,110,0.22)');gr.addColorStop(1,'rgba(196,160,110,0)');g.fillStyle=gr;g.fillRect(px-q,py-q,2*q,2*q);});}});
 let MONTE_TILE_MAT=null;
 function monteTileMat(){if(MONTE_TILE_MAT) return MONTE_TILE_MAT;
   // (u = sull'altezza della parete, v = lungo la strada: piastrelle alte e strette, montanti ogni ~2 m)
@@ -12241,15 +12263,19 @@ let DASH=null;
 function dashRes(){
   if(DASH) return DASH;
   const plastic=canvasTex(256,(g,S,rr)=>{
+    // (dalle foto delle plance: grana fine a buccia d'arancia, punti chiari dove la luce prende i rilievi, zone lucidate dall'uso)
     g.fillStyle='#2b2c30';g.fillRect(0,0,S,S);
-    for(let i=0;i<5200;i++){const v=34+rr()*22|0;g.fillStyle=`rgba(${v},${v},${v+3},0.55)`;g.fillRect(rr()*S,rr()*S,1+rr()*2,1+rr()*2);}
-    g.strokeStyle='rgba(0,0,0,0.25)';g.lineWidth=1;
-    for(let y=0;y<S;y+=16){g.beginPath();g.moveTo(0,y+0.5);g.lineTo(S,y+0.5);g.stroke();}
+    for(let i=0;i<9000;i++){const x=rr()*S,y=rr()*S,q=0.6+rr()*1.4,v=rr()<0.5?22:48;g.fillStyle=`rgba(${v},${v},${v+3},0.5)`;g.beginPath();g.arc(x,y,q,0,6.28);g.fill();}
+    for(let i=0;i<2500;i++){g.fillStyle='rgba(120,122,128,0.25)';g.fillRect(rr()*S,rr()*S,1,1);}
+    softBlots(g,S,rr,[60,62,68],8,10,30,1,1,0.06,0.12);
   },[4,1]);
-  const carbon=canvasTex(128,(g,S)=>{
-    for(let y=0;y<S;y+=8) for(let x=0;x<S;x+=8){const o=((x+y)/8)%2;
-      const gr=g.createLinearGradient(x,y,o?x+8:x,o?y:y+8);gr.addColorStop(0,'#1a1b1e');gr.addColorStop(0.5,'#3a3c42');gr.addColorStop(1,'#16171a');
-      g.fillStyle=gr;g.fillRect(x,y,8,8);}
+  // carbonio twill 2×2 (il tessuto delle auto da corsa): la trama passa sopra due fili e sotto due, a gradini in diagonale;
+  // ogni tratto di filo ha il suo riflesso lungo la fibra, più vivo su quelli orizzontali
+  const carbon=canvasTex(128,(g,S)=>{const c=8;
+    for(let j=0;j<S/c;j++) for(let i=0;i<S/c;i++){const x=i*c,y=j*c,hor=((i-j)%4+4)%4<2;
+      const gr=hor?g.createLinearGradient(x,y,x,y+c):g.createLinearGradient(x,y,x+c,y);gr.addColorStop(0,'#141518');gr.addColorStop(0.5,hor?'#3e4147':'#35373c');gr.addColorStop(1,'#121316');
+      g.fillStyle=gr;g.fillRect(x,y,c,c);
+      g.strokeStyle='rgba(255,255,255,0.05)';g.lineWidth=0.5;g.beginPath();for(let k=1;k<4;k++){if(hor){g.moveTo(x,y+k*2);g.lineTo(x+c,y+k*2);}else{g.moveTo(x+k*2,y);g.lineTo(x+k*2,y+c);}}g.stroke();}
   },[2,2]);
   const mk=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
     const t=new THREE.CanvasTexture(c);t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;};
@@ -17928,13 +17954,10 @@ const ACCEL=98,BRAKE=230,MAXSPD=230,REVMAX=-70;
 let keys={};
 // materiale di ogni elemento di contorno per il suono dell'urto
 // elementi morbidi: assorbono l'urto e lasciano passare un po' di velocità (balle, gomme, cespugli, neve)
-const SOFT_PROP={tyres:1,barrier:1,snowbank:1,dirtbank:1};
+const SOFT_PROP={tyres:1,barrier:1,snowbank:1};
 const SNOWBANK_FX={size:[0.3,1.8],life:[0.6,1.2],alpha:0.75,rise:0.25,grav:0,kick:1.4};   // (neve spazzata via dai cumuli)
-// argini di terra e cumuli di neve urtati: il cumulo si schiaccia, si allarga e scivola nella direzione dell'auto
-// (resta così fino alla prossima prova). Terra: nuvola di polvere del suo colore e zolle che ricadono. Neve: più
-// morbida (si schiaccia e si sposta di più), nuvola bianca ampia e leggera e blocchi di neve che ricadono
-const DIRTBANK_FX={size:[0.35,1.9],life:[0.6,1.3],alpha:0.6,rise:0.2,grav:0};
-const DIRT_CLOD={size:[0.16,0.1],life:[0.5,1.0],alpha:1,rise:0,grav:9.8};
+// cumuli di neve urtati: il cumulo si schiaccia, si allarga e scivola nella direzione dell'auto (resta così fino alla
+// prossima prova); nuvola bianca ampia e leggera e blocchi di neve che ricadono
 const SNOW_CLOD={size:[0.24,0.14],life:[0.5,1.0],alpha:1,rise:0,grav:9.8};
 const _dkM=new THREE.Matrix4(),_dkP=new THREE.Vector3(),_dkQ=new THREE.Quaternion(),_dkS=new THREE.Vector3();
 // sporco per fondo: quanto ne prende l'auto al secondo (a ~90 km/h) e di che colore; fuori strada e sotto la pioggia
@@ -17965,25 +17988,23 @@ function grimeUpdate(dt){
 }
 // la nuvola di neve sollevata da un cumulo alto: fiocchi grandi e morbidi che avvolgono il muso e ricadono sull'auto
 const SNOW_CLOUD={size:[1.1,3.6],life:[1.1,2.2],alpha:0.5,rise:0.12,grav:0.6};
-function dirtbankHit(p,cp,nx,ny,wx,wy,sp,first,dt){
-  const snow=p.type==='snowbank',soft=snow?1.35:1,f=Math.min(1,sp/110);
-  p.squash=Math.min(snow?0.8:0.7,(p.squash||0)+(first?0.32:0.6*dt)*f*soft);
-  const vl=Math.hypot(wx,wy)||1,mv=Math.min(snow?1.8:1.4,(p.mv||0)+(first?0.35:0.5*dt)*f*soft);
+function snowbankHit(p,cp,nx,ny,wx,wy,sp,first,dt){
+  const soft=1.35,f=Math.min(1,sp/110);
+  p.squash=Math.min(0.8,(p.squash||0)+(first?0.32:0.6*dt)*f*soft);
+  const vl=Math.hypot(wx,wy)||1,mv=Math.min(1.8,(p.mv||0)+(first?0.35:0.5*dt)*f*soft);
   p.sx=(p.sx||0)+(wx/vl)*(mv-(p.mv||0));p.sy=(p.sy||0)+(wy/vl)*(mv-(p.mv||0));p.mv=mv;
   // (i pezzi del cumulo, nella loro InstancedMesh: dalla posa di partenza, schiacciati e spostati)
   for(const e of p._dirt||[]){const L=e.list;if(!L.im) continue;
     L.items[e.i].m.decompose(_dkP,_dkQ,_dkS);
     _dkS.y*=1-p.squash;_dkS.x*=1+p.squash*0.45;_dkS.z*=1+p.squash*0.55;_dkP.x+=p.sx;_dkP.z+=p.sy;
     L.im.setMatrixAt(e.i,_dkM.compose(_dkP,_dkQ,_dkS));L.im.instanceMatrix.needsUpdate=true;}
-  // terra o neve che si alza
-  let r=240,g=244,b=250;
-  if(!snow){const c=new THREE.Color(p.col||0xb08c62);r=Math.round(c.r*176);g=Math.round(c.g*140);b=Math.round(c.b*98);}
-  const gy=carGroup.position.y-CAR_BASE_Y+0.15,n=first?(snow?20:16):Math.random()<dt*20?2:0;
+  // la neve che si alza
+  const gy=carGroup.position.y-CAR_BASE_Y+0.15,n=first?20:Math.random()<dt*20?2:0;
   for(let q=0;q<n;q++){const a=Math.random()*6.28,k=0.5+Math.random();
-    emitParticle(cp[0]*S3+(Math.random()-0.5)*0.7,gy,cp[1]*S3+(Math.random()-0.5)*0.7,nx*sp*S3*(snow?0.25:0.2)+Math.cos(a)*(snow?1.1:0.9),(snow?1:0.8)+Math.random()*(snow?2:1.6),ny*sp*S3*(snow?0.25:0.2)+Math.sin(a)*(snow?1.1:0.9),snow?SNOWBANK_FX:DIRTBANK_FX,[r,g,b],1,1);
-    if(q%2===0) emitParticle(cp[0]*S3,gy+0.1,cp[1]*S3,(wx/vl)*sp*S3*0.08*k+Math.cos(a)*1.6,2.5+Math.random()*3,(wy/vl)*sp*S3*0.08*k+Math.sin(a)*1.6,snow?SNOW_CLOD:DIRT_CLOD,snow?[236,241,248]:[r*0.7|0,g*0.7|0,b*0.7|0]);}
+    emitParticle(cp[0]*S3+(Math.random()-0.5)*0.7,gy,cp[1]*S3+(Math.random()-0.5)*0.7,nx*sp*S3*0.25+Math.cos(a)*1.1,1+Math.random()*2,ny*sp*S3*0.25+Math.sin(a)*1.1,SNOWBANK_FX,[240,244,250],1,1);
+    if(q%2===0) emitParticle(cp[0]*S3,gy+0.1,cp[1]*S3,(wx/vl)*sp*S3*0.08*k+Math.cos(a)*1.6,2.5+Math.random()*3,(wy/vl)*sp*S3*0.08*k+Math.sin(a)*1.6,SNOW_CLOD,[236,241,248]);}
   if(first&&hitCd<=0){const sv=Math.min(1,sp/150);sfxImpact(0.25+0.4*sv,'soft');rumble(0.25+0.4*sv,0.35,150);hitCd=0.35;}
-  if(snow){
+  {
     // l'auto si carica della neve che porta via (muso, passaruota, cofano): tanta di più quanto il cumulo è alto
     const big=Math.min(1.6,p.s||1),U=GRIME.u;U.uSnow.value=Math.min(1,U.uSnow.value+(first?0.2*big:0.4*dt*big)*f);
     // nuvola: fiocchi grossi e lenti tutt'attorno al muso, spinti avanti con l'auto e in alto sopra il cofano
@@ -18021,7 +18042,7 @@ function plantThrough(o,cap,rad,dt){
     const col=dry?[150*j|0,128*j|0,78*j|0]:o.shrub==='mugo'||o.shrub==='juniper'?[46*j|0,78*j|0,40*j|0]:[70*j|0,104*j|0,44*j|0];
     emitParticle(cp[0]*S3+(Math.random()-0.5)*0.8,gy,cp[1]*S3+(Math.random()-0.5)*0.8,(wx/sp)*sp*S3*0.06+Math.cos(a)*1.4,1.2+Math.random()*2.2,(wy/sp)*sp*S3*0.06+Math.sin(a)*1.4,LEAF_FX,col);}
 }
-const PROP_HIT={tlight:'metal',bench:'wood',bin:'metal',planter:'stone',pier:'stone',fuel:'metal',garage:'stone',wash:'metal',pcar:'metal',busstop:'metal',barrier:'soft',snowbank:'soft',dirtbank:'soft',rock:'stone',house:'stone',farm:'stone',church:'stone',chalet:'wood',barn:'wood',shack:'wood',logs:'wood',cactus:'wood',
+const PROP_HIT={tlight:'metal',bench:'wood',bin:'metal',planter:'stone',pier:'stone',fuel:'metal',garage:'stone',wash:'metal',pcar:'metal',busstop:'metal',barrier:'soft',snowbank:'soft',rock:'stone',house:'stone',farm:'stone',church:'stone',chalet:'wood',barn:'wood',shack:'wood',logs:'wood',cactus:'wood',
   bale:'soft',tyres:'soft',lamp:'metal',wind:'metal',paddock:'metal',gatepost:'metal',chevron:'metal',board:'metal',adcol:'metal'};
 let drifts=[];
 let propsList=[],bushesList=[],wps=[],puddles=[],treesList=[],railsList=[],surface=SURFACES[0],lastIdx=0,offTrack=false,onPuddle=false;
@@ -18397,9 +18418,20 @@ function juncMat(kind){
     if(asph){for(let i=0;i<8;i++){g.fillStyle=`rgba(${50+r()*30|0},${50+r()*30|0},${52+r()*30|0},0.55)`;g.fillRect(30+r()*150,r()*S,30+r()*60,20+r()*50);}   // (toppe)
       g.strokeStyle='rgba(30,30,32,0.6)';g.lineWidth=1.2;for(let i=0;i<14;i++){let x=20+r()*(S-40),y=r()*S;g.beginPath();g.moveTo(x,y);for(let k=0;k<6;k++){x+=(r()-0.5)*18;y+=8+r()*10;g.lineTo(x,y);}g.stroke();}
       g.fillStyle='rgba(160,160,155,0.25)';for(const c of [0.3,0.7]) g.fillRect(S*c-10,0,20,S);}   // (passaggio delle ruote più chiaro)
-    else{g.fillStyle=`rgba(${dk[0]},${dk[1]},${dk[2]},0.5)`;for(const c of [0.3,0.7]) g.fillRect(S*c-12,0,24,S);   // (solchi)
+    else{
+      // (dalle foto delle carrarecce: due solchi delle ruote, battuti e un po' più scuri, coi bordi che ondeggiano e i segni
+      // dei battistrada; ghiaino e sassi smossi fuori dai solchi; nei posti umidi pozze asciugate più scure; erba in mezzo)
+      const ph=[r()*6.28,r()*6.28],rut=(c,y)=>S*c+2*Math.sin(y/S*6.2832*2+ph[c<0.5?0:1])+1*Math.sin(y/S*6.2832*5+ph[c<0.5?1:0]);
+      for(const c of [0.3,0.7]) for(let y=0;y<S;y+=2){const x=rut(c,y);g.fillStyle=`rgba(${dk[0]},${dk[1]},${dk[2]},0.45)`;g.fillRect(x-12,y,24,2);
+        g.fillStyle=`rgba(${base[0]*1.06|0},${base[1]*1.06|0},${base[2]*1.06|0},0.35)`;g.fillRect(x-5,y,10,2);
+        if(y%6===0){g.fillStyle=`rgba(${dk[0]*0.8|0},${dk[1]*0.8|0},${dk[2]*0.8|0},0.35)`;g.fillRect(x-9,y,5,1.2);g.fillRect(x+4,y+3,5,1.2);}}   // (tasselli del battistrada)
+      if(!dryLand) for(let i=0;i<4;i++){const c=r()<0.5?0.3:0.7,y=r()*S,L=14+r()*22,w=8+r()*6;
+        wrapDraw(S,S*c,y,L,(px,py)=>{const gr=g.createRadialGradient(px,py,0,px,py,L);gr.addColorStop(0,`rgba(${dk[0]*0.7|0},${dk[1]*0.7|0},${dk[2]*0.7|0},0.45)`);gr.addColorStop(1,`rgba(${dk[0]},${dk[1]},${dk[2]},0)`);
+          g.save();g.translate(px,py);g.scale(w/L,1);g.translate(-px,-py);g.fillStyle=gr;g.fillRect(px-L,py-L,2*L,2*L);g.restore();});}   // (pozze asciugate)
       if(!dryLand) for(let i=0;i<260;i++){g.fillStyle=`rgba(${80+r()*50|0},${110+r()*50|0},${50+r()*30|0},${0.35+r()*0.4})`;g.fillRect(S*0.5-14+r()*28,r()*S,2,3+r()*5);}   // (erba in mezzo)
-      for(let i=0;i<120;i++){const v=0.85+r()*0.35;g.fillStyle=`rgba(${base[0]*v|0},${base[1]*v|0},${base[2]*v|0},0.6)`;g.fillRect(r()*S,r()*S,2+r()*3,2+r()*3);}}
+      for(let i=0;i<220;i++){let x=r()*S;const y=r()*S;if(Math.abs(x-rut(0.3,y))<9||Math.abs(x-rut(0.7,y))<9) x+=r()<0.5?-12:12;
+        const q=0.8+r()*1.6,v=0.75+r()*0.5;g.fillStyle=`rgba(${base[0]*v|0},${base[1]*v|0},${base[2]*v*0.96|0},0.85)`;g.beginPath();g.ellipse(x,y,q,q*0.75,r()*3,0,6.28);g.fill();
+        g.fillStyle='rgba(255,250,240,0.22)';g.fillRect(x-q*0.4,y-q*0.5,q*0.6,q*0.4);}}   // (ghiaino e sassi)
     // (bordi morbidi e irregolari, senza scalini: la larghezza cambia piano e torna uguale alla fine della ripetizione)
     g.globalCompositeOperation='destination-out';const ph=[r()*6.28,r()*6.28,r()*6.28,r()*6.28];
     for(let y=0;y<S;y++) for(const sd of [0,1]){const a=y/S*6.2832,w=26+10*Math.sin(a*3+ph[sd*2])+6*Math.sin(a*8+ph[sd*2+1]),gr=g.createLinearGradient(sd?S:0,0,sd?S-w:w,0);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(0.45,'rgba(0,0,0,0.75)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(sd?S-w:0,y,w,1);}
@@ -19782,7 +19814,7 @@ function update(dt){
     }
     // cumuli di neve: non sono un muro, l'auto ci entra spazzando la neve. Perde una parte della velocità
     // all'impatto (circa il 12%) e un po' mentre li attraversa, viene deviata di lato e scivola fuori
-    if(p.type==='snowbank'||p.type==='dirtbank'){   // (anche la terra smossa del Sentiero nel bosco)
+    if(p.type==='snowbank'){
       const dx=cp[0]-p.x,dy=cp[1]-p.y,d=Math.hypot(dx,dy),minD=cap.r+p.r*0.6;
       if(d>=minD) continue;
       const nx=d>1e-6?dx/d:Math.cos(car.angle+Math.PI/2),ny=d>1e-6?dy/d:Math.sin(car.angle+Math.PI/2),pen=minD-d;
@@ -19797,7 +19829,7 @@ function update(dt){
       car.speed=wx*c+wy*s;car.vy=-wx*s+wy*c;
       // neve (o terra) sollevata dal muso
       const sp=Math.hypot(wx,wy);
-      if(sp>6) dirtbankHit(p,cp,nx,ny,wx,wy,sp,first,dt);
+      if(sp>6) snowbankHit(p,cp,nx,ny,wx,wy,sp,first,dt);
       continue;
     }
     const soft=SOFT_PROP[p.type];
