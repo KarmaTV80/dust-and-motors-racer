@@ -1,0 +1,16 @@
+# File temporanei e dipendenze
+node_modules/
+__pycache__/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Configurazioni private
+.env
+.env.*
+!.env.example
+
+# Musiche: restano solo sul disco, non vanno su GitHub
+musiche/
+*.mp3
