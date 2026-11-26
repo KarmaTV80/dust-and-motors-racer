@@ -2311,6 +2311,22 @@ function crowdPass(x0,y0,x1,y1,blk){
 // transenne davanti al pubblico: pannelli metallici da 2,4 m (telaio, sbarre, piedi), uno per posto [x, y (unità pista),
 // quota, direzione della strada]; i segmenti d'urto si aggiungono dopo le barriere (vedi loadStage)
 let CROWD_FENCE=[],crowdFenceGeo=null;
+// istanze divise a zone di INST_CELL unità: ogni zona è una InstancedMesh con la sua sfera d'ingombro, e three.js la salta
+// quando è fuori dalla vista, dai riflessi o da un'ombra. (Un solo gruppo lungo tutto il percorso — transenne, guard-rail,
+// paletti — si disegnava sempre per intero in ognuno dei cinque passaggi.) mats: matrici; cols: colori (o null), se un
+// colore non è bianco li hanno tutte le zone (stesso programma per tutte); setup(im) per ombre e il resto. Ritorna,
+// per ogni zona, la mesh e gli indici della lista che contiene.
+const INST_CELL=120,_icV=new THREE.Vector3(),_icC=new THREE.Color();
+function chunkedInst(geo,mat,mats,parent,setup,cols){
+  const by=new Map();
+  mats.forEach((m,i)=>{_icV.setFromMatrixPosition(m);const k=Math.floor(_icV.x/INST_CELL)+','+Math.floor(_icV.z/INST_CELL);(by.get(k)||by.set(k,[]).get(k)).push(i);});
+  const useC=cols&&cols.some(c=>c!==0xffffff&&c!==undefined),out=[];
+  for(const idx of by.values()){const im=new THREE.InstancedMesh(geo,mat,idx.length);
+    idx.forEach((i,j)=>{im.setMatrixAt(j,mats[i]);if(useC) im.setColorAt(j,_icC.setHex(cols[i]));});
+    im.instanceMatrix.needsUpdate=true;if(im.instanceColor) im.instanceColor.needsUpdate=true;
+    im.computeBoundingSphere();im.boundingSphere.radius+=1;if(setup) setup(im);parent.add(im);out.push({im,idx});}
+  return out;
+}
 // file di transenne: i posti "i,lato" -> distanza dal bordo strada (unità) diventano, per ogni tratto di posti di
 // seguito, una linea continua a distanza costante (la minore del tratto, così resta davanti a tutti): ogni pannello va
 // da un punto al successivo, quindi non si incrociano mai; nell'interno delle curve strette i punti che tornerebbero
@@ -2340,11 +2356,11 @@ function crowdFences(list,grp,sy){
     for(let x=-1.02;x<1.03;x+=0.17) parts.push([0.022,0.86,0.022,x,0.615,0]);
     const pos=[],nor=[];for(const [w,h,d,x,y,z] of parts){const g=new THREE.BoxGeometry(w,h,d).toNonIndexed();g.translate(x,y,z);pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);g.dispose();}
     crowdFenceGeo=new THREE.BufferGeometry();crowdFenceGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));crowdFenceGeo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));}
-  const im=new THREE.InstancedMesh(crowdFenceGeo,new THREE.MeshLambertMaterial({color:0xb4b9bf}),list.length),dm=new THREE.Object3D(),h=1.2/S3;
+  const dm=new THREE.Object3D(),h=1.2/S3,M=[];
   // (len: lunghezza in m, da un punto della fila al successivo)
-  list.forEach(([x,y,yy,hd,len],k)=>{const sx=(len||2.4)/2.4;dm.position.set(x*S3,yy,y*S3);dm.rotation.set(0,-hd,0);dm.scale.set(sx,sy,sy);dm.updateMatrix();im.setMatrixAt(k,dm.matrix);
-    const cx=Math.cos(hd)*h*sx,cy=Math.sin(hd)*h*sx;CROWD_FENCE.push({ax:x-cx,ay:y-cy,bx:x+cx,by:y+cy,k:'metal',e:yy,im,ii:k});});
-  im.instanceMatrix.needsUpdate=true;im.castShadow=!LITE;im.receiveShadow=true;im.frustumCulled=false;grp.add(im);
+  list.forEach(([x,y,yy,hd,len])=>{const sx=(len||2.4)/2.4;dm.position.set(x*S3,yy,y*S3);dm.rotation.set(0,-hd,0);dm.scale.set(sx,sy,sy);dm.updateMatrix();M.push(dm.matrix.clone());});
+  for(const {im,idx} of chunkedInst(crowdFenceGeo,new THREE.MeshLambertMaterial({color:0xb4b9bf}),M,grp,im=>{im.castShadow=!LITE;im.receiveShadow=true;}))
+    idx.forEach((i,j)=>{const [x,y,yy,hd,len]=list[i],sx=(len||2.4)/2.4,cx=Math.cos(hd)*h*sx,cy=Math.sin(hd)*h*sx;CROWD_FENCE.push({ax:x-cx,ay:y-cy,bx:x+cx,by:y+cy,k:'metal',e:yy,im,ii:j});});
 }
 // pubblico 2D: lungo i bordi a gruppi, più fitto nelle curve, mai su ponti, gallerie, scarpate, fra gli alberi o addosso
 // agli oggetti, né alla partenza e all'arrivo (lì c'è quello in 3D); spalti ogni tanto, anche loro con il pubblico 2D
@@ -2440,8 +2456,7 @@ function crowd2D(props){
     const sg=new THREE.BufferGeometry();{const pos=[],nor=[];for(const g0 of [side,side2,rail]){const g=g0.toNonIndexed();pos.push(...g.attributes.position.array);nor.push(...g.attributes.normal.array);g.dispose();g0.dispose();}
       sg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));sg.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));}
     for(const [g,mat] of [[geo,new THREE.MeshLambertMaterial({color:0x9a9ca0})],[sg,new THREE.MeshLambertMaterial({color:0x1f5fae})]]){
-      const im=new THREE.InstancedMesh(g,mat,SL.length);SL.forEach(([x,y,yy,ry],k)=>{dm.position.set(x*S3,yy,y*S3);dm.rotation.set(0,ry,0);dm.updateMatrix();im.setMatrixAt(k,dm.matrix);});
-      im.instanceMatrix.needsUpdate=true;im.castShadow=!LITE;im.receiveShadow=true;im.frustumCulled=false;grp.add(im);}
+      chunkedInst(g,mat,SL.map(([x,y,yy,ry])=>{dm.position.set(x*S3,yy,y*S3);dm.rotation.set(0,ry,0);dm.updateMatrix();return dm.matrix.clone();}),grp,im=>{im.castShadow=!LITE;im.receiveShadow=true;});}
   }
   // sprite: ognuno mostra una delle 64 persone della texture e si gira verso la telecamera (solo attorno alla
   // verticale); nella scheda grafica anche l'animazione: le due pose si alternano, ognuno col suo ritmo, e saltella appena
@@ -9390,6 +9405,7 @@ function buildPropMeshes(props,theme){
     if(L.geo.index) geo.setIndex(L.geo.index);
     geo.boundingSphere=L.box.getBoundingSphere(new THREE.Sphere());
     if(!L.geo.boundingSphere) L.geo.computeBoundingSphere();
+    geo.userData.r=L.geo.boundingSphere.radius;   // (misura del pezzo singolo, per markDetail)
     let big=0;for(const it of L.items){const e=it.m.elements;big=Math.max(big,Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10]));}
     geo.boundingSphere.radius+=big*(L.geo.boundingSphere.radius+Math.hypot(L.geo.boundingSphere.center.x,L.geo.boundingSphere.center.y,L.geo.boundingSphere.center.z))+0.5;
     L.geo=geo;
@@ -9725,10 +9741,10 @@ function monteTunnel(s,shadowy,lampMatrices,P){
   // colonne rotonde bianche ogni ~5 m
   if(!MONTE_COL_GEO){MONTE_COL_GEO=new THREE.CylinderGeometry(0.32,0.34,1,14);MONTE_COL_GEO.translate(0,0.5,0);sharedRes.add(MONTE_COL_GEO);}
   const cols=[];for(let i=s.start+1;i<s.end;i+=3){const w=wps[i],p=P(w,o*(w.half+5.6),-0.3);cols.push(new THREE.Matrix4().makeScale(1,C+0.3,1).setPosition(p[0],p[1],p[2]));}
-  if(cols.length){const im=new THREE.InstancedMesh(MONTE_COL_GEO,new THREE.MeshLambertMaterial({color:0xe8e4da}),cols.length);cols.forEach((m,k)=>im.setMatrixAt(k,m));im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;structGroup.add(im);}
+  if(cols.length) chunkedInst(MONTE_COL_GEO,new THREE.MeshLambertMaterial({color:0xe8e4da}),cols,structGroup,im=>{im.castShadow=true;im.receiveShadow=true;});
   // guard rail doppio dai due lati, davanti alle pareti
   {const dm=new THREE.Object3D(),L=[];for(let i=s.start;i<s.end;i++) for(const sd of [-1,1]) for(const up of [0.48,0.86]) for(let h=0;h<2;h++) railPiece(L,dm,wps[i],wps[i+1],h/2,(h+1)/2,sd,wps[i].half+2.4,wps[i+1].half+2.4,up,0.12,0.28);
-   const im=new THREE.InstancedMesh(wBeamGeo,galvMat,L.length);L.forEach((m,k)=>im.setMatrixAt(k,m));im.receiveShadow=true;im.frustumCulled=false;structGroup.add(im);}
+   chunkedInst(wBeamGeo,galvMat,L,structGroup,im=>{im.receiveShadow=true;});}
   // testate: la soletta e la trave sopra l'apertura, a filo dell'albergo
   for(const [i,f] of [[s.start,-1],[s.end,1]]){const w=wps[i],h=w.half;
     const poly=[[-o*(h+7),-0.2],[-o*(h+7),C+0.75],[o*(h+7),C+0.75],[o*(h+7),C-0.5],[o*(h+3.4),C-0.5],[o*(h+3.4),C],[-o*(h+3),C],[-o*(h+3),-0.2]];
@@ -10453,18 +10469,13 @@ function buildStructures(structs){
     }
   }
   for(const [mat,list] of beams){
-    const im=new THREE.InstancedMesh(beamGeoU,mat,list.length);
-    list.forEach((m,i)=>im.setMatrixAt(i,m));im.instanceMatrix.needsUpdate=true;im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;
-    structGroup.add(im);
+    chunkedInst(beamGeoU,mat,list,structGroup,im=>{im.castShadow=true;im.receiveShadow=true;});
   }
   // plafoniere delle gallerie: tiranti alla volta, cassa metallica con alette di raffreddamento, cornice e
   // diffusore luminoso sotto (la luce vera e l'alone li aggiunge il sistema delle luci di contorno)
   if(lampMatrices.length){
     for(const [geo,mat] of [[tunLampHousingGeo,tunLampHousingMat],[tunLampFinGeo,tunLampHousingMat],[tunLampFrameGeo,tunLampFrameMat],[lampGeo,lampMat],[tunLampRodGeo,tunLampFrameMat]]){
-      const im=new THREE.InstancedMesh(geo,mat,lampMatrices.length);
-      lampMatrices.forEach((m,i)=>im.setMatrixAt(i,m));
-      im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;
-      structGroup.add(im);
+      chunkedInst(geo,mat,lampMatrices,structGroup);
     }
   }
   scene.add(structGroup);
@@ -10532,10 +10543,7 @@ function buildDecor(trees,posts,puddles,railRuns,props){
         L.m.push(dm.matrix.clone());L.c.push(0xffffff);
       }}
   }
-  const inst=(geo,mat,list,shadow,cols)=>{if(!list.length) return;const im=new THREE.InstancedMesh(geo,mat,list.length);
-    list.forEach((m,i)=>im.setMatrixAt(i,m));im.instanceMatrix.needsUpdate=true;
-    if(cols&&cols.some(c=>c!==0xffffff)){cols.forEach((c,i)=>im.setColorAt(i,_rc.setHex(c)));im.instanceColor.needsUpdate=true;}
-    im.castShadow=shadow;im.receiveShadow=true;im.frustumCulled=false;decorGroup.add(im);};
+  const inst=(geo,mat,list,shadow,cols)=>{if(list.length) chunkedInst(geo,mat,list,decorGroup,im=>{im.castShadow=shadow;im.receiveShadow=true;},cols);};
   // (grafica leggera: ringhiere e barriere senza ombra, sono disegnate per tutto il percorso)
   for(const L of lists.values()) inst(L.geo,L.mat,L.m,!LITE&&L.geo!==railPostGeo&&L.geo!==thinPostGeo&&L.mat!==fenceMat,L.c);   // (la rete: niente ombra piena)
   // Montecarlo: cartelloni pubblicitari tesi sulla rete del Gran Premio, dal lato della strada, a gruppi con dei buchi
@@ -10546,7 +10554,7 @@ function buildDecor(trees,posts,puddles,railRuns,props){
         const w=wps[i],n=w.heading+Math.PI/2,o=(w.half+4)*r.side-0.6*r.side,k=keys[(i*13+(r.side>0?5:0))%keys.length];
         dm.position.set((w.x+Math.cos(n)*o)*S3,w.elev+1.22,(w.y+Math.sin(n)*o)*S3);dm.rotation.set(0,Math.atan2(-r.side*Math.cos(n),-r.side*Math.sin(n)),0);dm.scale.set(1,1,1);dm.updateMatrix();
         (byKey.get(k)||byKey.set(k,[]).get(k)).push(dm.matrix.clone());}}
-    for(const [k,L] of byKey){const im=new THREE.InstancedMesh(geo,jerseyBannerMat(k),L.length);L.forEach((m,j)=>im.setMatrixAt(j,m));im.receiveShadow=true;im.frustumCulled=false;decorGroup.add(im);}}
+    for(const [k,L] of byKey) chunkedInst(geo,jerseyBannerMat(k),L,decorGroup,im=>{im.receiveShadow=true;});}
   if(MONTE_CITY) decorGroup.add(buildMonteCity(railRuns));
   // (prestazioni: gli edifici e gli altri gruppi di pezzi fermi — una trentina di parti ciascuno — si uniscono in un
   // oggetto per materiale: meno chiamate di disegno e di ombra, aspetto identico)
@@ -13765,23 +13773,27 @@ function underbody(m,id){
 // fissi della scocca con lo stesso materiale si uniscono in un'unica mesh; restano separati quelli che si
 // muovono o si nascondono (pilota, braccia, volante, leva, casco, strumenti: tutto ciò a cui il modello tiene
 // un riferimento), quelli con più materiali e i gruppi (fari, ruote).
+// Dentro ogni gruppo a cui il modello tiene un riferimento (barra di fari notturni, volante, cruscotto, tergicristalli,
+// antenne, sospensioni) i pezzi sono fermi fra loro: si uniscono lì dentro, e il gruppo resta quello di prima (si
+// accende, si spegne e si muove intero). Restano fuori i gruppi riferiti che ha a sua volta dentro.
 function mergeStaticParts(md){
-  const B=md.body,keep=new Set(),seen=new Set();
+  const B=md.body,refd=new Set(),seen=new Set();
   const walk=(v,d)=>{
     if(!v||typeof v!=='object'||seen.has(v)||d>6) return;seen.add(v);
-    if(v.isObject3D){if(v!==B&&v!==md.root){keep.add(v);v.traverse(o=>keep.add(o));}return;}
+    if(v.isObject3D){if(v!==B&&v!==md.root) refd.add(v);return;}
     for(const k in v) walk(v[k],d+1);
   };
   for(const k in md) if(k!=='root'&&k!=='body'&&k!=='wheels') walk(md[k],0);
   walk(B.userData,0);
+  const under=(o,R)=>{for(let p=o.parent;p;p=p.parent) if(p===R) return true;return false;};
+  // (keepIn(R): i sottoalberi dei riferimenti che stanno dentro R; per la scocca, tutti)
+  const keepIn=R=>{const k=new Set();for(const q of refd) if(q!==R&&(R===B||under(q,R))) q.traverse(o=>k.add(o));return k;};
+  const keep=keepIn(B);
   mergeIn(B,keep);
+  const wheelNodes=new Set();for(const w of md.wheels||[]){if(w.spin) wheelNodes.add(w.spin);if(w.pivot) wheelNodes.add(w.pivot);}
+  for(const R of refd) if(!R.isMesh&&!wheelNodes.has(R)&&under(R,md.root)) mergeIn(R,keepIn(R));
   // ruote: i pezzi del cerchio che gira insieme, e quelli fermi (disco, pinza, ammortizzatore)
   for(const w of md.wheels||[]){if(w.spin) mergeIn(w.spin,keep);if(w.pivot) mergeIn(w.pivot,keep,w.spin);}
-  // i pezzi piccoli (viti, leve, dita, interruttori, cinture…) non proiettano ombra: ognuno era un disegno in più
-  // nella mappa delle ombre a ogni fotogramma, per un'ombra che non si vede (resta quella della scocca)
-  md.root.updateMatrixWorld(true);const _s=new THREE.Vector3();
-  md.root.traverse(o=>{if(!o.isMesh||!o.castShadow||!o.geometry) return;if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-    o.getWorldScale(_s);if(o.geometry.boundingSphere.radius*Math.max(_s.x,_s.y,_s.z)<0.4) o.castShadow=false;});
 }
 function mergeIn(B,keep,stop){
   const groups=new Map(),cand=[];
@@ -13877,11 +13889,12 @@ function buildCarModel(c){
   grimeAll(md.root);   // (sporco e neve sulla carrozzeria, vedi GRIME)
   // (grafica leggera: nell'ombra contano solo i pezzi grandi, i dettagli piccoli non la proiettano)
   // (anche con la grafica piena i pezzetti — dita, pulsanti, viti, lancette — non proiettano ombra: invisibile,
-  // ma ognuno costava una chiamata di disegno in più nella mappa delle ombre)
+  // ma ognuno costava una chiamata di disegno in più nella mappa delle ombre; misura vera, con le scale dei gruppi)
+  md.root.updateMatrixWorld(true);const _cs=new THREE.Vector3();
   md.root.traverse(o=>{if(o.isMesh){
     if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-    const r=o.geometry.boundingSphere?o.geometry.boundingSphere.radius*Math.max(o.scale.x,o.scale.y,o.scale.z):1;
-    o.castShadow=r>(LITE?0.18:0.06);o.receiveShadow=true;}});
+    o.getWorldScale(_cs);const r=o.geometry.boundingSphere?o.geometry.boundingSphere.radius*Math.max(_cs.x,_cs.y,_cs.z):1;
+    o.castShadow=r>(LITE?0.18:0.1);o.receiveShadow=true;}});
   md.root.visible=false;
   carGroup.add(md.root);
   carModels[c.id]=md;
@@ -14111,6 +14124,22 @@ headlightsReady=true;placeHeadlights(curCarId);
 headlight.castShadow=true;headlight.shadow.mapSize.set(1024,1024);
 headlight.shadow.camera.near=0.5;headlight.shadow.camera.far=45;   // (ombre dei fari fino a 45 m: oltre, nel bosco, erano milioni di triangoli in più)
 headlight.shadow.bias=-0.001;
+// livello "dettagli" (1): gli oggetti piccoli (sotto ~1,5 m: paletti, transenne, cartelli, sassi, ciuffi, arredi) li
+// vedono la telecamera, l'ombra nitida del sole attorno all'auto e quella del faro; i riflessi della carrozzeria (un cubo
+// da 128 px) e l'ombra larga e lontana (CSM) li saltano: lì sarebbero pochi pixel, e costavano centinaia di chiamate di
+// disegno a ogni fotogramma. Si segnano alla fine di loadStage (dopo i raggi di prova della costruzione, che vedono
+// solo il livello 0); l'auto resta fuori
+const DETAIL_L=1,_mdM=new THREE.Matrix4();
+camera.layers.enable(DETAIL_L);sun.shadow.camera.layers.enable(DETAIL_L);headlight.shadow.camera.layers.enable(DETAIL_L);
+function markDetail(){
+  scene.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||o.layers.mask!==1) return;
+    let p=o;while(p&&p!==carGroup) p=p.parent;if(p) return;
+    const g=o.geometry;if(!g||!g.attributes.position) return;
+    let r=g.userData.r;if(r===undefined){if(!g.boundingSphere) g.computeBoundingSphere();r=g.boundingSphere.radius;}
+    let s=o.matrixWorld.getMaxScaleOnAxis();
+    if(o.isInstancedMesh){let k=0;for(let i=0;i<Math.min(o.count,8);i++){o.getMatrixAt(i,_mdM);k=Math.max(k,_mdM.getMaxScaleOnAxis());}s*=k;}
+    if(r*s<1.5) o.layers.set(DETAIL_L);});
+}
 headlight.castShadow=false;
 
 // Portale di partenza / arrivo in stile gara: due torri a traliccio scuro con le strisce LED, trave in alto con
@@ -18847,6 +18876,7 @@ function loadStage(n,c){
   stageNumEl.textContent=n;surfEl.textContent=COURSES[course].name+' · '+surface.name+' · '+curLight.label;
   updateHudMode();
   timeEl.textContent='0.0s';
+  scene.updateMatrixWorld(true);markDetail();
 }
 // le azioni del pannello valgono solo se il pannello è visibile (niente doppie conferme tastiera+click)
 function startGame(){if(overlay.classList.contains('hide')&&!titleOpen())return;mobileFS();hideTitle();initAudio();gameMode='career';oMenu.style.display='none';legend.style.display='none';stageTimes=[];overlay.classList.add('hide');oList.style.display='none';LOADUI.run(()=>{loadStage(1);running=true;beginCountdown();});}
