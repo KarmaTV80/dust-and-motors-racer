@@ -1714,6 +1714,15 @@ function mulberry32(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t
 
 const BIGSUR=15;       // Big Sur: la costa della California al tramonto (vedi genSegs, buildTrack e COAST)
 const MONTE=14;        // Montecarlo: dal porto del Gran Premio al Col de Turini (vedi genSegs, buildTrack, COAST e MONTE_CITY)
+// Montecarlo, il giro vero del Gran Premio (OpenStreetMap, © OpenStreetMap contributors, ODbL; strumenti: scratchpad osm):
+// dl = svolta di ogni passo di STEP in decimi di grado (positivo = a destra), dalla fine del rettilineo dopo Anthony Noghès
+// fino alla Rascasse, dove si devia; 5,33 unità per metro. sec = primo punto dei tratti 2, 3, 4; tun = tunnel; hp = il
+// tornante del Fairmont; el = quote (punto, mondo) del profilo vero (~42 m dal porto al Casinò); cas = la piazza del
+// Casinò; port = specchio d'acqua (porto e mare lungo il tunnel) su una griglia del gioco, a corse alterne terra/acqua;
+// stub = il circuito che prosegue verso Anthony Noghès, chiuso dalle barriere
+const MONTE_GP={dl:'0,-12,-15,-18,-20,-19,-20,-18,-16,-12,-9,-4,-2,2,4,7,10,12,10,9,7,5,3,2,0,0,-1,-1,-1,-1,0,1,3,4,7,9,7,7,5,5,5,5,5,7,11,15,16,16,12,8,5,3,3,4,4,4,3,2,0,-2,-3,-3,-4,-3,-3,-2,-2,-1,0,0,1,1,2,2,2,1,0,0,0,-1,0,0,0,1,2,1,1,1,1,0,0,0,0,0,1,1,1,2,1,1,1,1,1,3,4,5,4,4,3,3,3,3,5,4,4,2,2,2,1,2,1,0,0,1,0,0,0,0,0,0,0,0,1,1,2,4,4,4,3,2,1,0,0,0,0,0,1,1,2,3,4,5,4,3,1,1,0,0,0,0,0,-1,0,-1,0,-1,0,-1,-2,-1,-1,2,3,5,5,4,2,1,0,0,0,1,2,3,6,7,7,6,4,2,1,2,2,3,5,6,5,4,2,1,0,1,0,0,1,3,5,7,8,7,5,2,0,1,2,4,7,8,8,6,5,4,4,4,4,4,5,5,6,6,6,4,3,1,1,0,0,0,-1,-2,-4,-6,-10,-12,-13,-15,-12,-10,-7,-3,-1,1,3,2,2,2,3,6,11,18,26,37,46,56,66,74,78,76,69,58,44,31,19,10,5,2,1,0,0,0,0,0,0,0,0,0,0,0,-1,-1,-1,-1,-1,-1,0,0,-1,0,0,0,0,0,0,0,0,0,-1,-1,-3,-4,-4,-3,-3,-1,-1,-1,-1,-3,-3,-4,-5,-3,-3,-3,-4,-5,-4,-4,-2,-1,-1,-1,0,-2,-2,-3,-3,-2,-2,-1,0,-1,0,0,0,0,0,0,0,0,0,0,-1,0,0,1,0,1,0,1,1,1,2,1,1,1,1,0,0,0,0,0,1,1,2,1,2,1,1,2,4,7,9,10,10,7,5,3,4,5,5,4,4,2,0,1,0,1,0,1,1,1,1,2,1,1,1,0,-2,-4,-9,-13,-17,-19,-19,-18,-16,-13,-11,-11,-13,-12,-11,-7,-4,-2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-1,-1,0,-1,-1,0,1,1,3,3,5,6,6,7,9,9,10,8,7,7,6,6,6,7,5,3,2,0,0,-2,-3,-4,-4,-4,-2,-2,-1,-1,-1,-2,-4,-3,-4,-2,-1,2,8,19,33,46,38,6,-53,-98,-87,20,127,127,127,105,-33,-80,-78,-52,-30,-15,-11,-10,-10,-9,-6,-4,-3,-6,-10,-13,-15,-15,-14,-13,-12,-11,-10,-10,-10,-12,-14,-14,-13,-13,-13,-13,-13,-11,-8,-7,-5,-7,-9,-11,-12,-11,-10,-9,-9,-11,-12,-12,-12,-11,-11,-11,-11,-14,-17,-19,-23,-25,-28,-28,-27,-27,-25,-26,-25,-23,-22,-18,-17,-15,-13,-13,-11,-9,-7,-7,-7,-8,-13,-14,-16,-14,-12,-11,-10,-9,-8,-7,-8,-8,-9,-8,-6,-4,-4,-7,-16,-32,-51,-58,-50,-29,-7,7,10,7,4,1,1,-1,1,0,1,2,2,3,4,8,11,15,18,22,25,28,30,29,30,28,30,33,36,40,41,41,40,37,35,30,27,23,22,18,16,14,13,13,13,14,15,14,11,8,4,2,0,0,-1,-1,0,0,0,0,2,1,1,1,0,0,1,-1,0,0,-1,-1,-2,-1,-1,-1,0,0,0,0,0,0,1,0,1,1,1,2,2,2,3,2,2,0,1,0,0,0,0,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,5,10,18,32,50,66,78,81,79,71,63,55,48,47,46,47,46,43,40,39,37,37,39,39,41,41,41,40,36,31,25,17,10,3,-4,-9,-14,-19,-24,-28,-30,-32,-30,-29,-25,-21,-17,-14,-11,-8,-6,-3,-1,-1,-1,-1,-1,0,2,5,8,12,13,14,15,17,17,13,6,-10,-27,-47,-65,-80,-93,-103,-108,-110,-105,-99,-94,-92,-93,-94,-96,-97,-99,-98,-94,-87,-74,-58,-40,-27,-17,-10,-3,3,9,13,15,13,12,8,6,3,2,1,0,0,0,0,2,4,10,18,27,36,45,54,60,66,70,70,69,70,71,71,70,65,56,42,29,20,15,18,20,22,19,13,3,-5,-11,-17,-17,-16,-12,-7,-5,-2,-1,2,5,6,8,9,8,8,9,11,14,19,22,25,26,27,30,36,45,58,73,85,94,98,97,89,77,61,44,29,17,9,4,3,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,2,1,1,1,1,1,2,3,4,5,5,3,3,1,2,3,4,4,6,4,3,2,1,2,4,4,5,5,4,2,2,1,3,4,5,5,4,3,2,1,2,4,4,5,5,4,2,2,1,3,4,5,5,4,3,2,1,2,4,4,6,4,4,2,1,2,3,4,5,5,4,2,2,2,2,4,4,5,5,3,3,1,2,3,4,5,5,4,3,1,2,2,4,4,5,5,3,2,2,1,3,5,5,5,4,2,2,2,2,3,5,5,5,3,2,2,1,3,5,5,4,4,3,1,2,2,4,5,5,4,3,2,2,1,3,4,4,5,4,2,3,3,4,4,4,3,2,3,3,4,4,4,3,2,3,3,4,4,3,3,2,3,4,4,4,3,2,3,3,4,4,4,2,3,3,3,4,4,3,3,2,3,4,4,4,3,1,1,1,1,0,1,0,1,0,1,0,0,0,0,0,0,-1,0,-1,-1,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,1,3,6,11,14,16,15,10,6,3,1,0,0,0,0,0,0,0,0,0,0,1,1,3,6,7,8,7,5,3,1,1,0,0,0,0,1,3,4,7,8,8,6,5,2,1,0,0,0,0,0,0,0,-1,-1,-1,0,-1,-1,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,1,0,0,0,-1,-4,-10,-25,-48,-79,-105,-121,-119,-105,-82,-57,-33,-7,19,48,80,107,123,122,108,84,57,35,20,14,20,32,47,61,65,56,41,20,3,-13,-28,-42,-55,-61,-57,-45,-30,-15,-7,-3,-1,0,1,0,1,2,1,2,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,-1,-1,-3,-3,-3,-4,-3,-2,-2,-1,-1,0,1,2,4,5,6,5,4,2,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0,-2,-5,-10,-20,-30,-42,-52,-57,-60,-59,-54,-46,-36,-24,-16,-10,-8,-7,-7,-6,-6,-5,-3,-2,-2,-1,-1,-4,-5,-6,-7,-7,-6,-6,-8,-8,-10,-7,-6,-3,-2,-2,-3,-4,-5,-6,-5,-4,-5,-5,-6,-6,-7,-7,-6,-7,-6,-6,-6,-5,-4,-3,-6,-8,-10,-12,-10,-8,-4,-3,-1,-2,-4,-4,-6,-5,-4,-2,-3,-5,-10,-17,-24,-28,-24,-17,-8,-4,-5,-13,-26,-36,-43,-45,-43,-42,-37,-30,-23,-14,-8,-3,-1,2,4,10,14,21,25,30,36,42,50,55,54,48,37,24,13,5,0,-3,-7,-8,-8,-7,-4,-3,-1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,-1,0,0,0,0,0,0,0,0,-1,0,-2,-2,-5,-5,-5,-5,-3,-2,0,0,2,6,12,23,37,53,68,79,81,78,69,59,52,43,36,25,11,-5,-24,-47,-70,-89,-99,-98,-89,-70,-51,-35,-25,-19,-15,-12,-8,-6,-5,-7,-7,-7,-5,-4,-1,-1,0,-1,0,-2,-3,-6,-8,-9,-8,-6,-4,-2,-1,-1,-2,-4,-4,-4,-4,-2,-3,-4,-5,-8,-8,-8,-7,-7,-8,-9,-9,-9,-9,-8,-9,-7,-7,-5,-4,-6,-9,-10,-12,-11,-11,-10,-9,-8,-9,-8,-11,-12,-14,-15,-15,-14,-14,-12,-11,-8,-6,-5,-3,-2,-1,1,2,4,9,12,16,19,23,32,45,59,68,66,60,55,55,62,71,79,86,88,87,84,77,66,55,42,31,20,11,5,3,1,0,0,0,0,0',sec:[471, 925, 1325],tun:[967, 1167],hp:[805, 845],cas:626,el:[[0,2.2],[151,2.39],[258,2.84],[311,4.76],[471,19.48],[626,29.08],[759,23.96],[823,18.84],[869,15.64],[914,8.6],[967,7.32],[1167,3.48],[1303,2.46],[1729,2.46]],
+  port:{x0:-2286,y0:-2071,c:16,nx:490,ny:576,rle:'76117,3,480,16,471,24,464,28,460,37,451,40,449,42,447,47,428,6,8,53,423,71,41,4,374,52,2,17,41,7,371,51,6,14,8,7,25,10,369,54,9,8,8,11,21,12,367,58,10,3,8,17,14,15,365,63,16,21,8,19,363,68,11,25,1,24,361,70,12,48,360,70,16,46,358,70,8,5,8,42,357,70,8,9,9,38,356,70,7,15,6,38,354,69,8,20,1,39,353,69,8,20,1,40,352,69,8,62,351,44,4,21,8,63,349,45,7,18,7,65,347,46,11,13,8,66,346,48,14,8,8,67,345,50,28,68,344,54,24,69,343,58,21,68,343,26,1,36,19,66,342,25,3,40,18,13,1,49,341,24,5,18,1,25,18,58,341,23,6,49,20,52,340,7,5,11,6,13,1,40,15,52,352,10,6,59,10,53,352,8,8,18,1,46,4,53,338,22,7,14,1,107,339,21,8,122,339,15,2,4,8,122,338,17,12,14,1,108,338,17,12,19,1,102,339,20,6,125,339,20,5,126,339,20,5,126,339,20,5,125,340,19,4,127,340,19,4,127,339,21,3,126,340,21,2,127,340,150,340,150,340,149,341,149,341,149,340,150,340,149,341,149,341,149,341,149,341,148,342,148,342,148,342,148,341,148,342,148,342,148,342,148,342,147,343,147,343,147,343,147,343,146,343,147,343,147,343,147,343,146,344,146,344,146,344,146,341,148,342,148,342,148,344,146,344,145,345,145,345,145,342,147,342,148,342,148,342,148,342,147,343,147,343,147,342,148,342,102,1,44,343,147,343,147,343,101,1,45,343,146,344,146,343,101,1,45,343,101,1,45,343,145,345,144,346,143,346,101,1,41,347,101,1,40,348,142,348,142,348,141,349,141,348,142,348,142,348,142,348,141,349,141,348,142,348,142,348,142,348,142,348,143,347,143,350,98,1,41,357,134,360,3,3,124,370,120,369,120,369,121,368,122,368,122,368,121,404,86,404,86,404,86,403,86,404,86,404,30,2,54,404,30,7,48,405,30,12,43,405,29,13,43,382,6,16,30,13,43,382,6,2,3,11,30,13,42,383,12,10,30,15,40,381,18,6,29,20,36,368,31,1,34,25,31,368,66,29,26,369,66,34,21,369,66,39,16,368,66,45,11,368,66,50,5,369,71,419,65,1,14,410,90,399,95,395,98,392,102,388,65,1,40,383,111,379,115,375,117,373,117,373,65,1,51,373,117,373,117,373,117,373,117,373,116,374,64,1,51,374,64,1,51,373,65,1,51,373,65,1,51,373,63,1,53,353,13,11,59,1,53,353,14,11,58,1,52,354,14,11,111,354,14,11,111,354,14,11,111,355,13,12,110,355,13,12,56,1,53,355,13,12,56,1,53,355,14,11,56,1,53,355,14,11,109,356,14,11,109,356,15,11,108,356,15,11,108,356,16,11,107,356,16,11,107,356,17,11,105,357,17,11,105,357,18,11,104,357,18,12,103,357,19,11,103,358,18,11,103,358,19,11,102,358,19,12,101,358,20,11,100,359,20,12,99,359,21,11,99,359,21,12,98,359,22,11,98,359,22,12,97,359,23,11,97,359,24,11,96,359,24,11,96,359,24,12,95,360,24,11,95,360,24,11,95,360,25,12,92,361,26,11,92,361,27,11,91,361,27,11,91,361,27,11,91,361,28,11,90,361,28,11,89,362,28,12,41,3,6,28,4,369,28,11,41,410,29,12,38,411,30,11,38,411,30,11,38,411,31,10,38,411,31,11,37,411,31,11,38,9,5,396,32,11,37,4,17,8,15,367,31,12,84,363,33,11,83,363,33,11,83,363,34,10,84,362,34,11,83,362,34,11,85,361,34,10,86,360,34,11,86,359,34,12,86,358,35,12,86,357,37,10,86,357,37,10,87,357,36,11,86,357,37,10,87,356,37,11,86,356,37,12,86,356,37,11,86,356,38,11,86,355,39,10,87,354,39,10,87,354,40,10,87,354,39,10,87,354,39,11,87,353,40,11,86,353,40,11,87,353,40,11,86,1,13,339,41,10,100,339,41,11,100,338,42,10,100,339,41,11,100,338,42,11,100,337,42,11,100,337,43,10,101,337,43,10,101,336,43,10,101,336,44,10,101,336,43,10,101,336,44,10,101,335,44,11,101,335,44,10,101,335,45,10,101,334,45,10,108,328,45,10,107,328,45,10,108,327,46,10,107,328,45,10,108,327,45,7,111,327,46,4,114,327,46,1,116,327,46,1,117,326,165,326,46,1,117,326,171,319,47,1,124,319,171,319,47,1,124,319,172,318,172,318,48,1,124,318,172,318,48,1,113,1,16,312,162,1,16,311,48,1,131,310,49,1,130,311,48,1,131,4,9,297,49,1,145,296,196,294,49,1,114,3,31,293,49,1,112,5,32,291,49,1,111,6,34,290,49,1,109,8,35,288,49,1,108,10,34,288,50,1,106,12,33,289,49,2,106,16,28,289,50,1,107,16,27,290,50,1,107,19,22,291,50,1,108,18,22,292,49,2,108,17,22,292,50,1,109,16,23,292,49,2,109,15,24,291,50,2,108,16,24,291,50,1,108,17,24,290,50,2,106,19,24,290,50,2,104,21,25,288,51,1,103,23,24,289,50,1,102,25,23,290,49,2,100,28,21,290,50,2,98,30,19,292,49,2,98,31,17,293,50,2,98,31,15,295,50,2,98,31,13,296,50,2,99,31,11,298,50,2,99,31,9,300,49,2,100,31,7,301,50,2,100,31,4,304,49,2,101,338,49,3,101,338,49,3,101,338,49,2,102,337,49,3,102,337,49,3,102,336,50,2,103,336,49,3,103,336,49,2,104,335,49,2,105,335,48,3,105,335,48,3,105,334,48,4,105,334,48,3,106,334,48,3,106,333,49,3,106,333,48,3,107,333,48,3,107,333,48,2,108,332,48,2,109,332,47,3,109,332,46,4,109,332,46,4,109,331,47,3,111,330,46,4,112,329,46,4,112,329,46,4,112,328,46,3,114,328,46,1,116,328,165,326,165,326,165,325,167,324,166,325,165,326,164,327,164,327,163,328,163,327,163,328,163,328,163,328,162,329,161,330,160,331,160,331,159,332,158,333,157,334,157,334,156,335,155,336,154,337,154,337,153,338,152,339,151,340,151,340,150,341,149,342,148,344,148,343,148,343,147,344,147,344,146,345,146,346,145,346,144,347,144,347,144,348,143,348,143,348,143,349,142,349,143,348,143,349,142,349,147,344,148,344,149,342,153,29,10,300,156,24,10,301,156,23,10,6,11,286,154,23,29,285,153,20,12,1,19,287,183,1,20,288,181,1,21,288,172,1,7,1,21,290,178,1,21,292,176,1,22,292,166,1,8,1,22,294,164,1,8,1,22,296,162,1,8,2,21,298,160,1,8,2,21,299,159,1,8,2,21,301,157,1,8,2,20,304,155,1,8,2,19,307,153,1,8,2,18,310,150,2,8,2,16,314,148,2,8,2,15,59'},
+  stub:[[-272,275],[-269,255],[-264,235],[-260,216],[-255,196],[-249,177],[-243,158],[-236,139],[-228,121],[-219,103],[-209,86],[-197,71],[-181,59],[-163,50],[-143,45],[-123,46],[-105,52],[-85,58],[-66,62],[-46,65],[-26,67]]};
 const MAX_HEADING=120; // gradi: la pista procede sempre "in avanti" e non si richiude su se stessa
 // difficoltà di un percorso secondo la sua posizione in carriera: 0 = primo stage, 1 = ultimo
 // (l'ordine delle prime 13 piste fissa la loro difficoltà, e con quella i tracciati: Big Sur, aggiunta in fondo, non li cambia;
@@ -1775,23 +1784,22 @@ function genSegs(stage,attempt){
     push({len:300,turn:0});
     return segs;
   }
-  // Montecarlo: dal porto verso est (+x), il mare a sinistra (-y) e la città e i monti a destra (+y). Prima le vie del
-  // Gran Premio, poi fuori dal Principato su per la Moyenne Corniche, i tornanti di La Turbie e quelli del Col de Turini
+  // Montecarlo: prima il giro vero del Gran Premio (MONTE_GP, un passo alla volta), poi fuori dal Principato su per la
+  // Moyenne Corniche, i tornanti di La Turbie e quelli del Col de Turini
   if(stage===MONTE){
     const v=x=>x*1.42*(0.94+rng()*0.12);
     const T=(deg,len)=>{push({len:v(len),turn:deg});heading+=deg;},S=len=>push({len:v(len),turn:0});
     const hp=dir=>{for(const [l,a] of [[48,9],[48,19],[40*104*Math.PI/180,104],[48,19],[48,9]]) push({len:l,turn:a*dir,hairpin:true});heading+=160*dir;};
-    // il giro del Gran Premio in senso orario, con il porto dentro l'anello (a destra delle vie): si chiude alla Piscine
-    // e da lì si esce verso sud-ovest, lungo la costa (vedi COAST_CFG: il mare sta a sinistra della direzione d'uscita)
-    // 1 · il rettilineo dei box lungo il porto, la piega, Sainte Dévote a destra e la salita di Beau Rivage
-    S(700);T(8,120);S(250);T(95,110);S(250);T(-25,300);S(300);
-    // 2 · Massenet a sinistra attorno all'Hôtel de Paris, la piazza del Casinò (col dosso), giù a Mirabeau, il tornante
-    // del Loews e Mirabeau Bas
-    sec=2;T(-80,300);S(90);T(95,130);S(150);T(95,100);S(200);hp(-1);S(70);T(80,100);S(120);
-    // 3 · il Portier verso il mare, il tunnel in curva lungo la costa, l'uscita nella luce e la Nouvelle Chicane
-    sec=3;T(85,100);S(100);push({len:v(650),turn:42,tun:1});heading+=42;S(160);T(-35,70);T(35,70);S(200);
-    // 4 · il Tabac, lungo il porto fino alle due esse della Piscine, poi via dal porto verso la costa
-    sec=4;T(-25,110);S(150);T(30,200);S(80);T(-30,70);T(30,70);S(110);T(30,70);T(-30,70);S(150);T(-15,200);S(200);
+    // il giro in senso orario, il porto fuori dall'anello (a sinistra dalla chicane alla Piscine): 1 · il rettilineo,
+    // Sainte Dévote e la salita di Beau Rivage; 2 · Massenet, il Casinò, Mirabeau, il tornante del Fairmont, il Portier;
+    // 3 · il tunnel lungo il mare, la Nouvelle Chicane; 4 · il Tabac, le esse della Piscine, la Rascasse
+    segs.length=0;total=0;
+    {const G=MONTE_GP,d=G.dl.split(',');
+     for(let k=0;k<d.length;k++){sec=k<G.sec[0]?1:k<G.sec[1]?2:k<G.sec[2]?3:4;const s={len:STEP,turn:d[k]/10};
+       if(k>=G.tun[0]&&k<G.tun[1]) s.tun=1;if(k>=G.hp[0]&&k<G.hp[1]) s.hairpin=true;push(s);}}
+    // prima di Anthony Noghès il circuito vero prosegue chiuso dalle barriere (MONTE_GP.stub): si devia a sinistra fra i
+    // palazzi e si esce verso sud-ovest, lungo la costa (vedi COAST_CFG: il mare a sinistra)
+    push({len:140,turn:-80});push({len:500,turn:0});push({len:220,turn:40});push({len:120,turn:0});
     // 5 · la Moyenne Corniche: fuori dalla città, esse in salita sul ciglio sopra la costa
     sec=5;T(55,260);S(220);T(-40,240);S(240);T(-35,240);T(30,220);S(260);T(-35,240);S(200);T(40,260);T(-15,200);S(200);
     // 6 · La Turbie: tornanti fino al borgo con il Trofeo di Augusto
@@ -2516,7 +2524,7 @@ function buildTrack(stage){
   for(let attempt=0;attempt<70;attempt++){
     const w=rawTrack(genSegs(stage,attempt));
     // (stesso criterio di prima del dimezzamento: stessi tracciati; ovw = larghezza di riferimento originale)
-    if(!tracksOverlap(w,surf.ovw||widthMul*2)){wps=w;break;}
+    if(stage===MONTE||!tracksOverlap(w,surf.ovw||widthMul*2)){wps=w;break;}   // (il giro vero passa vicino a sé stesso: è voluto)
     wps=w;
   }
   for(const w of wps){w.halfMul=1;w.elev=0;w.bridgeF=0;w.tunnel=false;w.struct=false;w.noTree=false;w.over=false;w.tunNear=false;}
@@ -2550,15 +2558,14 @@ function buildTrack(stage){
     const h=new Float32Array(N);for(let i=0;i<N;i++){let a=0,c=0;for(let q=-12;q<=12;q++){a+=g[Math.max(0,Math.min(N-1,i+q))];c++;}h[i]=a/c;}
     CLIMB={d0:wps[0].dist,h};
   }
-  // Montecarlo: il porto appena sopra l'acqua, la salita al Casinò (~9), giù a Mirabeau e al Portier, il tunnel quasi al
-  // livello del mare, poi la Corniche fino a ~36, La Turbie a ~62 e il Col de Turini a ~100, con l'ultimo tratto in piano
+  // Montecarlo: il giro del Gran Premio con il profilo vero (MONTE_GP.el: dal porto su per Beau Rivage fino al Casinò, giù a
+  // Mirabeau e al Portier, il tunnel che scende al livello del porto), poi la Corniche fino a ~36, La Turbie a ~62 e il
+  // Col de Turini a ~100, con l'ultimo tratto in piano
   if(stage===MONTE){
-    const ss=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
-    // (rettilineo e Sainte Dévote in piano, Beau Rivage in salita, il Casinò in cima, giù fino al Portier, poi in riva)
-    const P={1:u=>2.2+6.3*ss((u-0.55)/0.45),2:u=>u<0.3?8.5+2.5*ss(u/0.3):11-7*ss((u-0.3)/0.7),3:u=>4-1.6*ss(u/0.3),4:u=>2.4-0.2*u,
-      5:u=>2.2+33.8*u,6:u=>36+26*u,7:u=>u<0.9?62+38*u/0.9:100};
+    const E=MONTE_GP.el,eAt=i=>{for(let k=0;k<E.length-1;k++) if(i<=E[k+1][0]){const u=(i-E[k][0])/Math.max(1,E[k+1][0]-E[k][0]);return E[k][1]+(E[k+1][1]-E[k][1])*u*u*(3-2*u);}return E[E.length-1][1];};
+    const P={5:u=>2.46+33.54*u,6:u=>36+26*u,7:u=>u<0.9?62+38*u/0.9:100};
     const g=new Float32Array(N);
-    for(let i=0;i<N;i++){const s=wps[i].sec||7;let a=i,b=i;while(a>0&&wps[a-1].sec===s) a--;while(b<N-1&&wps[b+1].sec===s) b++;g[i]=P[s]((i-a)/Math.max(1,b-a));}
+    for(let i=0;i<N;i++){const s=wps[i].sec||7;if(s<=4){g[i]=eAt(i);continue;}let a=i,b=i;while(a>0&&wps[a-1].sec===s) a--;while(b<N-1&&wps[b+1].sec===s) b++;g[i]=P[s]((i-a)/Math.max(1,b-a));}
     const h=new Float32Array(N);for(let i=0;i<N;i++){let a=0,c=0;for(let k=-12;k<=12;k++){a+=g[Math.max(0,Math.min(N-1,i+k))];c++;}h[i]=a/c;}
     CLIMB={d0:wps[0].dist,h};
   }
@@ -2721,8 +2728,8 @@ function buildTrack(stage){
     }
   }
   // Montecarlo: il dosso della piazza del Casinò, che alleggerisce l'auto (largo: si resta a terra)
-  if(surf.monte){let a=-1,b=-1;for(let i=0;i<N;i++) if(wps[i].sec===2){if(a<0) a=i;b=i;}
-    const b0=bumpShape(0.8,0.1,0.1,16,12),from=a+Math.round((b-a)*0.27);b0.d0=wps[from].dist;bumps.push(b0);
+  if(surf.monte){
+    const b0=bumpShape(0.8,0.1,0.1,16,12),from=MONTE_GP.cas-8;b0.d0=wps[from].dist;bumps.push(b0);
     used.push({from,to:from+Math.ceil(b0.len/S3/STEP)+1});}
   // cavalcavia: rampa di salita, impalcato in piano sopra l'altra strada (luce libera ~8 m) e rampa di discesa.
   // Pendenza ~11% con raccordi lunghi: si sale e si scende senza decollare.
@@ -4495,8 +4502,9 @@ const SEA_Y=0,SEA_DX=8;
 // Montecarlo: la banchina del porto subito a sinistra della strada, la città che sale verso l'interno, il mare di nuovo
 // vicino dopo il tunnel, la Corniche sul ciglio sopra la costa; La Turbie e il Turini sono all'interno
 const COAST_CFG={
+  // (Montecarlo: in città il porto e il mare veri li dà MONTE_GP.port; la costa generata conta dalla Corniche in poi)
   15:{off:{1:70,2:30,3:26,4:220,5:60,6:32,7:200,8:30,9:42},inland:{4:1,7:1},half:5,startK:1,wob:1},
-  14:{off:{1:400,2:400,3:50,4:200,5:120,6:420,7:1400},inland:{1:1,2:1,4:1,6:1,7:1},half:0,startK:0.75,wob:0.15,drift:1.2,rot:225}};
+  14:{off:{1:400,2:400,3:400,4:400,5:120,6:420,7:1400},inland:{1:1,2:1,3:1,4:1,6:1,7:1},half:0,startK:0.75,wob:0.15,drift:1.2,rot:240}};
 function buildCoast(wps,structs,cfg){
   const COAST_OFF=cfg.off,COAST_INLAND=cfg.inland;
   // (cfg.rot: direzione della costa in gradi, il mare a sinistra di chi la percorre; i conti si fanno nel sistema u,v)
@@ -4584,27 +4592,10 @@ function monteCityPlan(wps,structs){
     for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){const L=idx.get((gx+a)+','+(gy+b));if(L) for(const i of L){const w=wps[i],d=Math.hypot(w.x-x,w.y-y)-w.half;if(d<best){best=d;bi=i;}}}
     return [best,bi];};
   const tun=structs.filter(s=>s.type==='tunnel');
-  // il porto: lo specchio d'acqua dentro l'anello del Gran Premio, oltre le banchine (~7 m dal ciglio); non sotto la
-  // collina del Casinò e di Beau Rivage né dentro lo spiazzo della partenza. Griglia di celle con la quota dell'acqua
-  // da 0 (terra) a 1 (porto pieno)
-  {let e4=0;for(let i=0;i<N;i++) if(wps[i].sec&&wps[i].sec<=4) e4=i;
-   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<=e4;i++){const w=wps[i];x0=Math.min(x0,w.x);y0=Math.min(y0,w.y);x1=Math.max(x1,w.x);y1=Math.max(y1,w.y);}
-   const c=16,nx=Math.ceil((x1-x0)/c)+1,ny=Math.ceil((y1-y0)/c)+1,f=new Float32Array(nx*ny),poly=[];for(let i=0;i<=e4;i+=2) poly.push(wps[i]);
-   const inside=(x,y)=>{let r=false;for(let a=0,b=poly.length-1;a<poly.length;b=a++){const A=poly[a],B=poly[b];if((A.y>y)!==(B.y>y)&&x<(B.x-A.x)*(y-A.y)/(B.y-A.y)+A.x) r=!r;}return r;};
-   const sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
-   let s1u=0;{let a=0,b=0;for(let i=0;i<N;i++) if(wps[i].sec===1) b=i;s1u=Math.round(a+(b-a)*0.55);}
-   for(let j=0;j<ny;j++) for(let k=0;k<nx;k++){const x=x0+k*c,y=y0+j*c;if(!inside(x,y)) continue;
-     let d=1e9,hill=1e9,pad=1e9;const gx=Math.floor(x/C),gy=Math.floor(y/C);
-     for(let a=-2;a<=2;a++) for(let b=-2;b<=2;b++){const L=idx.get((gx+a)+','+(gy+b));if(L) for(const i of L){const w=wps[i],q=Math.hypot(w.x-x,w.y-y)-w.half;
-       if(q<d) d=q;if(w.sec===2&&q<hill) hill=q;if(w.sec===1&&i>s1u&&q+100<hill) hill=q+100;if(i<55&&q<pad) pad=q;}}
-     // (sotto Beau Rivage il porto arriva più vicino che sotto la collina del Casinò: da lassù si vede l'acqua)
-     f[j*nx+k]=sm((d-34)/40)*sm((hill-220)/120)*sm((pad-260)/80);}
-   // (resta solo lo specchio d'acqua più grande: niente stagni staccati negli angoli dell'anello)
-   {const lab=new Int32Array(nx*ny).fill(-1),sizes=[];
-    for(let q=0;q<nx*ny;q++){if(f[q]<=0||lab[q]>=0) continue;const id=sizes.length,st=[q];lab[q]=id;let n=0;
-      while(st.length){const p=st.pop();n++;const k=p%nx,j=(p-k)/nx;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const kk=k+a,jj=j+b;if(kk<0||jj<0||kk>=nx||jj>=ny) continue;const r=jj*nx+kk;if(f[r]>0&&lab[r]<0){lab[r]=id;st.push(r);}}}
-      sizes.push(n);}
-    const big=sizes.indexOf(Math.max(...sizes,0));for(let q=0;q<nx*ny;q++) if(lab[q]!==big) f[q]=0;}
+  // il porto e il mare lungo il tunnel come sono davvero (MONTE_GP.port): griglia di celle con la quota dell'acqua da 0
+  // (terra) a 1 (acqua piena); a ~7 m dal ciglio delle vie restano le banchine
+  {const G=MONTE_GP.port,{x0,y0,c,nx,ny}=G,f=new Float32Array(nx*ny),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+   let q=0,v=0;for(const n of G.rle.split(',')){const L=+n;if(v) for(let k=q;k<q+L;k++){const x=x0+(k%nx)*c,y=y0+Math.floor(k/nx)*c;f[k]=sm((nearRoad(x,y)[0]-34)/40);}q+=L;v=1-v;}
    MC_PORT={x0,y0,c,nx,ny,f};}
   const blds=[],grid=new Map(),G=120;
   // (punti fitti su tutta la pianta: una via non deve passare in mezzo a un palazzo)
@@ -4623,7 +4614,7 @@ function monteCityPlan(wps,structs){
       if(i<40&&d<64) return false;                                      // (piazzetta della partenza; subito dietro, i palazzi)
       if(i>finI-34&&d<(padMin||240)) return false;                      // (spiazzo dell'arrivo con il parco assistenza)
       if(tun.some(t=>i>t.start-6&&i<t.end+6)&&d<90) return false;      // (sopra il tunnel la collina dell'albergo)
-      if(COAST&&coastDc(x,y)<18||portF(x,y)>0.02) return false;}
+      if(COAST&&coastDc(x,y)<18||portF(x,y)>0.02||JUNCS.length&&juncD(x,y)<14) return false;}
     return !hits(b,4);};
   const add=b=>{blds.push(b);const k=Math.floor(b.x/G)+','+Math.floor(b.y/G);let a=grid.get(k);if(!a) grid.set(k,a=[]);a.push(b);};
   const secU=i=>{const s=wps[i].sec;let a=i,b=i;while(a>0&&wps[a-1].sec===s) a--;while(b<N-1&&wps[b+1].sec===s) b++;return (i-a)/Math.max(1,b-a);};
@@ -4632,7 +4623,7 @@ function monteCityPlan(wps,structs){
   // La Turbie, gli alberghi del Col de Turini oltre il parco assistenza
   const firstOf=(s,u)=>{let a=-1,b=-1;for(let i=0;i<N;i++) if(wps[i].sec===s){if(a<0) a=i;b=i;}return Math.round(a+(b-a)*u);};
   // (più distanze e, per il Casinò, una misura appena più raccolta se la piazza è stretta)
-  for(const [s,us,kind,off,w0,d0,cl] of [[2,[0.3,0.25,0.36,0.2,0.42,0.15,0.5],'casino',40,190,110,26],[6,[0.9,0.84,0.95,0.78],'trophy',70,110,110,40]]){
+  for(const [s,us,kind,off,w0,d0,cl] of [[2,[0.34,0.3,0.38,0.26,0.42,0.22,0.46],'casino',40,190,110,26],[6,[0.9,0.84,0.95,0.78],'trophy',70,110,110,40]]){
     let done=false;for(const sc of [1,0.8]) for(const ex of [0,50,120]) for(const u of us) for(const side of [1,-1]){if(done) break;
       const b=Object.assign(at(firstOf(s,u),side,off+ex,w0*sc,d0*sc),{kind});if(ok(b,cl)){add(b);done=true;}}}
   for(const k of [0,1,2]){const i=Math.min(N-2,finI-6+k*9);
@@ -4861,7 +4852,15 @@ let JUNCS=[];
 // h quota
 let LEVELS=[];
 function planJunctions(wps,surf,stage){
-  const N=wps.length,out=[];if(surf.monte||N<220) return out;
+  const N=wps.length,out=[];
+  // Montecarlo: alla deviazione il circuito vero prosegue verso Anthony Noghès e il rettilineo, chiuso dalle barriere
+  if(surf.monte){const P=MONTE_GP.stub;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);}
+    const i=MONTE_GP.dl.split(',').length,w=wps[i];
+    // (il terreno lungo il circuito chiuso si spiana alla quota del porto: una via in piano, non una collinetta)
+    for(let k=0;k<P.length-1;k++){const a=P[k],b=P[k+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      LEVELS.push({x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,c:(b[0]-a[0])/L,s:(b[1]-a[1])/L,w:L+24,d:24*2+40,m:50,R:L+120,h:w.elev-0.02,dist:w.dist});}
+    return [{i,legs:[{pts:P,side:1,box:[x0,y0,x1,y1]}],hw:24,kind:'asph'}];}
+  if(N<220) return out;
   const rng=mulberry32(6060+stage*17),count=Math.max(2,Math.min(7,Math.round(N/300)));
   const roadNear=(x,y,a,b)=>{let best=1e9;for(let k=0;k<N;k+=3){if(k>a&&k<b) continue;const w=wps[k],d=Math.hypot(w.x-x,w.y-y)-w.half;if(d<best) best=d;}return best;};
   for(let t=0;t<count*14&&out.length<count;t++){
@@ -5860,7 +5859,8 @@ function monteStreets(buf,quad){
       // banchina? fin dove c'è terra, altrimenti fin sotto i palazzi (mai sopra un'altra via)
       let quay=false,out=w.half+30;
       for(let o=w.half+6;o<w.half+90;o+=2) if(mcWater(w.x+nx*o,w.y+ny*o)){quay=true;out=o;break;}
-      for(let o=w.half+6;o<=out;o+=4){const q=M.near(w.x+nx*o,w.y+ny*o);if(Math.abs(q[1]-i)>14&&q[0]<6){out=o-4;break;}}
+      for(let o=w.half+6;o<=out;o+=4){const q=M.near(w.x+nx*o,w.y+ny*o);if(Math.abs(q[1]-i)>14&&q[0]<6){out=o-4;break;}
+        if(JUNCS.length&&juncD(w.x+nx*o,w.y+ny*o)<4){out=Math.max(w.half+18,o-6);break;}}   // (né sopra il circuito chiuso dalle barriere)
       const E=quay?[-0.2,-0.2,0.8,out-w.half]:[-0.2,-0.2,0.8,8,16,out-w.half];
       const row=E.map((e,k)=>{const x=w.x+nx*(w.half+e),y=w.y+ny*(w.half+e);
         let h=k===0?w.elev-0.05:w.elev+0.15;if(k>1&&!quay) h=Math.max(h,terrainMeshAt(x,y)+0.04);return [x*S3,h,y*S3];});
