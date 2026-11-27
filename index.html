@@ -8428,7 +8428,7 @@ function tlFrame(t){const c=t%15,on=c<7?'g':c<9?'y':'r';
 // additiva) e una chiazza di luce sfumata a terra sotto di essa. Per le più vicine all'auto: una luce vera
 // (un gruppo fisso di LAMP_N luci puntiformi che si spostano da una lampada all'altra), con decadimento
 // morbido, che illumina davvero auto, strada, pareti e alberi. Le luci passano da una lampada all'altra in
-// dissolvenza (quella che sta per cambiare posto è già spenta), così non ci sono scatti.
+// dissolvenza nel tempo (~0,2 s): una lampada si accende solo quando una luce è libera, cioè già spenta altrove.
 // kind: 'street' lampione, 'tunnel' lampada di galleria (sempre accesa), 'flood' torre faro, 'board' faretto
 // dei cartelloni. Tutte tranne le gallerie si accendono solo di notte e al crepuscolo.
 const LAMPS=[];
@@ -8481,25 +8481,39 @@ function buildLampFx(parent){
     }
   }
 }
-// a ogni fotogramma: accende le luci vere sulle lampade più vicine al punto che si sta guardando
-const _lampSel=[];
+// a ogni fotogramma: accende le luci vere sulle lampade più vicine al punto che si sta guardando. Ogni lampada ha la sua
+// accensione l.f (0..1) che va verso 1 se è fra le LAMP_N più vicine, verso 0 se no, in ~0,2 s: niente scatti. (Prima
+// la dissolvenza dipendeva dalla distanza della settima lampada: nelle vie con i lampioni fitti era di un paio di metri,
+// e la luce passava da spenta a piena in un attimo, un accendi-spegni a ogni lampione.) Quelle già dietro l'auto
+// contano come più lontane: davanti si vede, e la luce serve lì.
+const _lampSel=[],_lampOn=[];let _lampT=0,_lampFrameN=1;
+const LAMP_FADE=5;   // (velocità della dissolvenza, al secondo: ~0,2 s; con i lampioni fitti a 200 km/h quello più vicino
+// davanti è acceso il 97% del tempo, le luci si liberano appena la lampada è dietro l'auto)
 function lampFrame(fx,fz){
   const on=!!(curLight&&(curLight.night||curLight.headlights));
   if(lampFx) for(const o of lampFx.night) o.visible=on;
+  const now=performance.now(),dt=Math.min(0.1,_lampT?(now-_lampT)/1000:0);_lampT=now;
+  const hx=Math.cos(car.angle),hz=Math.sin(car.angle);
   _lampSel.length=0;
   for(const l of LAMPS){
     if(l.kind!=='tunnel'&&!on) continue;
     const dx=l.x-fx,dz=l.z-fz,d=Math.hypot(dx,dz)-(l.kind==='flood'?18:0);
     if(d>60) continue;
-    l.d=d;_lampSel.push(l);
+    l.d=d;l.dp=d+(dx*hx+dz*hz<-2.5?20:0);_lampSel.push(l);
   }
-  _lampSel.sort((a,b)=>a.d-b.d);
-  // la luce della prima lampada esclusa fissa la distanza a cui le altre sono già spente: niente scatti
-  const dCut=_lampSel.length>LAMP_N?Math.max(4,_lampSel[LAMP_N].d):60;
+  _lampSel.sort((a,b)=>a.dp-b.dp);
+  if(_lampSel.length>LAMP_N) _lampSel.length=LAMP_N;
+  for(const l of _lampSel) l.want=_lampFrameN;
+  // (le lampade già accese salgono o scendono; quelle nuove entrano solo se c'è una luce libera)
+  for(let k=_lampOn.length-1;k>=0;k--){const l=_lampOn[k],up=l.want===_lampFrameN;
+    l.f=Math.max(0,Math.min(1,(l.f||0)+(up?1:-1)*LAMP_FADE*dt));
+    if(!up&&l.f<=0) _lampOn.splice(k,1);}
+  for(const l of _lampSel) if(_lampOn.length<LAMP_N&&!_lampOn.includes(l)){l.f=0;_lampOn.push(l);}
+  _lampFrameN++;
   for(let k=0;k<LAMP_N;k++){
-    const li=lampLights[k],l=_lampSel[k];
-    if(!l){li.intensity=0;continue;}
-    const K=LAMP_KIND[l.kind],t=Math.max(0,Math.min(1,(dCut-l.d)/(dCut*0.4)));
+    const li=lampLights[k],l=_lampOn[k];
+    if(!l||(l.kind!=='tunnel'&&!on)){li.intensity=0;continue;}
+    const K=LAMP_KIND[l.kind],t=l.f;
     li.position.set(l.x,l.y-0.25,l.z);li.color.set(K.col);li.distance=K.r;li.intensity=K.i*t*t*(3-2*t);
   }
   // lampo dello scoppio del motore: per un attimo l'ultima luce del gruppo illumina tutto attorno all'auto
@@ -18802,7 +18816,7 @@ function loadStage(n,c){
   // cartelloni sotto un dosso o in cima a una scarpata rispetto alla strada: da lì non si vedrebbero, si tolgono
   {const L=built.props;for(let k=L.length-1;k>=0;k--){const p=L[k];if(p.type!=='board') continue;
     const n=nearestTrack(p.x,p.y),dh=terrainMeshAt(p.x,p.y)-n.elev;if(dh<-1.2||dh>2.5) L.splice(k,1);}}
-  LAMPS.length=0;CROWD_FENCE.length=0;   // (lampioni, gallerie, torri faro, cartelloni e transenne del pubblico si registrano mentre si costruiscono)
+  LAMPS.length=0;_lampOn.length=0;CROWD_FENCE.length=0;   // (lampioni, gallerie, torri faro, cartelloni e transenne del pubblico si registrano mentre si costruiscono)
   buildDecor(built.trees,built.posts,built.puddles,built.railRuns,built.props);
   buildRoadWear();   // (le tracce delle auto passate prima)
   clearDebris();
