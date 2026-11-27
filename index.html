@@ -18275,19 +18275,33 @@ const PACE={el:null,i:-1,cur:null,from:0};
 function paceNote(i0){
   const N=wps.length,turn=(a,b)=>{const d=wps[b].heading-wps[a].heading;return Math.atan2(Math.sin(d),Math.cos(d));};
   for(let i=i0;i<Math.min(N-6,i0+40);i++){
-    if(wps[i].ramp) return {t:'Salto',i,j:i+2,jump:true};
+    if(wps[i].ramp) return {i,j:i+2,jump:true};
     if(Math.abs(turn(i,i+3))<0.12) continue;
     let j=i,tot=0;while(j<N-4&&Math.abs(turn(j,j+3))>=0.08&&Math.sign(turn(j,j+3))===Math.sign(turn(i,i+3))){tot+=turn(j,j+1);j++;}
     const a=Math.abs(tot)*57.3,g=a>150?'Tornante':a>100?'1':a>75?'2':a>52?'3':a>32?'4':a>18?'5':'6';
     if(g==='6'&&j-i<4) continue;
     let k=j,next=false;for(;k<Math.min(N-4,j+5);k++) if(Math.abs(turn(k,k+3))>=0.12){next=true;break;}
     const long=j-i>14&&a<=150;
-    return {t:(tot>0?'Destra ':'Sinistra ')+g+(long?' lunga':'')+(next?' · e':''),i,j,dir:tot>0?1:-1,g,long};}
+    return {i,j,dir:tot>0?1:-1,g,long,next};}
   return null;}
 // icona della nota (come nei road book disegnati): freccia che sale e piega di tanto quanto la curva è stretta, verso
 // destra o sinistra; tornante a U; curva lunga con l'arco più largo; salto con il dosso. Il disegno è sempre scuro,
 // su un riquadro colorato per difficoltà (come un cartello): bianco le veloci (6-5), giallo le medie (4-3), arancio
 // le lente (2-1), rosso il tornante, azzurro il salto
+// parole delle note nella lingua del gioco, come le chiamano i navigatori (il testo della nota non passa dal
+// traduttore automatico del DOM: data-noi18n)
+const PACE_W={
+  it:{r:'Destra',l:'Sinistra',hp:'Tornante',lg:'lunga',and:'e',jump:'Salto'},
+  en:{r:'Right',l:'Left',hp:'Hairpin',lg:'long',and:'into',jump:'Jump'},
+  es:{r:'Derecha',l:'Izquierda',hp:'Horquilla',lg:'larga',and:'y',jump:'Salto'},
+  fr:{r:'Droite',l:'Gauche',hp:'Épingle',lg:'longue',and:'et',jump:'Saut'},
+  de:{r:'Rechts',l:'Links',hp:'Kehre',lg:'lang',and:'und',jump:'Sprung'},
+  pt:{r:'Direita',l:'Esquerda',hp:'Gancho',lg:'longa',and:'e',jump:'Salto'},
+  ru:{r:'Право',l:'Лево',hp:'Шпилька',lg:'затяжной',and:'и',jump:'Трамплин'},
+  zh:{r:'右',l:'左',hp:'发夹弯',lg:'长弯',and:'接',jump:'飞坡'},
+  ja:{r:'右',l:'左',hp:'ヘアピン',lg:'ロング',and:'続けて',jump:'ジャンプ'}};
+function paceText(n){const W=PACE_W[LANG]||PACE_W.en;if(n.jump) return W.jump;
+  return (n.dir>0?W.r:W.l)+' '+(n.g==='Tornante'?W.hp:n.g)+(n.long?' '+W.lg:'')+(n.next?' · '+W.and:'');}
 const PACE_ANG={'6':22,'5':38,'4':58,'3':78,'2':102,'1':128,'Tornante':179};
 const PACE_COL={'6':'#f3efe4','5':'#f3efe4','4':'#ffd84a','3':'#ffd84a','2':'#ff9a3a','1':'#ff9a3a','Tornante':'#ff5a4a'};
 const PACE_SVG={};
@@ -18319,7 +18333,7 @@ function paceFrame(){
     const reach=Math.max(8,Math.round(Math.abs(car.speed)*5/STEP));
     if(n&&n.i-lastIdx<=reach) PACE.cur=n;}
   const n=PACE.cur;
-  PACE.el.innerHTML=n?paceIcon(n)+'<span>'+n.t+'  ·  '+Math.max(10,Math.round((wps[n.i].dist-wps[lastIdx].dist)*0.2/10)*10)+' m</span>':'';
+  PACE.el.innerHTML=n?paceIcon(n)+'<span data-noi18n>'+paceText(n)+'  ·  '+Math.max(10,Math.round((wps[n.i].dist-wps[lastIdx].dist)*0.2/10)*10)+' m</span>':'';
   PACE.el.style.opacity=n?1:0;}
 let rainSnd=null,sandSnd=null,sandGust=0;
 // banchi di nebbia lungo la strada (si addensano e si diradano con la distanza percorsa, smussati) e raffiche di vento
