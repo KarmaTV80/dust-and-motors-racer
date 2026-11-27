@@ -8486,7 +8486,16 @@ function buildLampFx(parent){
 // la dissolvenza dipendeva dalla distanza della settima lampada: nelle vie con i lampioni fitti era di un paio di metri,
 // e la luce passava da spenta a piena in un attimo, un accendi-spegni a ogni lampione.) Quelle già dietro l'auto
 // contano come più lontane: davanti si vede, e la luce serve lì.
-const _lampSel=[],_lampOn=[];let _lampT=0,_lampFrameN=1;
+// (lampioni bassi fitti — le file di lanterne ornamentali di San Pietroburgo e Montecarlo, una ogni pochi metri — non
+// prendono una luce vera: con sei luci per venti lanterne la luce girava di continuo e le chiazze sotto le lanterne
+// si accendevano e spegnevano davanti all'auto. Restano alone e chiazza a terra, sempre accesi, uguali per tutte)
+const _lampSel=[],_lampOn=[];let _lampT=0,_lampFrameN=1,_lampDense=false;
+function lampMarkDense(){
+  const low=LAMPS.filter(l=>l.kind==='street'&&l.y-l.gy<2.5);
+  for(const l of LAMPS) l.dense=false;
+  for(const l of low){let n=0;for(const q of low) if(q!==l&&Math.abs(q.x-l.x)<12&&Math.abs(q.z-l.z)<12&&Math.hypot(q.x-l.x,q.z-l.z)<12&&++n>=4) break;l.dense=n>=4;}
+  _lampDense=true;
+}
 const LAMP_FADE=5;   // (velocità della dissolvenza, al secondo: ~0,2 s; con i lampioni fitti a 200 km/h quello più vicino
 // davanti è acceso il 97% del tempo, le luci si liberano appena la lampada è dietro l'auto)
 function lampFrame(fx,fz){
@@ -8494,9 +8503,10 @@ function lampFrame(fx,fz){
   if(lampFx) for(const o of lampFx.night) o.visible=on;
   const now=performance.now(),dt=Math.min(0.1,_lampT?(now-_lampT)/1000:0);_lampT=now;
   const hx=Math.cos(car.angle),hz=Math.sin(car.angle);
+  if(!_lampDense) lampMarkDense();
   _lampSel.length=0;
   for(const l of LAMPS){
-    if(l.kind!=='tunnel'&&!on) continue;
+    if(l.kind!=='tunnel'&&!on||l.dense) continue;
     const dx=l.x-fx,dz=l.z-fz,d=Math.hypot(dx,dz)-(l.kind==='flood'?18:0);
     if(d>60) continue;
     l.d=d;l.dp=d+(dx*hx+dz*hz<-2.5?20:0);_lampSel.push(l);
@@ -18816,7 +18826,7 @@ function loadStage(n,c){
   // cartelloni sotto un dosso o in cima a una scarpata rispetto alla strada: da lì non si vedrebbero, si tolgono
   {const L=built.props;for(let k=L.length-1;k>=0;k--){const p=L[k];if(p.type!=='board') continue;
     const n=nearestTrack(p.x,p.y),dh=terrainMeshAt(p.x,p.y)-n.elev;if(dh<-1.2||dh>2.5) L.splice(k,1);}}
-  LAMPS.length=0;_lampOn.length=0;CROWD_FENCE.length=0;   // (lampioni, gallerie, torri faro, cartelloni e transenne del pubblico si registrano mentre si costruiscono)
+  LAMPS.length=0;_lampOn.length=0;_lampDense=false;CROWD_FENCE.length=0;   // (lampioni, gallerie, torri faro, cartelloni e transenne del pubblico si registrano mentre si costruiscono)
   buildDecor(built.trees,built.posts,built.puddles,built.railRuns,built.props);
   buildRoadWear();   // (le tracce delle auto passate prima)
   clearDebris();
@@ -19332,10 +19342,14 @@ function frictionCircle(fx,fy,cap){
   return [fx*k,fy*k,(m-cap)/cap];
 }
 // sterzo: angolo massimo che si riduce con la velocità, e ruote che ci arrivano progressivamente
-// angolo massimo: ~12° a 80 km/h e ~9° a 145 km/h (ridotto, per una guida meno nervosa in velocità);
-// sotto i ~50 km/h torna a crescere (~27° a 20 km/h, ~36° da fermi): senza freno a mano i tornanti
-// si fanno con lo sterzo, rallentando, anche su neve e fango
-const maxSteer=v=>{const a=Math.abs(v);return 0.43/(1+a/110)+0.2*Math.exp(-(a/45)*(a/45));};
+// angolo massimo: ~12° a 80 km/h e ~8° a 145 km/h (in velocità si sterza poco); a bassa velocità molto di più
+// (~30° a 30 km/h, ~45° a passo d'uomo): i tornanti si fanno con lo sterzo, rallentando, anche su neve e fango.
+// Insieme a STEER_GRIP (sotto) l'auto gira di più piano e di meno forte: prima l'angolo calava come 1/velocità e
+// l'auto girava quasi uguale a ogni velocità (a sterzo pieno per 1,2 s: 93° a 30 km/h, 70° a 140; ora 113° e 53°)
+const maxSteer=v=>{const a=Math.abs(v);return 0.43/(1+a/95)+0.35*Math.exp(-(a/60)*(a/60));};
+// aderenza che cambia con la velocità: +10% sotto i ~20 km/h (sfuma fino ai 70), e in velocità l'avantreno perde fino
+// al 25% (da 80 a 160 km/h) rispetto al retrotreno: sottosterzo, il muso allarga se si chiede troppo
+const STEER_GRIP={lo:0.1,front:0.25};
 // ================= AUTO VOLANTE (antigravità, stile navicelle da corsa futuristiche) =================
 // Niente gomme: un cuscino antigravità la tiene sospesa sopra il suolo (molla morbida, ondeggia appena), la spinta
 // dei propulsori la porta molto in alto di velocità, in curva ruota sul proprio asse e la velocità segue la
@@ -19539,8 +19553,10 @@ function physicsStep(h,P,mu,drive,brake,hb,airborne){
     const tf=Math.min(1,Math.abs(phys.ay)/G_ACC*P.hL*L/P.track*2);
     // pozzanghere: l'acqua sotto le gomme di un asse ne taglia l'aderenza (aquaplaning, peggio se veloci)
     // (bilanciamento spostato verso il posteriore: al limite l'auto tende a girare, non solo ad allargare)
+    const kmh=Math.abs(vx)*KMH,sm=(a,b)=>{const x=Math.max(0,Math.min(1,(kmh-a)/(b-a)));return x*x*(3-2*x);};
     const rF=P.rollF-0.12;
-    const muF=mu*WET.gF*(1-0.42*Math.pow(tf*2*rF,2)),muR=mu*WET.gR*(1-0.42*Math.pow(tf*2*(1-rF),2));
+    mu*=1+STEER_GRIP.lo*(1-sm(20,70));
+    const muF=mu*(1-STEER_GRIP.front*sm(80,160))*WET.gF*(1-0.42*Math.pow(tf*2*rF,2)),muR=mu*WET.gR*(1-0.42*Math.pow(tf*2*(1-rF),2));
     // angoli di deriva
     const vxa=Math.max(Math.abs(vx),4),dir=vx>=0?1:-1;
     const af=Math.atan2(vy+P.a*r,vxa)-d*dir,ar=Math.atan2(vy-P.b*r,vxa);
