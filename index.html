@@ -508,6 +508,12 @@
   .title #titleMain .menuUtility .menuIcon{width:16px;height:16px;}
   .title #titleMain .utilityOptions{left:max(28px,5vw);}
   .title #titleMain .utilityLang{left:calc(max(28px,5vw) + 130px);}
+  .title #titleMain .utilityCredits{left:calc(max(28px,5vw) + 318px);}
+  /* ringraziamenti: chi ha fatto i modelli, i suoni, le mappe e il software che il gioco usa, con le licenze */
+  .title[data-view="credits"] #titleCredits{display:flex;flex-direction:column;gap:12px;width:min(640px,100%);}
+  .creditsBody{color:#e6ede7;max-height:58vh;overflow-y:auto;text-align:left;padding:16px 20px;border:1px solid rgba(255,255,255,.18);background:rgba(8,15,15,.84);font-size:13px;line-height:1.5;}
+  .creditsBody h3{margin:14px 0 4px;font:700 15px 'Saira Semi Condensed','Segoe UI',sans-serif;letter-spacing:.04em;color:var(--accent);text-transform:uppercase;}
+  .creditsBody p{margin:0 0 5px;}.creditsBody .crIntro{opacity:.8;margin-bottom:2px;}
   .title #titleMain .pilotBadge{position:fixed;top:28px;right:max(28px,4vw);display:flex;gap:12px;align-items:center;padding:13px 18px;min-width:205px;border:1px solid rgba(255,255,255,.18);background:rgba(8,15,15,.84);}
   .pilotBadge small{display:block;font-size:10px;opacity:.6;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px;}
   .pilotBadge b{font:700 17px 'Saira Semi Condensed','Segoe UI',sans-serif;}
@@ -546,7 +552,7 @@
   .garagePaint .ccCols{margin:0;gap:18px;}
   .garagePaint .ccColName{max-width:120px;}
   .garagePaint .ccSw{width:30px;height:30px;}
-  @media(min-width:1500px){.title:not(.introMode){padding-left:6vw;}.title #titleMain .utilityOptions{left:6vw;}.title #titleMain .utilityLang{left:calc(6vw + 130px);}.coursePreview{right:12vw;width:610px;}.title:not(.introMode) .carCard{right:6vw;width:320px;}}
+  @media(min-width:1500px){.title:not(.introMode){padding-left:6vw;}.title #titleMain .utilityOptions{left:6vw;}.title #titleMain .utilityLang{left:calc(6vw + 130px);}.title #titleMain .utilityCredits{left:calc(6vw + 318px);}.coursePreview{right:12vw;width:610px;}.title:not(.introMode) .carCard{right:6vw;width:320px;}}
   @media(max-width:900px){
     .title:not(.introMode){padding:35px 24px 80px;}
     .title:not(.introMode)>.logoImg{width:260px;max-height:18vh;}
@@ -578,7 +584,7 @@
     .title:not(.introMode) .titleMenu{width:100%;}
     .title:not(.introMode) #titleTA{width:100%;max-height:30vh;}
     .coursePreview{position:relative;inset:auto;transform:none;width:100%;margin-top:12px;flex-shrink:0;}.courseArt{height:140px;}
-    .title:not(.introMode) .quickAudio{right:18px;bottom:18px;}.title #titleMain .menuUtility{bottom:20px;}.title #titleMain .utilityOptions{left:20px;}.title #titleMain .utilityLang{left:138px;}
+    .title:not(.introMode) .quickAudio{right:18px;bottom:18px;}.title #titleMain .menuUtility{bottom:20px;}.title #titleMain .utilityOptions{left:20px;}.title #titleMain .utilityLang{left:138px;}.title #titleMain .utilityCredits{left:20px;bottom:66px;}
     .title:not(.introMode) .carCard{position:relative;inset:auto;width:100%;margin-top:15px;}.garagePaint{position:relative;inset:auto;transform:none;min-width:0;width:100%;margin-top:12px;}
   }
 
@@ -976,6 +982,7 @@ window.LOADUI=(()=>{
     <div class="mainUtilities">
     <button data-act="options" class="menuUtility utilityOptions"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/></svg><span>Opzioni</span></button>
     <button data-act="lang" id="langBtn" class="menuUtility utilityLang" data-noi18n="1"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18"/></svg><span>Lingua · Language</span></button>
+    <button data-act="credits" class="menuUtility utilityCredits"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Ringraziamenti</span></button>
     </div>
     <button data-act="profile" id="pilotBadge" class="pilotBadge"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 22v-3a8 8 0 0 1 16 0v3"/></svg><span><small>Pilota</small><b id="pilotBadgeName" data-noi18n="1">—</b></span></button>
   </div>
@@ -1013,6 +1020,27 @@ window.LOADUI=(()=>{
     <button data-act="nameOk">✓ Conferma</button>
     <button data-act="lang" id="nameLang" data-noi18n="1">🌐 Lingua · Language</button>
     <button data-act="back" id="nameBack">← Indietro</button>
+  </div>
+  <div class="menuList titleMenu" id="titleCredits" style="display:none;">
+    <div class="creditsBody">
+      <p class="crIntro">Dust &amp; Motors usa anche il lavoro di altri, messo a disposizione con licenze libere. Grazie a tutti.</p>
+      <h3>Mappe</h3>
+      <p>Circuito di Monaco, porto e costa: <b data-noi18n="1">© OpenStreetMap contributors</b> · <span data-noi18n="1">ODbL</span> · <span data-noi18n="1">openstreetmap.org/copyright</span></p>
+      <h3>Modelli 3D</h3>
+      <p>Pilota (“car racer driver, T pose”) e Sfinge di Giza: <b data-noi18n="1">Chenzoss</b> (Sketchfab) · <span data-noi18n="1">CC BY 4.0</span>, modificati</p>
+      <p>Piramidi di Cheope e Chefren: <b data-noi18n="1">pierre391</b> · <span data-noi18n="1">CC BY 4.0</span>, modificate</p>
+      <p>Leone di pietra: <b data-noi18n="1">Thomas Flynn</b> (noe-3d.at) · <span data-noi18n="1">CC0</span></p>
+      <p>Auto di contorno, treni e barche: <b data-noi18n="1">Quaternius</b> · <span data-noi18n="1">CC0</span></p>
+      <p>Aereo di linea: <b data-noi18n="1">weirdybeardyman</b> · <span data-noi18n="1">CC0</span> · Elicottero: <b data-noi18n="1">kazuma</b> · <span data-noi18n="1">CC0</span></p>
+      <h3>Suoni</h3>
+      <p>Scoppiettii degli scarichi, dalla registrazione “car antilag” di <b data-noi18n="1">modusmogulus</b> (Freesound) · <span data-noi18n="1">CC0</span></p>
+      <h3>Musiche</h3>
+      <p>Musiche originali del gioco, create con <b data-noi18n="1">Suno</b> (suno.com)</p>
+      <h3>Software e caratteri</h3>
+      <p><b data-noi18n="1">three.js</b> · <span data-noi18n="1">MIT</span></p>
+      <p>Caratteri <b data-noi18n="1">Russo One, Saira Semi Condensed, Teko</b> (Google Fonts) · <span data-noi18n="1">SIL Open Font License</span></p>
+    </div>
+    <button data-act="back">← Indietro</button>
   </div>
   <div class="menuList titleMenu" id="titleOptions" style="display:none;">
     <button data-act="pilot" id="pilotBtn">👤 Pilota: —</button>
@@ -1434,6 +1462,25 @@ INTERMEDIO|SPLIT|INTERMEDIO|INTERMÉDIAIRE|ZWISCHENZEIT|PARCIAL|ОТСЕЧКА|�
 GRANDE!|GREAT!|¡GRANDE!|GÉNIAL !|SUPER!|GRANDE!|МОЛОДЕЦ!|太棒了！|すごい！
 CAMPIONE!|CHAMPION!|¡CAMPEÓN!|CHAMPION !|CHAMPION!|CAMPEÃO!|ЧЕМПИОН!|冠军！|チャンピオン！
 BRAVO!|BRAVO!|¡BRAVO!|BRAVO !|BRAVO!|BRAVO!|БРАВО!|好样的！|ブラボー！
+Ringraziamenti|Credits|Créditos|Remerciements|Danksagungen|Agradecimentos|Благодарности|致谢|クレジット
+Mappe|Maps|Mapas|Cartes|Karten|Mapas|Карты|地图|地図
+Modelli 3D|3D models|Modelos 3D|Modèles 3D|3D-Modelle|Modelos 3D|3D-модели|3D 模型|3Dモデル
+Suoni|Sounds|Sonidos|Sons|Sounds|Sons|Звуки|音效|サウンド
+Software e caratteri|Software and fonts|Software y tipografías|Logiciels et polices|Software und Schriften|Software e fontes|Программы и шрифты|软件与字体|ソフトウェアとフォント
+Dust & Motors usa anche il lavoro di altri, messo a disposizione con licenze libere. Grazie a tutti.|Dust & Motors also uses the work of others, shared under open licences. Thank you all.|Dust & Motors también usa el trabajo de otros, compartido con licencias libres. Gracias a todos.|Dust & Motors utilise aussi le travail d'autres personnes, partagé sous licences libres. Merci à tous.|Dust & Motors nutzt auch die Arbeit anderer, veröffentlicht unter freien Lizenzen. Danke an alle.|Dust & Motors também usa o trabalho de outras pessoas, partilhado com licenças livres. Obrigado a todos.|Dust & Motors использует и работу других авторов, опубликованную под свободными лицензиями. Спасибо всем.|Dust & Motors 也使用了他人以开放许可分享的作品。感谢大家。|Dust & Motors はオープンライセンスで公開された他の方々の作品も使っています。皆さんに感謝します。
+Circuito di Monaco, porto e costa|Monaco circuit, harbour and coast|Circuito de Mónaco, puerto y costa|Circuit de Monaco, port et côte|Circuit von Monaco, Hafen und Küste|Circuito do Mónaco, porto e costa|Трасса Монако, порт и побережье|摩纳哥赛道、港口与海岸|モナコのサーキット、港と海岸
+Pilota (“car racer driver, T pose”) e Sfinge di Giza|Driver (“car racer driver, T pose”) and Sphinx of Giza|Piloto (“car racer driver, T pose”) y Esfinge de Guiza|Pilote (« car racer driver, T pose ») et Sphinx de Gizeh|Fahrer („car racer driver, T pose“) und Sphinx von Gizeh|Piloto (“car racer driver, T pose”) e Esfinge de Gizé|Пилот («car racer driver, T pose») и Сфинкс в Гизе|车手（“car racer driver, T pose”）与吉萨狮身人面像|ドライバー（「car racer driver, T pose」）とギザのスフィンクス
+Piramidi di Cheope e Chefren|Pyramids of Khufu and Khafre|Pirámides de Keops y Kefrén|Pyramides de Khéops et Khéphren|Pyramiden von Cheops und Chephren|Pirâmides de Quéops e Quéfren|Пирамиды Хеопса и Хефрена|胡夫与哈夫拉金字塔|クフ王とカフラー王のピラミッド
+Leone di pietra|Stone lion|León de piedra|Lion de pierre|Steinlöwe|Leão de pedra|Каменный лев|石狮|石のライオン
+Auto di contorno, treni e barche|Background cars, trains and boats|Coches de fondo, trenes y barcos|Voitures de décor, trains et bateaux|Hintergrundautos, Züge und Boote|Carros de cenário, comboios e barcos|Машины, поезда и лодки на фоне|背景车辆、火车与船只|背景の車、列車、ボート
+Aereo di linea|Airliner|Avión de línea|Avion de ligne|Verkehrsflugzeug|Avião de linha|Авиалайнер|客机|旅客機
+Elicottero|Helicopter|Helicóptero|Hélicoptère|Hubschrauber|Helicóptero|Вертолёт|直升机|ヘリコプター
+Scoppiettii degli scarichi, dalla registrazione “car antilag” di|Exhaust crackles, from the “car antilag” recording by|Petardeos del escape, de la grabación “car antilag” de|Pétarades d'échappement, d'après l'enregistrement « car antilag » de|Auspuffknallen, aus der Aufnahme „car antilag“ von|Estalidos do escape, da gravação “car antilag” de|Хлопки выхлопа из записи «car antilag» автора|排气爆裂声，取自以下作者的“car antilag”录音：|排気のパチパチ音（「car antilag」の録音より）：
+Musiche|Music|Música|Musique|Musik|Músicas|Музыка|音乐|音楽
+Musiche originali del gioco, create con|Original game music, made with|Música original del juego, creada con|Musique originale du jeu, créée avec|Originalmusik des Spiels, erstellt mit|Músicas originais do jogo, criadas com|Оригинальная музыка игры, создана с помощью|游戏原创音乐，制作工具：|ゲームのオリジナル音楽。制作ツール：
+Caratteri|Fonts|Tipografías|Polices|Schriften|Fontes|Шрифты|字体|フォント
+modificati|modified|modificados|modifiés|bearbeitet|modificados|изменены|已修改|改変
+modificate|modified|modificadas|modifiées|bearbeitet|modificadas|изменены|已修改|改変
 `;
 // frasi con un numero dentro ({0})
 const I18N_PAT_SRC=`
@@ -23356,7 +23403,7 @@ const titleOpen=()=>!titleEl.classList.contains('hide');
 let titleSub='main',titleSel=0,savedCarId=curCarId;
 let titleBoot=true,onboarding=false,langReturn='main',pilotReturn='options';
 const titleTA=document.getElementById('titleTA');
-const TITLE_LISTS={splash:document.getElementById('titleSplash'),main:titleMain,options:titleOpts,graphics:document.getElementById('titleGraphics'),car:titleGarage,ta:titleTA,run:document.getElementById('titleRun'),plan:document.getElementById('titlePlan'),board:titleBoard,name:titleName,lang:document.getElementById('titleLang')};
+const TITLE_LISTS={credits:document.getElementById('titleCredits'),splash:document.getElementById('titleSplash'),main:titleMain,options:titleOpts,graphics:document.getElementById('titleGraphics'),car:titleGarage,ta:titleTA,run:document.getElementById('titleRun'),plan:document.getElementById('titlePlan'),board:titleBoard,name:titleName,lang:document.getElementById('titleLang')};
 let carCtx={mode:'show'},afterName=null;
 // ---- nome del pilota (chiesto la prima volta che si sceglie una modalità; si cambia dalle opzioni) ----
 let pilotName='';try{pilotName=localStorage.getItem('rallyDriftPilot')||'';}catch(e){}
@@ -23548,7 +23595,7 @@ function renderBoard(){
 function cycleBoard(d){boardIdx=(boardIdx+d+COURSE_ORDER.length+1)%(COURSE_ORDER.length+1);renderBoard();}
 function cycleBoardCar(d){const n=boardCarIds().length;boardCarIdx=(boardCarIdx+d+n)%n;renderBoard();}
 function openBoard(){const ids=boardCarIds();boardIdx=0;boardCarIdx=Math.max(0,ids.indexOf(savedCarId+(flyMode()?'~v':'')));renderBoard();}
-const TITLE_HEAD={options:'Opzioni',graphics:'Grafica',ta:'Time Attack · scegli la pista',run:'Storia · scegli la run',plan:'Terza run · stage per stage',board:'Classifiche',name:'Pilota',lang:'🌐 Lingua · Language'};
+const TITLE_HEAD={credits:'Ringraziamenti',options:'Opzioni',graphics:'Grafica',ta:'Time Attack · scegli la pista',run:'Storia · scegli la run',plan:'Terza run · stage per stage',board:'Classifiche',name:'Pilota',lang:'🌐 Lingua · Language'};
 // una riga dell'elenco delle piste: nome, fondo, ora del giorno, meteo e record (la pista evidenziata aggiorna solo la scheda informativa)
 function courseRow(c,label){
   const s=SURFACES[(c-1)%SURFACES.length],L=LIGHTS[STAGE_LIGHT[(c-1)%STAGE_LIGHT.length]];
@@ -23789,6 +23836,7 @@ function titleAction(act){
   else if(act==='planGo') beginFlow({mode:'career',run:3});
   else if(act==='none'){}
   else if(act==='options'){titleSub='options';titleSel=0;renderTitleSel();}
+  else if(act==='credits'){titleSub='credits';titleSel=0;renderTitleSel();}
   else if(act==='lang'){langReturn=titleSub==='splash'?'splash':titleSub==='name'?'name':'main';titleSub='lang';renderLangList();titleSel=Math.max(0,LANGS.findIndex(l=>l.id===LANG));renderTitleSel();}
   else if(act==='setlang'){const b=titleBtns()[titleSel];if(b&&b.dataset.l){setLang(b.dataset.l);renderLangList();renderTitleSel();}}
   else if(act==='ta'){if(!FLY_UNLOCK) return;titleSub='ta';titleSel=0;taPreviewC=0;renderTAList();renderTitleSel();}
@@ -23910,7 +23958,7 @@ function titleKey(e){
 // classifica: clic sulla parte sinistra di un selettore (◀) = indietro, altrove avanti
 titleBoard.addEventListener('click',e=>{const b=e.target.closest('#boardSel,#boardCar');if(!b) return;const r=b.getBoundingClientRect();
   if(e.clientX<r.left+r.width*0.35){e.stopPropagation();b.blur();titleSel=titleBtns().indexOf(b);renderTitleSel();b.id==='boardSel'?cycleBoard(-1):cycleBoardCar(-1);}},true);
-for(const list of [TITLE_LISTS.splash,titleMain,titleOpts,TITLE_LISTS.graphics,titleGarage,titleTA,TITLE_LISTS.run,TITLE_LISTS.plan,titleBoard,titleName,TITLE_LISTS.lang]){
+for(const list of [TITLE_LISTS.splash,TITLE_LISTS.credits,titleMain,titleOpts,TITLE_LISTS.graphics,titleGarage,titleTA,TITLE_LISTS.run,TITLE_LISTS.plan,titleBoard,titleName,TITLE_LISTS.lang]){
   list.addEventListener('click',e=>{if(e.target.closest('.vBar')) return;const b=e.target.closest('button');if(b){b.blur();titleSel=titleBtns().indexOf(b);titleAction(b.dataset.act);}});
   list.addEventListener('focusin',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){titleSel=titleBtns().indexOf(b);renderTitleSel();}});
   list.addEventListener('pointermove',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){const next=titleBtns().indexOf(b);if(next!==titleSel){titleSel=next;renderTitleSel();}}});
