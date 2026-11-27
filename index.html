@@ -1132,7 +1132,10 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 // colori come prima: niente conversioni automatiche, uscita lineare, luci con le intensità di una volta
 T.ColorManagement.enabled=false;
-class WebGLRenderer extends T.WebGLRenderer{constructor(o){super(o);this.outputColorSpace=T.LinearSRGBColorSpace;this.useLegacyLights=true;}}
+// (luci vecchio stile: in three 0.160 la proprietà useLegacyLights scrive solo _useLegacyLights e stampa un avviso a ogni
+// renderer; si scrive direttamente il valore, stesso effetto, niente avviso. Con un three più nuovo, dalla r165, va tolto e
+// le luci vanno rifatte: intensità ×π e attenuazione fisica di lampioni e fari)
+class WebGLRenderer extends T.WebGLRenderer{constructor(o){super(o);this.outputColorSpace=T.LinearSRGBColorSpace;this._useLegacyLights=true;}}
 // l'ingombro di un gruppo di istanze (per non disegnarlo fuori inquadratura) si calcola da tutte le istanze e si rifà
 // solo quando si spostano (versione delle matrici o numero cambiati)
 const _imM=new T.Matrix4(),_imS=new T.Sphere();
@@ -2492,8 +2495,10 @@ function crowd2D(props){
       .replace('#include <worldpos_vertex>','vec4 worldPosition=vec4(gcW,1.);');
       sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','outgoingLight=min(outgoingLight,diffuseColor.rgb*1.1);\n#include <opaque_fragment>');};
     mat.customProgramCacheKey=()=>'crowd2D';
-    const im=new THREE.InstancedMesh(g,mat,cards.length);
     // (l'asse locale +z guarda la strada: è la direzione di riposo da cui si misura la rotazione)
+    // (un solo gruppo per tutto il percorso: ogni sagoma è di 2 triangoli, e dividerlo a zone costava una chiamata di
+    // disegno per zona visibile, molto più di quanto si risparmiava)
+    const im=new THREE.InstancedMesh(g,mat,cards.length);
     cards.forEach(([x,y,yy,hd,sd],k)=>{dm.position.set(x*S3,yy,y*S3);dm.rotation.set(0,-hd+(sd>0?Math.PI:0),0);dm.updateMatrix();im.setMatrixAt(k,dm.matrix);});
     im.onBeforeRender=(r,s,cam)=>{CROWD2D_T.value=performance.now()/1000;CROWD2D_CAM.value.setFromMatrixPosition(cam.matrixWorld);};
     im.instanceMatrix.needsUpdate=true;im.receiveShadow=true;im.frustumCulled=false;grp.add(im);
@@ -3284,7 +3289,7 @@ function csmFrame(cx,cz,dx,dz){
   const L=CSM.light;L.visible=on;if(!on) return;
   L.color.copy(sun.color);L.intensity=sun.intensity;
   const t=CSM.box*2/2048;L.target.position.set(Math.round((cx+dx*80)/t)*t,carVisElev,Math.round((cz+dz*80)/t)*t);L.position.copy(L.target.position).addScaledVector(sunDir,350);L.target.updateMatrixWorld();
-  if((CSM.tick++)%3===0) L.shadow.needsUpdate=true;
+  if((CSM.tick++)%4===0) L.shadow.needsUpdate=true;   // (ombra lontana: ogni 4 fotogrammi, l'auto in quel tempo fa ~2 m su 250)
 }
 window.addEventListener('keydown',e=>{if(e.code!=='F10') return;e.preventDefault();toggleCsm();});
 
@@ -6830,7 +6835,9 @@ function buildGround(wps,surface){
   const MCg=MONTE_CITY,PV=MCg&&MCg.paved?new Float32Array(wps.length):null;
   if(PV){const raw=wps.map(w=>MCg.paved(w)?1:0);for(let i=0;i<wps.length;i++){let a=0,c=0;for(let k=-8;k<=8;k++){const j=i+k;if(j<0||j>=wps.length) continue;a+=raw[j];c++;}PV[i]=a/c;}
     groundUniforms.uPave.value=paveTex(MCg.pave);}
-  const paveAt=(near,e)=>{if(!PV) return 0;const i=Math.max(0,Math.min(PV.length-1,Math.round((near.dist-wps[0].dist)/STEP))),t=Math.max(0,Math.min(1,(e-150)/80));return PV[i]*(1-t*t*(3-2*t));};
+  // (nelle gallerie dei paesi la striscia fra la strada e la parete è pavimentata: prima ci spuntava il prato)
+  const paveAt=(near,e)=>{if(!PV) return 0;const i=Math.max(0,Math.min(PV.length-1,Math.round((near.dist-wps[0].dist)/STEP))),t=Math.max(0,Math.min(1,(e-150)/80));
+    if(wps[i]&&wps[i].tunnel&&e<22) return 1;return PV[i]*(1-t*t*(3-2*t));};
   for(let j=0;j<=segZ;j++){
     for(let i=0;i<=segX;i++){
       const wx=minX+(maxX-minX)*(i/segX);
