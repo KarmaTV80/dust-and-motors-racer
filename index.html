@@ -3173,6 +3173,9 @@ const LITE=VIDEO==='mobile';
 const renderer=new THREE.WebGLRenderer({antialias:!LITE,powerPreference:'high-performance'});
 renderer.setSize(W,H,false);
 renderer.shadowMap.enabled=true;
+// blocchi che proiettano soltanto ombra (vedi shadowCasters): visibili solo dentro il disegno delle mappe delle ombre
+const CASTERS=[];
+{const f=renderer.shadowMap.render.bind(renderer.shadowMap);renderer.shadowMap.render=function(l,s,c){if(!CASTERS.length) return f(l,s,c);for(const m of CASTERS) m.visible=true;f(l,s,c);for(const m of CASTERS) m.visible=false;};}
 renderer.shadowMap.type=LITE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 renderer.domElement.id='game';
 document.getElementById('game').replaceWith(renderer.domElement);
@@ -5367,8 +5370,9 @@ function mcRes(){
 function buildMonteCity(railRuns){
   const R=mcRes(),grp=new THREE.Group();grp.userData.noMerge=true;
   FACADE_U.uLit.value=curLight.night?1:curLight.headlights?0.6:0.04;
-  // (una mesh per materiale e per riquadro di ~180 m: quelle fuori dall'inquadratura non si disegnano)
-  const bufs=new Map(),buf=(m,x,z)=>{const k=m.uuid+'|'+Math.floor(x/110)+','+Math.floor(z/110);let b=bufs.get(k);if(!b) bufs.set(k,b={m,p:[],u:[],n:[],c:[],h:[]});return b;};
+  // (una mesh per materiale e per riquadro di 400 unità: quelle fuori dall'inquadratura non si disegnano; con riquadri
+  // più piccoli i pezzi, e le chiamate di disegno, erano molti di più a parità di triangoli. Le ombre: vedi shadowCasters)
+  const bufs=new Map(),buf=(m,x,z)=>{const k=m.uuid+'|'+Math.floor(x/400)+','+Math.floor(z/400);let b=bufs.get(k);if(!b) bufs.set(k,b={m,p:[],u:[],n:[],c:[],h:[]});return b;};
   const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_n=new THREE.Vector3();
   // quadrilatero a,b,c,d (in senso antiorario visto dal lato "out"); uv per vertice; colore
   const quad=(m,P,U,col,out)=>{const B=buf(m,P[0][0],P[0][2]);_a.subVectors(new THREE.Vector3(...P[1]),new THREE.Vector3(...P[0]));_b.subVectors(new THREE.Vector3(...P[3]),new THREE.Vector3(...P[0]));
@@ -5815,7 +5819,33 @@ function buildMonteCity(railRuns){
     if(idx.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('aDepth',new THREE.Float32BufferAttribute(dep,1));
       g.setAttribute('normal',new THREE.Float32BufferAttribute(pos.map((v,i)=>i%3===1?1:0),3));g.setIndex(idx);g.computeBoundingSphere();
       const m=new THREE.Mesh(g,seaMat);m.receiveShadow=true;grp.add(m);}}
+  shadowCasters(grp,110);
   return grp;
+}
+// ombre della città con poche chiamate di disegno: i palazzi sono pochi triangoli ma ~160 materiali (facciate, tetti,
+// insegne…) divisi in centinaia di pezzi, e ognuno era una chiamata in più in ogni ombra (sole, fari, ombra lontana).
+// Qui i pezzi fermi che proiettano ombra si uniscono, solo come forma, in un blocco per zona di `cell` unità (e per lato
+// disegnato): il blocco lo vedono solo le luci con ombra; i pezzi veri restano per la vista e
+// non proiettano più. Restano fuori quelli ritagliati dalla trasparenza (ringhiere, siepi), che hanno l'ombra a buchi.
+// (i blocchi sono nascosti e si accendono solo mentre three.js disegna le mappe delle ombre, vedi CASTERS: i livelli
+// non bastano, anche le ombre usano quelli della telecamera)
+function shadowCasters(grp,cell,skip){
+  if(LITE) return;
+  grp.updateMatrixWorld(true);const by=new Map(),inv=new THREE.Matrix4().copy(grp.matrixWorld).invert(),M=new THREE.Matrix4(),I=new THREE.Matrix4(),v=new THREE.Vector3();
+  for(const o of grp.children.slice()){const m=o.material;
+    if(!o.isMesh||!o.castShadow||(skip&&skip.has(o))||Array.isArray(m)||m.alphaTest>0||o.customDepthMaterial||o.morphTargetInfluences) continue;
+    const g=o.geometry,P=g.attributes.position;if(!P) continue;
+    M.multiplyMatrices(inv,o.matrixWorld);
+    // (centro del pezzo dai suoi vertici: la sfera d'ingombro delle istanze dei props è quella di tutto il gruppo)
+    const ix=g.index,n=ix?ix.count:P.count,c0=new THREE.Box3().setFromBufferAttribute(P).getCenter(new THREE.Vector3());
+    // (a istanze: ogni copia va nella zona dove sta)
+    for(let q=0;q<(o.isInstancedMesh?o.count:1);q++){
+      if(o.isInstancedMesh){o.getMatrixAt(q,I);I.premultiply(M);}else I.copy(M);
+      v.copy(c0).applyMatrix4(I);const k=m.side+'|'+Math.floor(v.x/cell)+','+Math.floor(v.z/cell);let b=by.get(k);if(!b) by.set(k,b={side:m.side,p:[]});
+      for(let i=0;i<n;i++){v.fromBufferAttribute(P,ix?ix.getX(i):i).applyMatrix4(I);b.p.push(v.x,v.y,v.z);}}
+    o.castShadow=false;}
+  for(const b of by.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g.computeBoundingSphere();
+    const c=new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:b.side}));c.castShadow=true;c.receiveShadow=false;c.visible=false;c.userData.caster=true;grp.add(c);CASTERS.push(c);}
 }
 // marciapiedi lastricati con il cordolo lungo le vie della città (sotto le barriere, fino ai palazzi) e, dove c'è il
 // porto, la banchina in piano fino all'acqua con il muro di pietra che scende in mare
@@ -9450,6 +9480,9 @@ function buildPropMeshes(props,theme){
     im.castShadow=!LITE;im.receiveShadow=true;im.frustumCulled=true;
     grp.add(im);
   }
+  // ombre: i pezzi fermi in pochi blocchi per zona (vedi shadowCasters); quelli che l'auto stacca o schiaccia no
+  {const dyn=new Set();for(const p of props){for(const e of p._inst||[]) dyn.add(e.list.im);for(const e of p._dirt||[]) dyn.add(e.list.im);}
+   shadowCasters(grp,110,dyn);}
   // lampioni accesi quando è buio
   lampHeadMat.emissiveIntensity=curLight.night||curLight.headlights?1.4:0;
   return grp;
@@ -16837,7 +16870,7 @@ try{
   musicMuted=m===null?old:m==='1';
   sfxMuted=s===null?old:s==='1';
 }catch(e){}
-const MUSIC_VOL=0.32,MUSIC_VERB=0.35;
+const MUSIC_VOL=0.42,MUSIC_VERB=0.35;
 
 function makeNoiseBuffer(sec){
   const b=audioCtx.createBuffer(1,audioCtx.sampleRate*sec,audioCtx.sampleRate);
@@ -18808,7 +18841,7 @@ function loadStage(n,c){
   // cartelloni sotto un dosso o in cima a una scarpata rispetto alla strada: da lì non si vedrebbero, si tolgono
   {const L=built.props;for(let k=L.length-1;k>=0;k--){const p=L[k];if(p.type!=='board') continue;
     const n=nearestTrack(p.x,p.y),dh=terrainMeshAt(p.x,p.y)-n.elev;if(dh<-1.2||dh>2.5) L.splice(k,1);}}
-  LAMPS.length=0;_lampOn.length=0;_lampDense=false;CROWD_FENCE.length=0;PACE.cur=null;PACE.from=0;PACE.i=-1;   // (lampioni, gallerie, torri faro, cartelloni e transenne del pubblico si registrano mentre si costruiscono)
+  LAMPS.length=0;CASTERS.length=0;_lampOn.length=0;_lampDense=false;CROWD_FENCE.length=0;PACE.cur=null;PACE.from=0;PACE.i=-1;   // (lampioni, gallerie, torri faro, cartelloni e transenne del pubblico si registrano mentre si costruiscono)
   buildDecor(built.trees,built.posts,built.puddles,built.railRuns,built.props);
   buildRoadWear();   // (le tracce delle auto passate prima)
   clearDebris();
