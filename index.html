@@ -928,7 +928,7 @@ window.LOADUI=(()=>{
     <span id="hudTotal" class="hOld">Totale: <b id="totalTime">0.0s</b></span>
     <span class="hBest"><span id="bestLbl">Record</span>: <b id="best">--</b></span>
   </div>
-  <div id="paceNote" style="display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:6;padding:5px 14px;border-radius:6px;background:rgba(14,16,20,0.62);color:#f3efe4;font:700 clamp(13px,1.9vw,19px)/1.2 system-ui,sans-serif;letter-spacing:0.04em;text-transform:uppercase;pointer-events:none;transition:opacity .25s;white-space:nowrap;"></div>
+  <div id="paceNote" style="display:none;align-items:center;gap:9px;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:6;padding:5px 14px 5px 8px;border-radius:6px;background:rgba(14,16,20,0.62);color:#f3efe4;font:700 clamp(13px,1.9vw,19px)/1.2 system-ui,sans-serif;letter-spacing:0.04em;text-transform:uppercase;pointer-events:none;transition:opacity .25s;white-space:nowrap;"></div>
   <!-- HUD di gara: cronometro in alto a sinistra, contagiri circolare in basso a destra, gomme in basso a sinistra -->
   <div class="hudTime" id="hudTimeBox">
     <div class="htTop"><span class="htLbl" id="htLbl">Stage 1/12</span><span id="padIcon" title="Joypad collegato" style="display:none;">🎮</span></div>
@@ -18266,27 +18266,60 @@ function rainGrip(){
   const u=Math.max(0,Math.min(1,(lat/w.half+1)/2));
   return 1-weather.rain*(0.06+0.2*rainZone(w.dist+along,u));
 }
-// note del navigatore: la prossima curva (o salto) 3-4 secondi più avanti, come nel road book — direzione, grado
-// (6 veloce … 1 lentissima, tornante), "lunga" se gira a lungo, "e" se un'altra segue subito, e la distanza.
-// Si ricalcola solo quando l'auto passa al waypoint successivo
-const PACE={el:null,i:-1};
+// note del navigatore, come nel road book: direzione, grado (6 veloce … 1 lentissima, tornante), "lunga" se gira a
+// lungo, "e" se un'altra segue subito, e la distanza. Come un navigatore vero: la nota resta sulla sua curva finché
+// l'auto non ci entra, poi annuncia la successiva (cercata dopo la fine di quella in corso), e solo quando è a portata
+// (~5 s di strada). Prima si ricalcolava a ogni waypoint guardando 3 s avanti: saltava alla curva dopo prima di
+// arrivare a quella annunciata, e una curva presa a metà cambiava grado
+const PACE={el:null,i:-1,cur:null,from:0};
 function paceNote(i0){
   const N=wps.length,turn=(a,b)=>{const d=wps[b].heading-wps[a].heading;return Math.atan2(Math.sin(d),Math.cos(d));};
   for(let i=i0;i<Math.min(N-6,i0+40);i++){
-    if(wps[i].ramp) return {t:'⤴ Salto',i};
+    if(wps[i].ramp) return {t:'Salto',i,j:i+2,jump:true};
     if(Math.abs(turn(i,i+3))<0.12) continue;
     let j=i,tot=0;while(j<N-4&&Math.abs(turn(j,j+3))>=0.08&&Math.sign(turn(j,j+3))===Math.sign(turn(i,i+3))){tot+=turn(j,j+1);j++;}
     const a=Math.abs(tot)*57.3,g=a>150?'Tornante':a>100?'1':a>75?'2':a>52?'3':a>32?'4':a>18?'5':'6';
     if(g==='6'&&j-i<4) continue;
     let k=j,next=false;for(;k<Math.min(N-4,j+5);k++) if(Math.abs(turn(k,k+3))>=0.12){next=true;break;}
-    return {t:(tot>0?'▶ Destra ':'◀ Sinistra ')+g+(j-i>14&&a<=150?' lunga':'')+(next?' · e':''),i};}
+    const long=j-i>14&&a<=150;
+    return {t:(tot>0?'Destra ':'Sinistra ')+g+(long?' lunga':'')+(next?' · e':''),i,j,dir:tot>0?1:-1,g,long};}
   return null;}
+// icona della nota (come nei road book disegnati): freccia che sale e piega di tanto quanto la curva è stretta, verso
+// destra o sinistra; tornante a U; curva lunga con l'arco più largo; salto con il dosso. Il disegno è sempre scuro,
+// su un riquadro colorato per difficoltà (come un cartello): bianco le veloci (6-5), giallo le medie (4-3), arancio
+// le lente (2-1), rosso il tornante, azzurro il salto
+const PACE_ANG={'6':22,'5':38,'4':58,'3':78,'2':102,'1':128,'Tornante':179};
+const PACE_COL={'6':'#f3efe4','5':'#f3efe4','4':'#ffd84a','3':'#ffd84a','2':'#ff9a3a','1':'#ff9a3a','Tornante':'#ff5a4a'};
+const PACE_SVG={};
+function paceIcon(n){
+  const key=n.jump?'J':n.dir+n.g+(n.long?'L':'');if(PACE_SVG[key]) return PACE_SVG[key];
+  const INK='#17191d',sv=(body,col)=>'<svg viewBox="0 0 48 48" width="1.9em" height="1.9em" style="flex:none;display:block"><rect width="48" height="48" rx="9" fill="'+col+'"/>'+
+    '<g transform="translate(6.5 6.5) scale(0.73)" fill="none" stroke="'+INK+'" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">'+body+'</g></svg>';
+  if(n.jump) return PACE_SVG[key]=sv('<path d="M2 43 H11 Q24 20 37 43 H46"/><path d="M8 22 Q24 2 40 22" stroke-width="4"/><path d="M40.5 23 L31 21.5 M40.5 23 L39.5 13.5" stroke-width="4"/>','#7fd8ff');
+  // (arco di raggio rr che parte dall'asta verticale; tutto centrato nel riquadro: largo quanto piega, alto fino alla punta)
+  const A=PACE_ANG[n.g]*Math.PI/180,s=n.dir,rr=n.g==='Tornante'?10:n.long?17:12,HL=9,HW=7.5;
+  const tx=s*Math.sin(A),ty=-Math.cos(A),nx=-ty,ny=tx;
+  const w=rr*(1-Math.cos(A))+Math.max(0,tx*s)*HL,x0=24-s*w/2;
+  const top=rr*(A>=Math.PI/2?1:Math.sin(A))+Math.max(0,-ty)*HL,y0=Math.min(30,5+top);
+  const ex=x0+s*(rr-rr*Math.cos(A)),ey=y0-rr*Math.sin(A);
+  const f=v=>v.toFixed(1),hx=ex+tx*HL,hy=ey+ty*HL;
+  const body='<path d="M'+f(x0)+' 45 V'+f(y0)+' A'+rr+' '+rr+' 0 0 '+(s>0?1:0)+' '+f(ex)+' '+f(ey)+'"/>'+
+    '<path d="M'+f(ex+nx*HW)+' '+f(ey+ny*HW)+' L'+f(hx)+' '+f(hy)+' L'+f(ex-nx*HW)+' '+f(ey-ny*HW)+' Z" fill="'+INK+'" stroke-width="2.5"/>';
+  return PACE_SVG[key]=sv(body,PACE_COL[n.g]);
+}
 function paceFrame(){
   if(!PACE.el) PACE.el=document.getElementById('paceNote');
-  const on=running&&!demoMode&&!replayMode&&!stageDone;PACE.el.style.display=on?'':'none';
-  if(!on||lastIdx===PACE.i) return;PACE.i=lastIdx;
-  const ahead=Math.max(6,Math.round(Math.abs(car.speed)*3.2/STEP)),n=paceNote(lastIdx+ahead);
-  PACE.el.textContent=n?n.t+'  ·  '+Math.max(10,Math.round((wps[n.i].dist-wps[lastIdx].dist)*0.2/10)*10)+' m':'';
+  const on=running&&!demoMode&&!replayMode&&!stageDone;PACE.el.style.display=on?'flex':'none';
+  if(!on||lastIdx===PACE.i) return;
+  if(lastIdx<PACE.i-3){PACE.cur=null;PACE.from=0;}   // (nuova prova, o auto rimessa in strada più indietro)
+  PACE.i=lastIdx;
+  // (entrati nella curva annunciata: si passa alla successiva, cercata dopo la sua fine)
+  if(PACE.cur&&lastIdx>=PACE.cur.i){PACE.from=PACE.cur.j;PACE.cur=null;}
+  if(!PACE.cur){const n=paceNote(Math.max(lastIdx+1,PACE.from));
+    const reach=Math.max(8,Math.round(Math.abs(car.speed)*5/STEP));
+    if(n&&n.i-lastIdx<=reach) PACE.cur=n;}
+  const n=PACE.cur;
+  PACE.el.innerHTML=n?paceIcon(n)+'<span>'+n.t+'  ·  '+Math.max(10,Math.round((wps[n.i].dist-wps[lastIdx].dist)*0.2/10)*10)+' m</span>':'';
   PACE.el.style.opacity=n?1:0;}
 let rainSnd=null,sandSnd=null,sandGust=0;
 // banchi di nebbia lungo la strada (si addensano e si diradano con la distanza percorsa, smussati) e raffiche di vento
@@ -18826,7 +18859,7 @@ function loadStage(n,c){
   // cartelloni sotto un dosso o in cima a una scarpata rispetto alla strada: da lì non si vedrebbero, si tolgono
   {const L=built.props;for(let k=L.length-1;k>=0;k--){const p=L[k];if(p.type!=='board') continue;
     const n=nearestTrack(p.x,p.y),dh=terrainMeshAt(p.x,p.y)-n.elev;if(dh<-1.2||dh>2.5) L.splice(k,1);}}
-  LAMPS.length=0;_lampOn.length=0;_lampDense=false;CROWD_FENCE.length=0;   // (lampioni, gallerie, torri faro, cartelloni e transenne del pubblico si registrano mentre si costruiscono)
+  LAMPS.length=0;_lampOn.length=0;_lampDense=false;CROWD_FENCE.length=0;PACE.cur=null;PACE.from=0;PACE.i=-1;   // (lampioni, gallerie, torri faro, cartelloni e transenne del pubblico si registrano mentre si costruiscono)
   buildDecor(built.trees,built.posts,built.puddles,built.railRuns,built.props);
   buildRoadWear();   // (le tracce delle auto passate prima)
   clearDebris();
