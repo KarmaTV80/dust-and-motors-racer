@@ -209,9 +209,13 @@
   .qaRow.muted .qaIcon{background:rgba(255,107,120,.22);opacity:.75;}
   .qaRow.muted .qaIcon::after{content:'';position:absolute;left:8px;right:8px;top:50%;height:3px;margin-top:-1.5px;background:#ff6b78;border-radius:2px;transform:rotate(-45deg);}
   .qaRow.muted .vBar i{opacity:.35;}
+  .qaRow.qaSel .qaIcon{background:var(--accent);color:#1b2418;box-shadow:0 0 0 2px rgba(255,255,255,.85);}   /* (scelta col joypad / le frecce) */
+  .qaRow.qaSel .vPct{opacity:1;color:var(--accent);}
   @media (max-width:760px),(max-height:500px){.quickAudio{gap:6px;padding:5px 8px;}.quickAudio .vBar,.quickAudio .vPct{display:none;}.qaIcon{width:34px;height:34px;line-height:34px;font-size:16px;}}
   .menuList button.sel.volRow .vBar{background:rgba(27,36,24,.25);}
   .menuList button.sel.volRow .vBar i{background:#1b2418;}
+  #titleOptions button.sel.volRow .vBar{background:rgba(255,255,255,.14);}   /* (nelle opzioni la riga scelta resta scura: barra chiara) */
+  #titleOptions button.sel.volRow .vBar i{background:var(--accent);}
   .boardSel{text-align:center !important;position:relative;}
   .bsLbl{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.6;}
   .boardTable{width:min(460px,100%);margin-top:10px;max-height:44vh;overflow-y:auto;}
@@ -1044,6 +1048,8 @@ window.LOADUI=(()=>{
   </div>
   <div class="menuList titleMenu" id="titleOptions" style="display:none;">
     <button data-act="pilot" id="pilotBtn">👤 Pilota: —</button>
+    <button data-act="vol" data-k="music" class="volRow"><span class="vLbl">🎵 Musica</span><span class="vBar"><i></i></span><span class="vPct">100%</span></button>
+    <button data-act="vol" data-k="sfx" class="volRow"><span class="vLbl">🔊 Effetti</span><span class="vBar"><i></i></span><span class="vPct">100%</span></button>
     <button data-act="controls">🎮 Comandi</button>
     <button data-act="graphics">✨ Grafica</button>
     <button data-act="fs">⛶ Schermo intero: no</button>
@@ -23889,7 +23895,9 @@ function renderTitleSel(){
   const head=titleSub==='car'?(carCtx.bonus?'Bonus sbloccato':carCtx.mode==='show'?'Garage':'Scegli l\'auto · '+(carCtx.mode==='ta'?COURSES[carCtx.course].name:carCtx.run===3?'Terza run':carCtx.run===2?'Seconda run':'Storia')):(onboarding&&titleSub==='name'?'Crea il tuo pilota':TITLE_HEAD[titleSub]);
   titleHead.style.display=head?'':'none';titleHead.textContent=head||'';
   titleEl.classList.toggle('wide',titleSub==='car'||titleSub==='board');
-  titleBtns().forEach((b,i)=>b.classList.toggle('sel',i===titleSel));
+  if(titleSub!=='main') qaSel=-1;
+  titleBtns().forEach((b,i)=>b.classList.toggle('sel',i===titleSel&&qaSel<0));
+  document.querySelectorAll('.qaRow').forEach((q,i)=>q.classList.toggle('qaSel',i===qaSel));
   // auto: quella evidenziata si vede subito sullo sfondo, con la sua scheda; ✓ = l'ultima usata
   if(titleSub==='car'){
     for(const b of titleGarage.querySelectorAll('[data-car]')){
@@ -24143,7 +24151,11 @@ function titlePanelMove(dx,dy){
 function moveTitle(d){
   if(titleSub==='options'||(titleSub==='lang'&&!titleEl.classList.contains('introMode'))){titlePanelMove(0,d);return;}
 
-  if(titleSub==='main'){const up=[6,6,0,1,2,3,4],down=[2,3,4,5,6,6,0];titleSel=(d<0?up:down)[titleSel]??0;if(titleBtns()[titleSel]?.disabled) titleSel=0;}
+  // (sotto l'ultima voce, la barra rapida dell'audio in basso a destra: Musica, poi Effetti)
+  if(titleSub==='main'&&qaSel>=0){if(d>0){if(qaSel===0) qaSel=1;else{qaSel=-1;titleSel=0;}}else{if(qaSel===1) qaSel=0;else{qaSel=-1;titleSel=6;}}}
+  else if(titleSub==='main'&&d>0&&titleSel===6) qaSel=0;
+  else if(titleSub==='main'&&d<0&&titleSel===0){qaSel=1;}
+  else if(titleSub==='main'){const up=[6,6,0,1,2,3,4],down=[2,3,4,5,6,6,0];titleSel=(d<0?up:down)[titleSel]??0;if(titleBtns()[titleSel]?.disabled) titleSel=0;}
   else{const n=titleBtns().length;titleSel=(titleSel+d+n)%n;}renderTitleSel();if(titleSub==='car'||titleSub==='graphics'||titleSub==='plan')titleBtns()[titleSel]?.scrollIntoView({block:'nearest'});
 }
 function titleBack(){
@@ -24167,6 +24179,9 @@ function titleBack(){
 }
 // ◀▶ su una barra del volume o sul selettore della classifica
 function titleSide(d){
+  if(titleSub==='main'&&qaSel>=0){const k=qaSel?'sfx':'music';initAudio();setVolume(k,volOf(k)+d*0.1);return true;}
+  // (nelle opzioni, sulle barre di musica ed effetti ◀▶ regolano il volume: col joypad è l'unico modo)
+  if(titleSub==='options'&&adjustVolRow(titleBtns()[titleSel],d)) return true;
   if(titleSub==='options'||(titleSub==='lang'&&!titleEl.classList.contains('introMode'))){titlePanelMove(d,0);return true;}
 
   if(titleSub==='main'){const row=[[0,1],[2,3],[4,5]].find(r=>r.includes(titleSel));titleSel=row?row[d<0?0:1]:(d<0?4:5);if(titleBtns()[titleSel]?.disabled) titleSel=0;renderTitleSel();return true;}
@@ -24180,6 +24195,9 @@ function titleSide(d){
   if(b&&b.dataset.act==='boardCar'){cycleBoardCar(d);return true;}
   return false;
 }
+// conferma (Invio / A): sulla voce scelta, o sulla barra rapida dell'audio muto / attivo
+var qaSel=-1;   // (var: renderTitleSel la usa anche prima di questa riga; voce della barra rapida dell'audio scelta col joypad o le frecce: 0 musica, 1 effetti, -1 nessuna)
+function titleConfirm(){if(titleSub==='main'&&qaSel>=0){initAudio();qaSel?toggleSfx():toggleMusic();return;}titleAction(titleBtns()[titleSel].dataset.act);}
 function titleKey(e){
   if(VK.open){vkKeyDown(e);return;}
   if(titleSub==='car'&&e.code==='KeyV'&&!e.repeat){e.preventDefault();toggleFly();return;}
@@ -24199,15 +24217,15 @@ function titleKey(e){
   if(['ArrowUp','KeyW'].includes(e.code)){e.preventDefault();moveTitle(-1);}
   else if(['ArrowDown','KeyS'].includes(e.code)){e.preventDefault();moveTitle(1);}
   else if(['ArrowLeft','KeyA','ArrowRight','KeyD'].includes(e.code)){if(titleSide(/Right|KeyD/.test(e.code)?1:-1)) e.preventDefault();}
-  else if(['Enter','Space','NumpadEnter'].includes(e.code)){e.preventDefault();if(!e.repeat) titleAction(titleBtns()[titleSel].dataset.act);}
+  else if(['Enter','Space','NumpadEnter'].includes(e.code)){e.preventDefault();if(!e.repeat) titleConfirm();}
 }
 // classifica: clic sulla parte sinistra di un selettore (◀) = indietro, altrove avanti
 titleBoard.addEventListener('click',e=>{const b=e.target.closest('#boardSel,#boardCar');if(!b) return;const r=b.getBoundingClientRect();
   if(e.clientX<r.left+r.width*0.35){e.stopPropagation();b.blur();titleSel=titleBtns().indexOf(b);renderTitleSel();b.id==='boardSel'?cycleBoard(-1):cycleBoardCar(-1);}},true);
 for(const list of [TITLE_LISTS.splash,TITLE_LISTS.credits,titleMain,titleOpts,TITLE_LISTS.graphics,titleGarage,titleTA,TITLE_LISTS.run,TITLE_LISTS.plan,titleBoard,titleName,TITLE_LISTS.lang]){
-  list.addEventListener('click',e=>{if(e.target.closest('.vBar')) return;const b=e.target.closest('button');if(b){b.blur();titleSel=titleBtns().indexOf(b);titleAction(b.dataset.act);}});
+  list.addEventListener('click',e=>{if(e.target.closest('.vBar')) return;const b=e.target.closest('button');if(b){b.blur();qaSel=-1;titleSel=titleBtns().indexOf(b);titleAction(b.dataset.act);}});
   list.addEventListener('focusin',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){titleSel=titleBtns().indexOf(b);renderTitleSel();}});
-  list.addEventListener('pointermove',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){const next=titleBtns().indexOf(b);if(next!==titleSel){titleSel=next;renderTitleSel();}}});
+  list.addEventListener('pointermove',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){const next=titleBtns().indexOf(b);if(next!==titleSel||qaSel>=0){qaSel=-1;titleSel=next;renderTitleSel();}}});
 }
 // la musica del menu parte al primo tocco/tasto (i browser vietano l'audio prima di un gesto)
 for(const ev of ['pointerdown','keydown']) window.addEventListener(ev,()=>{if(titleOpen()&&!audioCtx) initAudio();});
@@ -24232,7 +24250,7 @@ function padTitleInput(gp){
   if(right&&!padPrev.right) titleSide(1);
   padPrev.up=up;padPrev.down=down;padPrev.left=left;padPrev.right=right;
   {const yNow=on(3);if(yNow&&!padPrev.y&&titleSub==='car') toggleFly();padPrev.y=yNow;}
-  if(ok&&!padPrev.a){padPrev.menu=true;titleAction(titleBtns()[titleSel].dataset.act);}
+  if(ok&&!padPrev.a){padPrev.menu=true;titleConfirm();}
   if(on(1)&&!padPrev.b) titleBack();
   padPrev.a=ok;padPrev.b=on(1);
 }
