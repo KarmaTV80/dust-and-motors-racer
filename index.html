@@ -561,12 +561,24 @@
   .jpSub{font-size:13px;opacity:.75;margin-top:6px;min-height:1.2em;}
   .jpBar{position:relative;height:6px;margin-top:18px;background:rgba(255,255,255,.14);border-radius:3px;cursor:pointer;}
   .jpBar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);border-radius:3px;}
+  .jpBar.seek{animation:jpSeek .45s ease-out;}   /* (salto coi grilletti: la barra si accende un attimo) */
+  @keyframes jpSeek{from{box-shadow:0 0 0 3px rgba(255,207,92,.55);}to{box-shadow:0 0 0 0 rgba(255,207,92,0);}}
   .jpTime{display:flex;justify-content:space-between;font-family:var(--hudNum);font-size:14px;opacity:.7;margin-top:5px;}
   .jpBtns{display:flex;gap:12px;margin-top:12px;align-items:center;}
   .jpBtn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer;padding:0;}
   .jpBtn:hover{background:rgba(255,207,92,.3);}
   .jpBtn.jpPlay{width:54px;height:54px;font-size:20px;background:var(--accent);color:#18251c;border-color:#ffeab1;}
   .jpHint{font-size:11px;opacity:.5;margin-top:12px;}
+  .jpVol{display:flex;align-items:center;gap:10px;margin-top:14px;padding:6px 8px;margin-left:-8px;border-radius:6px;cursor:pointer;}
+  .jpVolLbl{font:700 11px/1 'Saira Semi Condensed','Segoe UI',sans-serif;letter-spacing:.16em;text-transform:uppercase;opacity:.6;}
+  .jpVolBar{position:relative;flex:1;height:6px;background:rgba(255,255,255,.14);border-radius:3px;}
+  .jpVolBar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--accent);border-radius:3px;}
+  .jpVolPct{font-family:var(--hudNum);font-size:15px;min-width:42px;text-align:right;opacity:.8;}
+  .jpVol.muted .jpVolBar i{opacity:.3;}.jpVol.muted .jpVolPct{color:#ff6b78;}
+  /* (cursore col joypad / le frecce sui comandi del lettore) */
+  .jpBtn.kf,.jpBack.kf{box-shadow:0 0 0 3px #fff,0 0 14px rgba(255,207,92,.6);}
+  .jpVol.kf{background:rgba(255,255,255,.08);box-shadow:inset 3px 0 var(--accent);}
+  .title[data-view="jukebox"] .quickAudio{display:none!important;}   /* (nel Jukebox il volume è nel lettore) */
   @media (max-width:900px),(max-height:520px){.jukePlayer{top:calc(50% - 26px);width:96vw;max-height:calc(100% - 84px);grid-template-columns:110px minmax(0,1fr) minmax(0,40vw);gap:12px;padding:10px;}.jukePlayer canvas{width:110px;height:146px;}
     .jpHead{margin-bottom:6px;}.jukePlayer #titleJukebox{max-height:calc(100vh - 110px);}.title .jukePlayer #titleJukebox button.jkRow{padding:5px 6px;}.jkT b{font-size:13px;}.jkT small{font-size:10.5px;}
     .jpTitle{font-size:24px;}.jpBar{margin-top:10px;}.jpBtns{margin-top:8px;}.jpBtn{width:36px;height:36px;}.jpBtn.jpPlay{width:44px;height:44px;}.jpHint{display:none;}}
@@ -1058,7 +1070,8 @@ window.LOADUI=(()=>{
         <button type="button" class="jpBtn jpPlay" data-jp="play" id="jpPlay" aria-label="Suona o pausa">▶</button>
         <button type="button" class="jpBtn" data-jp="next" aria-label="Brano successivo">⏭</button>
       </div>
-      <div class="jpHint">◀▶ cambia brano · Invio / A suona o mette in pausa</div>
+      <div class="jpVol" data-jp="vol" id="jpVol"><span class="jpVolLbl">Volume</span><span class="jpVolBar" id="jpVolBar"><i id="jpVolFill"></i></span><span class="jpVolPct" id="jpVolPct">100%</span></div>
+      <div class="jpHint">Frecce per muoversi · Invio / A per scegliere · Esc / B indietro<br>LT / RT per andare indietro o avanti nel brano</div>
     </div>
     <div class="menuList titleMenu" id="titleJukebox" style="display:none;"></div>
   </section>
@@ -1351,7 +1364,9 @@ Brani|Tracks|Canciones|Morceaux|Titel|Faixas|Треки|曲目|曲
 In riproduzione|Now playing|Reproduciendo|Lecture en cours|Läuft gerade|Tocando agora|Сейчас играет|正在播放|再生中
 In pausa|Paused|En pausa|En pause|Pausiert|Em pausa|Пауза|已暂停|一時停止
 Fermo|Stopped|Detenido|Arrêté|Gestoppt|Parado|Остановлено|已停止|停止中
-◀▶ cambia brano · Invio / A suona o mette in pausa|◀▶ change track · Enter / A play or pause|◀▶ cambia de canción · Intro / A reproducir o pausa|◀▶ changer de morceau · Entrée / A lecture ou pause|◀▶ Titel wechseln · Enter / A abspielen oder Pause|◀▶ trocar faixa · Enter / A tocar ou pausar|◀▶ сменить трек · Enter / A играть или пауза|◀▶ 切换曲目 · Enter / A 播放或暂停|◀▶ 曲を変える · Enter / A 再生・一時停止
+LT / RT per andare indietro o avanti nel brano|LT / RT to rewind or fast-forward the track|LT / RT para retroceder o avanzar en la canción|LT / RT pour reculer ou avancer dans le morceau|LT / RT zum Zurück- oder Vorspulen|LT / RT para voltar ou avançar na música|LT / RT — перемотка назад или вперёд|LT / RT 快退或快进|LT / RT で巻き戻し・早送り
+Frecce per muoversi · Invio / A per scegliere · Esc / B indietro|Arrows to move · Enter / A to select · Esc / B back|Flechas para moverse · Intro / A para elegir · Esc / B atrás|Flèches pour se déplacer · Entrée / A pour choisir · Échap / B retour|Pfeile zum Bewegen · Enter / A zum Auswählen · Esc / B zurück|Setas para mover · Enter / A para escolher · Esc / B voltar|Стрелки — перемещение · Enter / A — выбор · Esc / B — назад|方向键移动 · Enter / A 选择 · Esc / B 返回|矢印で移動 · Enter / A で決定 · Esc / B で戻る
+Volume|Volume|Volumen|Volume|Lautstärke|Volume|Громкость|音量|音量
 Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Музыкальный автомат|点唱机|ジュークボックス
 Tema principale|Main theme|Tema principal|Thème principal|Hauptthema|Tema principal|Главная тема|主题曲|メインテーマ
 Completa la tappa per sbloccarla|Complete the stage to unlock it|Completa la etapa para desbloquearla|Terminez l'étape pour la débloquer|Beende die Etappe zum Freischalten|Complete a etapa para desbloqueá-la|Пройдите этап, чтобы открыть|完成该赛段即可解锁|ステージをクリアで解除
@@ -23812,6 +23827,7 @@ function jukeFrame(now){
   if(txt!==DANCER.txt){DANCER.txt=txt;const [a,b,c,d]=txt.split('|');jpLbl.textContent=a;jpNum.textContent=b;jpTitle.textContent=c;jpSub.textContent=d;jpPlay.textContent=JUKE.paused||k===null?'▶':'⏸';}
   jukePlayer.classList.toggle('playing',playing);
   const cur=el?el.currentTime:0,dur=el&&isFinite(el.duration)?el.duration:0;
+  {const v=volOf('music'),vt=Math.round(v*100)+'%';if(jpVolPct.textContent!==(v>0?vt:'Muto')){jpVolPct.textContent=v>0?vt:'Muto';jpVolFill.style.width=(v>0?v*100:lastMusicVol*100)+'%';jpVol.classList.toggle('muted',v<=0);}}
   jpFill.style.width=(dur?cur/dur*100:0).toFixed(2)+'%';const ct=fmtMS(cur),dtx=fmtMS(dur);if(jpCur.textContent!==ct) jpCur.textContent=ct;if(jpDur.textContent!==dtx) jpDur.textContent=dtx;
   // (battiti: dalla posizione nel brano, a 120 al minuto; ferma, la ballerina ondeggia piano)
   DANCER.e+=((playing?1:0)-DANCER.e)*Math.min(1,dt*3);DANCER.t+=dt;
@@ -23944,6 +23960,29 @@ function drawDancer(cv,b,e,notes,P){
 }
 // Jukebox: un brano a scelta, a ciclo, finché si resta qui (poi torna il tema del menu). JUKE.key: brano scelto
 const JUKE={key:null,paused:false};
+// cursore del Jukebox: null = sull'elenco (titleSel), oppure un comando del lettore ('prev','play','next','vol','back')
+var jkFocus=null;
+const jkCtl=f=>document.querySelector('#jukePlayer [data-jp="'+f+'"]');
+// frecce nel Jukebox, sempre allo stesso modo: nell'elenco ▲▼ scorrono i brani (dalla fine si ricomincia) e ◀ va al
+// tasto play; fra i tasti ⏮ ⏯ ⏭ ◀▶ si spostano (▶ dall'ultimo torna all'elenco), ▼ scende al volume, ▲ sale a
+// Indietro; sul volume ◀▶ lo regolano e ▲ torna ai tasti; da Indietro ▼ torna ai tasti, ▶ all'elenco
+const JK_MAP={prev:{l:null,r:'play',u:'back',d:'vol'},play:{l:'prev',r:'next',u:'back',d:'vol'},next:{l:'play',r:'list',u:'back',d:'vol'},
+  vol:{u:'play'},back:{d:'play',r:'list'}};
+function jukeNav(dx,dy){
+  if(jkFocus==='vol'&&dx){initAudio();setVolume('music',volOf('music')+dx*0.1);return;}
+  if(!jkFocus){
+    if(dy){const B=titleBtns(),n=B.length;let i=titleSel;for(let k=0;k<n;k++){i=(i+dy+n)%n;if(!B[i].disabled) break;}titleSel=i;B[i].scrollIntoView({block:'nearest'});}
+    else if(dx<0) jkFocus='play';
+    renderTitleSel();return;}
+  const m=JK_MAP[jkFocus],to=dx<0?m.l:dx>0?m.r:dy<0?m.u:m.d;
+  if(to==='list') jkFocus=null;else if(to) jkFocus=to;
+  renderTitleSel();}
+// salto di s secondi nel brano che suona (fermo all'inizio e poco prima della fine)
+function jukeSeek(s){const el=MUS.cur&&MUS.ctx===JUKE.key&&JUKE.key!==null?MUS.cur.el:null;if(!el||!isFinite(el.duration)) return;
+  el.currentTime=Math.max(0,Math.min(el.duration-0.5,el.currentTime+s));
+  const bar=document.getElementById('jpBar');bar.classList.remove('seek');void bar.offsetWidth;bar.classList.add('seek');}
+// Invio / A sul comando scelto
+function jukeActivate(f){initAudio();if(f==='back') titleBack();else if(f==='play') jukeToggle();else if(f==='vol') toggleMusic();else jukeStep(f==='next'?1:-1);}
 const jukeRows=()=>[['menu','Tema principale',true],...JUKE_COURSES().map((c,i)=>[c,(i+1)+'. '+COURSES[c].name,stageDoneBy(c)])];
 // (percorso del brano: dal nome del file, senza il numero di versione in coda)
 const jukeSub=k=>k==='menu'?'Tema principale':((MUSIC_TRACKS[k]||'').split(' — ')[1]||'').replace(/\s\d+$/,'');
@@ -24172,7 +24211,9 @@ function renderTitleSel(){
   titleHead.style.display=head?'':'none';titleHead.textContent=head||'';
   titleEl.classList.toggle('wide',titleSub==='car'||titleSub==='board');
   if(titleSub!=='main') qaSel=-1;
-  titleBtns().forEach((b,i)=>b.classList.toggle('sel',i===titleSel&&qaSel<0));
+  if(titleSub!=='jukebox') jkFocus=null;
+  titleBtns().forEach((b,i)=>b.classList.toggle('sel',i===titleSel&&qaSel<0&&!(titleSub==='jukebox'&&jkFocus)));
+  document.querySelectorAll('#jukePlayer [data-jp]').forEach(el=>el.classList.toggle('kf',el.dataset.jp===jkFocus));
   document.querySelectorAll('.qaRow').forEach((q,i)=>q.classList.toggle('qaSel',i===qaSel));
   // auto: quella evidenziata si vede subito sullo sfondo, con la sua scheda; ✓ = l'ultima usata
   if(titleSub==='car'){
@@ -24367,7 +24408,7 @@ function titleAction(act){
   else if(act==='none'){}
   else if(act==='options'){titleSub='options';titleSel=0;renderTitleSel();}
   else if(act==='credits'){titleSub='credits';titleSel=0;renderTitleSel();}
-  else if(act==='jukebox'){JUKE.key='menu';JUKE.paused=false;titleSub='jukebox';renderJukebox();titleSel=0;renderTitleSel();}
+  else if(act==='jukebox'){JUKE.key='menu';JUKE.paused=false;jkFocus=null;titleSub='jukebox';renderJukebox();titleSel=0;renderTitleSel();}
   else if(act==='jukePlay'){const b=titleBtns()[titleSel];if(!b||b.disabled) return;initAudio();const k=b.dataset.k==='menu'?'menu':+b.dataset.k;
     if(k!==null&&k===JUKE.key) jukeToggle();else jukePlayKey(k);}   // (sul brano che suona: pausa / riprende)
   else if(act==='lang'){langReturn=titleSub==='splash'?'splash':titleSub==='name'?'name':'main';titleSub='lang';renderLangList();titleSel=Math.max(0,LANGS.findIndex(l=>l.id===LANG));renderTitleSel();}
@@ -24445,6 +24486,7 @@ function moveTitle(d){
   if(titleSub==='options'||(titleSub==='lang'&&!titleEl.classList.contains('introMode'))){titlePanelMove(0,d);return;}
 
   // (barra rapida dell'audio: ▼▲ fra Musica ed Effetti, ▲ da Musica si torna al menu)
+  if(titleSub==='jukebox'){jukeNav(0,d);return;}
   if(titleSub==='main'&&qaSel>=0&&(d>0?qaSel===0:qaSel===1)) qaSel+=d;
   else if(titleSub==='main') mainNav(0,d);
   else{const B=titleBtns(),n=B.length;titleSel=(titleSel+d+n)%n;if(titleSub==='jukebox') for(let k=0;k<n&&B[titleSel].disabled;k++) titleSel=(titleSel+d+n)%n;}   // (nel Jukebox i brani col lucchetto si saltano)
@@ -24471,7 +24513,7 @@ function titleBack(){
 }
 // ◀▶ su una barra del volume o sul selettore della classifica
 function titleSide(d){
-  if(titleSub==='jukebox'){jukeStep(d);return true;}   // (nel Jukebox ◀▶ cambiano brano)
+  if(titleSub==='jukebox'){jukeNav(d,0);return true;}   // (nel Jukebox: a vista, vedi jukeNav)
   if(titleSub==='main'&&qaSel>=0){const k=qaSel?'sfx':'music';initAudio();setVolume(k,volOf(k)+d*0.1);return true;}
   // (nelle opzioni, sulle barre di musica ed effetti ◀▶ regolano il volume: col joypad è l'unico modo)
   if(titleSub==='options'&&adjustVolRow(titleBtns()[titleSel],d)) return true;
@@ -24490,7 +24532,7 @@ function titleSide(d){
 }
 // conferma (Invio / A): sulla voce scelta, o sulla barra rapida dell'audio muto / attivo
 var qaSel=-1;   // (var: renderTitleSel la usa anche prima di questa riga; voce della barra rapida dell'audio scelta col joypad o le frecce: 0 musica, 1 effetti, -1 nessuna)
-function titleConfirm(){if(titleSub==='main'&&qaSel>=0){initAudio();qaSel?toggleSfx():toggleMusic();return;}titleAction(titleBtns()[titleSel].dataset.act);}
+function titleConfirm(){if(titleSub==='jukebox'&&jkFocus){jukeActivate(jkFocus);return;}if(titleSub==='main'&&qaSel>=0){initAudio();qaSel?toggleSfx():toggleMusic();return;}titleAction(titleBtns()[titleSel].dataset.act);}
 function titleKey(e){
   if(VK.open){vkKeyDown(e);return;}
   if(titleSub==='car'&&e.code==='KeyV'&&!e.repeat){e.preventDefault();toggleFly();return;}
@@ -24516,12 +24558,14 @@ function titleKey(e){
 titleBoard.addEventListener('click',e=>{const b=e.target.closest('#boardSel,#boardCar');if(!b) return;const r=b.getBoundingClientRect();
   if(e.clientX<r.left+r.width*0.35){e.stopPropagation();b.blur();titleSel=titleBtns().indexOf(b);renderTitleSel();b.id==='boardSel'?cycleBoard(-1):cycleBoardCar(-1);}},true);
 for(const list of [TITLE_LISTS.splash,TITLE_LISTS.jukebox,TITLE_LISTS.credits,titleMain,titleOpts,TITLE_LISTS.graphics,titleGarage,titleTA,TITLE_LISTS.run,TITLE_LISTS.plan,titleBoard,titleName,TITLE_LISTS.lang]){
-  list.addEventListener('click',e=>{if(e.target.closest('.vBar')) return;const b=e.target.closest('button');if(b){b.blur();qaSel=-1;titleSel=titleBtns().indexOf(b);titleAction(b.dataset.act);}});
+  list.addEventListener('click',e=>{if(e.target.closest('.vBar')) return;const b=e.target.closest('button');if(b){b.blur();qaSel=-1;jkFocus=null;titleSel=titleBtns().indexOf(b);titleAction(b.dataset.act);}});
   list.addEventListener('focusin',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){titleSel=titleBtns().indexOf(b);renderTitleSel();}});
   list.addEventListener('pointermove',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){const next=titleBtns().indexOf(b);if(next!==titleSel||qaSel>=0){qaSel=-1;titleSel=next;renderTitleSel();}}});
 }
 document.getElementById('jukePlayer').addEventListener('click',e=>{const b=e.target.closest('.jpBtn,.jpBack');
   if(b){e.stopPropagation();b.blur();const a=b.dataset.jp;if(a==='back') titleBack();else if(a==='play') jukeToggle();else jukeStep(a==='next'?1:-1);return;}
+  const vb=e.target.closest('.jpVolBar');if(vb){const r=vb.getBoundingClientRect();initAudio();setVolume('music',(e.clientX-r.left)/r.width);return;}
+  if(e.target.closest('.jpVol')){initAudio();toggleMusic();return;}
   const bar=e.target.closest('.jpBar');if(bar&&MUS.cur&&MUS.ctx===JUKE.key&&isFinite(MUS.cur.el.duration)){const r=bar.getBoundingClientRect();MUS.cur.el.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*MUS.cur.el.duration;}});
 // la musica del menu parte al primo tocco/tasto (i browser vietano l'audio prima di un gesto)
 for(const ev of ['pointerdown','keydown']) window.addEventListener(ev,()=>{if(titleOpen()&&!audioCtx) initAudio();});
@@ -24546,6 +24590,10 @@ function padTitleInput(gp){
   if(right&&!padPrev.right) titleSide(1);
   padPrev.up=up;padPrev.down=down;padPrev.left=left;padPrev.right=right;
   {const yNow=on(3);if(yNow&&!padPrev.y&&titleSub==='car') toggleFly();padPrev.y=yNow;}
+  // (Jukebox: grilletti LT / RT = 5 s indietro / avanti nel brano; tenuti premuti ripetono, prima ogni 0,4 s poi più svelti)
+  if(titleSub==='jukebox'){const now=performance.now();
+    for(const [bi,d] of [[6,-1],[7,1]]){const k='trig'+bi,p=btnVal(gp.buttons[bi])>0.5,S=padPrev[k]||(padPrev[k]={on:false,t:0,n:0});
+      if(p&&!S.on){jukeSeek(d*5);S.t=now+400;S.n=0;}else if(p&&now>=S.t){S.n++;jukeSeek(d*5);S.t=now+Math.max(90,250-S.n*25);}S.on=p;}}
   if(ok&&!padPrev.a){padPrev.menu=true;titleConfirm();}
   if(on(1)&&!padPrev.b) titleBack();
   padPrev.a=ok;padPrev.b=on(1);
