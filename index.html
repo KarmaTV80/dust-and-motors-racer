@@ -642,6 +642,7 @@
   .mainUtilities{grid-column:1/-1;display:flex;justify-content:center;align-items:stretch;gap:10px;margin-top:5px;}
   .title[data-view="main"] #titleMain .menuUtility{position:static;display:flex;align-items:center;justify-content:center;gap:9px;min-width:135px;padding:11px 18px;border:1px solid #d6e4d130;border-radius:6px;background:#0a1413de;font-size:13px;}
   .title[data-view="main"] #titleMain .menuUtility:is(.sel,:hover,:focus-visible){background:var(--accent);color:#18251c;border-color:#ffeab1;}
+  .title[data-view="main"] #titleMain .menuUtility:disabled{opacity:.42;cursor:default;background:#0a1413de;color:inherit;border-color:#d6e4d130;}   /* (Jukebox prima della prima tappa finita) */
   .title[data-view="main"] .titleRecord{width:auto;align-self:center;text-align:center;margin:14px 0 0;opacity:.55;font-size:11px;}
   .title[data-view="main"] #titleMain .pilotBadge{top:20px;right:24px;min-width:185px;padding:10px 15px;border-radius:7px;}
   .title[data-view="main"] .titleFoot{display:block;bottom:12px;}
@@ -987,6 +988,7 @@ window.LOADUI=(()=>{
     <div class="mainUtilities">
     <button data-act="options" class="menuUtility utilityOptions"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/></svg><span>Opzioni</span></button>
     <button data-act="lang" id="langBtn" class="menuUtility utilityLang" data-noi18n="1"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18"/></svg><span>Lingua · Language</span></button>
+    <button data-act="jukebox" id="jukeBtn" class="menuUtility utilityJukebox"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Jukebox</span></button>
     <button data-act="credits" class="menuUtility utilityCredits"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Ringraziamenti</span></button>
     </div>
     <button data-act="profile" id="pilotBadge" class="pilotBadge"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 22v-3a8 8 0 0 1 16 0v3"/></svg><span><small>Pilota</small><b id="pilotBadgeName" data-noi18n="1">—</b></span></button>
@@ -1026,6 +1028,7 @@ window.LOADUI=(()=>{
     <button data-act="lang" id="nameLang" data-noi18n="1">🌐 Lingua · Language</button>
     <button data-act="back" id="nameBack">← Indietro</button>
   </div>
+  <div class="menuList titleMenu" id="titleJukebox" style="display:none;max-height:64vh;overflow-y:auto;"></div>
   <div class="menuList titleMenu" id="titleCredits" style="display:none;">
     <div class="creditsBody">
       <p class="crIntro">Dust &amp; Motors usa anche il lavoro di altri, messo a disposizione con licenze libere. Grazie a tutti.</p>
@@ -1282,6 +1285,11 @@ Cancella|Delete|Borrar|Effacer|Löschen|Apagar|Стереть|删除|削除
 Alfabeto|Alphabet|Alfabeto|Alphabet|Alphabet|Alfabeto|Алфавит|字母表|文字
 Maiuscole|Capitals|Mayúsculas|Majuscules|Großbuchstaben|Maiúsculas|Заглавные|大写|大文字
 Fine|Done|Listo|Terminé|Fertig|Concluir|Готово|完成|完了
+Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Музыкальный автомат|点唱机|ジュークボックス
+Tema principale|Main theme|Tema principal|Thème principal|Hauptthema|Tema principal|Главная тема|主题曲|メインテーマ
+Completa la tappa per sbloccarla|Complete the stage to unlock it|Completa la etapa para desbloquearla|Terminez l'étape pour la débloquer|Beende die Etappe zum Freischalten|Complete a etapa para desbloqueá-la|Пройдите этап, чтобы открыть|完成该赛段即可解锁|ステージをクリアで解除
+Completa una tappa per sbloccarlo|Complete a stage to unlock it|Completa una etapa para desbloquearlo|Terminez une étape pour le débloquer|Beende eine Etappe zum Freischalten|Complete uma etapa para desbloqueá-lo|Пройдите любой этап, чтобы открыть|完成任一赛段即可解锁|いずれかのステージをクリアで解除
+⏹ Ferma la musica|⏹ Stop the music|⏹ Detener la música|⏹ Arrêter la musique|⏹ Musik anhalten|⏹ Parar a música|⏹ Остановить музыку|⏹ 停止音乐|⏹ 音楽を止める
 Finisci la Storia per sbloccarlo|Finish the Story to unlock|Termina la Historia para desbloquearlo|Terminez l'Histoire pour le débloquer|Beende die Story zum Freischalten|Termine a História para desbloquear|Пройдите сюжет, чтобы открыть|完成故事模式以解锁|ストーリーをクリアで解放
 Seconda run: sempre in volo|Second run: always in flight|Segunda vuelta: siempre en vuelo|Deuxième run : toujours en vol|Zweiter Lauf: immer im Flug|Segunda run: sempre em voo|Второй заезд: всегда в полёте|第二轮：全程飞行|2回目：常に飛行
 Prima run · a terra|First run · on the ground|Primera vuelta · en tierra|Première run · au sol|Erster Lauf · am Boden|Primeira run · no chão|Первый заезд · по земле|第一轮 · 地面|1回目 · 地上
@@ -14191,6 +14199,32 @@ const CARS=[
 const carModels={};
 // Adesivi appoggiati alla lamiera (o al vetro) che hanno sotto: dal lato esterno si cerca la superficie lungo la
 // loro normale e si portano a 3 mm da lei. Prima alcuni restavano sospesi (sul parabrezza a 1,5 cm) o affondati.
+// triangoli (mondo) dei pezzi di carrozzeria entro R dal punto c: tubi e cilindri esclusi, come nel raggio dell'adesivo;
+// per ognuno da che lato si colpisce (0 davanti, 1 entrambi, 2 dietro: come il lato del materiale)
+const _dtW=new WeakMap();
+function decalTris(tg,c,R){const out=[],a=new THREE.Vector3(),s=new THREE.Sphere();
+  for(const o of tg){const G=o.geometry,ty=G.type;if(ty==='CylinderGeometry'||ty==='TubeGeometry'||!G.attributes.position) continue;
+    if(!G.boundingSphere) G.computeBoundingSphere();s.copy(G.boundingSphere).applyMatrix4(o.matrixWorld);if(s.center.distanceTo(c)>R+s.radius) continue;
+    let W=_dtW.get(o);if(!W){const P=G.attributes.position;W=new Float32Array(P.count*3);for(let i=0;i<P.count;i++){o.getVertexPosition(i,a).applyMatrix4(o.matrixWorld);   // (con ossa e forme: la posizione vera, come il Raycaster)
+      W[i*3]=a.x;W[i*3+1]=a.y;W[i*3+2]=a.z;}_dtW.set(o,W);}
+    // (come il Raycaster: con più materiali solo i triangoli dei gruppi, ognuno col lato del suo materiale; e il drawRange)
+    const I=G.index,N=I?I.count:W.length/3,dr=G.drawRange,lo=Math.max(0,dr.start),hi=Math.min(N,dr.start+dr.count),side=m=>!m||m.side===THREE.FrontSide?0:m.side===THREE.BackSide?2:1;
+    const parts=Array.isArray(o.material)?G.groups.map(g=>[Math.max(lo,g.start),Math.min(hi,g.start+g.count),side(o.material[g.materialIndex])]):[[lo,hi,side(o.material)]];
+    for(const [k0,k1,sd] of parts) for(let k=k0;k+2<k1;k+=3){const i0=I?I.getX(k):k,i1=I?I.getX(k+1):k+1,i2=I?I.getX(k+2):k+2;
+      const x0=W[i0*3],y0=W[i0*3+1],z0=W[i0*3+2],x1=W[i1*3],y1=W[i1*3+1],z1=W[i1*3+2],x2=W[i2*3],y2=W[i2*3+1],z2=W[i2*3+2];
+      if(Math.min(x0,x1,x2)>c.x+R||Math.max(x0,x1,x2)<c.x-R||Math.min(y0,y1,y2)>c.y+R||Math.max(y0,y1,y2)<c.y-R||Math.min(z0,z1,z2)>c.z+R||Math.max(z0,z1,z2)<c.z-R) continue;
+      out.push(x0,y0,z0,x1,y1,z1,x2,y2,z2,sd);}}
+  return out;}
+// distanza del primo triangolo colpito dal raggio (o + t·d, 0 ≤ t ≤ far), -1 se nessuno; a una faccia: solo da davanti
+// (stessa regola del Raycaster con i materiali a una faccia, avvolgimento antiorario)
+function rayTris(T,ox,oy,oz,dx,dy,dz,far){let best=-1;
+  for(let k=0;k<T.length;k+=10){const ax=T[k],ay=T[k+1],az=T[k+2],e1x=T[k+3]-ax,e1y=T[k+4]-ay,e1z=T[k+5]-az,e2x=T[k+6]-ax,e2y=T[k+7]-ay,e2z=T[k+8]-az;
+    const px=dy*e2z-dz*e2y,py=dz*e2x-dx*e2z,pz=dx*e2y-dy*e2x,det=e1x*px+e1y*py+e1z*pz;
+    const sd=T[k+9];if(sd===0?det<1e-12:sd===2?det>-1e-12:Math.abs(det)<1e-12) continue;   // (det>0: faccia rivolta verso il raggio)
+    const inv=1/det,sx=ox-ax,sy=oy-ay,sz=oz-az,u=(sx*px+sy*py+sz*pz)*inv;if(u<0||u>1) continue;
+    const qx=sy*e1z-sz*e1y,qy=sz*e1x-sx*e1z,qz=sx*e1y-sy*e1x,w=(dx*qx+dy*qy+dz*qz)*inv;if(w<0||u+w>1) continue;
+    const tt=(e2x*qx+e2y*qy+e2z*qz)*inv;if(tt>=0&&tt<=far&&(best<0||tt<best)) best=tt;}
+  return best;}
 function snapDecals(B){
   B.updateMatrixWorld(true);
   const tg=[];B.traverse(o=>{if(o.isMesh&&!o.userData.decal) tg.push(o);});
@@ -14213,12 +14247,17 @@ function snapDecals(B){
     d.updateMatrixWorld(true);
     const pa=d.geometry.attributes.position,v=new THREE.Vector3(),base=h.distance;
     if(pa.count>4){
+      // (i raggi dei punti si provano solo sui triangoli sotto l'adesivo, raccolti una volta: prima ogni punto
+      // attraversava tutti i triangoli dell'auto e le quattro auto impiegavano ~11 s all'avvio)
+      if(!d.geometry.boundingSphere) d.geometry.computeBoundingSphere();
+      const ws=new THREE.Vector3();d.getWorldScale(ws);
+      const R=d.geometry.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z)+0.6,T=decalTris(tg,c,R),dx=-n.x,dy=-n.y,dz=-n.z;
       for(let i=0;i<pa.count;i++){
         v.fromBufferAttribute(pa,i);d.localToWorld(v);
-        rc.set(v.clone().addScaledVector(n,0.4),n.clone().negate());
-        let q=null;for(const x of rc.intersectObjects(tg,false)){const ty=x.object.geometry.type;if(ty==='CylinderGeometry'||ty==='TubeGeometry') continue;q=x;break;}
-        if(!q||Math.abs(q.distance-base)>0.06) continue;   // (fuori dalla lamiera: quel punto resta com'è)
-        pa.setXYZ(i,...d.worldToLocal(q.point.clone().addScaledVector(n,0.0035)).toArray());
+        const ox=v.x+n.x*0.4,oy=v.y+n.y*0.4,oz=v.z+n.z*0.4,dist=rayTris(T,ox,oy,oz,dx,dy,dz,0.6);
+        if(dist<0||Math.abs(dist-base)>0.06) continue;   // (fuori dalla lamiera: quel punto resta com'è)
+        v.set(ox+dx*dist,oy+dy*dist,oz+dz*dist).addScaledVector(n,0.0035);
+        pa.setXYZ(i,...d.worldToLocal(v).toArray());
       }
       pa.needsUpdate=true;d.geometry.computeVertexNormals();d.geometry.computeBoundingSphere();
     }
@@ -17983,7 +18022,7 @@ const MUSIC_TRACKS={
   15:'15. BIG SUR — la Highway'
 };
 const MUSIC_LEVEL={menu:1,race:1,replay:1};     // (piena: con i brani nuovi a 0,4 in gara non si sentiva; gli effetti stanno sotto con SFX_LEVEL)
-const musicUrls=key=>{const f=encodeURIComponent(MUSIC_TRACKS[key]||MUSIC_TRACKS.menu)+'.mp3';return ['musiche/'+f,'Musiche/'+f];};
+const musicUrls=key=>{if(key==='silenzio') return [];const f=encodeURIComponent(MUSIC_TRACKS[key]||MUSIC_TRACKS.menu)+'.mp3';return ['musiche/'+f,'Musiche/'+f];};
 const MUS={state:'idle',ctx:null,players:[],cur:null,fails:0,lastLv:-1,retryT:0,ctxT:0};
 const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function musPlayer(){
@@ -18019,10 +18058,10 @@ function musWake(){
 }
 for(const ev of ['pointerdown','keydown','touchend']) window.addEventListener(ev,musWake,true);
 function musLevelSet(p,v,tc){if(p.g) p.g.gain.setTargetAtTime(v,audioCtx.currentTime,tc);else p.el.volume=Math.max(0,Math.min(1,v));}
-function musStart(p,key){p.name=key;p.el.loop=true;p.urls=musicUrls(key);p.k=0;musLevelSet(p,0,0.01);musLoadNext(p);}
+function musStart(p,key){p.name=key;p.el.loop=true;p.urls=musicUrls(key);p.k=0;musLevelSet(p,0,0.01);if(!p.urls.length){p.el.pause();return;}musLoadNext(p);}   // (nessun brano: silenzio, non un errore)
 // brano del momento: menu, oppure quello dello stage (posizione in carriera, 1–6 poi si ricomincia)
 function musicTarget(){
-  if(titleOpen()) return 'menu';
+  if(titleOpen()) return titleSub==='jukebox'?(JUKE.key===null?'silenzio':JUKE.key):'menu';
   return MUSIC_TRACKS[course]?course:'menu';
 }
 function switchMusic(key){
@@ -23661,7 +23700,7 @@ const titleOpen=()=>!titleEl.classList.contains('hide');
 let titleSub='main',titleSel=0,savedCarId=curCarId;
 let titleBoot=true,onboarding=false,langReturn='main',pilotReturn='options';
 const titleTA=document.getElementById('titleTA');
-const TITLE_LISTS={credits:document.getElementById('titleCredits'),splash:document.getElementById('titleSplash'),main:titleMain,options:titleOpts,graphics:document.getElementById('titleGraphics'),car:titleGarage,ta:titleTA,run:document.getElementById('titleRun'),plan:document.getElementById('titlePlan'),board:titleBoard,name:titleName,lang:document.getElementById('titleLang')};
+const TITLE_LISTS={jukebox:document.getElementById('titleJukebox'),credits:document.getElementById('titleCredits'),splash:document.getElementById('titleSplash'),main:titleMain,options:titleOpts,graphics:document.getElementById('titleGraphics'),car:titleGarage,ta:titleTA,run:document.getElementById('titleRun'),plan:document.getElementById('titlePlan'),board:titleBoard,name:titleName,lang:document.getElementById('titleLang')};
 let carCtx={mode:'show'},afterName=null;
 // ---- nome del pilota (chiesto la prima volta che si sceglie una modalità; si cambia dalle opzioni) ----
 let pilotName='';try{pilotName=localStorage.getItem('rallyDriftPilot')||'';}catch(e){}
@@ -23681,7 +23720,17 @@ function refreshUnlock(){
   const b=titleMain.querySelector('[data-act="ta"]');b.classList.toggle('locked',!FLY_UNLOCK);b.disabled=!FLY_UNLOCK;
   b.querySelector('.navDesc').textContent=FLY_UNLOCK?'Scegli la pista. Batti il tempo.':'🔒 Finisci la Storia per sbloccarlo';
   document.getElementById('runBtn2').hidden=!FLY_UNLOCK;document.getElementById('runBtn3').hidden=pilotRuns()<2;
+  // Jukebox: si apre dopo la prima tappa finita (i brani delle tappe non ancora finite restano col lucchetto)
+  const jb=document.getElementById('jukeBtn'),ju=JUKE_COURSES().some(stageDoneBy);jb.disabled=!ju;jb.classList.toggle('locked',!ju);jb.title=ju?'':'Completa una tappa per sbloccarlo';
 }
+// la tappa c è finita dal pilota attuale (una sua riga nella classifica della pista, a terra o in volo)
+function stageDoneBy(c){if(isTestPilot()) return true;const has=L=>(L||[]).some(e=>e.n===pilotName);return has(board.stages[c])||has(board.stagesV&&board.stagesV[c]);}
+const JUKE_COURSES=()=>COURSE_ORDER.filter(c=>MUSIC_TRACKS[c]);
+// Jukebox: un brano a scelta, a ciclo, finché si resta qui (poi torna il tema del menu). JUKE.key: brano scelto
+const JUKE={key:null};
+function renderJukebox(){const L=TITLE_LISTS.jukebox,rows=[['menu','Tema principale',true],...JUKE_COURSES().map((c,i)=>[c,(i+1)+'. '+COURSES[c].name,stageDoneBy(c)])];
+  L.innerHTML=rows.map(([k,name,ok])=>'<button data-act="jukePlay" data-k="'+k+'"'+(ok?'':' disabled class="locked"')+'>'+(ok?(JUKE.key===k?'♪ ':'▶ ')+name:'🔒 '+name+' · <small>Completa la tappa per sbloccarla</small>')+'</button>').join('')
+    +'<button data-act="jukeStop"'+(JUKE.key===null?' disabled':'')+'>⏹ Ferma la musica</button><button data-act="back">← Indietro</button>';}
 function updatePilotLabel(){pilotBtn.textContent='Pilota: '+(pilotName||'—');document.getElementById('pilotBadgeName').textContent=pilotName||'—';}
 updatePilotLabel();
 function openName(next){
@@ -23853,7 +23902,7 @@ function renderBoard(){
 function cycleBoard(d){boardIdx=(boardIdx+d+COURSE_ORDER.length+1)%(COURSE_ORDER.length+1);renderBoard();}
 function cycleBoardCar(d){const n=boardCarIds().length;boardCarIdx=(boardCarIdx+d+n)%n;renderBoard();}
 function openBoard(){const ids=boardCarIds();boardIdx=0;boardCarIdx=Math.max(0,ids.indexOf(savedCarId+(flyMode()?'~v':'')));renderBoard();}
-const TITLE_HEAD={credits:'Ringraziamenti',options:'Opzioni',graphics:'Grafica',ta:'Time Attack · scegli la pista',run:'Storia · scegli la run',plan:'Terza run · stage per stage',board:'Classifiche',name:'Pilota',lang:'🌐 Lingua · Language'};
+const TITLE_HEAD={jukebox:'Jukebox',credits:'Ringraziamenti',options:'Opzioni',graphics:'Grafica',ta:'Time Attack · scegli la pista',run:'Storia · scegli la run',plan:'Terza run · stage per stage',board:'Classifiche',name:'Pilota',lang:'🌐 Lingua · Language'};
 // una riga dell'elenco delle piste: nome, fondo, ora del giorno, meteo e record (la pista evidenziata aggiorna solo la scheda informativa)
 function courseRow(c,label){
   const s=SURFACES[(c-1)%SURFACES.length],L=LIGHTS[STAGE_LIGHT[(c-1)%STAGE_LIGHT.length]];
@@ -24097,6 +24146,9 @@ function titleAction(act){
   else if(act==='none'){}
   else if(act==='options'){titleSub='options';titleSel=0;renderTitleSel();}
   else if(act==='credits'){titleSub='credits';titleSel=0;renderTitleSel();}
+  else if(act==='jukebox'){JUKE.key='menu';titleSub='jukebox';renderJukebox();titleSel=0;renderTitleSel();}
+  else if(act==='jukePlay'||act==='jukeStop'){const b=titleBtns()[titleSel];if(!b||b.disabled) return;initAudio();const k=act==='jukeStop'?null:b&&b.dataset.k;JUKE.key=k==null?null:k==='menu'?'menu':+k;
+    const sel=titleSel;renderJukebox();titleSel=Math.min(sel,titleBtns().length-1);renderTitleSel();}
   else if(act==='lang'){langReturn=titleSub==='splash'?'splash':titleSub==='name'?'name':'main';titleSub='lang';renderLangList();titleSel=Math.max(0,LANGS.findIndex(l=>l.id===LANG));renderTitleSel();}
   else if(act==='setlang'){const b=titleBtns()[titleSel];if(b&&b.dataset.l){setLang(b.dataset.l);renderLangList();renderTitleSel();}}
   else if(act==='ta'){if(!FLY_UNLOCK) return;titleSub='ta';titleSel=0;taPreviewC=0;renderTAList();renderTitleSel();}
@@ -24154,15 +24206,28 @@ function titlePanelMove(dx,dy){
   else titleSel=titleSel+2>=last?last:titleSel+2;
   renderTitleSel();buttons[titleSel]?.scrollIntoView({block:'nearest'});
 }
+// menu principale: si va al pulsante più vicino nella direzione della freccia, come stanno davvero sullo schermo (riquadri,
+// la fila in basso, la barra rapida dell'audio); i pulsanti spenti si saltano
+function mainNav(dx,dy){
+  const items=titleBtns().map((el,i)=>({el,i})).filter(o=>!o.el.disabled);
+  document.querySelectorAll('#quickAudio .qaRow').forEach((el,k)=>{if(el.offsetParent) items.push({el,qa:k});});
+  const cur=qaSel>=0?document.querySelectorAll('#quickAudio .qaRow')[qaSel]:titleBtns()[titleSel];if(!cur) return;
+  const c=cur.getBoundingClientRect(),cx=c.left+c.width/2,cy=c.top+c.height/2;let best=null,bs=1e9;
+  // (dalla barra audio, in basso a destra, ▲ torna alla fila di pulsanti in basso, non al pilota che sta in linea sopra)
+  const fromQa=qaSel>=0&&dy<0;
+  for(const o of items){if(o.el===cur||(fromQa&&!o.el.classList.contains('menuUtility'))) continue;const r=o.el.getBoundingClientRect(),vx=r.left+r.width/2-cx,vy=r.top+r.height/2-cy,al=vx*dx+vy*dy;
+    if(al<=8&&!fromQa) continue;const pe=Math.abs(vx*dy-vy*dx),s=fromQa?Math.hypot(vx,vy):al+pe*2.5;if(s<bs){bs=s;best=o;}}
+  if(!best) return;
+  if(best.qa!==undefined) qaSel=best.qa;else{qaSel=-1;titleSel=best.i;}
+  renderTitleSel();}
 function moveTitle(d){
   if(titleSub==='options'||(titleSub==='lang'&&!titleEl.classList.contains('introMode'))){titlePanelMove(0,d);return;}
 
-  // (sotto l'ultima voce, la barra rapida dell'audio in basso a destra: Musica, poi Effetti)
-  if(titleSub==='main'&&qaSel>=0){if(d>0){if(qaSel===0) qaSel=1;else{qaSel=-1;titleSel=0;}}else{if(qaSel===1) qaSel=0;else{qaSel=-1;titleSel=6;}}}
-  else if(titleSub==='main'&&d>0&&titleSel===6) qaSel=0;
-  else if(titleSub==='main'&&d<0&&titleSel===0){qaSel=1;}
-  else if(titleSub==='main'){const up=[6,6,0,1,2,3,4],down=[2,3,4,5,6,6,0];titleSel=(d<0?up:down)[titleSel]??0;if(titleBtns()[titleSel]?.disabled) titleSel=0;}
-  else{const n=titleBtns().length;titleSel=(titleSel+d+n)%n;}renderTitleSel();if(titleSub==='car'||titleSub==='graphics'||titleSub==='plan')titleBtns()[titleSel]?.scrollIntoView({block:'nearest'});
+  // (barra rapida dell'audio: ▼▲ fra Musica ed Effetti, ▲ da Musica si torna al menu)
+  if(titleSub==='main'&&qaSel>=0&&(d>0?qaSel===0:qaSel===1)) qaSel+=d;
+  else if(titleSub==='main') mainNav(0,d);
+  else{const B=titleBtns(),n=B.length;titleSel=(titleSel+d+n)%n;if(titleSub==='jukebox') for(let k=0;k<n&&B[titleSel].disabled;k++) titleSel=(titleSel+d+n)%n;}   // (nel Jukebox i brani col lucchetto si saltano)
+  renderTitleSel();if(titleSub==='car'||titleSub==='graphics'||titleSub==='plan'||titleSub==='jukebox')titleBtns()[titleSel]?.scrollIntoView({block:'nearest'});
 }
 function titleBack(){
   if(titleSub==='splash') return;
@@ -24190,7 +24255,7 @@ function titleSide(d){
   if(titleSub==='options'&&adjustVolRow(titleBtns()[titleSel],d)) return true;
   if(titleSub==='options'||(titleSub==='lang'&&!titleEl.classList.contains('introMode'))){titlePanelMove(d,0);return true;}
 
-  if(titleSub==='main'){const row=[[0,1],[2,3],[4,5]].find(r=>r.includes(titleSel));titleSel=row?row[d<0?0:1]:(d<0?4:5);if(titleBtns()[titleSel]?.disabled) titleSel=0;renderTitleSel();return true;}
+  if(titleSub==='main'){mainNav(d,0);return true;}
   const b=titleBtns()[titleSel];
   if(adjustVolRow(b,d)) return true;
   // sul pulsante di un'auto (showroom e scelta dell'auto): ◀ ▶ cambiano il colore
@@ -24228,7 +24293,7 @@ function titleKey(e){
 // classifica: clic sulla parte sinistra di un selettore (◀) = indietro, altrove avanti
 titleBoard.addEventListener('click',e=>{const b=e.target.closest('#boardSel,#boardCar');if(!b) return;const r=b.getBoundingClientRect();
   if(e.clientX<r.left+r.width*0.35){e.stopPropagation();b.blur();titleSel=titleBtns().indexOf(b);renderTitleSel();b.id==='boardSel'?cycleBoard(-1):cycleBoardCar(-1);}},true);
-for(const list of [TITLE_LISTS.splash,TITLE_LISTS.credits,titleMain,titleOpts,TITLE_LISTS.graphics,titleGarage,titleTA,TITLE_LISTS.run,TITLE_LISTS.plan,titleBoard,titleName,TITLE_LISTS.lang]){
+for(const list of [TITLE_LISTS.splash,TITLE_LISTS.jukebox,TITLE_LISTS.credits,titleMain,titleOpts,TITLE_LISTS.graphics,titleGarage,titleTA,TITLE_LISTS.run,TITLE_LISTS.plan,titleBoard,titleName,TITLE_LISTS.lang]){
   list.addEventListener('click',e=>{if(e.target.closest('.vBar')) return;const b=e.target.closest('button');if(b){b.blur();qaSel=-1;titleSel=titleBtns().indexOf(b);titleAction(b.dataset.act);}});
   list.addEventListener('focusin',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){titleSel=titleBtns().indexOf(b);renderTitleSel();}});
   list.addEventListener('pointermove',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){const next=titleBtns().indexOf(b);if(next!==titleSel||qaSel>=0){qaSel=-1;titleSel=next;renderTitleSel();}}});
@@ -24806,11 +24871,12 @@ updateHints();
 oB.onclick=startGame;
 installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i testi iniziali sono al loro posto)
 
-showTitle();LOADUI.bootReady();
-
+// (la schermata iniziale e il ciclo del gioco in un secondo passo: tutto insieme il primo avvio era un blocco unico di
+// molti secondi e il browser lo segnalava come pagina che non risponde)
+setTimeout(()=>{showTitle();LOADUI.bootReady();
 updateScene();// app installata (PWA): il service worker conserva gioco e motore 3D per giocare anche offline (solo su https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
-requestAnimationFrame(loop);})();
+requestAnimationFrame(loop);},0);})();
 </script>
 </body>
 </html>
