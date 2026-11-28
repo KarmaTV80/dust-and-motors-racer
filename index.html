@@ -938,7 +938,8 @@ window.LOADUI=(()=>{
     <span id="hudTotal" class="hOld">Totale: <b id="totalTime">0.0s</b></span>
     <span class="hBest"><span id="bestLbl">Record</span>: <b id="best">--</b></span>
   </div>
-  <div id="paceNote" style="display:none;align-items:center;gap:9px;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:6;padding:5px 14px 5px 8px;border-radius:6px;background:rgba(14,16,20,0.62);color:#f3efe4;font:700 clamp(13px,1.9vw,19px)/1.2 system-ui,sans-serif;letter-spacing:0.04em;text-transform:uppercase;pointer-events:none;transition:opacity .25s;white-space:nowrap;"></div>
+  <!-- (sempre nello stesso posto: subito sotto lo spazio del riquadro degli intermedi, .hudDelta, che non la copre mai) -->
+  <div id="paceNote" style="display:none;align-items:center;gap:9px;position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 64px + clamp(36px,3.3vw,48px)*0.9);left:50%;transform:translateX(-50%);z-index:6;padding:5px 14px 5px 8px;border-radius:6px;background:rgba(14,16,20,0.62);color:#f3efe4;font:700 clamp(13px,1.9vw,19px)/1.2 system-ui,sans-serif;letter-spacing:0.04em;text-transform:uppercase;pointer-events:none;transition:opacity .25s;white-space:nowrap;"></div>
   <!-- HUD di gara: cronometro in alto a sinistra, contagiri circolare in basso a destra, gomme in basso a sinistra -->
   <div class="hudTime" id="hudTimeBox">
     <div class="htTop"><span class="htLbl" id="htLbl">Stage 1/12</span><span id="padIcon" title="Joypad collegato" style="display:none;">🎮</span></div>
@@ -17162,7 +17163,7 @@ try{
   musicMuted=m===null?old:m==='1';
   sfxMuted=s===null?old:s==='1';
 }catch(e){}
-const MUSIC_VOL=0.42,MUSIC_VERB=0.35;
+const MUSIC_VOL=0.42,MUSIC_VERB=0.35,SFX_LEVEL=0.8;   // (SFX_LEVEL: effetti un po' sotto la musica a barre pari)
 
 function makeNoiseBuffer(sec){
   const b=audioCtx.createBuffer(1,audioCtx.sampleRate*sec,audioCtx.sampleRate);
@@ -17981,7 +17982,7 @@ const MUSIC_TRACKS={
   27:'14. COSTA BRAVA — Tossa de Mar → Sant Feliu',
   15:'15. BIG SUR — la Highway'
 };
-const MUSIC_LEVEL={menu:0.8,race:0.4,replay:0.65};     // in gara più bassa: non deve coprire il motore
+const MUSIC_LEVEL={menu:1,race:1,replay:1};     // (piena: con i brani nuovi a 0,4 in gara non si sentiva; gli effetti stanno sotto con SFX_LEVEL)
 const musicUrls=key=>{const f=encodeURIComponent(MUSIC_TRACKS[key]||MUSIC_TRACKS.menu)+'.mp3';return ['musiche/'+f,'Musiche/'+f];};
 const MUS={state:'idle',ctx:null,players:[],cur:null,fails:0,lastLv:-1,retryT:0,ctxT:0};
 const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -18077,7 +18078,7 @@ function applyAudioMutes(){
   musicGain.gain.setTargetAtTime(MUSIC_VOL*volGain(musicVol),t,0.03);
   reverbSend.gain.setTargetAtTime(MUSIC_VERB*volGain(musicVol),t,0.03); // anche la coda di riverbero della musica
   // motore, gomme, urti (e il loro riverbero): solo durante la gara, mai in pausa o nei menu
-  sfxBus.gain.setTargetAtTime(sfxAudible()?volGain(sfxVol):0,t,0.05);
+  sfxBus.gain.setTargetAtTime(sfxAudible()?volGain(sfxVol)*SFX_LEVEL:0,t,0.05);
   lastSfxAudible=sfxAudible();
 }
 const sfxAudible=()=>!sfxMuted&&(running||replayMode)&&!paused;
@@ -21825,7 +21826,7 @@ function followYaw(){
   const beta=Math.atan2(car.vy,Math.max(Math.abs(car.speed),8));
   let dYaw=car.angle+beta*0.45-camYaw;
   dYaw=Math.atan2(Math.sin(dYaw),Math.cos(dYaw));
-  camYaw+=Math.abs(dYaw)>1.5?dYaw:dYaw*0.1;
+  camYaw+=Math.abs(dYaw)>1.5?dYaw:dYaw*camK(0.1);
 }
 // la camera non deve finire nel terreno: il limite si applica al punto verso cui si muove (poi ammorbidito),
 // non alla camera stessa. Così vicino ai fianchi ripidi delle montagne (imbocchi delle gallerie, strapiombo)
@@ -22196,13 +22197,16 @@ function updateScene(){
     const beta=Math.atan2(car.vy,Math.max(Math.abs(car.speed),8));
     let dYaw=car.angle+beta*0.45-camYaw;
     dYaw=Math.atan2(Math.sin(dYaw),Math.cos(dYaw));
-    camYaw+=Math.abs(dYaw)>1.5?dYaw:dYaw*0.1;
+    camYaw+=Math.abs(dYaw)>1.5?dYaw:dYaw*camK(0.1);
     const cdx=Math.cos(camYaw),cdz=Math.sin(camYaw);
-    const airPull=carAirY*0.4, zoomIn=jumpAnticipation*1.6;
+    const airPull=carAirY*0.4;
     // distanza e altezza secondo la telecamera scelta
     // (tight: a un metro e mezzo dal paraurti, appena sopra il tetto: l'auto riempie il quadro e la strada si vede oltre)
     let D=camMode==='far'?11:camMode==='heli'?17:camMode==='close'?4.9:camMode==='tight'?3.5:7;let Hc=camMode==='far'?5.2:camMode==='heli'?12:camMode==='close'?2.35:camMode==='tight'?1.6:3.6;
     if(CRASH.on){D+=2.5;Hc+=2.2;}   // ribaltamento: un po' più lontano e in alto, per vedere tutta la scena
+    // (prima di un salto la camera si accosta: in proporzione alla distanza della visuale, che quella attaccata, a 3,5,
+    // con 1,6 fissi finiva quasi sul paraurti, e prima di ogni dosso)
+    const zoomIn=jumpAnticipation*1.6*Math.min(1,D/7)*(camMode==='tight'?0.5:1);
     const camY=Hc+carVisElev+carAirY*0.6-jumpAnticipation*0.3;
     // davanti alla tribuna di partenza la telecamera si avvicina invece di finirci dentro
     while(D>4&&(inStand(cx-cdx*D,-1e4,cz-cdz*D)||standBlocks(cx-cdx*D,camY,cz-cdz*D,cx,carVisElev+0.8,cz))) D-=1;
@@ -22210,9 +22214,9 @@ function updateScene(){
     // galleria: in anticipo la camera scende, si avvicina e resta dentro la sezione (vedi tunnelCamFrom)
     if(tunCamS>0){tunnelCamFrom(cdx,cdz,TUN_CAM_D);camOffset.lerp(_tp,tunCamS);}
     groundSafe(camOffset);gateCamSafe(camOffset);
-    camera.position.lerp(camOffset,(camMode==='tight'?0.24:0.12)+0.16*tunCamS);gateCamSafe(camera.position);   // (quella attaccata segue più stretta)
+    camera.position.lerp(camOffset,camK((camMode==='tight'?0.24:0.12)+0.16*tunCamS));gateCamSafe(camera.position);   // (quella attaccata segue più stretta)
     if(camShake>0.01){
-      const sh=camShake*0.35*(1-0.6*tunCamS);
+      const sh=camShake*0.35*(1-0.6*tunCamS)*Math.min(1,D/7);   // (vicina all'auto lo stesso scossone sembrava un tremolio)
       camera.position.x+=(Math.random()-0.5)*sh;
       camera.position.y+=(Math.random()-0.5)*sh;
       camera.position.z+=(Math.random()-0.5)*sh;
@@ -23059,7 +23063,9 @@ function hudInfoFrame(dt){
   }
 }
 
-let lastT=performance.now(),paused=false;
+let lastT=performance.now(),paused=false,camDt=1/60;   // (camDt: durata del fotogramma, per gli inseguimenti della camera)
+// inseguimento indipendente dalla durata del fotogramma: k è la quota recuperata in 1/60 s
+const camK=k=>1-Math.pow(1-k,camDt*60);
 // ======================= VETRI: PIOGGIA, NEVE, FANGO E TERGICRISTALLI =======================
 // Sul parabrezza (visto dall'abitacolo): gocce di pioggia che crescono e colano, spinte verso l'alto dall'aria in
 // velocità; fiocchi di neve che si posano e si sciolgono; schizzi di fango nelle pozzanghere e fuori strada; sui fondi
@@ -23311,7 +23317,7 @@ function dbgFrame(now){
 }
 function loop(now){
   // (il primo fotogramma può avere un orario leggermente precedente a lastT: mai passi di tempo negativi)
-  const dt=Math.max(0,Math.min(0.033,((now||performance.now())-lastT)/1000));lastT=now||performance.now();
+  const dt=Math.max(0,Math.min(0.033,((now||performance.now())-lastT)/1000));lastT=now||performance.now();camDt=dt;
   dbgFrame(lastT);
   readInput();
   dynResFrame();
