@@ -11,6 +11,4 @@ Thumbs.db
 .env.*
 !.env.example
 
-# Musiche: restano solo sul disco, non vanno su GitHub
-musiche/
-*.mp3
+# (le musiche in musiche/ vanno su GitHub, su richiesta dell'utente)
