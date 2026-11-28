@@ -17283,7 +17283,7 @@ try{
   musicMuted=m===null?old:m==='1';
   sfxMuted=s===null?old:s==='1';
 }catch(e){}
-const MUSIC_VOL=0.42,MUSIC_VERB=0.35,SFX_LEVEL=0.8;   // (SFX_LEVEL: effetti un po' sotto la musica a barre pari)
+const MUSIC_VOL=0.42,MUSIC_VERB=0.35,SFX_LEVEL=0.512;   // (effetti sotto la musica a barre pari: al 100% suonano come prima all'80%, 0,8² × 0,8)
 
 function makeNoiseBuffer(sec){
   const b=audioCtx.createBuffer(1,audioCtx.sampleRate*sec,audioCtx.sampleRate);
@@ -18138,7 +18138,11 @@ function musWake(){
   if(MUS.cur&&MUS.cur.urls.length&&MUS.cur.el.paused&&MUS.state!=='failed') musPlay(MUS.cur);
 }
 for(const ev of ['pointerdown','keydown','touchend']) window.addEventListener(ev,musWake,true);
-function musLevelSet(p,v,tc){if(p.g) p.g.gain.setTargetAtTime(v,audioCtx.currentTime,tc);else p.el.volume=Math.max(0,Math.min(1,v));}
+function musLevelSet(p,v,tc){if(p.g){p.g.gain.setTargetAtTime(v,audioCtx.currentTime,tc);return;}
+  p.tgt=Math.max(0,Math.min(1,v));p.tc=tc;if(tc<=0.02){p.vol=p.tgt;p.el.volume=p.vol;}}
+// (a ogni fotogramma: il volume di ogni lettore va verso il suo valore con la sua costante di tempo)
+function musFade(dt){for(const p of MUS.players){if(p.g||p.tgt===undefined) continue;const k=1-Math.exp(-dt/Math.max(0.02,p.tc||0.25));
+  p.vol=(p.vol||0)+(p.tgt-(p.vol||0))*k;if(Math.abs(p.vol-p.tgt)<0.002) p.vol=p.tgt;const v=Math.max(0,Math.min(1,p.vol));if(Math.abs(p.el.volume-v)>0.0005) p.el.volume=v;}}
 function musStart(p,key){p.name=key;p.el.loop=true;p.urls=musicUrls(key);p.k=0;musLevelSet(p,0,0.01);if(!p.urls.length){p.el.pause();return;}musLoadNext(p);}   // (nessun brano: silenzio, non un errore)
 // brano del momento: menu, oppure quello dello stage (posizione in carriera, 1–6 poi si ricomincia)
 function musicTarget(){
@@ -18148,7 +18152,7 @@ function musicTarget(){
 function switchMusic(key){
   MUS.ctx=key;
   const old=MUS.cur,p=MUS.players[0]===old?MUS.players[1]:MUS.players[0];
-  if(old){musLevelSet(old,0,0.35);clearTimeout(old.stopT);old.stopT=setTimeout(()=>{if(old!==MUS.cur) old.el.pause();},1600);}
+  if(old){musLevelSet(old,0,0.6);clearTimeout(old.stopT);old.stopT=setTimeout(()=>{if(old!==MUS.cur) old.el.pause();},3000);}   // (esce in dissolvenza, ~2 s)
   clearTimeout(p.stopT);
   MUS.cur=p;MUS.lastLv=-1;musStart(p,key);
 }
@@ -18165,8 +18169,11 @@ function musicFrame(){
   const want=musicTarget();
   if(want!==MUS.ctx) switchMusic(want);
   const mode=MUS.ctx==='menu'?'menu':replayMode?'replay':'race';
-  const lv=volGain(musicVol)*MUSIC_LEVEL[mode]*(paused?0.5:1);
-  if(Math.abs(lv-MUS.lastLv)>0.002){const first=MUS.lastLv<0;MUS.lastLv=lv;musLevelSet(MUS.cur,lv,first?0.6:0.25);}   // (all'inizio del brano entra in dissolvenza)
+  // (ogni brano sfuma negli ultimi 4 s e, ricominciando, rientra in 1,5 s; nel Jukebox in pausa va a zero)
+  const el=MUS.cur.el,dur=el.duration,ct=el.currentTime,edge=isFinite(dur)&&dur>12?Math.min(1,Math.max(0,(dur-ct)/4),Math.max(0,ct/1.5)):1;
+  const lv=JUKE.paused&&titleSub==='jukebox'?0:volGain(musicVol)*MUSIC_LEVEL[mode]*(paused?0.5:1)*edge;
+  if(Math.abs(lv-MUS.lastLv)>0.002){const first=MUS.lastLv<0;MUS.lastLv=lv;musLevelSet(MUS.cur,lv,first?0.6:edge<1?0.08:0.25);}   // (all'inizio del brano entra in dissolvenza)
+  {const now=performance.now(),dt=Math.min(0.1,(now-(MUS.fadeT||now))/1000);MUS.fadeT=now;musFade(dt);}
   // controllo: se il sistema ha fermato la musica (schermo bloccato, app in secondo piano, audio sospeso)
   // la si fa ripartire appena il gioco è di nuovo visibile, al massimo una volta al secondo
   if(document.hidden) return;
@@ -23810,7 +23817,8 @@ const JUKE_COURSES=()=>COURSE_ORDER.filter(c=>MUSIC_TRACKS[c]);
 // Jukebox: suona il brano k (null = silenzio) e lo segna nell'elenco, dove resta scelto
 function jukePlayKey(k){JUKE.key=k;JUKE.paused=false;renderJukebox();const i=jukeRows().findIndex(r=>r[0]===k);titleSel=i>=0?i:Math.min(titleSel,titleBtns().length-1);renderTitleSel();}
 function jukeToggle(){initAudio();if(JUKE.key===null){jukePlayKey('menu');return;}JUKE.paused=!JUKE.paused;const p=MUS.cur;
-  if(p&&p.el){if(JUKE.paused) p.el.pause();else musPlay(p);}}
+  if(p&&p.el){clearTimeout(p.stopT);if(JUKE.paused){musLevelSet(p,0,0.12);p.stopT=setTimeout(()=>{if(JUKE.paused&&MUS.cur===p) p.el.pause();},900);}
+    else{MUS.lastLv=-1;musPlay(p);}}}   // (in pausa sfuma e si ferma; ripartendo rientra in dissolvenza)
 // brano precedente / successivo fra quelli sbloccati
 function jukeStep(d){const R=jukeRows().filter(r=>r[2]),n=R.length;let i=R.findIndex(r=>r[0]===JUKE.key);if(i<0) i=d>0?-1:0;initAudio();jukePlayKey(R[(i+d+n)%n][0]);}
 function jukePlayerShow(on){const el=document.getElementById('jukePlayer');if(!el) return;el.hidden=!on;if(on&&!DANCER.raf) DANCER.raf=requestAnimationFrame(jukeFrame);}
