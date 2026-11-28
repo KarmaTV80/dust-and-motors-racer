@@ -527,6 +527,49 @@
   .title:not(.introMode) #titleTA{width:min(360px,32vw);max-height:55vh;padding:2px 14px 2px 2px;scrollbar-width:thin;scrollbar-color:#768078 transparent;}
   .title:not(.introMode) #titleTA button{padding:11px 13px;font-size:14px;background:rgba(8,16,16,.8);}
   .title:not(.introMode) #titleTA button.sel{background:var(--accent);}
+  .jukePlayer{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:min(1060px,94vw);display:grid;grid-template-columns:200px minmax(230px,1fr) minmax(260px,340px);gap:22px;align-items:center;
+    padding:18px 18px 18px 14px;color:#edf1ed;background:rgba(8,16,16,.93);border:1px solid rgba(255,255,255,.15);border-top:2px solid var(--accent);border-radius:10px;box-shadow:0 18px 70px rgba(0,0,0,.35);}
+  .jukePlayer[hidden]{display:none;}
+  .jukePlayer canvas{width:200px;height:266px;display:block;}
+  .title[data-view="jukebox"]>.titleHead,.title[data-view="jukebox"]>.brandLockup{display:none;}   /* (il titolo sta nel pannello, il logo dietro si intravedeva) */
+  .jpHead{font:800 13px/1 'Saira Semi Condensed','Segoe UI',sans-serif;letter-spacing:.2em;text-transform:uppercase;opacity:.55;margin-bottom:14px;}
+  .jpHead{display:flex;justify-content:space-between;align-items:center;}
+  .jpBack{font:700 11px/1 'Saira Semi Condensed','Segoe UI',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#edf1ed;background:none;border:1px solid rgba(255,255,255,.2);border-radius:4px;padding:6px 10px;cursor:pointer;opacity:.85;}
+  .jpBack:hover{background:rgba(255,207,92,.25);opacity:1;}
+  /* playlist: righe sottili come in un lettore musicale, la scelta con un filetto giallo, il brano che suona in giallo con l'equalizzatore */
+  .jukePlayer #titleJukebox{display:flex;flex-direction:column;gap:0;max-height:min(420px,62vh);overflow-y:auto;align-self:stretch;margin:-6px -6px -6px 0;padding:0 4px 0 14px;border-left:1px solid rgba(255,255,255,.1);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;}
+  .jkHead{position:sticky;top:0;z-index:1;font:800 11px/1 'Saira Semi Condensed','Segoe UI',sans-serif;letter-spacing:.2em;text-transform:uppercase;opacity:.55;padding:10px 8px 9px;background:rgba(8,16,16,.97);border-bottom:1px solid rgba(255,255,255,.1);}
+  .title .jukePlayer #titleJukebox button.jkRow{display:grid;grid-template-columns:28px 1fr 16px;align-items:center;gap:8px;flex:0 0 auto;padding:8px 8px;margin:0;background:transparent;color:#dfe7df;border:none;border-bottom:1px solid rgba(255,255,255,.07);border-radius:0;box-shadow:none;transform:none;font-weight:600;text-align:left;line-height:1.2;}
+  .title .jukePlayer #titleJukebox button.jkRow.sel{background:rgba(255,255,255,.07);color:#fff;box-shadow:inset 3px 0 var(--accent);transform:none;}
+  .title .jukePlayer #titleJukebox button.jkRow:hover:not(:disabled){background:rgba(255,255,255,.05);}
+  .jkN{font-family:var(--hudNum);font-size:16px;opacity:.45;}
+  .jkT{display:flex;flex-direction:column;min-width:0;}
+  .jkT b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .jkT small{font-size:11.5px;font-weight:500;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .jkRow.cur .jkT b,.jkRow.cur .jkN{color:var(--accent);opacity:1;}
+  .title .jukePlayer #titleJukebox button.jkRow.locked{opacity:.38;cursor:default;}
+  .jkEq{display:flex;gap:2px;align-items:flex-end;height:12px;visibility:hidden;}
+  .jkEq i{width:3px;height:30%;background:var(--accent);border-radius:1px;}
+  .jkRow.cur .jkEq{visibility:visible;}
+  .jukePlayer.playing .jkRow.cur .jkEq i{animation:jkEq .9s ease-in-out infinite alternate;}
+  .jukePlayer.playing .jkRow.cur .jkEq i:nth-child(2){animation-delay:-.45s;animation-duration:.7s;}
+  .jukePlayer.playing .jkRow.cur .jkEq i:nth-child(3){animation-delay:-.2s;animation-duration:1.1s;}
+  @keyframes jkEq{from{height:20%;}to{height:100%;}}
+  .jpLbl{font-family:var(--hudTxt);font-weight:700;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);}
+  .jpNum{font-family:var(--hudNum);font-size:15px;opacity:.6;margin-top:6px;}
+  .jpTitle{font-family:var(--hudNum);font-weight:600;font-size:clamp(28px,2.6vw,40px);line-height:1;margin-top:2px;}
+  .jpSub{font-size:13px;opacity:.75;margin-top:6px;min-height:1.2em;}
+  .jpBar{position:relative;height:6px;margin-top:18px;background:rgba(255,255,255,.14);border-radius:3px;cursor:pointer;}
+  .jpBar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);border-radius:3px;}
+  .jpTime{display:flex;justify-content:space-between;font-family:var(--hudNum);font-size:14px;opacity:.7;margin-top:5px;}
+  .jpBtns{display:flex;gap:12px;margin-top:12px;align-items:center;}
+  .jpBtn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer;padding:0;}
+  .jpBtn:hover{background:rgba(255,207,92,.3);}
+  .jpBtn.jpPlay{width:54px;height:54px;font-size:20px;background:var(--accent);color:#18251c;border-color:#ffeab1;}
+  .jpHint{font-size:11px;opacity:.5;margin-top:12px;}
+  @media (max-width:900px),(max-height:520px){.jukePlayer{top:calc(50% - 26px);width:96vw;max-height:calc(100% - 84px);grid-template-columns:110px minmax(150px,1fr) minmax(190px,40vw);gap:12px;padding:10px;}.jukePlayer canvas{width:110px;height:146px;}
+    .jpHead{margin-bottom:6px;}.jukePlayer #titleJukebox{max-height:calc(100vh - 110px);}.title .jukePlayer #titleJukebox button.jkRow{padding:5px 6px;}.jkT b{font-size:13px;}.jkT small{font-size:10.5px;}
+    .jpTitle{font-size:24px;}.jpBar{margin-top:10px;}.jpBtns{margin-top:8px;}.jpBtn{width:36px;height:36px;}.jpBtn.jpPlay{width:44px;height:44px;}.jpHint{display:none;}}
   .coursePreview{position:absolute;right:6vw;top:48%;transform:translateY(-50%);width:min(570px,48vw);color:#edf1ed;background:rgba(8,16,16,.94);border:1px solid rgba(255,255,255,.15);border-radius:10px;overflow:hidden;box-shadow:0 18px 70px rgba(0,0,0,.35);}
   .coursePreview[hidden],.garagePaint[hidden],#titleRun [hidden],#bonusBanner[hidden]{display:none!important;}
   #bonusBanner{position:absolute;left:50%;top:clamp(10px,4dvh,44px);transform:translateX(-50%);z-index:4;width:min(520px,calc(100vw - 32px));box-sizing:border-box;display:flex;flex-direction:column;gap:3px;padding:12px 18px;text-align:center;font-size:14px;color:#eef2ec;background:rgba(9,17,20,.92);border:1px solid rgba(255,207,92,.45);border-top:2px solid var(--accent);border-radius:9px;}
@@ -999,6 +1042,26 @@ window.LOADUI=(()=>{
   <div class="garagePaint" id="garagePaint" hidden></div>
   <div id="vkbd" hidden></div>
   <section class="coursePreview" id="coursePreview" aria-live="polite" hidden></section>
+  <!-- Jukebox: la ballerina (disegnata come il pubblico 2D) e il lettore del brano scelto -->
+  <section class="jukePlayer" id="jukePlayer" hidden>
+    <canvas id="jukeDancer" width="400" height="532" aria-hidden="true"></canvas>
+    <div class="jpInfo">
+      <div class="jpHead"><span>Jukebox</span><button type="button" class="jpBack" data-jp="back">Indietro</button></div>
+      <div class="jpLbl" id="jpLbl">Fermo</div>
+      <div class="jpNum" id="jpNum" data-noi18n="1"></div>
+      <div class="jpTitle" id="jpTitle" data-noi18n="1">—</div>
+      <div class="jpSub" id="jpSub" data-noi18n="1"></div>
+      <div class="jpBar" id="jpBar"><i id="jpFill"></i></div>
+      <div class="jpTime" data-noi18n="1"><span id="jpCur">0:00</span><span id="jpDur">0:00</span></div>
+      <div class="jpBtns">
+        <button type="button" class="jpBtn" data-jp="prev" aria-label="Brano precedente">⏮</button>
+        <button type="button" class="jpBtn jpPlay" data-jp="play" id="jpPlay" aria-label="Suona o pausa">▶</button>
+        <button type="button" class="jpBtn" data-jp="next" aria-label="Brano successivo">⏭</button>
+      </div>
+      <div class="jpHint">◀▶ cambia brano · Invio / A suona o mette in pausa</div>
+    </div>
+    <div class="menuList titleMenu" id="titleJukebox" style="display:none;"></div>
+  </section>
   <div class="menuList titleMenu" id="titleRun" style="display:none;">
     <button data-act="run1">Prima run · a terra</button>
     <button data-act="run2" id="runBtn2" hidden>Seconda run · in volo</button>
@@ -1028,7 +1091,6 @@ window.LOADUI=(()=>{
     <button data-act="lang" id="nameLang" data-noi18n="1">🌐 Lingua · Language</button>
     <button data-act="back" id="nameBack">← Indietro</button>
   </div>
-  <div class="menuList titleMenu" id="titleJukebox" style="display:none;max-height:64vh;overflow-y:auto;"></div>
   <div class="menuList titleMenu" id="titleCredits" style="display:none;">
     <div class="creditsBody">
       <p class="crIntro">Dust &amp; Motors usa anche il lavoro di altri, messo a disposizione con licenze libere. Grazie a tutti.</p>
@@ -1285,11 +1347,15 @@ Cancella|Delete|Borrar|Effacer|Löschen|Apagar|Стереть|删除|削除
 Alfabeto|Alphabet|Alfabeto|Alphabet|Alphabet|Alfabeto|Алфавит|字母表|文字
 Maiuscole|Capitals|Mayúsculas|Majuscules|Großbuchstaben|Maiúsculas|Заглавные|大写|大文字
 Fine|Done|Listo|Terminé|Fertig|Concluir|Готово|完成|完了
+Brani|Tracks|Canciones|Morceaux|Titel|Faixas|Треки|曲目|曲
+In riproduzione|Now playing|Reproduciendo|Lecture en cours|Läuft gerade|Tocando agora|Сейчас играет|正在播放|再生中
+In pausa|Paused|En pausa|En pause|Pausiert|Em pausa|Пауза|已暂停|一時停止
+Fermo|Stopped|Detenido|Arrêté|Gestoppt|Parado|Остановлено|已停止|停止中
+◀▶ cambia brano · Invio / A suona o mette in pausa|◀▶ change track · Enter / A play or pause|◀▶ cambia de canción · Intro / A reproducir o pausa|◀▶ changer de morceau · Entrée / A lecture ou pause|◀▶ Titel wechseln · Enter / A abspielen oder Pause|◀▶ trocar faixa · Enter / A tocar ou pausar|◀▶ сменить трек · Enter / A играть или пауза|◀▶ 切换曲目 · Enter / A 播放或暂停|◀▶ 曲を変える · Enter / A 再生・一時停止
 Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Музыкальный автомат|点唱机|ジュークボックス
 Tema principale|Main theme|Tema principal|Thème principal|Hauptthema|Tema principal|Главная тема|主题曲|メインテーマ
 Completa la tappa per sbloccarla|Complete the stage to unlock it|Completa la etapa para desbloquearla|Terminez l'étape pour la débloquer|Beende die Etappe zum Freischalten|Complete a etapa para desbloqueá-la|Пройдите этап, чтобы открыть|完成该赛段即可解锁|ステージをクリアで解除
 Completa una tappa per sbloccarlo|Complete a stage to unlock it|Completa una etapa para desbloquearlo|Terminez une étape pour le débloquer|Beende eine Etappe zum Freischalten|Complete uma etapa para desbloqueá-lo|Пройдите любой этап, чтобы открыть|完成任一赛段即可解锁|いずれかのステージをクリアで解除
-⏹ Ferma la musica|⏹ Stop the music|⏹ Detener la música|⏹ Arrêter la musique|⏹ Musik anhalten|⏹ Parar a música|⏹ Остановить музыку|⏹ 停止音乐|⏹ 音楽を止める
 Finisci la Storia per sbloccarlo|Finish the Story to unlock|Termina la Historia para desbloquearlo|Terminez l'Histoire pour le débloquer|Beende die Story zum Freischalten|Termine a História para desbloquear|Пройдите сюжет, чтобы открыть|完成故事模式以解锁|ストーリーをクリアで解放
 Seconda run: sempre in volo|Second run: always in flight|Segunda vuelta: siempre en vuelo|Deuxième run : toujours en vol|Zweiter Lauf: immer im Flug|Segunda run: sempre em voo|Второй заезд: всегда в полёте|第二轮：全程飞行|2回目：常に飛行
 Prima run · a terra|First run · on the ground|Primera vuelta · en tierra|Première run · au sol|Erster Lauf · am Boden|Primeira run · no chão|Первый заезд · по земле|第一轮 · 地面|1回目 · 地上
@@ -18090,7 +18156,7 @@ function musicFrame(){
   // la si fa ripartire appena il gioco è di nuovo visibile, al massimo una volta al secondo
   if(document.hidden) return;
   const now=performance.now();
-  if(MUS.cur.urls.length&&MUS.cur.el.paused&&now>MUS.retryT){MUS.retryT=now+1000;musPlay(MUS.cur);}
+  if(MUS.cur.urls.length&&MUS.cur.el.paused&&now>MUS.retryT&&!(JUKE.paused&&titleSub==='jukebox')){MUS.retryT=now+1000;musPlay(MUS.cur);}
   if(MUS.cur.g&&audioCtx.state!=='running'&&now>MUS.ctxT){MUS.ctxT=now+1000;const r=audioCtx.resume();if(r&&r.catch) r.catch(()=>{});}
 }
 // volumi di musica ed effetti: 0 = muto … 1 = pieno, regolabili a barre (opzioni e pausa).
@@ -23726,11 +23792,166 @@ function refreshUnlock(){
 // la tappa c è finita dal pilota attuale (una sua riga nella classifica della pista, a terra o in volo)
 function stageDoneBy(c){if(isTestPilot()) return true;const has=L=>(L||[]).some(e=>e.n===pilotName);return has(board.stages[c])||has(board.stagesV&&board.stagesV[c]);}
 const JUKE_COURSES=()=>COURSE_ORDER.filter(c=>MUSIC_TRACKS[c]);
+// Jukebox: suona il brano k (null = silenzio) e lo segna nell'elenco, dove resta scelto
+function jukePlayKey(k){JUKE.key=k;JUKE.paused=false;renderJukebox();const i=jukeRows().findIndex(r=>r[0]===k);titleSel=i>=0?i:Math.min(titleSel,titleBtns().length-1);renderTitleSel();}
+function jukeToggle(){initAudio();if(JUKE.key===null){jukePlayKey('menu');return;}JUKE.paused=!JUKE.paused;const p=MUS.cur;
+  if(p&&p.el){if(JUKE.paused) p.el.pause();else musPlay(p);}}
+// brano precedente / successivo fra quelli sbloccati
+function jukeStep(d){const R=jukeRows().filter(r=>r[2]),n=R.length;let i=R.findIndex(r=>r[0]===JUKE.key);if(i<0) i=d>0?-1:0;initAudio();jukePlayKey(R[(i+d+n)%n][0]);}
+function jukePlayerShow(on){const el=document.getElementById('jukePlayer');if(!el) return;el.hidden=!on;if(on&&!DANCER.raf) DANCER.raf=requestAnimationFrame(jukeFrame);}
+const DANCER={raf:0,e:0,t:0,last:0,notes:[],txt:''};
+const fmtMS=s=>!isFinite(s)||s<0?'0:00':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+// a ogni fotogramma, finché il Jukebox è aperto: lettore (titolo, avanzamento, tasto) e ballerina
+function jukeFrame(now){
+  if(!titleOpen()||titleSub!=='jukebox'){DANCER.raf=0;return;}
+  DANCER.raf=requestAnimationFrame(jukeFrame);
+  const dt=Math.min(0.05,(now-(DANCER.last||now))/1000);DANCER.last=now;
+  const k=JUKE.key,el=MUS.cur&&MUS.ctx===k?MUS.cur.el:null,playing=!!(el&&!el.paused&&k!==null&&el.currentTime>0);
+  const R=jukeRows(),i=R.findIndex(r=>r[0]===k),sub=k===null?'':jukeSub(k);
+  const txt=(k===null?'Fermo':JUKE.paused?'In pausa':'In riproduzione')+'|'+(i>=0?(i+1)+' / '+R.length:'')+'|'+(k===null?'—':k==='menu'?'Dust & Motors Racer':COURSES[k].name)+'|'+sub;
+  if(txt!==DANCER.txt){DANCER.txt=txt;const [a,b,c,d]=txt.split('|');jpLbl.textContent=a;jpNum.textContent=b;jpTitle.textContent=c;jpSub.textContent=d;jpPlay.textContent=JUKE.paused||k===null?'▶':'⏸';}
+  jukePlayer.classList.toggle('playing',playing);
+  const cur=el?el.currentTime:0,dur=el&&isFinite(el.duration)?el.duration:0;
+  jpFill.style.width=(dur?cur/dur*100:0).toFixed(2)+'%';const ct=fmtMS(cur),dtx=fmtMS(dur);if(jpCur.textContent!==ct) jpCur.textContent=ct;if(jpDur.textContent!==dtx) jpDur.textContent=dtx;
+  // (battiti: dalla posizione nel brano, a 120 al minuto; ferma, la ballerina ondeggia piano)
+  DANCER.e+=((playing?1:0)-DANCER.e)*Math.min(1,dt*3);DANCER.t+=dt;
+  if(k!==null&&!JUKE_TEMPO[k]) jukeTempo(k);
+  const tp=k!==null&&typeof JUKE_TEMPO[k]==='object'?JUKE_TEMPO[k]:{bpm:120,off:0};
+  const beat=playing?jukeBeat(tp,cur):DANCER.t*0.6;
+  if(playing&&Math.random()<dt*2.2) DANCER.notes.push({x:Math.random()<0.5?22+Math.random()*30:148+Math.random()*30,y:130+Math.random()*40,v:18+Math.random()*16,a:1,s:Math.random()<0.5?'♪':'♫',w:(Math.random()-0.5)*2});
+  for(const q of DANCER.notes){q.y-=q.v*dt;q.x+=Math.sin(DANCER.t*2+q.w)*8*dt;q.a-=dt*0.35;}DANCER.notes=DANCER.notes.filter(q=>q.a>0);
+  drawDancer(jukeDancer,beat,DANCER.e,DANCER.notes,jukeChar(k));}
+// ritmo di ogni brano del Jukebox, ricavato dal brano stesso (una volta, in sottofondo): energia ogni 10 ms su tutto il
+// brano, attacchi dei colpi (salite dell'energia senza la media locale); periodi candidati dai picchi
+// dell'autocorrelazione fra 70 e 180 battiti al minuto, più i loro doppi, metà, 3/2 e 2/3 (così un'introduzione a
+// terzine non inganna); per ognuno, affinato a passi minimi, la griglia di battiti che cade meglio sui colpi lungo
+// tutta la canzone (niente deriva verso la fine), con una leggera preferenza attorno a 120. {bpm, off in secondi}
+const JUKE_TEMPO={};
+async function jukeTempo(k){
+  if(JUKE_TEMPO[k]||!audioCtx) return;JUKE_TEMPO[k]='wait';
+  try{
+    const ab=await audioCtx.decodeAudioData(await (await fetch(musicUrls(k)[0])).arrayBuffer());
+    const sr=ab.sampleRate,A=ab.getChannelData(0),B=ab.numberOfChannels>1?ab.getChannelData(1):A,hop=Math.round(sr/100);
+    const n0=Math.floor(Math.min(A.length,sr*300)/hop)-1,s0=Math.min(500,Math.floor(n0/4));   // (salta i primi 5 s)
+    // (energia dei bassi, sotto ~150 Hz: la cassa della batteria segna il tempo; piatti e charleston, spesso in levare, no)
+    const lp=1-Math.exp(-2*Math.PI*150/sr),E=new Float32Array(n0);{let y=0,y2=0,s=0,i=0,c=0;const N=Math.min(A.length,n0*hop);
+      for(let j=0;j<N;j++){y+=lp*((A[j]+B[j])-y);y2+=lp*(y-y2);s+=y2*y2;if(++c===hop){E[i++]=Math.log(1e-7+s);s=0;c=0;}}}
+    const M=new Float32Array(n0);{let s=0;for(let i=1;i<n0;i++){const o=Math.max(0,E[i]-E[i-1]);M[i]=o;}const C=new Float32Array(n0);for(let i=0;i<n0;i++){s+=M[i];if(i>=16) s-=M[i-16];C[i]=Math.max(0,M[i]-s/Math.min(i+1,16)*1.2);}M.set(C);}
+    const M3=new Float32Array(n0);for(let i=1;i<n0-1;i++) M3[i]=Math.max(M[i-1],M[i],M[i+1]);   // (tolleranza di ±10 ms)
+    const prior=bpm=>0.85+0.15*Math.exp(-0.5*Math.pow(Math.log2(bpm/120)/0.7,2));
+    // candidati: picchi dell'autocorrelazione e loro parenti
+    const sc=[];for(let l=30;l<=90;l++){let s=0;for(let i=s0;i+l<n0;i+=2) s+=M[i]*M[i+l];sc[l]=s;}
+    const peaks=[];for(let l=33;l<=86;l++) if(sc[l]>=sc[l-1]&&sc[l]>=sc[l+1]) peaks.push([sc[l],l]);peaks.sort((x,y)=>y[0]-x[0]);
+    const cand=new Set();for(const [,l] of peaks.slice(0,3)) for(const f of [1,2,0.5,1.5,2/3]){const q=l*f;if(q>=33&&q<=86) cand.add(+q.toFixed(2));}
+    let best={v:-1,P:50,ph:0};
+    for(const P0 of cand) for(let P=P0*0.985;P<=P0*1.015;P+=P0*0.0015){
+      for(let ph=0;ph<P;ph+=0.5){let s=0,n=0;for(let x=s0+ph;x<n0-1;x+=P){s+=M3[Math.round(x)];n++;}const v=s/n*prior(6000/P);if(v>best.v) best={v,P,ph:s0+ph};}}
+    // inseguimento dei battiti (programmazione dinamica): la sequenza che cade sui colpi più forti tenendo il passo vicino
+    // al periodo trovato; così segue anche i piccoli rallentamenti e accelerazioni del brano. Battiti in secondi
+    const P=best.P,sd=Math.sqrt(M.reduce((s,v)=>s+v*v,0)/n0)||1,C=new Float32Array(n0),bk=new Int32Array(n0).fill(-1);
+    for(let i=0;i<n0;i++){let bv=0,bi=-1;for(let j=Math.max(0,Math.round(i-2*P));j<=i-Math.round(P/2);j++){const v=C[j]-6*Math.pow(Math.log((i-j)/P),2)*4;if(bi<0||v>bv){bv=v;bi=j;}}
+      C[i]=M[i]/sd+(bi>=0?Math.max(0,bv):0);bk[i]=bi>=0&&bv>0?bi:-1;}
+    let e=n0-1;for(let i=n0-1;i>n0-1-P;i--) if(C[i]>C[e]) e=i;
+    const beats=[];for(let i=e;i>=0;i=bk[i]) beats.push(i/100);beats.reverse();
+    JUKE_TEMPO[k]={bpm:6000/P,off:(best.ph/100)%(P/100),beats:Float32Array.from(beats)};
+  }catch(e){JUKE_TEMPO[k]={bpm:120,off:0};}
+}
+// personaggio del Jukebox per ogni brano, con le forme e i colori del pubblico 2D: donne e uomini alternati, vestito
+// (abito, gonna, pantaloni, calzoncini), capelli (lunghi, coda, chignon, corti, ricci, berretto, rasati), a volte una
+// bandierina, e la sua sequenza di passi. Il tema principale: la ballerina col vestito rosso
+const JK_SK=['#f1c9a5','#e0ac83','#c68863','#8d5a3b','#5c3a24'],JK_HA=['#2a1c12','#4a3020','#8a6a3a','#d8b070','#1a1a1a','#9a9a9a'];
+const JK_CL=['#c0392b','#2e6da4','#f2f2ee','#2e8b57','#d8a030','#7a4aa0','#1f2a44','#e86a2a','#3a3a3a','#58a8d8','#f0d040','#a02040'],JK_LG=['#24324a','#3a3a40','#5a4a3a','#1c1c20'];
+const JUKE_CHAR={};
+// battito (numero, con la parte fra due battiti) al tempo t del brano
+function jukeBeat(tp,t){const B=tp.beats,per=60/tp.bpm;if(!B||B.length<2) return (t-tp.off)/per;
+  if(t<B[0]) return (t-B[0])/per;const n=B.length-1;if(t>=B[n]) return n+(t-B[n])/per;
+  let lo=0,hi=n;while(hi-lo>1){const m=(lo+hi)>>1;if(B[m]<=t) lo=m;else hi=m;}return lo+(t-B[lo])/(B[lo+1]-B[lo]);}
+function jukeChar(k){
+  if(JUKE_CHAR[k]) return JUKE_CHAR[k];
+  if(k==='menu'||k===null) return JUKE_CHAR[k]={fem:1,skin:'#e0ac83',hair:'#3a2216',hs:'long',out:'dress',top:'#d8364a',top2:'#a8243a',legs:'#e0ac83',shoe:'#1c1c20',flag:null,moves:[0,1,2,3]};
+  const i=JUKE_COURSES().indexOf(k),r=mulberry32(5150+k*131),pk=a=>a[Math.floor(r()*a.length)],fem=i%2===1;
+  const top=pk(JK_CL);let top2=pk(JK_CL);while(top2===top) top2=pk(JK_CL);
+  const out=fem?pk(['dress','skirt','pants','dress']):pk(['pants','pants','shorts']),skin=pk(JK_SK);
+  const flag=r()<0.35?pk(JK_CL.filter(c=>c!==top)):null,pool=[0,1,2,3,4,6].sort(()=>r()-0.5),moves=pool.slice(0,4);if(flag) moves[Math.floor(r()*4)]=5;
+  return JUKE_CHAR[k]={fem,skin,hair:pk(JK_HA),hs:fem?pk(['long','pony','bun','short','curly']):pk(['short','cap','bald','curly','short']),out,top,top2,
+    legs:out==='pants'?pk(JK_LG):skin,shoe:pk(['#1c1c20','#f2f2ee','#5a3a24','#c0392b']),flag,moves};
+}
+// il personaggio balla col battito b (battiti dall'inizio del brano: il colpo di ogni passo cade sull'intero) ed
+// energia e (0 fermo, 1 balla); cambia passo ogni 8 battiti fra i suoi 4: 0 pugno al cielo, 1 onda sopra la testa,
+// 2 passi di lato, 3 giravolta, 4 battimani sopra la testa, 5 bandierina sventolata, 6 indice al cielo da disco
+function drawDancer(cv,b,e,notes,P){
+  const g=cv.getContext('2d'),s=cv.width/200;g.setTransform(s,0,0,s,0,0);g.clearRect(0,0,200,266);
+  const on=Math.cos(b*Math.PI*2),pulse=e*(0.55+0.45*Math.pow(Math.max(0,on),3));   // (luce di scena che pulsa sul battito)
+  const lg=g.createRadialGradient(100,150,10,100,150,120);lg.addColorStop(0,'rgba(255,207,92,'+(0.1+0.3*pulse)+')');lg.addColorStop(1,'rgba(255,207,92,0)');g.fillStyle=lg;g.fillRect(0,0,200,266);
+  const m=P.moves[Math.floor(b/8)%4],ph=b*Math.PI,c=Math.cos(ph);   // (c = +1 / -1 sui battiti, alternati)
+  const h=205,w=h*0.22,floor=254,dip=e*7*Math.pow(c,2);
+  const hipSway=e*(m===1?14:m===2?10:6)*c,step=m===2?e*18*c:0;
+  const sx=m===3?Math.cos(Math.PI*2*(b%8)/8)*e+(1-e):1;   // (giravolta: un giro in 8 battiti)
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(100,floor+3,42,6,0,0,Math.PI*2);g.fill();
+  g.font='bold 18px sans-serif';g.textAlign='center';   // (note che salgono ai lati, dietro)
+  for(const q of notes){g.fillStyle='rgba(255,207,92,'+Math.max(0,q.a).toFixed(2)+')';g.fillText(q.s,q.x,q.y);}
+  g.save();g.translate(100+hipSway*0.4,0);g.scale(Math.abs(sx)<0.18?0.18*Math.sign(sx||1):sx,1);g.translate(-100,0);
+  const top=floor-h+dip,cx=100,tx=cx+hipSway*0.5,hipY=top+h*0.56;
+  g.lineCap='round';g.lineJoin='round';
+  // gambe (pantaloni, o pelle con calzoncini, gonna, abito) col ginocchio che si piega sul battito
+  const pants=P.out==='pants',shorts=P.out==='shorts';
+  for(const sd of [-1,1]){const hx=cx+sd*w*(pants||shorts?0.22:0.17),fx=cx+sd*w*0.34+(sd<0?Math.min(0,step):Math.max(0,step)),kn=dip*0.9+(m===2&&sd*c>0?e*6:0),kx=(hx+fx)/2+sd*kn*0.6,ky=(hipY+floor)/2;
+    g.strokeStyle=P.legs;g.lineWidth=w*(pants?0.27:0.2);g.beginPath();g.moveTo(hx,hipY);g.lineTo(kx,ky);g.lineTo(fx,floor-4);g.stroke();
+    if(shorts){g.strokeStyle=P.top2;g.lineWidth=w*0.3;g.beginPath();g.moveTo(hx,hipY-4);g.lineTo(hx+(kx-hx)*0.55,hipY+(ky-hipY)*0.55);g.stroke();}
+    g.fillStyle=P.shoe;g.beginPath();g.ellipse(fx+sd*3,floor-3,w*0.17,w*0.085,0,0,Math.PI*2);g.fill();}
+  // capelli dietro la testa (lunghi, coda)
+  const hx=tx+hipSway*0.3,hy=top+h*0.12,swing=e*0.5*Math.sin(ph-0.6)+(1-e)*0.08*Math.sin(b*2);
+  if(P.hs==='long'){g.strokeStyle=P.hair;g.lineWidth=h*0.06;g.beginPath();g.moveTo(hx,hy-h*0.02);g.quadraticCurveTo(hx-h*0.09-swing*20,hy+h*0.12,hx-h*0.06-swing*34,hy+h*0.26);g.stroke();
+    g.fillStyle=P.hair;g.beginPath();g.ellipse(hx,hy+h*0.02,h*0.07,h*0.09,0,0,Math.PI*2);g.fill();}
+  if(P.hs==='pony'){g.strokeStyle=P.hair;g.lineWidth=h*0.042;g.beginPath();g.moveTo(hx-h*0.04,hy-h*0.045);g.quadraticCurveTo(hx-h*0.085-swing*10,hy-h*0.01,hx-h*0.075-swing*22,hy+h*0.1);g.stroke();}   // (coda dietro la nuca)
+  // busto: abito (gonna svasata che segue il movimento), maglia con gonna, maglia sui pantaloni
+  const sh=top+h*0.24,wa=top+h*0.42,hem=top+h*(P.out==='dress'?0.7:0.66),fl=hipSway*0.9+e*6*Math.sin(ph*2);
+  if(P.out==='dress'||P.out==='skirt'){
+    g.fillStyle=P.out==='dress'?P.top:P.top2;g.beginPath();g.moveTo(cx-w*0.3,wa);g.lineTo(cx+w*0.3,wa);g.lineTo(cx+w*0.62+fl,hem);g.quadraticCurveTo(cx+fl*0.5,hem+6,cx-w*0.62+fl,hem);g.closePath();g.fill();
+    g.fillStyle=P.top;g.beginPath();g.moveTo(tx-w*0.42,sh);g.lineTo(tx+w*0.42,sh);g.lineTo(cx+w*0.31,wa+2);g.lineTo(cx-w*0.31,wa+2);g.closePath();g.fill();
+    g.strokeStyle=P.top2;g.lineWidth=2.5;g.beginPath();g.moveTo(cx-w*0.31,wa);g.lineTo(cx+w*0.31,wa);g.stroke();
+  }else{
+    g.fillStyle=P.top;g.beginPath();g.moveTo(tx-w*(P.fem?0.42:0.5),sh);g.lineTo(tx+w*(P.fem?0.42:0.5),sh);g.lineTo(cx+w*0.4,hipY+2);g.lineTo(cx-w*0.4,hipY+2);g.closePath();g.fill();
+    g.fillStyle=P.top2;g.fillRect(cx-w*0.4,hipY-3,w*0.8,5);   // (cintura)
+  }
+  // braccia: spalla, gomito, mano (angoli dal basso verso l'esterno; oltre π la mano passa verso il centro)
+  let flagHand=null;
+  const arm=sd=>{let a,bnd;const up=Math.max(0,sd*c),side=Math.floor(b/2)%2?1:-1;
+    if(m===0){a=1.3+1.6*up;bnd=0.5-0.4*up;}                       // pugno al cielo, braccia alterne sul battito
+    else if(m===1){a=2.7+0.35*c*sd;bnd=0.35+0.25*c;}              // onda sopra la testa
+    else if(m===2){a=0.6+0.7*up;bnd=1.3;}                         // passi di lato, braccia piegate che seguono
+    else if(m===3){a=sd>0?2.6:1.5;bnd=sd>0?0.2:0.9;}              // giravolta: un braccio su, l'altro aperto
+    else if(m===4){const k2=Math.pow(Math.abs(c),4);a=2.3;bnd=0.35+0.75*k2;}   // battimani sopra la testa, sul battito
+    else if(m===5){if(sd>0){a=2.5+0.3*Math.sin(ph*2);bnd=0.2;}else{a=0.9;bnd=-1.5;}}   // bandierina in alto, l'altra mano sul fianco
+    else{if(sd===side){a=2.45;bnd=0.05;}else{a=0.9;bnd=-1.5;}}    // disco: indice al cielo, a lati alterni ogni 2 battiti
+    a=a*e+0.18*(1-e)+0.04*Math.sin(b*2+sd);bnd=bnd*e+0.15*(1-e);
+    const sxp=tx+sd*w*0.42,syp=sh+h*0.03,L=h*0.15,ex=sxp+sd*Math.sin(a)*L,ey=syp+Math.cos(a)*L,a2=a+bnd,qx=ex+sd*Math.sin(a2)*L,qy=ey+Math.cos(a2)*L;
+    g.strokeStyle=P.skin;g.lineWidth=w*0.17;g.beginPath();g.moveTo(sxp,syp);g.lineTo(ex,ey);g.lineTo(qx,qy);g.stroke();
+    g.strokeStyle=P.out==='dress'?P.top:P.top;g.lineWidth=w*0.2;g.beginPath();g.moveTo(sxp,syp);g.lineTo(sxp+(ex-sxp)*0.35,syp+(ey-syp)*0.35);g.stroke();   // (manica)
+    if(sd>0) flagHand=[qx,qy];};
+  arm(-1);arm(1);
+  if(P.flag&&m===5&&flagHand){const [fx,fy]=flagHand,wv=Math.sin(b*Math.PI*2)*4;g.strokeStyle='#3a3a3a';g.lineWidth=2;g.beginPath();g.moveTo(fx,fy+6);g.lineTo(fx,fy-34);g.stroke();
+    g.fillStyle=P.flag;g.beginPath();g.moveTo(fx,fy-34);g.quadraticCurveTo(fx+12,fy-38+wv,fx+24,fy-32+wv);g.lineTo(fx+24,fy-18+wv);g.quadraticCurveTo(fx+12,fy-24+wv,fx,fy-20);g.closePath();g.fill();}
+  // testa e capelli sopra (ovale e calotta come il pubblico), un poco inclinata a tempo
+  g.save();g.translate(hx,hy);g.rotate(e*0.12*c);
+  if(P.hs==='bun'){g.fillStyle=P.hair;g.beginPath();g.arc(0,-h*0.085,h*0.033,0,Math.PI*2);g.fill();}
+  g.fillStyle=P.skin;g.beginPath();g.ellipse(0,0,h*0.055,h*0.075,0,0,Math.PI*2);g.fill();
+  g.fillStyle=P.hair;
+  if(P.hs==='curly'){for(const [x,y] of [[-0.045,-0.035],[0,-0.055],[0.045,-0.035],[-0.025,-0.06],[0.025,-0.06]]){g.beginPath();g.arc(x*h,y*h,h*0.026,0,Math.PI*2);g.fill();}}
+  else if(P.hs==='cap'){g.fillStyle=P.top2;g.beginPath();g.ellipse(0,-h*0.03,h*0.06,h*0.048,0,Math.PI,Math.PI*2);g.fill();g.fillRect(0,-h*0.035,h*0.085,h*0.014);}
+  else if(P.hs!=='bald'){g.beginPath();g.ellipse(0,-h*0.027,h*0.06,h*0.052,0,Math.PI,Math.PI*2);g.fill();}
+  g.restore();g.restore();
+}
 // Jukebox: un brano a scelta, a ciclo, finché si resta qui (poi torna il tema del menu). JUKE.key: brano scelto
-const JUKE={key:null};
-function renderJukebox(){const L=TITLE_LISTS.jukebox,rows=[['menu','Tema principale',true],...JUKE_COURSES().map((c,i)=>[c,(i+1)+'. '+COURSES[c].name,stageDoneBy(c)])];
-  L.innerHTML=rows.map(([k,name,ok])=>'<button data-act="jukePlay" data-k="'+k+'"'+(ok?'':' disabled class="locked"')+'>'+(ok?(JUKE.key===k?'♪ ':'▶ ')+name:'🔒 '+name+' · <small>Completa la tappa per sbloccarla</small>')+'</button>').join('')
-    +'<button data-act="jukeStop"'+(JUKE.key===null?' disabled':'')+'>⏹ Ferma la musica</button><button data-act="back">← Indietro</button>';}
+const JUKE={key:null,paused:false};
+const jukeRows=()=>[['menu','Tema principale',true],...JUKE_COURSES().map((c,i)=>[c,(i+1)+'. '+COURSES[c].name,stageDoneBy(c)])];
+// (percorso del brano: dal nome del file, senza il numero di versione in coda)
+const jukeSub=k=>k==='menu'?'Tema principale':((MUSIC_TRACKS[k]||'').split(' — ')[1]||'').replace(/\s\d+$/,'');
+function renderJukebox(){const L=TITLE_LISTS.jukebox,rows=jukeRows();
+  L.innerHTML='<div class="jkHead">Brani</div>'+rows.map(([k,name,ok],i)=>{const cur=JUKE.key===k,title=k==='menu'?'Dust & Motors Racer':COURSES[k].name;
+    return '<button data-act="jukePlay" data-k="'+k+'" class="jkRow'+(cur?' cur':'')+(ok?'':' locked')+'"'+(ok?'':' disabled')+'><span class="jkN" data-noi18n="1">'+String(i+1).padStart(2,'0')+'</span>'
+      +'<span class="jkT"><b data-noi18n="1">'+title+'</b><small'+(ok&&k!=='menu'?' data-noi18n="1"':'')+'>'+(ok?jukeSub(k):'Completa la tappa per sbloccarla')+'</small></span>'
+      +'<span class="jkEq" aria-hidden="true"><i></i><i></i><i></i></span></button>';}).join('');}
 function updatePilotLabel(){pilotBtn.textContent='Pilota: '+(pilotName||'—');document.getElementById('pilotBadgeName').textContent=pilotName||'—';}
 updatePilotLabel();
 function openName(next){
@@ -23944,7 +24165,7 @@ function renderTitleSel(){
   titleEl.classList.toggle('introMode',titleSub==='splash'||titleSub==='name'||(titleSub==='lang'&&langReturn!=='main'));
   for(const k in TITLE_LISTS) TITLE_LISTS[k].style.display=titleSub===k?'':'none';
   document.getElementById('bonusBanner').hidden=!(titleSub==='car'&&carCtx.bonus);
-  carCard.style.display=titleSub==='car'?'':'none';garagePaint.hidden=titleSub!=='car';coursePreview.hidden=titleSub!=='ta';
+  carCard.style.display=titleSub==='car'?'':'none';garagePaint.hidden=titleSub!=='car';coursePreview.hidden=titleSub!=='ta';jukePlayerShow(titleSub==='jukebox');
   boardTable.style.display=titleSub==='board'?'':'none';document.getElementById('boardPanel').style.display=titleSub==='board'?'flex':'none';titleEl.classList.toggle('boardOpen',titleSub==='board');
   titleRecordEl.style.display=titleSub==='main'?'':'none';
   const head=titleSub==='car'?(carCtx.bonus?'Bonus sbloccato':carCtx.mode==='show'?'Garage':'Scegli l\'auto · '+(carCtx.mode==='ta'?COURSES[carCtx.course].name:carCtx.run===3?'Terza run':carCtx.run===2?'Seconda run':'Storia')):(onboarding&&titleSub==='name'?'Crea il tuo pilota':TITLE_HEAD[titleSub]);
@@ -24146,9 +24367,9 @@ function titleAction(act){
   else if(act==='none'){}
   else if(act==='options'){titleSub='options';titleSel=0;renderTitleSel();}
   else if(act==='credits'){titleSub='credits';titleSel=0;renderTitleSel();}
-  else if(act==='jukebox'){JUKE.key='menu';titleSub='jukebox';renderJukebox();titleSel=0;renderTitleSel();}
-  else if(act==='jukePlay'||act==='jukeStop'){const b=titleBtns()[titleSel];if(!b||b.disabled) return;initAudio();const k=act==='jukeStop'?null:b&&b.dataset.k;JUKE.key=k==null?null:k==='menu'?'menu':+k;
-    const sel=titleSel;renderJukebox();titleSel=Math.min(sel,titleBtns().length-1);renderTitleSel();}
+  else if(act==='jukebox'){JUKE.key='menu';JUKE.paused=false;titleSub='jukebox';renderJukebox();titleSel=0;renderTitleSel();}
+  else if(act==='jukePlay'){const b=titleBtns()[titleSel];if(!b||b.disabled) return;initAudio();const k=b.dataset.k==='menu'?'menu':+b.dataset.k;
+    if(k!==null&&k===JUKE.key) jukeToggle();else jukePlayKey(k);}   // (sul brano che suona: pausa / riprende)
   else if(act==='lang'){langReturn=titleSub==='splash'?'splash':titleSub==='name'?'name':'main';titleSub='lang';renderLangList();titleSel=Math.max(0,LANGS.findIndex(l=>l.id===LANG));renderTitleSel();}
   else if(act==='setlang'){const b=titleBtns()[titleSel];if(b&&b.dataset.l){setLang(b.dataset.l);renderLangList();renderTitleSel();}}
   else if(act==='ta'){if(!FLY_UNLOCK) return;titleSub='ta';titleSel=0;taPreviewC=0;renderTAList();renderTitleSel();}
@@ -24250,6 +24471,7 @@ function titleBack(){
 }
 // ◀▶ su una barra del volume o sul selettore della classifica
 function titleSide(d){
+  if(titleSub==='jukebox'){jukeStep(d);return true;}   // (nel Jukebox ◀▶ cambiano brano)
   if(titleSub==='main'&&qaSel>=0){const k=qaSel?'sfx':'music';initAudio();setVolume(k,volOf(k)+d*0.1);return true;}
   // (nelle opzioni, sulle barre di musica ed effetti ◀▶ regolano il volume: col joypad è l'unico modo)
   if(titleSub==='options'&&adjustVolRow(titleBtns()[titleSel],d)) return true;
@@ -24298,6 +24520,9 @@ for(const list of [TITLE_LISTS.splash,TITLE_LISTS.jukebox,TITLE_LISTS.credits,ti
   list.addEventListener('focusin',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){titleSel=titleBtns().indexOf(b);renderTitleSel();}});
   list.addEventListener('pointermove',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){const next=titleBtns().indexOf(b);if(next!==titleSel||qaSel>=0){qaSel=-1;titleSel=next;renderTitleSel();}}});
 }
+document.getElementById('jukePlayer').addEventListener('click',e=>{const b=e.target.closest('.jpBtn,.jpBack');
+  if(b){e.stopPropagation();b.blur();const a=b.dataset.jp;if(a==='back') titleBack();else if(a==='play') jukeToggle();else jukeStep(a==='next'?1:-1);return;}
+  const bar=e.target.closest('.jpBar');if(bar&&MUS.cur&&MUS.ctx===JUKE.key&&isFinite(MUS.cur.el.duration)){const r=bar.getBoundingClientRect();MUS.cur.el.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*MUS.cur.el.duration;}});
 // la musica del menu parte al primo tocco/tasto (i browser vietano l'audio prima di un gesto)
 for(const ev of ['pointerdown','keydown']) window.addEventListener(ev,()=>{if(titleOpen()&&!audioCtx) initAudio();});
 function padTitleInput(gp){
