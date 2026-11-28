@@ -527,7 +527,7 @@
   .title:not(.introMode) #titleTA{width:min(360px,32vw);max-height:55vh;padding:2px 14px 2px 2px;scrollbar-width:thin;scrollbar-color:#768078 transparent;}
   .title:not(.introMode) #titleTA button{padding:11px 13px;font-size:14px;background:rgba(8,16,16,.8);}
   .title:not(.introMode) #titleTA button.sel{background:var(--accent);}
-  .jukePlayer{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:min(1060px,94vw);display:grid;grid-template-columns:200px minmax(230px,1fr) minmax(260px,340px);gap:22px;align-items:center;
+  .jukePlayer{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:min(1060px,94vw);box-sizing:border-box;display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,340px);gap:22px;align-items:center;
     padding:18px 18px 18px 14px;color:#edf1ed;background:rgba(8,16,16,.93);border:1px solid rgba(255,255,255,.15);border-top:2px solid var(--accent);border-radius:10px;box-shadow:0 18px 70px rgba(0,0,0,.35);}
   .jukePlayer[hidden]{display:none;}
   .jukePlayer canvas{width:200px;height:266px;display:block;}
@@ -537,7 +537,7 @@
   .jpBack{font:700 11px/1 'Saira Semi Condensed','Segoe UI',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#edf1ed;background:none;border:1px solid rgba(255,255,255,.2);border-radius:4px;padding:6px 10px;cursor:pointer;opacity:.85;}
   .jpBack:hover{background:rgba(255,207,92,.25);opacity:1;}
   /* playlist: righe sottili come in un lettore musicale, la scelta con un filetto giallo, il brano che suona in giallo con l'equalizzatore */
-  .jukePlayer #titleJukebox{display:flex;flex-direction:column;gap:0;max-height:min(420px,62vh);overflow-y:auto;align-self:stretch;margin:-6px -6px -6px 0;padding:0 4px 0 14px;border-left:1px solid rgba(255,255,255,.1);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;}
+  .jukePlayer #titleJukebox{display:flex;flex-direction:column;gap:0;max-height:min(420px,62vh);overflow-y:auto;overflow-x:hidden;align-self:stretch;width:auto;min-width:0;margin:0;padding:0 4px 0 14px;box-sizing:border-box;animation:none;border-left:1px solid rgba(255,255,255,.1);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;}
   .jkHead{position:sticky;top:0;z-index:1;font:800 11px/1 'Saira Semi Condensed','Segoe UI',sans-serif;letter-spacing:.2em;text-transform:uppercase;opacity:.55;padding:10px 8px 9px;background:rgba(8,16,16,.97);border-bottom:1px solid rgba(255,255,255,.1);}
   .title .jukePlayer #titleJukebox button.jkRow{display:grid;grid-template-columns:28px 1fr 16px;align-items:center;gap:8px;flex:0 0 auto;padding:8px 8px;margin:0;background:transparent;color:#dfe7df;border:none;border-bottom:1px solid rgba(255,255,255,.07);border-radius:0;box-shadow:none;transform:none;font-weight:600;text-align:left;line-height:1.2;}
   .title .jukePlayer #titleJukebox button.jkRow.sel{background:rgba(255,255,255,.07);color:#fff;box-shadow:inset 3px 0 var(--accent);transform:none;}
@@ -567,7 +567,7 @@
   .jpBtn:hover{background:rgba(255,207,92,.3);}
   .jpBtn.jpPlay{width:54px;height:54px;font-size:20px;background:var(--accent);color:#18251c;border-color:#ffeab1;}
   .jpHint{font-size:11px;opacity:.5;margin-top:12px;}
-  @media (max-width:900px),(max-height:520px){.jukePlayer{top:calc(50% - 26px);width:96vw;max-height:calc(100% - 84px);grid-template-columns:110px minmax(150px,1fr) minmax(190px,40vw);gap:12px;padding:10px;}.jukePlayer canvas{width:110px;height:146px;}
+  @media (max-width:900px),(max-height:520px){.jukePlayer{top:calc(50% - 26px);width:96vw;max-height:calc(100% - 84px);grid-template-columns:110px minmax(0,1fr) minmax(0,40vw);gap:12px;padding:10px;}.jukePlayer canvas{width:110px;height:146px;}
     .jpHead{margin-bottom:6px;}.jukePlayer #titleJukebox{max-height:calc(100vh - 110px);}.title .jukePlayer #titleJukebox button.jkRow{padding:5px 6px;}.jkT b{font-size:13px;}.jkT small{font-size:10.5px;}
     .jpTitle{font-size:24px;}.jpBar{margin-top:10px;}.jpBtns{margin-top:8px;}.jpBtn{width:36px;height:36px;}.jpBtn.jpPlay{width:44px;height:44px;}.jpHint{display:none;}}
   .coursePreview{position:absolute;right:6vw;top:48%;transform:translateY(-50%);width:min(570px,48vw);color:#edf1ed;background:rgba(8,16,16,.94);border:1px solid rgba(255,255,255,.15);border-radius:10px;overflow:hidden;box-shadow:0 18px 70px rgba(0,0,0,.35);}
