@@ -1198,7 +1198,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.367 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.368 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -9653,10 +9653,13 @@ function bgCarParts(k){
     if(body){mat=o.material.clone();mat.color.setRGB(1,1,1);if('roughness' in mat) mat.roughness=0.35;sharedRes.add(mat);}
     out.push({geo:o.geometry,mat,body,M:new THREE.Matrix4().multiplyMatrices(base,o.matrixWorld)});});
   return BGCAR_PARTS[n]=out;}
+const _ptb=new THREE.Box3();
 function buildPropMeshes(props,theme){
   const grp=new THREE.Group(),dummy=new THREE.Object3D();dummy.rotation.order='YXZ';
   const lists=new Map();
   let curP=null,curD=null;   // (elemento rompibile in costruzione: si annotano le sue istanze per poterlo staccare)
+  // (elemento in costruzione di cui si misura l'altezza: topY = quota del punto più alto dei suoi pezzi, per il volo)
+  let topP=null;const topOf=(geo,M)=>{if(!topP) return;if(!geo.boundingBox) geo.computeBoundingBox();_ptb.copy(geo.boundingBox).applyMatrix4(M);if(_ptb.max.y>topP.topY) topP.topY=_ptb.max.y;};
   // (gli elementi si possono raggruppare anche per zona di PC di lato, ognuna con la sua sfera d'ingombro; con
   // zone piccole però le chiamate di disegno si moltiplicano più di quanto si risparmi: un solo gruppo)
   // (in città, dove gli elementi sono migliaia, conviene: zone di ~180 m)
@@ -9665,7 +9668,7 @@ function buildPropMeshes(props,theme){
   const push=(geo,mat,x,y,z,rx,ry,rz,sx,sy,sz,col)=>{
     const k=geo.uuid+mat.uuid+'|'+Math.floor(x/PC)+','+Math.floor(z/PC);if(!lists.has(k)) lists.set(k,{geo,mat,items:[],box:new THREE.Box3()});
     lists.get(k).box.expandByPoint(_pcV.set(x,y,z));
-    dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,rz);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();
+    dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,rz);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();topOf(geo,dummy.matrix);
     const L=lists.get(k);
     if(curP) curP._inst.push({list:L,i:L.items.length});if(curD) curD._dirt.push({list:L,i:L.items.length});
     L.items.push({m:dummy.matrix.clone(),c:col!==undefined?new THREE.Color(col):null});
@@ -9675,7 +9678,7 @@ function buildPropMeshes(props,theme){
     const mk=Array.isArray(mat)?mat.map(m=>m.uuid).join(''):mat.uuid;
     _pcV.setFromMatrixPosition(M);
     const k=geo.uuid+mk+'|'+Math.floor(_pcV.x/PC)+','+Math.floor(_pcV.z/PC);if(!lists.has(k)) lists.set(k,{geo,mat,items:[],box:new THREE.Box3()});
-    const L=lists.get(k);L.box.expandByPoint(_pcV);
+    const L=lists.get(k);L.box.expandByPoint(_pcV);topOf(geo,M);
     if(curP) curP._inst.push({list:L,i:L.items.length});
     L.items.push({m:M.clone(),c:col!==undefined?new THREE.Color(col):null});
   };
@@ -9700,6 +9703,7 @@ function buildPropMeshes(props,theme){
       Y=p.ye!==undefined?Math.max(p.ye,terrainMeshAt(p.x,p.y)+0.04):terrainMeshAt(p.x,p.y);gx=gz=0;}
     if(p.type==='zebra'){Y=nearestTrack(p.x,p.y).elev+0.035;gx=gz=0;}   // (sulla strada, non sul terreno)
     curP=BREAKABLE[p.type]&&p.r>0?p:null;
+    topP=p;p.topY=-Infinity;p.baseY=Y;
     // (argini di terra e cumuli di neve: si annotano le loro istanze, per schiacciarli e spostarli quando l'auto li urta)
     curD=p.type==='snowbank'?p:null;if(curD) p._dirt=[];
     if(p.type==='rock'||p.type==='crag'||p.type==='tyres'||p.type==='barrier') p.cols=null;
@@ -9911,7 +9915,7 @@ function buildPropMeshes(props,theme){
         break;}
     }
   }
-  curP=null;curD=null;
+  curP=null;curD=null;topP=null;
   for(const L of lists.values()){
     // (geometria propria con la sfera d'ingombro del gruppo, allargata per i pezzi più grandi come le chiese)
     const geo=new THREE.BufferGeometry();   // (stessi dati della geometria di base, niente copie)
@@ -19962,9 +19966,12 @@ function hoverStep(h,steer,thr,brk,ab){
   // (fold: 0 = appoggiata sulle ruote, 1 = in volo; nel mezzo si solleva mentre le ruote si ripiegano)
   // (ferma in volo ondeggia piano: sale e scende, il muso oscilla e dondola appena di lato; con la velocità sparisce)
   const idle=H.fold*Math.max(0,1-Math.abs(vx)*KMH/30);H.idle=idle;
-  const T=Math.max(g,gA)+(H.h+0.025*Math.sin(H.t*2.3)+0.012*Math.sin(H.t*5.1)+idle*(0.12*Math.sin(H.t*1.4)+0.04*Math.sin(H.t*3.1+1.1)))*H.fold;
+  let T=Math.max(g,gA)+(H.h+0.025*Math.sin(H.t*2.3)+0.012*Math.sin(H.t*5.1)+idle*(0.12*Math.sin(H.t*1.4)+0.04*Math.sin(H.t*3.1+1.1)))*H.fold;
+  // (sopra un ostacolo basso, o arrivandoci contro, il cuscino si alza quanto basta per passarci sopra: vedi flyOver)
+  let lift=false;if(FLY_LIFT.t>0){FLY_LIFT.t-=h;if(FLY_LIFT.y>T){T=FLY_LIFT.y;lift=true;}}
   // in volo: muso su = plana (cade più piano, va più lontano nei salti), muso giù = picchia (scende prima)
-  const a=VB.y>T+0.7?-GRAV_Y*(1-0.45*up+0.6*dn):H.k*(T-VB.y)-H.c*VB.vy;
+  // (scavalcando, il cuscino sale deciso anche sulle auto dal cuscino morbido)
+  const a=VB.y>T+0.7?-GRAV_Y*(1-0.45*up+0.6*dn):(lift?Math.max(H.k,150):H.k)*(T-VB.y)-(lift?Math.max(H.c,18):H.c)*VB.vy;
   VB.vy+=a*h;VB.y+=VB.vy*h;
   if(VB.y<g+0.14*H.fold){if(VB.vy<-3&&hitCd<=0){sfxImpact(Math.min(1,-VB.vy/10)*0.5,'metal');hitCd=0.35;}VB.y=g+0.14*H.fold;VB.vy=Math.max(0,VB.vy);}
   VB.ground=g;VB.groundV=0;VB.load=1;VB.contacts=VB.y-g<1.2?4:0;
@@ -20166,6 +20173,26 @@ function physicsStep(h,P,mu,drive,brake,hb,airborne){
   const c=Math.cos(car.angle),s=Math.sin(car.angle);
   car.x+=(vx*c-vy*s)*h;car.y+=(vx*s+vy*c)*h;
 }
+// ---- volo: gli ostacoli bassi si scavalcano ----
+// In volo un elemento di contorno basso (fino a FLY_STEP m sopra il suolo: massi, tronchi, balle, gomme, panchine,
+// transenne, auto ferme…) non è un muro: arrivandoci contro il cuscino si alza quanto basta per passarci sopra, poi
+// riscende. Palazzi, pali, distributori, alberi e ciò di cui non si conosce l'altezza (topY, misurata alla costruzione
+// in buildPropMeshes) restano ostacoli; guard-rail e parapetti pure, sono il bordo della pista.
+const FLY_STEP=1.4,FLY_LIFT={y:-1e9,t:0};
+// p: elemento con topY/baseY; true se l'auto è già più alta di lui (niente urto)
+function flyOver(p,cap){
+  if(!(p.topY-p.baseY<=FLY_STEP)||p.type==='bush'||p.type==='drybush'||HOVER.fold<0.5||!flying()) return false;   // (i cespugli si attraversano)
+  const c=Math.cos(car.angle),s=Math.sin(car.angle),T=0.5,mx=(car.speed*c-car.vy*s)*T,my=(car.speed*s+car.vy*c)*T;
+  const q0=closestOnSeg(cap.ax,cap.ay,cap.bx,cap.by,p.x,p.y),q1=closestOnSeg(cap.ax+mx,cap.ay+my,cap.bx+mx,cap.by+my,p.x,p.y);
+  const R=cap.r+p.r;
+  // (lo tocca, o lo toccherà fra mezzo secondo: si alza in anticipo, senza fermarsi contro)
+  if(Math.hypot(q0[0]-p.x,q0[1]-p.y)>R+1&&Math.hypot(q1[0]-p.x,q1[1]-p.y)>R) return false;
+  FLY_LIFT.y=Math.max(FLY_LIFT.t>0?FLY_LIFT.y:-1e9,p.topY+0.25);FLY_LIFT.t=0.3;
+  return VB.y>=p.topY+0.05;
+}
+// gradino del terreno in salita (ux,uy): basso (non più di FLY_STEP entro ~5 m) = in volo ci si sale sopra
+function flyLedge(ux,uy){if(HOVER.fold<0.5||!flying()) return false;const g=groundAt(car.x,car.y);let m=g;
+  for(let d=4;d<=40;d+=4) m=Math.max(m,groundAt(car.x+ux*d,car.y+uy*d));return m-g<=FLY_STEP;}
 // urto: toglie la componente di velocità verso l'ostacolo (con un piccolo rimbalzo) e frena lo strisciamento
 // Urto con attrito "alla Coulomb": la velocità verso l'ostacolo si annulla (con un piccolo rimbalzo) e
 // quella lungo l'ostacolo cala in proporzione alla violenza dell'urto (keep: 0.85 = strisciata scorrevole,
@@ -20400,7 +20427,7 @@ function update(dt){
   if(offTrack&&VB.contacts>0){
     const E=5,gx=(groundAt(car.x+E,car.y)-groundAt(car.x-E,car.y))/(2*E*S3),gy=(groundAt(car.x,car.y+E)-groundAt(car.x,car.y-E))/(2*E*S3);
     const gm=Math.hypot(gx,gy);
-    if(gm>1.1){
+    if(gm>1.1&&!flyLedge(gx/gm,gy/gm)){
       const nx=-gx/gm,ny=-gy/gm;                       // verso valle
       const [wvx,wvy]=[car.speed*Math.cos(car.angle)-car.vy*Math.sin(car.angle),car.speed*Math.sin(car.angle)+car.vy*Math.cos(car.angle)];
       if(wvx*nx+wvy*ny<0){
@@ -20417,9 +20444,10 @@ function update(dt){
     }
   }
   // elementi di contorno: massi ed edifici fermano l'auto, balle di fieno e gomme assorbono l'urto
-  {const cap=carCapsule(),reach=cap.r+40;
+  {const cap=carCapsule(),reach=cap.r+40+(HOVER.fold>0.5?Math.abs(car.speed)*0.5:0);
   for(const p of propsList){
     if(p.broken||Math.abs(car.x-p.x)>p.r+reach||Math.abs(car.y-p.y)>p.r+reach) continue;
+    if(p.topY!==undefined&&flyOver(p,cap)) continue;   // (in volo, più alti di un ostacolo basso: ci si passa sopra)
     const cp=closestOnSeg(cap.ax,cap.ay,cap.bx,cap.by,p.x,p.y);
     // cartelli, paline, staccionate…: se l'urto è abbastanza forte per il peso dell'auto si spezzano e volano
     // via (l'auto perde la velocità che cede all'oggetto), altrimenti fermano l'auto come un ostacolo fisso
