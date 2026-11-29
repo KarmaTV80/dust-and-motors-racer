@@ -716,11 +716,14 @@
   .title[data-view="main"] #titleMain>.menuUtility.updBtn:is(.sel,:hover,:focus-visible){animation:none;background:#fff3cf;color:#18251c;border-color:#fff;box-shadow:0 0 0 3px #ffcf5c,0 0 26px 6px #ffcf5c99;}
   .updBtn .menuIcon{width:26px;height:26px;flex:0 0 auto;}.updBtn b{display:block;font:800 16px/1.15 'Saira Semi Condensed','Segoe UI',sans-serif;}.updBtn small{display:block;font-size:12px;opacity:.8;}
   @keyframes updBlink{0%,100%{background:#efb943;box-shadow:0 0 0 0 #ffcf5c00;}50%{background:#ffe08a;box-shadow:0 0 22px 6px #ffcf5caa;}}
+  @media(max-height:650px){.title[data-view="main"] #titleMain>.menuUtility.utilityQuit{min-width:150px;padding:6px 14px;margin-top:0;}.title[data-view="main"]:has(#quitBtn:not([hidden])) .titleFoot{display:none;}}
   @media(max-width:650px){.title[data-view="main"] #titleMain>.menuUtility.updBtn{top:14px;left:16px;padding:8px 12px;}.updBtn small{display:none;}}
   .title[data-view="main"] #titleMain .menuUtility:disabled{opacity:.42;cursor:default;background:#0a1413de;color:inherit;border-color:#d6e4d130;}   /* (Jukebox prima della prima tappa finita) */
   .title[data-view="main"] .titleRecord{width:auto;align-self:center;text-align:center;margin:14px 0 0;opacity:.55;font-size:11px;}
   .title[data-view="main"] #titleMain .pilotBadge{top:20px;right:24px;min-width:185px;padding:10px 15px;border-radius:7px;}
   .title[data-view="main"] .titleFoot{display:block;bottom:12px;}
+  .titleVer{display:none;position:absolute;left:18px;bottom:12px;margin:0;color:var(--text);opacity:.5;font:600 12px 'Saira Semi Condensed','Segoe UI',sans-serif;letter-spacing:.06em;pointer-events:none;}
+  .title:is([data-view="main"],[data-view="splash"]) .titleVer{display:block;}
 
   @media(max-width:650px){
     .title[data-view="main"]{padding:70px 16px 92px;}
@@ -1196,6 +1199,8 @@ window.LOADUI=(()=>{
     <div class="volRow qaRow" data-k="sfx" title="Effetti"><button type="button" class="qaIcon" data-qa="sfx" aria-label="Effetti: attiva/muta">🔊</button><span class="vBar"><i></i></span><span class="vPct">100%</span></div>
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
+  <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.366 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -1431,6 +1436,7 @@ Carica partita|Load game|Cargar partida|Charger une partie|Spiel laden|Carregar 
 Storia · carica partita|Story · load game|Historia · cargar partida|Histoire · charger une partie|Story · Spiel laden|História · carregar jogo|Сюжет · загрузить игру|故事 · 读取游戏|ストーリー · ロード
 Nessuna partita salvata|No saved games|No hay partidas guardadas|Aucune partie sauvegardée|Keine gespeicherten Spiele|Nenhum jogo salvo|Нет сохранений|没有存档|セーブデータなし
 Premi di nuovo X / Canc per eliminare|Press X / Del again to delete|Pulsa X / Supr otra vez para borrar|Appuyez encore sur X / Suppr pour effacer|Erneut X / Entf zum Löschen|Pressione X / Del de novo para apagar|Нажмите X / Del ещё раз, чтобы удалить|再按 X / Del 删除|もう一度 X / Del で削除
+Versione|Version|Versión|Version|Version|Versão|Версия|版本|バージョン
 Audio|Audio|Audio|Audio|Audio|Áudio|Звук|音频|オーディオ
 Colore|Colour|Color|Couleur|Farbe|Cor|Цвет|颜色|カラー
 Aggiornamento pronto|Update ready|Actualización lista|Mise à jour prête|Update bereit|Atualização pronta|Обновление готово|更新已就绪|アップデート準備完了
@@ -23827,7 +23833,7 @@ function adjustVolRow(b,d){
   if(b&&b.dataset.act==='vol'){initAudio();setVolume(b.dataset.k,volOf(b.dataset.k)+d*0.1);return true;}return false;}
 function movePause(d){const n=pauseBtns().length;pauseSel=(pauseSel+d+n)%n;renderPauseSel();pauseBtns()[pauseSel]?.scrollIntoView({block:'nearest'});}
 // ◀▶ nella pausa: sulle barre regolano, altrove si va alla voce vicina (come negli altri menu)
-function pauseSide(d){const B=pauseBtns();if(adjustVolRow(B[pauseSel],d)) return;const i=navPick(B,pauseSel,d,0);if(i>=0){pauseSel=i;renderPauseSel();B[i].scrollIntoView({block:'nearest'});}}
+function pauseSide(d){const B=pauseBtns();if(adjustVolRow(B[pauseSel],d)) return;const i=navBest(B,pauseSel,d,0);if(i>=0){pauseSel=i;renderPauseSel();B[i].scrollIntoView({block:'nearest'});}}
 function pauseKey(e){
   if(['ArrowUp','KeyW'].includes(e.code)){e.preventDefault();movePause(-1);}
   else if(['ArrowDown','KeyS'].includes(e.code)){e.preventDefault();movePause(1);}
@@ -24604,38 +24610,49 @@ function resetRecord(){
 // navigazione a vista, uguale in tutti i menu: si va al pulsante più vicino nella direzione della freccia, come stanno
 // davvero sullo schermo (griglie, righe, elenchi). Al bordo si ricomincia dall'altro capo della stessa riga (◀▶) o
 // colonna (▲▼); in un elenco a una colonna ◀▶ vanno alla voce prima / dopo. I pulsanti spenti si saltano
-function navPick(els,cur,dx,dy){
+// scelta del pulsante nella direzione (dx,dy) fra gli elementi els (cur = quello attuale), come stanno sullo schermo:
+// 1) il più vicino sulla stessa riga (◀▶) o colonna (▲▼); 2) con ◀▶ al bordo si ricomincia dall'altro capo della
+// stessa riga; 3) con ▲▼ fuori colonna: la prima fila in quella direzione, e lì il pulsante più vicino (scendendo dai
+// tasti piccoli si va su Esci, non sulla barra del volume più lontana); 4) con ▲▼ al bordo, dall'altro capo della
+// colonna; 5) in un elenco a una colonna ◀▶ vanno alla voce prima / dopo. Un pulsante da solo sulla sua riga (Esci,
+// Indietro, Azzera record) con ◀▶ resta dov'è: di lato non si cambia mai riga. I pulsanti spenti si saltano
+function navBest(els,cur,dx,dy){
   const n=els.length;if(!n) return -1;if(!els[cur]) return 0;
   const c=els[cur].getBoundingClientRect(),cx=c.left+c.width/2,cy=c.top+c.height/2;
   const geo=els.map((el,i)=>{if(i===cur||el.disabled) return null;const r=el.getBoundingClientRect();if(!r.width) return null;
-    const vx=r.left+r.width/2-cx,vy=r.top+r.height/2-cy;return {i,r,al:vx*dx+vy*dy,pe:Math.abs(vx*dy-vy*dx)};}).filter(Boolean);
-  let best=null,bs=1e9;
-  for(const g of geo){if(g.al<=8) continue;const s=g.al+g.pe*2.5;if(s<bs){bs=s;best=g;}}
-  if(best) return best.i;
-  for(const g of geo){const band=dx?Math.max(c.height,g.r.height)/2:Math.max(c.width,g.r.width)/2;
-    if(g.al>=-8||g.pe>band) continue;if(g.al<bs){bs=g.al;best=g;}}
-  if(best) return best.i;
-  if(dx) for(let k=1;k<n;k++){const i=(cur+dx*k+n*k)%n;if(!els[i].disabled) return i;}
+    const vx=r.left+r.width/2-cx,vy=r.top+r.height/2-cy;
+    return {i,al:vx*dx+vy*dy,pe:Math.abs(vx*dy-vy*dx),same:dx?r.top<c.bottom-2&&r.bottom>c.top+2:r.left<c.right-2&&r.right>c.left+2};}).filter(Boolean);
+  const pick=(ok,score)=>{let b=null,bs=Infinity;for(const g of geo){if(!ok(g)) continue;const s=score(g);if(s<bs){bs=s;b=g;}}return b?b.i:-1;};
+  const ahead=g=>g.al>8,near=g=>g.al+g.pe*2.5,far=g=>g.al;
+  let i=pick(g=>ahead(g)&&g.same,near);if(i>=0) return i;
+  if(dx){i=pick(g=>g.al<-8&&g.same,far);if(i>=0) return i;}
+  if(dy){const A=geo.filter(ahead);if(A.length){const m=Math.min(...A.map(g=>g.al)),tol=Math.max(12,(dx?c.width:c.height)*0.6);
+    i=pick(g=>ahead(g)&&g.al<=m+tol,g=>g.pe);if(i>=0) return i;}}
+  if(dy){i=pick(g=>g.al<-8&&g.same,far);if(i>=0) return i;}
+  if(dx&&geo.every(g=>Math.abs(g.al)<=8)) for(let k=1;k<n;k++){const j=(cur+dx*k+n*k)%n;if(!els[j].disabled) return j;}
   return -1;
 }
 function titleNav(dx,dy){
-  const B=titleBtns(),i=navPick(B,titleSel,dx,dy);if(i<0) return;
+  const B=titleBtns(),i=navBest(B,titleSel,dx,dy);if(i<0) return;
   titleSel=i;renderTitleSel();B[i].scrollIntoView({block:'nearest'});
 }
 // menu principale: si va al pulsante più vicino nella direzione della freccia, come stanno davvero sullo schermo (riquadri,
 // la fila in basso, la barra rapida dell'audio); i pulsanti spenti si saltano
 function mainNav(dx,dy){
-  const items=titleBtns().map((el,i)=>({el,i})).filter(o=>!o.el.disabled);
-  document.querySelectorAll('#quickAudio .qaRow').forEach((el,k)=>{if(el.offsetParent) items.push({el,qa:k});});
-  const cur=qaSel>=0?document.querySelectorAll('#quickAudio .qaRow')[qaSel]:titleBtns()[titleSel];if(!cur) return;
-  const c=cur.getBoundingClientRect(),cx=c.left+c.width/2,cy=c.top+c.height/2;let best=null,bs=1e9;
-  // (dalla barra audio, in basso a destra, ▲ torna alla fila di pulsanti in basso, non al pilota che sta in linea sopra)
-  const fromQa=qaSel>=0&&dy<0;
-  for(const o of items){if(o.el===cur||(fromQa&&!o.el.classList.contains('menuUtility'))) continue;const r=o.el.getBoundingClientRect(),vx=r.left+r.width/2-cx,vy=r.top+r.height/2-cy,al=vx*dx+vy*dy;
-    if(al<=8&&!fromQa) continue;const pe=Math.abs(vx*dy-vy*dx),s=fromQa?Math.hypot(vx,vy):al+pe*2.5;if(s<bs){bs=s;best=o;}}
-  if(!best&&qaSel<0){const i=navPick(titleBtns(),titleSel,dx,dy);if(i>=0) best={i};}   // (al bordo: dall'altro capo)
-  if(!best) return;
-  if(best.qa!==undefined) qaSel=best.qa;else{qaSel=-1;titleSel=best.i;}
+  // (la barra rapida dell'audio, in basso a destra, si raggiunge dalla fila in basso: Esci e i tasti piccoli)
+  const B=titleBtns(),from=B[titleSel],low=qaSel>=0||(from&&(from.id==='quitBtn'||!!from.closest('.mainUtilities')));
+  const qa=low?[...document.querySelectorAll('#quickAudio .qaRow')].filter(el=>el.offsetParent):[];
+  const els=B.concat(qa),cur=qaSel>=0?B.length+qaSel:titleSel;if(!els[cur]) return;
+  let i;
+  // (dalla barra audio, in basso a destra, ▲ torna al tasto più vicino della fila in basso, non al pilota in linea sopra)
+  if(qaSel>=0&&dy<0){const c=els[cur].getBoundingClientRect();let bs=Infinity;i=-1;
+    B.forEach((el,k)=>{if(el.disabled||!el.classList.contains('menuUtility')) return;const r=el.getBoundingClientRect();if(!r.width) return;
+      const s=Math.hypot(r.left+r.width/2-c.left-c.width/2,r.top+r.height/2-c.top-c.height/2);if(s<bs){bs=s;i=k;}});}
+  // (dai tasti piccoli ▼ va sempre su Esci, se c'è: anche quando la barra del volume sta un po' più in alto di lui)
+  else if(dy>0&&qaSel<0&&from&&from.closest('.mainUtilities')&&!document.getElementById('quitBtn').hidden) i=B.indexOf(document.getElementById('quitBtn'));
+  else i=navBest(els,cur,dx,dy);
+  if(i<0) return;
+  if(i>=B.length) qaSel=qa.indexOf(els[i]);else{qaSel=-1;titleSel=i;}
   renderTitleSel();}
 function moveTitle(d){
   // (barra rapida dell'audio: ▼▲ fra Musica ed Effetti, ▲ da Musica si torna al menu)
