@@ -510,7 +510,7 @@
   .menuIcon{width:24px;height:24px;flex-shrink:0;}
   .navTitle{display:block;font:700 23px/1.15 'Saira Semi Condensed','Segoe UI',sans-serif;letter-spacing:.02em;}
   .navDesc{display:block;font-size:12px;font-weight:400;opacity:.65;margin-top:5px;}
-  .title #titleMain .menuUtility{position:fixed;bottom:30px;display:flex;align-items:center;gap:9px;background:transparent;border:1px solid rgba(255,255,255,.18);padding:10px 13px;font-size:12px;}
+  .title #titleMain .menuUtility{display:flex;align-items:center;gap:9px;background:transparent;border:1px solid rgba(255,255,255,.18);padding:10px 13px;font-size:12px;}
   .title #titleMain .menuUtility:is(.sel,:hover,:focus-visible){background:var(--accent);color:#151b15;border-color:var(--accent);}
   .langFlag{width:25px;height:17px;display:inline-block;vertical-align:middle;flex-shrink:0;border-radius:2px;box-shadow:0 0 0 1px #ffffff30;overflow:hidden;}
   .languageChoice{display:flex;align-items:center;gap:12px;}
@@ -518,11 +518,13 @@
   .title.introMode #titleLang .languageChoice{justify-content:flex-start;text-align:left;}
   .title #titleSplash .introLanguage{display:flex;align-items:center;gap:10px;}
   .title #titleMain .menuUtility .menuIcon{width:16px;height:16px;}
-  .title #titleMain .utilityOptions{left:max(28px,5vw);}
-  .title #titleMain .utilityLang{left:calc(max(28px,5vw) + 130px);}
-  .title #titleMain .utilityCredits{left:calc(max(28px,5vw) + 318px);}
   /* ringraziamenti: chi ha fatto i modelli, i suoni, le mappe e il software che il gioco usa, con le licenze */
   .title[data-view="credits"] #titleCredits{display:flex;flex-direction:column;gap:12px;width:min(640px,100%);}
+  .title[data-view="credits"]{align-items:center;justify-content:safe center;}
+  .title[data-view="credits"] #titleCredits{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 40px);margin:0;padding:20px;background:var(--menu-panel);border:1px solid var(--menu-edge);border-top:2px solid #ffcf5c99;border-radius:12px;box-shadow:var(--menu-shadow);backdrop-filter:blur(10px);}
+  .crTitle{margin:0;text-align:center;font:700 clamp(22px,2.6vw,30px)/1.1 'Saira Semi Condensed','Segoe UI',sans-serif;letter-spacing:.11em;text-transform:uppercase;color:var(--accent);}
+  .title[data-view="credits"]>.brandLockup{display:none;}
+  .title[data-view="credits"]>.titleHead{display:none;}
   .creditsBody{color:#e6ede7;max-height:58vh;overflow-y:auto;text-align:left;padding:16px 20px;border:1px solid rgba(255,255,255,.18);background:rgba(8,15,15,.84);font-size:13px;line-height:1.5;}
   .creditsBody h3{margin:14px 0 4px;font:700 15px 'Saira Semi Condensed','Segoe UI',sans-serif;letter-spacing:.04em;color:var(--accent);text-transform:uppercase;}
   .creditsBody p{margin:0 0 5px;}.creditsBody .crIntro{opacity:.8;margin-bottom:2px;}
@@ -619,7 +621,7 @@
   .garagePaint .ccCols{margin:0;gap:18px;}
   .garagePaint .ccColName{max-width:120px;}
   .garagePaint .ccSw{width:30px;height:30px;}
-  @media(min-width:1500px){.title:not(.introMode){padding-left:6vw;}.title #titleMain .utilityOptions{left:6vw;}.title #titleMain .utilityLang{left:calc(6vw + 130px);}.title #titleMain .utilityCredits{left:calc(6vw + 318px);}.coursePreview{right:12vw;width:610px;}.title:not(.introMode) .carCard{right:6vw;width:320px;}}
+  @media(min-width:1500px){.title:not(.introMode){padding-left:6vw;}.coursePreview{right:12vw;width:610px;}.title:not(.introMode) .carCard{right:6vw;width:320px;}}
   @media(max-width:900px){
     .title:not(.introMode){padding:35px 24px 80px;}
     .title:not(.introMode)>.logoImg{width:260px;max-height:18vh;}
@@ -639,7 +641,7 @@
     .title:not(.introMode)>.karmaBy img{height:14px;}
     #titleMain{gap:6px;}.title #titleMain>button:not(.menuUtility):not(.pilotBadge){min-height:45px;padding:8px 14px;}.navTitle{font-size:18px;}.navDesc{display:none;}
     .title:not(.introMode) .titleRecord{margin-top:8px;}
-    .title #titleMain .menuUtility{bottom:16px;padding:8px 12px;}
+    .title #titleMain .menuUtility{padding:8px 12px;}
     .title:not(.introMode) .quickAudio{bottom:13px;}
     .title:not(.introMode) .titleHead{font-size:13px;margin-bottom:9px;}
     .courseArt{height:140px;}.courseArt h2{font-size:25px;}.courseDetails{padding:12px 18px;}.courseMeta b{font-size:14px;}.courseRecord{margin-top:10px;padding-top:10px;}.courseHelp{margin-top:10px;}
@@ -651,7 +653,7 @@
     .title:not(.introMode) .titleMenu{width:100%;}
     .title:not(.introMode) #titleTA{width:100%;max-height:30vh;}
     .coursePreview{position:relative;inset:auto;transform:none;width:100%;margin-top:12px;flex-shrink:0;}.courseArt{height:140px;}
-    .title:not(.introMode) .quickAudio{right:18px;bottom:18px;}.title #titleMain .menuUtility{bottom:20px;}.title #titleMain .utilityOptions{left:20px;}.title #titleMain .utilityLang{left:138px;}.title #titleMain .utilityCredits{left:20px;bottom:66px;}
+    .title:not(.introMode) .quickAudio{right:18px;bottom:18px;}
     .title:not(.introMode) .carCard{position:relative;inset:auto;width:100%;margin-top:15px;}.garagePaint{position:relative;inset:auto;transform:none;min-width:0;width:100%;margin-top:12px;}
   }
 
@@ -666,13 +668,13 @@
     .title:not(.introMode) :is(#titleTA,#titleGarage){max-height:calc(100dvh - 145px);}
   }
 
-  .title:is([data-view="options"],[data-view="graphics"],[data-view="lang"]):not(.introMode)>.logoImg{max-height:13vh;width:280px;}
-  .title:is([data-view="options"],[data-view="graphics"],[data-view="lang"]):not(.introMode)>.karmaBy{margin-bottom:14px!important;}
-  .title:not(.introMode) :is(#titleOptions,#titleGraphics,#titleLang){max-height:50vh;overflow-y:auto;padding:2px 10px 2px 2px;scrollbar-width:thin;}
+  .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode)>.logoImg{max-height:13vh;width:280px;}
+  .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode)>.karmaBy{margin-bottom:14px!important;}
+  .title:not(.introMode) :is(#titleOptions,#titleGraphics,#titleAudio,#titleLang){max-height:50vh;overflow-y:auto;padding:2px 10px 2px 2px;scrollbar-width:thin;}
   @media(max-height:600px){
-    .title:is([data-view="options"],[data-view="graphics"],[data-view="lang"]):not(.introMode)>.logoImg,
-    .title:is([data-view="options"],[data-view="graphics"],[data-view="lang"]):not(.introMode)>.karmaBy{display:none!important;}
-    .title:not(.introMode) :is(#titleOptions,#titleGraphics,#titleLang){max-height:calc(100dvh - 145px);}
+    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode)>.logoImg,
+    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode)>.karmaBy{display:none!important;}
+    .title:not(.introMode) :is(#titleOptions,#titleGraphics,#titleAudio,#titleLang){max-height:calc(100dvh - 145px);}
   }
   @media(max-height:600px){.garagePaint{bottom:18px;}}
 
@@ -705,9 +707,16 @@
   .mainUtilities{grid-column:1/-1;display:flex;justify-content:center;align-items:stretch;gap:10px;margin-top:5px;}
   .title[data-view="main"] #titleMain .menuUtility{position:static;display:flex;align-items:center;justify-content:center;gap:9px;min-width:135px;padding:11px 18px;border:1px solid #d6e4d130;border-radius:6px;background:#0a1413de;font-size:13px;}
   .title[data-view="main"] #titleMain .menuUtility:is(.sel,:hover,:focus-visible){background:var(--accent);color:#18251c;border-color:#ffeab1;}
-  /* (Esci, solo nel programma per Windows: in rosso, selezionato rosso pieno) */
-  .title[data-view="main"] #titleMain .menuUtility.utilityQuit{color:#ff8a80;border-color:#e8564fb3;}
-  .title[data-view="main"] #titleMain .menuUtility.utilityQuit:is(.sel,:hover,:focus-visible){background:#e8564f;color:#fff;border-color:#ffb3ab;}
+  /* (Esci, solo nel programma per Windows: riga sua sotto gli altri tasti, al centro, rosso pieno) */
+  .title[data-view="main"] #titleMain>.menuUtility.utilityQuit{grid-column:1/-1;justify-self:center;min-width:210px;margin-top:2px;background:#c9362d;color:#fff;border-color:#ff8f86;font-weight:700;}
+  .title[data-view="main"] #titleMain>.menuUtility.utilityQuit:is(.sel,:hover,:focus-visible){background:#ef4b40;color:#fff;border-color:#fff;box-shadow:0 0 0 2px #ffffffb0,0 8px 26px #e8564f66;}
+  /* (versione nuova scaricata, solo nel programma: tasto che lampeggia in alto a sinistra, riavvia il gioco) */
+  .title[data-view="main"] #titleMain>.menuUtility.updBtn{position:fixed;top:20px;left:24px;min-width:0;justify-content:flex-start;gap:12px;padding:10px 18px;text-align:left;border:1px solid #ffeab1;border-radius:7px;background:#efb943;color:#18251c;animation:updBlink 1.1s ease-in-out infinite;}
+  .title[data-view="main"] #titleMain>.menuUtility.updBtn[hidden]{display:none;}
+  .title[data-view="main"] #titleMain>.menuUtility.updBtn:is(.sel,:hover,:focus-visible){animation:none;background:#fff3cf;color:#18251c;border-color:#fff;box-shadow:0 0 0 3px #ffcf5c,0 0 26px 6px #ffcf5c99;}
+  .updBtn .menuIcon{width:26px;height:26px;flex:0 0 auto;}.updBtn b{display:block;font:800 16px/1.15 'Saira Semi Condensed','Segoe UI',sans-serif;}.updBtn small{display:block;font-size:12px;opacity:.8;}
+  @keyframes updBlink{0%,100%{background:#efb943;box-shadow:0 0 0 0 #ffcf5c00;}50%{background:#ffe08a;box-shadow:0 0 22px 6px #ffcf5caa;}}
+  @media(max-width:650px){.title[data-view="main"] #titleMain>.menuUtility.updBtn{top:14px;left:16px;padding:8px 12px;}.updBtn small{display:none;}}
   .title[data-view="main"] #titleMain .menuUtility:disabled{opacity:.42;cursor:default;background:#0a1413de;color:inherit;border-color:#d6e4d130;}   /* (Jukebox prima della prima tappa finita) */
   .title[data-view="main"] .titleRecord{width:auto;align-self:center;text-align:center;margin:14px 0 0;opacity:.55;font-size:11px;}
   .title[data-view="main"] #titleMain .pilotBadge{top:20px;right:24px;min-width:185px;padding:10px 15px;border-radius:7px;}
@@ -771,15 +780,20 @@
   .title:not([data-view="main"]) .menuList button[data-act="back"]:is(.sel,:hover,:focus-visible){background:var(--accent);color:#18251c;}
 
   /* Settings and language form a single centred control panel. */
-  .title:is([data-view="options"],[data-view="graphics"],[data-view="lang"]):not(.introMode){align-items:center;justify-content:safe center;padding:60px 24px 100px;background:radial-gradient(ellipse at 50% 40%,#07131080,#030907b3);}
-  .title:is([data-view="options"],[data-view="graphics"],[data-view="lang"]):not(.introMode)>.brandLockup{display:flex;--brand-width:min(310px,58vw,31dvh);margin:0 0 22px;}
-  .title:is([data-view="options"],[data-view="graphics"],[data-view="lang"]):not(.introMode)>.titleHead{font:700 clamp(23px,3vw,32px)/1.1 'Saira Semi Condensed','Segoe UI',sans-serif;letter-spacing:.11em;margin:0 0 20px;text-align:center;}
-  .title:not(.introMode) :is(#titleOptions,#titleGraphics,#titleLang){width:min(740px,100%);margin:0;padding:20px;max-height:57dvh;background:var(--menu-panel);border:1px solid var(--menu-edge);border-top:2px solid #ffcf5c99;border-radius:12px;box-shadow:var(--menu-shadow);backdrop-filter:blur(10px);scrollbar-width:thin;}
+  .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode){align-items:center;justify-content:safe center;padding:60px 24px 100px;background:radial-gradient(ellipse at 50% 40%,#07131080,#030907b3);}
+  .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode)>.brandLockup{display:flex;--brand-width:min(310px,58vw,31dvh);margin:0 0 22px;}
+  .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode)>.titleHead{font:700 clamp(23px,3vw,32px)/1.1 'Saira Semi Condensed','Segoe UI',sans-serif;letter-spacing:.11em;margin:0 0 20px;text-align:center;}
+  .title:not(.introMode) :is(#titleOptions,#titleGraphics,#titleAudio,#titleLang){width:min(740px,100%);margin:0;padding:20px;max-height:57dvh;background:var(--menu-panel);border:1px solid var(--menu-edge);border-top:2px solid #ffcf5c99;border-radius:12px;box-shadow:var(--menu-shadow);backdrop-filter:blur(10px);scrollbar-width:thin;}
   .title[data-view="options"] #titleOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
   .title[data-view="options"] #titleOptions>button{min-height:75px;padding:18px 22px;font-size:20px;overflow-wrap:anywhere;}
   .title[data-view="options"] #titleOptions>[data-act="back"]{grid-column:1/-1;min-height:44px;margin-top:2px;padding:10px;}
-  .title[data-view="graphics"] #titleGraphics{width:min(580px,100%);gap:12px;}
-  .title[data-view="graphics"] #titleGraphics button{min-height:65px;font-size:20px;padding:16px 22px;}
+  .title[data-view="graphics"] #titleGraphics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(740px,100%);gap:12px;}
+  .title[data-view="graphics"] #titleGraphics button{min-height:65px;font-size:19px;padding:14px 20px;overflow-wrap:anywhere;}
+  .title[data-view="graphics"] #titleGraphics>[data-act="back"]{grid-column:1/-1;min-height:44px;padding:10px;}
+  .title[data-view="audio"] #titleAudio{width:min(580px,100%);gap:12px;}
+  .title[data-view="audio"] #titleAudio button{min-height:65px;font-size:20px;padding:16px 22px;}
+  .title[data-view="audio"] #titleAudio>[data-act="back"]{min-height:44px;padding:10px;}
+  .title[data-view="options"] #titleOptions>[data-act="resetrec"]{grid-column:1/-1;}
   .title[data-view="lang"] #titleLang{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
   .title[data-view="lang"] #titleLang button{min-height:54px;padding:12px 16px;font-size:18px;}
   .title[data-view="lang"] #titleLang>[data-act="back"]{grid-column:1/-1;}
@@ -854,18 +868,18 @@
     .overlay{padding:16px;}#pauseMenu .card,#settings .card,#overlay .card{padding:20px;max-height:calc(100dvh - 32px);}#settings .setActions{bottom:-20px;}
   }
   @media(max-width:480px){
-    .title:is([data-view="options"],[data-view="graphics"],[data-view="lang"]):not(.introMode){padding:25px 16px 95px;}
-    .title:not(.introMode) :is(#titleOptions,#titleGraphics,#titleLang){padding:12px;}
+    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode){padding:25px 16px 95px;}
+    .title:not(.introMode) :is(#titleOptions,#titleGraphics,#titleAudio,#titleLang){padding:12px;}
     .title[data-view="options"] #titleOptions{gap:9px;}.title[data-view="options"] #titleOptions>button{min-height:80px;padding:13px;font-size:17px;}
     .title[data-view="lang"] #titleLang{gap:7px;}.title[data-view="lang"] #titleLang button{font-size:15px;padding:10px;gap:8px;}.title[data-view="lang"] #titleLang .langFlag{width:24px;height:16px;}
     #settings .setRow{align-items:flex-start;}#settings .seg{flex-wrap:wrap;}#settings .seg button{padding:7px 10px;font-size:13px;}#settings .bindBtn{min-width:0;font-size:12px;}.bindTable td:first-child{max-width:115px;}#settings .setActions{gap:8px;}#settings .setActions button{font-size:14px;padding:10px;}
     .title[data-view="car"] .carCard{width:calc(100% - 32px);bottom:123px;}.title[data-view="car"] .carCard .ccRow{display:none;}.title[data-view="car"] .ccSpec{margin-bottom:0;}.title[data-view="car"] .carCard .ccName{font-size:18px;}
   }
   @media(max-height:600px){
-    .title:is([data-view="options"],[data-view="graphics"],[data-view="lang"]):not(.introMode){padding:18px 22px 70px;}
-    .title:is([data-view="options"],[data-view="graphics"],[data-view="lang"]):not(.introMode)>.brandLockup{display:none;}
-    .title:is([data-view="options"],[data-view="graphics"],[data-view="lang"]):not(.introMode)>.titleHead{font-size:23px;margin-bottom:13px;}
-    .title:not(.introMode) :is(#titleOptions,#titleGraphics,#titleLang){max-height:calc(100dvh - 140px);padding:14px;}
+    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode){padding:18px 22px 70px;}
+    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode)>.brandLockup{display:none;}
+    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode)>.titleHead{font-size:23px;margin-bottom:13px;}
+    .title:not(.introMode) :is(#titleOptions,#titleGraphics,#titleAudio,#titleLang){max-height:calc(100dvh - 140px);padding:14px;}
     .title[data-view="options"] #titleOptions>button{min-height:54px;padding:11px 16px;font-size:17px;}
     .title[data-view="ta"]{padding-top:20px;padding-bottom:66px;grid-template-areas:'head head' 'list preview';row-gap:15px;}
     .title[data-view="ta"]>.brandLockup{display:none;}.title[data-view="ta"] #titleTA{max-height:calc(100dvh - 130px);}.title[data-view="ta"] .courseArt{height:110px;}.title[data-view="ta"] .courseDetails{padding:12px 18px;}.title[data-view="ta"] .courseProfile,.title[data-view="ta"] .courseHelp{display:none;}.title[data-view="ta"] .courseRecord{margin-top:10px;padding-top:10px;}
@@ -901,10 +915,10 @@
 
 
   /* Every submenu uses quiet, section-specific artwork behind its controls. */
-  :is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>button,#settings :is(.seg>button,.bindBtn,.setActions>button),#overlay .card>button{--submenu-art:url('anteprime-menu/garage.webp');position:relative;isolation:isolate;overflow:hidden;}
-  :is(:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>button,#settings :is(.seg>button,.bindBtn,.setActions>button),#overlay .card>button)::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(95deg,#06130fed,#06130f38),var(--submenu-art);background-position:center;background-size:cover;filter:saturate(.55);opacity:.58;transition:opacity .16s;}
-  :is(:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>button,#settings :is(.seg>button,.bindBtn,.setActions>button),#overlay .card>button):is(.sel,.on,.navSel,:hover,:focus-visible)::before{opacity:.14;}
-  :is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>[data-act="back"]::before{opacity:.18;}
+  :is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>button,#settings :is(.seg>button,.bindBtn,.setActions>button),#overlay .card>button{--submenu-art:url('anteprime-menu/garage.webp');position:relative;isolation:isolate;overflow:hidden;}
+  :is(:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>button,#settings :is(.seg>button,.bindBtn,.setActions>button),#overlay .card>button)::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(95deg,#06130fed,#06130f38),var(--submenu-art);background-position:center;background-size:cover;filter:saturate(.55);opacity:.58;transition:opacity .16s;}
+  :is(:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>button,#settings :is(.seg>button,.bindBtn,.setActions>button),#overlay .card>button):is(.sel,.on,.navSel,:hover,:focus-visible)::before{opacity:.14;}
+  :is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>[data-act="back"]::before{opacity:.18;}
   #titleGraphics>[data-act="video"]{--submenu-art:url('anteprime-menu/schermo.webp');}
   #titleGraphics>[data-act="rays"]{--submenu-art:url('anteprime-stage/stage-24.webp');}
   #titleGraphics>[data-act="bloom"]{--submenu-art:url('anteprime-stage/stage-20.webp');}
@@ -926,21 +940,21 @@
   #overlay .card>#oSet{--submenu-art:url('anteprime-menu/comandi.webp');}
   #overlay .card>#oReplay{--submenu-art:url('anteprime-menu/schermo.webp');}
   #settings .setActions>#setReset{--submenu-art:url('anteprime-menu/record.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>[data-c="14"]{--submenu-art:url('anteprime-stage/stage-14.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>[data-c="15"]{--submenu-art:url('anteprime-stage/stage-15.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>[data-c="16"]{--submenu-art:url('anteprime-stage/stage-16.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>[data-c="17"]{--submenu-art:url('anteprime-stage/stage-17.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>[data-c="18"]{--submenu-art:url('anteprime-stage/stage-18.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>[data-c="19"]{--submenu-art:url('anteprime-stage/stage-19.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>[data-c="20"]{--submenu-art:url('anteprime-stage/stage-20.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>[data-c="21"]{--submenu-art:url('anteprime-stage/stage-21.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>[data-c="22"]{--submenu-art:url('anteprime-stage/stage-22.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>[data-c="23"]{--submenu-art:url('anteprime-stage/stage-23.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>[data-c="24"]{--submenu-art:url('anteprime-stage/stage-24.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>[data-c="25"]{--submenu-art:url('anteprime-stage/stage-25.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>[data-c="26"]{--submenu-art:url('anteprime-stage/stage-26.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>[data-c="27"]{--submenu-art:url('anteprime-stage/stage-27.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages)>[data-c="28"]{--submenu-art:url('anteprime-stage/stage-28.webp');}
+:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>[data-c="14"]{--submenu-art:url('anteprime-stage/stage-14.webp');}
+:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>[data-c="15"]{--submenu-art:url('anteprime-stage/stage-15.webp');}
+:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>[data-c="16"]{--submenu-art:url('anteprime-stage/stage-16.webp');}
+:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>[data-c="17"]{--submenu-art:url('anteprime-stage/stage-17.webp');}
+:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>[data-c="18"]{--submenu-art:url('anteprime-stage/stage-18.webp');}
+:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>[data-c="19"]{--submenu-art:url('anteprime-stage/stage-19.webp');}
+:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>[data-c="20"]{--submenu-art:url('anteprime-stage/stage-20.webp');}
+:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>[data-c="21"]{--submenu-art:url('anteprime-stage/stage-21.webp');}
+:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>[data-c="22"]{--submenu-art:url('anteprime-stage/stage-22.webp');}
+:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>[data-c="23"]{--submenu-art:url('anteprime-stage/stage-23.webp');}
+:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>[data-c="24"]{--submenu-art:url('anteprime-stage/stage-24.webp');}
+:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>[data-c="25"]{--submenu-art:url('anteprime-stage/stage-25.webp');}
+:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>[data-c="26"]{--submenu-art:url('anteprime-stage/stage-26.webp');}
+:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>[data-c="27"]{--submenu-art:url('anteprime-stage/stage-27.webp');}
+:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titlePlan,#titleCredits,#titleAudio)>[data-c="28"]{--submenu-art:url('anteprime-stage/stage-28.webp');}
 #titleLang>[data-l="it"]{--submenu-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22langFlag%22%20viewBox%3D%220%200%2036%2024%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2212%22%20height%3D%2224%22%20fill%3D%22%23009246%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%220%22%20width%3D%2212%22%20height%3D%2224%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%220%22%20width%3D%2212%22%20height%3D%2224%22%20fill%3D%22%23ce2b37%22%2F%3E%3C%2Fsvg%3E");}
 #titleLang>[data-l="en"]{--submenu-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22langFlag%22%20viewBox%3D%220%200%2036%2024%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2236%22%20height%3D%2224%22%20fill%3D%22%23012169%22%2F%3E%3Cpath%20d%3D%22M0%200L36%2024M36%200L0%2024%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M0%200L36%2024M36%200L0%2024%22%20stroke%3D%22%23c8102e%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%220%22%20width%3D%228%22%20height%3D%2224%22%20fill%3D%22white%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%228%22%20width%3D%2236%22%20height%3D%228%22%20fill%3D%22white%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%220%22%20width%3D%224%22%20height%3D%2224%22%20fill%3D%22%23c8102e%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%2210%22%20width%3D%2236%22%20height%3D%224%22%20fill%3D%22%23c8102e%22%2F%3E%3C%2Fsvg%3E");}
 #titleLang>[data-l="es"]{--submenu-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22langFlag%22%20viewBox%3D%220%200%2036%2024%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2236%22%20height%3D%2224%22%20fill%3D%22%23aa151b%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%226%22%20width%3D%2236%22%20height%3D%2212%22%20fill%3D%22%23f1bf00%22%2F%3E%3C%2Fsvg%3E");}
@@ -951,8 +965,20 @@
 #titleLang>[data-l="zh"]{--submenu-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22langFlag%22%20viewBox%3D%220%200%2036%2024%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2236%22%20height%3D%2224%22%20fill%3D%22%23de2910%22%2F%3E%3Cpolygon%20points%3D%227.00%2C3.20%207.85%2C5.83%2010.61%2C5.83%208.38%2C7.45%209.23%2C10.07%207.00%2C8.45%204.77%2C10.07%205.62%2C7.45%203.39%2C5.83%206.15%2C5.83%22%20fill%3D%22%23ffde00%22%2F%3E%3Cpolygon%20points%3D%2213.00%2C1.75%2013.28%2C2.61%2014.19%2C2.61%2013.45%2C3.15%2013.73%2C4.01%2013.00%2C3.48%2012.27%2C4.01%2012.55%2C3.15%2011.81%2C2.61%2012.72%2C2.61%22%20fill%3D%22%23ffde00%22%2F%3E%3Cpolygon%20points%3D%2216.00%2C4.75%2016.28%2C5.61%2017.19%2C5.61%2016.45%2C6.15%2016.73%2C7.01%2016.00%2C6.48%2015.27%2C7.01%2015.55%2C6.15%2014.81%2C5.61%2015.72%2C5.61%22%20fill%3D%22%23ffde00%22%2F%3E%3Cpolygon%20points%3D%2216.00%2C8.75%2016.28%2C9.61%2017.19%2C9.61%2016.45%2C10.15%2016.73%2C11.01%2016.00%2C10.48%2015.27%2C11.01%2015.55%2C10.15%2014.81%2C9.61%2015.72%2C9.61%22%20fill%3D%22%23ffde00%22%2F%3E%3Cpolygon%20points%3D%2213.00%2C11.75%2013.28%2C12.61%2014.19%2C12.61%2013.45%2C13.15%2013.73%2C14.01%2013.00%2C13.48%2012.27%2C14.01%2012.55%2C13.15%2011.81%2C12.61%2012.72%2C12.61%22%20fill%3D%22%23ffde00%22%2F%3E%3C%2Fsvg%3E");}
 #titleLang>[data-l="ja"]{--submenu-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22langFlag%22%20viewBox%3D%220%200%2036%2024%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2236%22%20height%3D%2224%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2212%22%20r%3D%227%22%20fill%3D%22%23bc002d%22%2F%3E%3C%2Fsvg%3E");}
 
-#pauseOpts>[data-act="vol"]{--submenu-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22260%22%20viewBox%3D%220%200%20800%20260%22%3E%3Crect%20width%3D%22800%22%20height%3D%22260%22%20fill%3D%22%23314b3d%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23c6bd92%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M514%2094h35l53-43v158l-53-43h-35z%22%20fill%3D%22%23b6b08a%22%2F%3E%3Cpath%20d%3D%22M635%2096q34%2034%200%2068m31-102q68%2068%200%20136m32-169q101%20101%200%20202%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");}
+#pauseOpts>[data-act="vol"],#titleAudio>[data-act="vol"],#titleOptions>[data-act="audio"]{--option-art:var(--submenu-art);--submenu-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22260%22%20viewBox%3D%220%200%20800%20260%22%3E%3Crect%20width%3D%22800%22%20height%3D%22260%22%20fill%3D%22%23314b3d%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23c6bd92%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M514%2094h35l53-43v158l-53-43h-35z%22%20fill%3D%22%23b6b08a%22%2F%3E%3Cpath%20d%3D%22M635%2096q34%2034%200%2068m31-102q68%2068%200%20136m32-169q101%20101%200%20202%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");}
 #overlay .card>#oB::before,#settings .setActions>#setClose::before{opacity:.12;}
+#titleRun>[data-act="run1"]{--submenu-art:url('anteprime-stage/stage-16.webp');}
+#titleRun>[data-act="run2"]{--submenu-art:url('anteprime-stage/stage-24.webp');}
+#titleRun>[data-act="run3"]{--submenu-art:url('anteprime-stage/stage-27.webp');}
+#titleRun>[data-act="loadList"],#titleLoad>[data-act="loadSave"]{--submenu-art:url('anteprime-menu/pilota.webp');}
+#titlePlan>:is([data-act="planAll"],[data-act="planGo"]){--submenu-art:url('anteprime-stage/stage-24.webp');}
+#titleGraphics>[data-act="fs"]{--submenu-art:url('anteprime-menu/schermo.webp');}
+/* fila dei tasti piccoli del menu principale: immagine smorzata come i riquadri grandi */
+.title[data-view="main"] #titleMain .mainUtilities>.menuUtility{position:relative;isolation:isolate;overflow:hidden;}
+.title[data-view="main"] #titleMain .mainUtilities>.menuUtility::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(100deg,#06100fc4,#06100f30),var(--util-art);background-size:cover;background-position:center;opacity:.95;filter:saturate(.7);transition:opacity .16s;}
+.title[data-view="main"] #titleMain .mainUtilities>.menuUtility:is(.sel,:hover,:focus-visible)::before{opacity:.18;}
+.utilityOptions{--util-art:url('anteprime-menu/comandi.webp');}.utilityLang{--util-art:url('anteprime-stage/stage-21.webp');}
+.utilityJukebox{--util-art:url('anteprime-stage/stage-20.webp');}.utilityCredits{--util-art:url('anteprime-stage/stage-26.webp');}
 </style>
 </head>
 <body>
@@ -1055,9 +1081,10 @@ window.LOADUI=(()=>{
     <button data-act="options" class="menuUtility utilityOptions"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/></svg><span>Opzioni</span></button>
     <button data-act="lang" id="langBtn" class="menuUtility utilityLang" data-noi18n="1"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18"/></svg><span>Lingua · Language</span></button>
     <button data-act="jukebox" id="jukeBtn" class="menuUtility utilityJukebox"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Jukebox</span></button>
-    <button data-act="quit" id="quitBtn" class="menuUtility utilityQuit" hidden><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg><span>Esci</span></button>
     <button data-act="credits" class="menuUtility utilityCredits"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Ringraziamenti</span></button>
     </div>
+    <button data-act="quit" id="quitBtn" class="menuUtility utilityQuit" hidden><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg><span>Esci</span></button>
+    <button data-act="update" id="updBtn" class="menuUtility updBtn" hidden><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg><span><b>Aggiornamento pronto</b><small>Premi per riavviare</small></span></button>
     <button data-act="profile" id="pilotBadge" class="pilotBadge"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 22v-3a8 8 0 0 1 16 0v3"/></svg><span><small>Pilota</small><b id="pilotBadgeName" data-noi18n="1">—</b></span></button>
   </div>
   <div class="menuList titleMenu" id="titleLang" style="display:none;"></div>
@@ -1114,11 +1141,13 @@ window.LOADUI=(()=>{
     <input id="pilotInput" class="pilotInput" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Il tuo nome" aria-label="Nome del pilota">
     <button data-act="vkbd" id="nameVk" style="display:none;">⌨ Scrivi il nome</button>
     <button data-act="favCar" id="favBtn"></button>
+    <button data-act="favColor" id="favColBtn"></button>
     <button data-act="nameOk">✓ Conferma</button>
     <button data-act="lang" id="nameLang" data-noi18n="1">🌐 Lingua · Language</button>
     <button data-act="back" id="nameBack">← Indietro</button>
   </div>
   <div class="menuList titleMenu" id="titleCredits" style="display:none;">
+    <h2 class="crTitle">Ringraziamenti</h2>
     <div class="creditsBody">
       <p class="crIntro">Dust &amp; Motors usa anche il lavoro di altri, messo a disposizione con licenze libere. Grazie a tutti.</p>
       <h3>Mappe</h3>
@@ -1141,20 +1170,24 @@ window.LOADUI=(()=>{
   </div>
   <div class="menuList titleMenu" id="titleOptions" style="display:none;">
     <button data-act="pilot" id="pilotBtn">👤 Pilota: —</button>
-    <button data-act="vol" data-k="music" class="volRow"><span class="vLbl">🎵 Musica</span><span class="vBar"><i></i></span><span class="vPct">100%</span></button>
-    <button data-act="vol" data-k="sfx" class="volRow"><span class="vLbl">🔊 Effetti</span><span class="vBar"><i></i></span><span class="vPct">100%</span></button>
+    <button data-act="audio">🔊 Audio</button>
     <button data-act="controls">🎮 Comandi</button>
     <button data-act="graphics">✨ Grafica</button>
-    <button data-act="fs">⛶ Schermo intero: no</button>
     <button data-act="resetrec" id="resetRecBtn">🏆 Azzera record</button>
     <button data-act="back">← Indietro</button>
   </div>
   <div class="menuList titleMenu" id="titleGraphics" style="display:none;">
     <button data-act="video">📺 Modalità video: 1080p</button>
+    <button data-act="fs">⛶ Schermo intero: no</button>
     <button data-act="rays">☀ Raggi di sole: sì</button>
     <button data-act="bloom">💡 Bloom: no</button>
     <button data-act="refl">🌧 Riflessi sul bagnato: sì</button>
     <button data-act="csm">🌓 Ombre lontane: sì</button>
+    <button data-act="back">← Indietro</button>
+  </div>
+  <div class="menuList titleMenu" id="titleAudio" style="display:none;">
+    <button data-act="vol" data-k="music" class="volRow"><span class="vLbl">🎵 Musica</span><span class="vBar"><i></i></span><span class="vPct">100%</span></button>
+    <button data-act="vol" data-k="sfx" class="volRow"><span class="vLbl">🔊 Effetti</span><span class="vBar"><i></i></span><span class="vPct">100%</span></button>
     <button data-act="back">← Indietro</button>
   </div>
   <!-- audio rapido: icona = muto/attivo, barra = volume (trascina o tocca) -->
@@ -1295,6 +1328,8 @@ const s=document.createElement('script');s.textContent=document.getElementById('
 // Il gioco è scritto in italiano; per le altre lingue ogni testo mostrato (menu, HUD, messaggi, schermi in pista)
 // passa da un dizionario: frase intera, oppure etichetta + valore ("Telecamera: Abitacolo"), oppure parole e gruppi
 // di parole noti dentro testi composti. Il DOM viene tradotto da solo mentre il gioco lo aggiorna (MutationObserver).
+// programma per Windows (WebView2, pagina servita da gioco.dustmotors) e suo stato di schermo intero
+const IS_APP=location.hostname==='gioco.dustmotors'&&!!(window.chrome&&window.chrome.webview);let appFS=null;
 const LANGS=[{id:'it',name:'Italiano'},{id:'en',name:'English'},{id:'es',name:'Español'},{id:'fr',name:'Français'},{id:'de',name:'Deutsch'},
   {id:'pt',name:'Português'},{id:'ru',name:'Русский'},{id:'zh',name:'中文'},{id:'ja',name:'日本語'}];
 // it | en | es | fr | de | pt | ru | zh | ja
@@ -1396,6 +1431,12 @@ Carica partita|Load game|Cargar partida|Charger une partie|Spiel laden|Carregar 
 Storia · carica partita|Story · load game|Historia · cargar partida|Histoire · charger une partie|Story · Spiel laden|História · carregar jogo|Сюжет · загрузить игру|故事 · 读取游戏|ストーリー · ロード
 Nessuna partita salvata|No saved games|No hay partidas guardadas|Aucune partie sauvegardée|Keine gespeicherten Spiele|Nenhum jogo salvo|Нет сохранений|没有存档|セーブデータなし
 Premi di nuovo X / Canc per eliminare|Press X / Del again to delete|Pulsa X / Supr otra vez para borrar|Appuyez encore sur X / Suppr pour effacer|Erneut X / Entf zum Löschen|Pressione X / Del de novo para apagar|Нажмите X / Del ещё раз, чтобы удалить|再按 X / Del 删除|もう一度 X / Del で削除
+Audio|Audio|Audio|Audio|Audio|Áudio|Звук|音频|オーディオ
+Colore|Colour|Color|Couleur|Farbe|Cor|Цвет|颜色|カラー
+Aggiornamento pronto|Update ready|Actualización lista|Mise à jour prête|Update bereit|Atualização pronta|Обновление готово|更新已就绪|アップデート準備完了
+Premi per riavviare|Press to restart|Pulsa para reiniciar|Appuie pour redémarrer|Drücken zum Neustart|Pressione para reiniciar|Нажми для перезапуска|按下以重启|押して再起動
+Premi F11 per uscire dallo schermo intero|Press F11 to leave fullscreen|Pulsa F11 para salir de pantalla completa|Appuie sur F11 pour quitter le plein écran|Drücke F11, um den Vollbildmodus zu verlassen|Pressione F11 para sair da tela cheia|Нажми F11, чтобы выйти из полноэкранного режима|按 F11 退出全屏|F11で全画面を終了
+nativa|native|nativa|native|nativ|nativa|родное|原生|ネイティブ
 Esci|Exit|Salir|Quitter|Beenden|Sair|Выход|退出|終了
 Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Музыкальный автомат|点唱机|ジュークボックス
 Tema principale|Main theme|Tema principal|Thème principal|Hauptthema|Tema principal|Главная тема|主题曲|メインテーマ
@@ -3400,8 +3441,9 @@ const camera=new THREE.PerspectiveCamera(60,W/H,0.1,500);
 // cellulare o schermo piccolo. Un PC con lo schermo touch parte in 1080p)
 const IS_HANDHELD=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches&&
   (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<=900));
-const VIDEO_MODES=['mobile','1080','1440','2160'];
-let VIDEO=null;try{VIDEO=localStorage.getItem('dmVideo');if(!VIDEO_MODES.includes(VIDEO)){const g=localStorage.getItem('dmGfx');VIDEO=g==='lite'||(g!=='full'&&IS_HANDHELD)?'mobile':'1080';}}catch(e){VIDEO=IS_HANDHELD?'mobile':'1080';}
+// (sul telefono c'è solo Cellulare; sul computer solo le risoluzioni, fino all'altezza dello schermo: vedi cycleVideo)
+let VIDEO=IS_HANDHELD?'mobile':'1080';
+if(!IS_HANDHELD) try{const v=+localStorage.getItem('dmVideo');if(v>=480) VIDEO=String(v);}catch(e){}
 const LITE=VIDEO==='mobile';
 const renderer=new THREE.WebGLRenderer({antialias:!LITE,powerPreference:'high-performance'});
 renderer.setSize(W,H,false);
@@ -23684,7 +23726,7 @@ const pauseEl=document.getElementById('pauseMenu'),pauseList=document.getElement
 const pauseOpen=()=>!pauseEl.classList.contains('hide');
 let pausePage='main',pauseFrom='pause';
 const pauseStagesEl=document.getElementById('pauseStages');
-const pauseBtns=()=>[...(pausePage==='opts'?pauseOptsEl:pausePage==='stages'?pauseStagesEl:pauseList).querySelectorAll('button')].filter(b=>b.style.display!=='none');
+const pauseBtns=()=>[...(pausePage==='opts'?pauseOptsEl:pausePage==='stages'?pauseStagesEl:pauseList).querySelectorAll('button')].filter(b=>b.style.display!=='none'&&!b.hidden);
 // Time Attack: elenco delle piste per cambiare stage direttamente dalla pausa
 function fillPauseStages(){
   let h='';
@@ -23774,7 +23816,7 @@ function pauseAction(act){
     LOADUI.run(()=>{loadStage(stage,course);running=true;beginCountdown();});
   }
   else if(act==='controls') openSettings();
-  else if(act==='video') cycleVideo(true);
+  else if(act==='video') cycleVideo();
   else if(act==='fs') toggleFullscreen();
   else if(act==='vol'){const b=pauseBtns()[pauseSel];if(b){initAudio();b.dataset.k==='music'?toggleMusic():toggleSfx();}}
   else if(act==='quit'){if(!askConfirm('quit')) return;closePause();running=false;LOADUI.run(showTitle);}
@@ -23784,10 +23826,12 @@ function adjustVolRow(b,d){
   if(b&&b.dataset.act==='cock'){adjustCockpit(b.dataset.k,d*(b.dataset.k==='fov'?2:1));return true;}
   if(b&&b.dataset.act==='vol'){initAudio();setVolume(b.dataset.k,volOf(b.dataset.k)+d*0.1);return true;}return false;}
 function movePause(d){const n=pauseBtns().length;pauseSel=(pauseSel+d+n)%n;renderPauseSel();pauseBtns()[pauseSel]?.scrollIntoView({block:'nearest'});}
+// ◀▶ nella pausa: sulle barre regolano, altrove si va alla voce vicina (come negli altri menu)
+function pauseSide(d){const B=pauseBtns();if(adjustVolRow(B[pauseSel],d)) return;const i=navPick(B,pauseSel,d,0);if(i>=0){pauseSel=i;renderPauseSel();B[i].scrollIntoView({block:'nearest'});}}
 function pauseKey(e){
   if(['ArrowUp','KeyW'].includes(e.code)){e.preventDefault();movePause(-1);}
   else if(['ArrowDown','KeyS'].includes(e.code)){e.preventDefault();movePause(1);}
-  else if(['ArrowLeft','KeyA','ArrowRight','KeyD'].includes(e.code)){if(adjustVolRow(pauseBtns()[pauseSel],/Right|KeyD/.test(e.code)?1:-1)) e.preventDefault();}
+  else if(['ArrowLeft','KeyA','ArrowRight','KeyD'].includes(e.code)){e.preventDefault();pauseSide(/Right|KeyD/.test(e.code)?1:-1);}
   else if(['Enter','Space','NumpadEnter'].includes(e.code)){e.preventDefault();if(!e.repeat) pauseAction(pauseBtns()[pauseSel].dataset.act);}
 }
 for(const L of [pauseList,pauseOptsEl,pauseStagesEl]){
@@ -23858,13 +23902,16 @@ const titleOpen=()=>!titleEl.classList.contains('hide');
 let titleSub='main',titleSel=0,savedCarId=curCarId;
 let titleBoot=true,onboarding=false,langReturn='main',pilotReturn='options';
 const titleTA=document.getElementById('titleTA');
-const TITLE_LISTS={load:document.getElementById('titleLoad'),jukebox:document.getElementById('titleJukebox'),credits:document.getElementById('titleCredits'),splash:document.getElementById('titleSplash'),main:titleMain,options:titleOpts,graphics:document.getElementById('titleGraphics'),car:titleGarage,ta:titleTA,run:document.getElementById('titleRun'),plan:document.getElementById('titlePlan'),board:titleBoard,name:titleName,lang:document.getElementById('titleLang')};
+const TITLE_LISTS={load:document.getElementById('titleLoad'),jukebox:document.getElementById('titleJukebox'),credits:document.getElementById('titleCredits'),splash:document.getElementById('titleSplash'),main:titleMain,options:titleOpts,graphics:document.getElementById('titleGraphics'),audio:document.getElementById('titleAudio'),car:titleGarage,ta:titleTA,run:document.getElementById('titleRun'),plan:document.getElementById('titlePlan'),board:titleBoard,name:titleName,lang:document.getElementById('titleLang')};
 let carCtx={mode:'show'},afterName=null;
 // ---- nome del pilota (chiesto la prima volta che si sceglie una modalità; si cambia dalle opzioni) ----
 let pilotName='';try{pilotName=localStorage.getItem('rallyDriftPilot')||'';}catch(e){}
 // auto preferita del pilota: è quella del menu principale; si cambia dal menu pilota
 let favCar=curCarId;try{const f=localStorage.getItem('rallyDriftFav');if(f&&carModels[f]) favCar=f;}catch(e){}
-function updateFavLabel(){document.getElementById('favBtn').innerHTML='<span>⭐ Auto preferita</span> <span data-noi18n="1">◀ '+carName(favCar)+' ▶</span>';}
+function updateFavLabel(){document.getElementById('favBtn').innerHTML='<span>⭐ Auto preferita</span> <span data-noi18n="1">◀ '+carName(favCar)+' ▶</span>';
+  document.getElementById('favColBtn').innerHTML='<span>🎨 Colore</span> <span>◀ '+CAR_VARIANTS[favCar][carVar[favCar]|0].name+' ▶</span>';}
+// colore dell'auto preferita (lo stesso del garage): l'auto sullo sfondo si ridipinge subito
+function cycleFavColor(d){setCarColor(favCar,(carVar[favCar]|0)+d);if(curCarId!==favCar) setCar(favCar);updateFavLabel();}
 function cycleFav(d){const ids=CARS.map(c=>c.id);favCar=ids[(ids.indexOf(favCar)+d+ids.length)%ids.length];try{localStorage.setItem('rallyDriftFav',favCar);}catch(e){}setCar(favCar);updateFavLabel();}
 // run della Storia concluse da ogni pilota. Chi l'aveva già finita (è nella classifica) non la deve rifare
 const RUNS_KEY='dmRuns';let runsDone={};try{runsDone=JSON.parse(localStorage.getItem(RUNS_KEY)||'{}')||{};}catch(e){}
@@ -24242,7 +24289,7 @@ function renderBoard(){
 function cycleBoard(d){boardIdx=(boardIdx+d+COURSE_ORDER.length+1)%(COURSE_ORDER.length+1);renderBoard();}
 function cycleBoardCar(d){const n=boardCarIds().length;boardCarIdx=(boardCarIdx+d+n)%n;renderBoard();}
 function openBoard(){const ids=boardCarIds();boardIdx=0;boardCarIdx=Math.max(0,ids.indexOf(savedCarId+(flyMode()?'~v':'')));renderBoard();}
-const TITLE_HEAD={load:'Storia · carica partita',jukebox:'Jukebox',credits:'Ringraziamenti',options:'Opzioni',graphics:'Grafica',ta:'Time Attack · scegli la pista',run:'Storia · scegli la run',plan:'Terza run · stage per stage',board:'Classifiche',name:'Pilota',lang:'🌐 Lingua · Language'};
+const TITLE_HEAD={load:'Storia · carica partita',jukebox:'Jukebox',credits:'Ringraziamenti',options:'Opzioni',graphics:'Grafica',audio:'Audio',ta:'Time Attack · scegli la pista',run:'Storia · scegli la run',plan:'Terza run · stage per stage',board:'Classifiche',name:'Pilota',lang:'🌐 Lingua · Language'};
 // una riga dell'elenco delle piste: nome, fondo, ora del giorno, meteo e record (la pista evidenziata aggiorna solo la scheda informativa)
 function courseRow(c,label){
   const s=SURFACES[(c-1)%SURFACES.length],L=LIGHTS[STAGE_LIGHT[(c-1)%STAGE_LIGHT.length]];
@@ -24323,7 +24370,7 @@ let renderW=0,renderH=0;
 function applyResolution(){
   const w=window.innerWidth,h=window.innerHeight;
   // (altezza dello schermo in pixel fisici, densità reale del display fino a 3x: mai disegnare oltre)
-  const nativeH=Math.round(h*Math.min(window.devicePixelRatio||1,3));
+  const nativeH=screenH();
   // (Cellulare: al massimo 720p, poi ridotta ancora se il telefono non tiene il passo)
   let bh=Math.min(LITE?720:+VIDEO,nativeH);
   if(LITE) bh=Math.max(Math.min(bh,300),Math.round(bh*DYN.k));
@@ -24370,14 +24417,18 @@ function dynResFrame(){
   if(k!==DYN.k){DYN.k=k;applyResolution();}
 }
 window.addEventListener('resize',applyResolution);
-// modalità video successiva: fra 1080p, 1440p e 2160p cambia subito; da o verso Cellulare la pagina si ricarica
-// (in gara, dalla pausa, si scorre solo fra quelle che non chiedono di ricaricare)
-function cycleVideo(inRace){
-  let i=VIDEO_MODES.indexOf(VIDEO),next;
-  do{i=(i+1)%VIDEO_MODES.length;next=VIDEO_MODES[i];}while(inRace&&(next==='mobile')!==LITE&&next!==VIDEO);
-  try{localStorage.setItem('dmVideo',next);}catch(e){}
-  if((next==='mobile')!==LITE){location.reload();return;}
-  VIDEO=next;applyResolution();
+if(IS_HANDHELD) for(const b of document.querySelectorAll('[data-act="video"],[data-act="rays"],[data-act="refl"],[data-act="csm"]')) b.hidden=true;
+// altezza dello schermo in pixel veri (densità del display fino a 3x): più in alto disegnare non serve
+const screenH=()=>Math.round(window.innerHeight*Math.min(window.devicePixelRatio||1,3));
+// risoluzione successiva (solo computer): 720p, 1080p, 1440p, 2160p, ma solo quelle più basse dello schermo, più
+// quella dello schermo stesso ("nativa"); cambia subito, anche in gara
+function videoChoices(){const nh=screenH();return [720,1080,1440,2160].filter(v=>v<nh-8).concat([nh]);}
+const videoNow=()=>Math.min(+VIDEO,screenH());
+function cycleVideo(){
+  if(LITE) return;
+  const L=videoChoices(),i=L.indexOf(videoNow()),next=L[(i+1)%L.length];
+  VIDEO=String(next);try{localStorage.setItem('dmVideo',VIDEO);}catch(e){}
+  applyResolution();
 }
 const isFullscreen=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 // Il browser concede lo schermo intero solo in risposta a un gesto dell'utente (clic o tasto): i pulsanti
@@ -24402,7 +24453,11 @@ function requestFS(){
 // preferenza "gioca a schermo intero" (sì di partenza): la cambia solo il pulsante delle opzioni
 let fsPref=true;
 try{fsPref=localStorage.getItem('rallyDriftFS')!=='0';}catch(e){}
+// (a schermo intero davvero: API del browser, F11 del browser, o la finestra del programma per Windows)
+const fsNow=()=>IS_APP&&appFS!==null?appFS:isFullscreen()||(window.innerHeight>=screen.height-2&&window.innerWidth>=screen.width-2);
 function toggleFullscreen(){
+  if(IS_APP){chrome.webview.postMessage('f11');return;}   // (la finestra risponde con "fs:1/0")
+  if(!isFullscreen()&&fsNow()){fsMsg('Premi F11 per uscire dallo schermo intero',3500);return;}   // (F11 del browser: solo F11 lo toglie)
   fsPref=!isFullscreen();
   try{localStorage.setItem('rallyDriftFS',fsPref?'1':'0');}catch(e){}
   if(isFullscreen()){
@@ -24430,8 +24485,8 @@ for(const ev of ['pointerdown','pointerup','keydown']) window.addEventListener(e
 }
 for(const ev of ['fullscreenchange','webkitfullscreenchange']) document.addEventListener(ev,()=>{applyResolution();});
 function updateDisplayLabels(){
-  for(const b of document.querySelectorAll('[data-act="video"]')) b.textContent='📺 Modalità video: '+(LITE?'Cellulare':VIDEO+'p');
-  for(const b of document.querySelectorAll('[data-act="fs"]')) b.textContent='⛶ Schermo intero: '+(isFullscreen()?'sì':'no');
+  for(const b of document.querySelectorAll('[data-act="video"]')) b.textContent='📺 Modalità video: '+(LITE?'Cellulare':videoNow()+'p'+(videoNow()>=screenH()?' (nativa)':''));
+  for(const b of document.querySelectorAll('[data-act="fs"]')) b.textContent='⛶ Schermo intero: '+(fsNow()?'sì':'no');
   for(const b of document.querySelectorAll('[data-act="rays"]')) b.textContent='☀ Raggi di sole: '+(LITE?'no (Cellulare)':OPT_RAYS?'sì':'no');
   for(const b of document.querySelectorAll('[data-act="bloom"]')) b.textContent='💡 Bloom: '+(OPT_BLOOM?'sì':'no');
   for(const b of document.querySelectorAll('[data-act="refl"]')) b.textContent='🌧 Riflessi sul bagnato: '+(LITE?'no (Cellulare)':OPT_REFL?'sì':'no');
@@ -24517,7 +24572,10 @@ function titleAction(act){
   else if(act==='controls') openSettings();
   else if(act==='resetrec') resetRecord();
   else if(act==='graphics'){titleSub='graphics';titleSel=0;renderTitleSel();}
-  else if(act==='video') cycleVideo(false);
+  else if(act==='audio'){initAudio();titleSub='audio';titleSel=0;renderTitleSel();}
+  else if(act==='update'){if(IS_APP) chrome.webview.postMessage('riavvia');}
+  else if(act==='favColor') cycleFavColor(1);
+  else if(act==='video') cycleVideo();
   else if(act==='rays') toggleRays();
   else if(act==='bloom') toggleBloom();
   else if(act==='refl') toggleRefl();
@@ -24543,13 +24601,26 @@ function resetRecord(){
   resetRecordLabel('✓ Record azzerato');
   resetTimer=setTimeout(()=>resetRecordLabel('🏆 Azzera record'),2000);
 }
-function titlePanelMove(dx,dy){
-  const buttons=titleBtns(),n=buttons.length,last=n-1,lastRow=Math.floor((last-1)/2)*2;
-  if(dx){if(titleSel===last)titleSel=dx<0?lastRow:Math.max(0,last-1);else titleSel=Math.min(last-1,Math.floor(titleSel/2)*2+(dx<0?0:1));}
-  else if(titleSel===last)titleSel=dy<0?lastRow:0;
-  else if(dy<0)titleSel=titleSel<2?last:titleSel-2;
-  else titleSel=titleSel+2>=last?last:titleSel+2;
-  renderTitleSel();buttons[titleSel]?.scrollIntoView({block:'nearest'});
+// navigazione a vista, uguale in tutti i menu: si va al pulsante più vicino nella direzione della freccia, come stanno
+// davvero sullo schermo (griglie, righe, elenchi). Al bordo si ricomincia dall'altro capo della stessa riga (◀▶) o
+// colonna (▲▼); in un elenco a una colonna ◀▶ vanno alla voce prima / dopo. I pulsanti spenti si saltano
+function navPick(els,cur,dx,dy){
+  const n=els.length;if(!n) return -1;if(!els[cur]) return 0;
+  const c=els[cur].getBoundingClientRect(),cx=c.left+c.width/2,cy=c.top+c.height/2;
+  const geo=els.map((el,i)=>{if(i===cur||el.disabled) return null;const r=el.getBoundingClientRect();if(!r.width) return null;
+    const vx=r.left+r.width/2-cx,vy=r.top+r.height/2-cy;return {i,r,al:vx*dx+vy*dy,pe:Math.abs(vx*dy-vy*dx)};}).filter(Boolean);
+  let best=null,bs=1e9;
+  for(const g of geo){if(g.al<=8) continue;const s=g.al+g.pe*2.5;if(s<bs){bs=s;best=g;}}
+  if(best) return best.i;
+  for(const g of geo){const band=dx?Math.max(c.height,g.r.height)/2:Math.max(c.width,g.r.width)/2;
+    if(g.al>=-8||g.pe>band) continue;if(g.al<bs){bs=g.al;best=g;}}
+  if(best) return best.i;
+  if(dx) for(let k=1;k<n;k++){const i=(cur+dx*k+n*k)%n;if(!els[i].disabled) return i;}
+  return -1;
+}
+function titleNav(dx,dy){
+  const B=titleBtns(),i=navPick(B,titleSel,dx,dy);if(i<0) return;
+  titleSel=i;renderTitleSel();B[i].scrollIntoView({block:'nearest'});
 }
 // menu principale: si va al pulsante più vicino nella direzione della freccia, come stanno davvero sullo schermo (riquadri,
 // la fila in basso, la barra rapida dell'audio); i pulsanti spenti si saltano
@@ -24562,18 +24633,17 @@ function mainNav(dx,dy){
   const fromQa=qaSel>=0&&dy<0;
   for(const o of items){if(o.el===cur||(fromQa&&!o.el.classList.contains('menuUtility'))) continue;const r=o.el.getBoundingClientRect(),vx=r.left+r.width/2-cx,vy=r.top+r.height/2-cy,al=vx*dx+vy*dy;
     if(al<=8&&!fromQa) continue;const pe=Math.abs(vx*dy-vy*dx),s=fromQa?Math.hypot(vx,vy):al+pe*2.5;if(s<bs){bs=s;best=o;}}
+  if(!best&&qaSel<0){const i=navPick(titleBtns(),titleSel,dx,dy);if(i>=0) best={i};}   // (al bordo: dall'altro capo)
   if(!best) return;
   if(best.qa!==undefined) qaSel=best.qa;else{qaSel=-1;titleSel=best.i;}
   renderTitleSel();}
 function moveTitle(d){
-  if(titleSub==='options'||(titleSub==='lang'&&!titleEl.classList.contains('introMode'))){titlePanelMove(0,d);return;}
-
   // (barra rapida dell'audio: ▼▲ fra Musica ed Effetti, ▲ da Musica si torna al menu)
   if(titleSub==='jukebox'){jukeNav(0,d);return;}
   if(titleSub==='main'&&qaSel>=0&&(d>0?qaSel===0:qaSel===1)) qaSel+=d;
   else if(titleSub==='main') mainNav(0,d);
-  else{const B=titleBtns(),n=B.length;titleSel=(titleSel+d+n)%n;if(titleSub==='jukebox') for(let k=0;k<n&&B[titleSel].disabled;k++) titleSel=(titleSel+d+n)%n;}   // (nel Jukebox i brani col lucchetto si saltano)
-  renderTitleSel();if(titleSub==='car'||titleSub==='graphics'||titleSub==='plan'||titleSub==='jukebox')titleBtns()[titleSel]?.scrollIntoView({block:'nearest'});
+  else{titleNav(0,d);return;}
+  renderTitleSel();
 }
 function titleBack(){
   if(titleSub==='splash') return;
@@ -24592,27 +24662,24 @@ function titleBack(){
     titleSel=Math.max(0,titleBtns().findIndex(b=>+b.dataset.c===c));renderTitleSel();return;
   }
   if(titleSub==='name'&&!afterName){pilotInput.blur();titleSub=pilotReturn;titleSel=0;renderTitleSel();return;}
-  if(titleSub==='graphics'){titleSub='options';titleSel=Math.max(0,[...titleOpts.querySelectorAll('button')].findIndex(b=>b.dataset.act==='graphics'));renderTitleSel();return;}
+  if(titleSub==='graphics'||titleSub==='audio'){const a=titleSub;titleSub='options';titleSel=Math.max(0,[...titleOpts.querySelectorAll('button')].findIndex(b=>b.dataset.act===a));renderTitleSel();return;}
   const from=subAct();afterName=null;titleGoMain(from);
 }
 // ◀▶ su una barra del volume o sul selettore della classifica
 function titleSide(d){
   if(titleSub==='jukebox'){jukeNav(d,0);return true;}   // (nel Jukebox: a vista, vedi jukeNav)
   if(titleSub==='main'&&qaSel>=0){const k=qaSel?'sfx':'music';initAudio();setVolume(k,volOf(k)+d*0.1);return true;}
-  // (nelle opzioni, sulle barre di musica ed effetti ◀▶ regolano il volume: col joypad è l'unico modo)
-  if(titleSub==='options'&&adjustVolRow(titleBtns()[titleSel],d)) return true;
-  if(titleSub==='options'||(titleSub==='lang'&&!titleEl.classList.contains('introMode'))){titlePanelMove(d,0);return true;}
-
   if(titleSub==='main'){mainNav(d,0);return true;}
   const b=titleBtns()[titleSel];
-  if(adjustVolRow(b,d)) return true;
+  if(adjustVolRow(b,d)) return true;   // (barre del volume: ◀▶ lo regolano, col joypad è l'unico modo)
   // sul pulsante di un'auto (showroom e scelta dell'auto): ◀ ▶ cambiano il colore
   if(b&&b.dataset.act==='car'&&b.dataset.car){const id=b.dataset.car;setCarColor(id,(carVar[id]|0)+d);if(curCarId!==id) setCar(id);renderCarCard(id);return true;}
   if(b&&b.dataset.act==='favCar'){cycleFav(d);return true;}
+  if(b&&b.dataset.act==='favColor'){cycleFavColor(d);return true;}
   if(b&&b.dataset.act==='planC'){const k=titleSel;planToggle(+b.dataset.c);titleSel=k;renderTitleSel();return true;}
   if(b&&b.dataset.act==='boardSel'){cycleBoard(d);return true;}
   if(b&&b.dataset.act==='boardCar'){cycleBoardCar(d);return true;}
-  return false;
+  titleNav(d,0);return true;
 }
 // conferma (Invio / A): sulla voce scelta, o sulla barra rapida dell'audio muto / attivo
 var qaSel=-1;   // (var: renderTitleSel la usa anche prima di questa riga; voce della barra rapida dell'audio scelta col joypad o le frecce: 0 musica, 1 effetti, -1 nessuna)
@@ -24642,7 +24709,7 @@ function titleKey(e){
 // classifica: clic sulla parte sinistra di un selettore (◀) = indietro, altrove avanti
 titleBoard.addEventListener('click',e=>{const b=e.target.closest('#boardSel,#boardCar');if(!b) return;const r=b.getBoundingClientRect();
   if(e.clientX<r.left+r.width*0.35){e.stopPropagation();b.blur();titleSel=titleBtns().indexOf(b);renderTitleSel();b.id==='boardSel'?cycleBoard(-1):cycleBoardCar(-1);}},true);
-for(const list of [TITLE_LISTS.splash,TITLE_LISTS.load,TITLE_LISTS.jukebox,TITLE_LISTS.credits,titleMain,titleOpts,TITLE_LISTS.graphics,titleGarage,titleTA,TITLE_LISTS.run,TITLE_LISTS.plan,titleBoard,titleName,TITLE_LISTS.lang]){
+for(const list of [TITLE_LISTS.splash,TITLE_LISTS.load,TITLE_LISTS.jukebox,TITLE_LISTS.credits,titleMain,titleOpts,TITLE_LISTS.graphics,TITLE_LISTS.audio,titleGarage,titleTA,TITLE_LISTS.run,TITLE_LISTS.plan,titleBoard,titleName,TITLE_LISTS.lang]){
   list.addEventListener('click',e=>{if(e.target.closest('.vBar')) return;const b=e.target.closest('button');if(b){b.blur();qaSel=-1;jkFocus=null;titleSel=titleBtns().indexOf(b);titleAction(b.dataset.act);}});
   list.addEventListener('focusin',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){titleSel=titleBtns().indexOf(b);renderTitleSel();}});
   list.addEventListener('pointermove',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){const next=titleBtns().indexOf(b);if(next!==titleSel||qaSel>=0){qaSel=-1;titleSel=next;renderTitleSel();}}});
@@ -24656,9 +24723,13 @@ document.getElementById('jukePlayer').addEventListener('click',e=>{const b=e.tar
 // programma per Windows (WebView2): il pulsante Esci in fondo alla fila del menu, e la musica che parte da sola appena
 // finisce la schermata di caricamento (nel programma l'audio è permesso senza un clic; nel browser no, e lì resta al
 // primo tocco o tasto)
-const IS_APP=!!(window.chrome&&window.chrome.webview);
-if(IS_APP){const q=document.getElementById('quitBtn');q.hidden=false;q.parentElement.appendChild(q);
-  const go=()=>{if(!audioCtx) initAudio();};if(window.__dmBootDone) go();else addEventListener('dm-boot-end',go,{once:true});}
+if(IS_APP){document.getElementById('quitBtn').hidden=false;
+  const go=()=>{if(!audioCtx) initAudio();};if(window.__dmBootDone) go();else addEventListener('dm-boot-end',go,{once:true});
+  // messaggi della finestra: "agg:…" versione nuova scaricata (tasto che lampeggia), "fs:1/0" schermo intero sì / no
+  chrome.webview.addEventListener('message',e=>{const m=String(e.data||'');
+    if(m.startsWith('agg:')){const b=document.getElementById('updBtn');b.hidden=false;b.title=m.slice(4);if(titleOpen()) renderTitleSel();}
+    else if(m.startsWith('fs:')){appFS=m==='fs:1';updateDisplayLabels();}});
+  chrome.webview.postMessage('agg?');chrome.webview.postMessage('fs?');}
 for(const ev of ['pointerdown','keydown']) window.addEventListener(ev,()=>{if(titleOpen()&&!audioCtx) initAudio();});
 // joypad sulla tastiera a schermo (nel titolo e a fine stage)
 function padVkInput(gp){
@@ -24705,8 +24776,8 @@ function padPauseInput(gp){
   const up=on(12)||ay<-0.6,down=on(13)||ay>0.6,left=on(14)||ax<-0.6,right=on(15)||ax>0.6;
   if(up&&!padPrev.up) movePause(-1);
   if(down&&!padPrev.down) movePause(1);
-  if(left&&!padPrev.left) adjustVolRow(pauseBtns()[pauseSel],-1);
-  if(right&&!padPrev.right) adjustVolRow(pauseBtns()[pauseSel],1);
+  if(left&&!padPrev.left) pauseSide(-1);
+  if(right&&!padPrev.right) pauseSide(1);
   padPrev.up=up;padPrev.down=down;padPrev.left=left;padPrev.right=right;
   if(on(0)&&!padPrev.a){padPrev.menu=true;pauseAction(pauseBtns()[pauseSel].dataset.act);}
   if(on(1)&&!padPrev.b) pauseBack();
@@ -25190,7 +25261,8 @@ function navMove(which,dr,dc){
     if(el.type==='range'){   // cursori: sinistra/destra cambiano il valore
       const st=+el.step||0.1,v=Math.max(+el.min,Math.min(+el.max,+el.value+dc*st));
       el.value=v.toFixed(3);el.dispatchEvent(new Event('input',{bubbles:true}));
-    }else s.c=(s.c+dc+rows[s.r].length)%rows[s.r].length;
+    }else if(rows[s.r].length===1){s.r=(s.r+dc+rows.length)%rows.length;s.c=0;}   // (riga con un solo pulsante: ◀▶ come ▲▼)
+    else s.c=(s.c+dc+rows[s.r].length)%rows[s.r].length;
   }
   navApply(which);
 }
