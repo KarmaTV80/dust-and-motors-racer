@@ -705,6 +705,9 @@
   .mainUtilities{grid-column:1/-1;display:flex;justify-content:center;align-items:stretch;gap:10px;margin-top:5px;}
   .title[data-view="main"] #titleMain .menuUtility{position:static;display:flex;align-items:center;justify-content:center;gap:9px;min-width:135px;padding:11px 18px;border:1px solid #d6e4d130;border-radius:6px;background:#0a1413de;font-size:13px;}
   .title[data-view="main"] #titleMain .menuUtility:is(.sel,:hover,:focus-visible){background:var(--accent);color:#18251c;border-color:#ffeab1;}
+  /* (Esci, solo nel programma per Windows: in rosso, selezionato rosso pieno) */
+  .title[data-view="main"] #titleMain .menuUtility.utilityQuit{color:#ff8a80;border-color:#e8564fb3;}
+  .title[data-view="main"] #titleMain .menuUtility.utilityQuit:is(.sel,:hover,:focus-visible){background:#e8564f;color:#fff;border-color:#ffb3ab;}
   .title[data-view="main"] #titleMain .menuUtility:disabled{opacity:.42;cursor:default;background:#0a1413de;color:inherit;border-color:#d6e4d130;}   /* (Jukebox prima della prima tappa finita) */
   .title[data-view="main"] .titleRecord{width:auto;align-self:center;text-align:center;margin:14px 0 0;opacity:.55;font-size:11px;}
   .title[data-view="main"] #titleMain .pilotBadge{top:20px;right:24px;min-width:185px;padding:10px 15px;border-radius:7px;}
@@ -974,7 +977,7 @@ window.LOADUI=(()=>{
   // (due passi del ciclo di disegno; se la scheda del browser è nascosta il ciclo è fermo, e basta il timer)
   const frame=f=>{let d=0;const g=()=>{if(!d){d=1;f();}};requestAnimationFrame(g);setTimeout(g,250);};
   const frames=(n,f)=>n?frame(()=>frames(n-1,f)):f();
-  const bootEnd=()=>{if(ended) return;ended=true;frames(3,()=>{boot=false;busy=false;if(pending){const c=pending;pending=null;run(c);}else hide();});};
+  const bootEnd=()=>{if(ended) return;ended=true;frames(3,()=>{boot=false;busy=false;window.__dmBootDone=true;dispatchEvent(new Event('dm-boot-end'));if(pending){const c=pending;pending=null;run(c);}else hide();});};
   // caricamento in gioco: la schermata si disegna, poi parte il lavoro, e sparisce dopo i primi fotogrammi del nuovo stage
   // (chiesto mentre finisce l'avvio, ad esempio con un tasto: parte subito dopo)
   const run=cb=>{if(boot){pending=cb;return;}if(busy) return;busy=true;show();set(0.92,6);
@@ -1052,6 +1055,7 @@ window.LOADUI=(()=>{
     <button data-act="options" class="menuUtility utilityOptions"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/></svg><span>Opzioni</span></button>
     <button data-act="lang" id="langBtn" class="menuUtility utilityLang" data-noi18n="1"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18"/></svg><span>Lingua · Language</span></button>
     <button data-act="jukebox" id="jukeBtn" class="menuUtility utilityJukebox"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Jukebox</span></button>
+    <button data-act="quit" id="quitBtn" class="menuUtility utilityQuit" hidden><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg><span>Esci</span></button>
     <button data-act="credits" class="menuUtility utilityCredits"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Ringraziamenti</span></button>
     </div>
     <button data-act="profile" id="pilotBadge" class="pilotBadge"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 22v-3a8 8 0 0 1 16 0v3"/></svg><span><small>Pilota</small><b id="pilotBadgeName" data-noi18n="1">—</b></span></button>
@@ -1392,6 +1396,7 @@ Carica partita|Load game|Cargar partida|Charger une partie|Spiel laden|Carregar 
 Storia · carica partita|Story · load game|Historia · cargar partida|Histoire · charger une partie|Story · Spiel laden|História · carregar jogo|Сюжет · загрузить игру|故事 · 读取游戏|ストーリー · ロード
 Nessuna partita salvata|No saved games|No hay partidas guardadas|Aucune partie sauvegardée|Keine gespeicherten Spiele|Nenhum jogo salvo|Нет сохранений|没有存档|セーブデータなし
 Premi di nuovo X / Canc per eliminare|Press X / Del again to delete|Pulsa X / Supr otra vez para borrar|Appuyez encore sur X / Suppr pour effacer|Erneut X / Entf zum Löschen|Pressione X / Del de novo para apagar|Нажмите X / Del ещё раз, чтобы удалить|再按 X / Del 删除|もう一度 X / Del で削除
+Esci|Exit|Salir|Quitter|Beenden|Sair|Выход|退出|終了
 Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Музыкальный автомат|点唱机|ジュークボックス
 Tema principale|Main theme|Tema principal|Thème principal|Hauptthema|Tema principal|Главная тема|主题曲|メインテーマ
 Completa la tappa per sbloccarla|Complete the stage to unlock it|Completa la etapa para desbloquearla|Terminez l'étape pour la débloquer|Beende die Etappe zum Freischalten|Complete a etapa para desbloqueá-la|Пройдите этап, чтобы открыть|完成该赛段即可解锁|ステージをクリアで解除
@@ -24484,6 +24489,7 @@ function titleAction(act){
   else if(act==='planGo') beginFlow({mode:'career',run:3});
   else if(act==='none'){}
   else if(act==='options'){titleSub='options';titleSel=0;renderTitleSel();}
+  else if(act==='quit'){if(IS_APP) chrome.webview.postMessage('esci');}
   else if(act==='credits'){titleSub='credits';titleSel=0;renderTitleSel();}
   else if(act==='jukebox'){JUKE.key='menu';JUKE.paused=false;jkFocus=null;titleSub='jukebox';renderJukebox();titleSel=0;renderTitleSel();}
   else if(act==='jukePlay'){const b=titleBtns()[titleSel];if(!b||b.disabled) return;initAudio();const k=b.dataset.k==='menu'?'menu':+b.dataset.k;
@@ -24647,6 +24653,12 @@ document.getElementById('jukePlayer').addEventListener('click',e=>{const b=e.tar
   if(e.target.closest('.jpVol')){initAudio();toggleMusic();return;}
   const bar=e.target.closest('.jpBar');if(bar&&MUS.cur&&MUS.ctx===JUKE.key&&isFinite(MUS.cur.el.duration)){const r=bar.getBoundingClientRect();MUS.cur.el.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*MUS.cur.el.duration;}});
 // la musica del menu parte al primo tocco/tasto (i browser vietano l'audio prima di un gesto)
+// programma per Windows (WebView2): il pulsante Esci in fondo alla fila del menu, e la musica che parte da sola appena
+// finisce la schermata di caricamento (nel programma l'audio è permesso senza un clic; nel browser no, e lì resta al
+// primo tocco o tasto)
+const IS_APP=!!(window.chrome&&window.chrome.webview);
+if(IS_APP){const q=document.getElementById('quitBtn');q.hidden=false;q.parentElement.appendChild(q);
+  const go=()=>{if(!audioCtx) initAudio();};if(window.__dmBootDone) go();else addEventListener('dm-boot-end',go,{once:true});}
 for(const ev of ['pointerdown','keydown']) window.addEventListener(ev,()=>{if(titleOpen()&&!audioCtx) initAudio();});
 // joypad sulla tastiera a schermo (nel titolo e a fine stage)
 function padVkInput(gp){
