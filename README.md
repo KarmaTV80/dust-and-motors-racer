@@ -82,7 +82,7 @@ e poi `http://localhost:8000`. Nel browser la musica parte al primo tasto o tocc
 | **Classifiche** | I 10 migliori tempi di ogni pista, per ogni auto e assoluti, e quelli della Storia. |
 | **Opzioni** | Pilota, volume di musica ed effetti, comandi, grafica, schermo intero, azzeramento dei record. |
 | **Lingua** | Italiano, English, Español, Français, Deutsch, Português, Русский, 中文, 日本語. |
-| **Jukebox** | Si apre dopo il primo stage finito: le musiche del gioco, con un personaggio che balla a tempo. Il brano di ogni stage si sblocca finendolo. |
+| **Jukebox** | Tutta la colonna sonora del gioco, disponibile da subito, con un personaggio che balla a tempo. |
 | **Ringraziamenti** | Gli autori dei materiali usati dal gioco. |
 | **Esci** | Solo nel programma per Windows: chiude il gioco. |
 

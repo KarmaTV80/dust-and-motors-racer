@@ -82,7 +82,7 @@ then go to `http://localhost:8000`. In the browser the music starts at the first
 | **Leaderboards** | The top 10 times of every stage, per car and overall, plus the Story ones. |
 | **Options** | Driver, music and effects volume, controls, graphics, full screen, record reset. |
 | **Language** | Italiano, English, Español, Français, Deutsch, Português, Русский, 中文, 日本語. |
-| **Jukebox** | Opens after the first finished stage: the game's music, with a character dancing to the beat. Each stage's track is unlocked by finishing that stage. |
+| **Jukebox** | The game's whole soundtrack, available from the start, with a character dancing to the beat. |
 | **Credits** | The authors of the third-party material used in the game. |
 | **Exit** | Windows program only: closes the game. |
 

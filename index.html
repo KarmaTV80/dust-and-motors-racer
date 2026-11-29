@@ -557,7 +557,6 @@
   .jkT b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .jkT small{font-size:11.5px;font-weight:500;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .jkRow.cur .jkT b,.jkRow.cur .jkN{color:var(--accent);opacity:1;}
-  .title .jukePlayer #titleJukebox button.jkRow.locked{opacity:.38;cursor:default;}
   .jkEq{display:flex;gap:2px;align-items:flex-end;height:12px;visibility:hidden;}
   .jkEq i{width:3px;height:30%;background:var(--accent);border-radius:1px;}
   .jkRow.cur .jkEq{visibility:visible;}
@@ -718,7 +717,6 @@
   @keyframes updBlink{0%,100%{background:#efb943;box-shadow:0 0 0 0 #ffcf5c00;}50%{background:#ffe08a;box-shadow:0 0 22px 6px #ffcf5caa;}}
   @media(max-height:650px){.title[data-view="main"] #titleMain>.menuUtility.utilityQuit{min-width:150px;padding:6px 14px;margin-top:0;}.title[data-view="main"]:has(#quitBtn:not([hidden])) .titleFoot{display:none;}}
   @media(max-width:650px){.title[data-view="main"] #titleMain>.menuUtility.updBtn{top:14px;left:16px;padding:8px 12px;}.updBtn small{display:none;}}
-  .title[data-view="main"] #titleMain .menuUtility:disabled{opacity:.42;cursor:default;background:#0a1413de;color:inherit;border-color:#d6e4d130;}   /* (Jukebox prima della prima tappa finita) */
   .title[data-view="main"] .titleRecord{width:auto;align-self:center;text-align:center;margin:14px 0 0;opacity:.55;font-size:11px;}
   .title[data-view="main"] #titleMain .pilotBadge{top:20px;right:24px;min-width:185px;padding:10px 15px;border-radius:7px;}
   .title[data-view="main"] .titleFoot{display:block;bottom:12px;}
@@ -1200,7 +1198,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.366 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.367 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -1446,8 +1444,6 @@ nativa|native|nativa|native|nativ|nativa|родное|原生|ネイティブ
 Esci|Exit|Salir|Quitter|Beenden|Sair|Выход|退出|終了
 Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Музыкальный автомат|点唱机|ジュークボックス
 Tema principale|Main theme|Tema principal|Thème principal|Hauptthema|Tema principal|Главная тема|主题曲|メインテーマ
-Completa la tappa per sbloccarla|Complete the stage to unlock it|Completa la etapa para desbloquearla|Terminez l'étape pour la débloquer|Beende die Etappe zum Freischalten|Complete a etapa para desbloqueá-la|Пройдите этап, чтобы открыть|完成该赛段即可解锁|ステージをクリアで解除
-Completa una tappa per sbloccarlo|Complete a stage to unlock it|Completa una etapa para desbloquearlo|Terminez une étape pour le débloquer|Beende eine Etappe zum Freischalten|Complete uma etapa para desbloqueá-lo|Пройдите любой этап, чтобы открыть|完成任一赛段即可解锁|いずれかのステージをクリアで解除
 Finisci la Storia per sbloccarlo|Finish the Story to unlock|Termina la Historia para desbloquearlo|Terminez l'Histoire pour le débloquer|Beende die Story zum Freischalten|Termine a História para desbloquear|Пройдите сюжет, чтобы открыть|完成故事模式以解锁|ストーリーをクリアで解放
 Seconda run: sempre in volo|Second run: always in flight|Segunda vuelta: siempre en vuelo|Deuxième run : toujours en vol|Zweiter Lauf: immer im Flug|Segunda run: sempre em voo|Второй заезд: всегда в полёте|第二轮：全程飞行|2回目：常に飛行
 Prima run · a terra|First run · on the ground|Primera vuelta · en tierra|Première run · au sol|Erster Lauf · am Boden|Primeira run · no chão|Первый заезд · по земле|第一轮 · 地面|1回目 · 地上
@@ -23931,19 +23927,15 @@ function refreshUnlock(){
   const b=titleMain.querySelector('[data-act="ta"]');b.classList.toggle('locked',!FLY_UNLOCK);b.disabled=!FLY_UNLOCK;
   b.querySelector('.navDesc').textContent=FLY_UNLOCK?'Scegli la pista. Batti il tempo.':'🔒 Finisci la Storia per sbloccarlo';
   document.getElementById('runBtn2').hidden=!FLY_UNLOCK;document.getElementById('runBtn3').hidden=pilotRuns()<2;
-  // Jukebox: si apre dopo la prima tappa finita (i brani delle tappe non ancora finite restano col lucchetto)
-  const jb=document.getElementById('jukeBtn'),ju=JUKE_COURSES().some(stageDoneBy);jb.disabled=!ju;jb.classList.toggle('locked',!ju);jb.title=ju?'':'Completa una tappa per sbloccarlo';
 }
-// la tappa c è finita dal pilota attuale (una sua riga nella classifica della pista, a terra o in volo)
-function stageDoneBy(c){if(isTestPilot()) return true;const has=L=>(L||[]).some(e=>e.n===pilotName);return has(board.stages[c])||has(board.stagesV&&board.stagesV[c]);}
 const JUKE_COURSES=()=>COURSE_ORDER.filter(c=>MUSIC_TRACKS[c]);
 // Jukebox: suona il brano k (null = silenzio) e lo segna nell'elenco, dove resta scelto
-function jukePlayKey(k){JUKE.key=k;JUKE.paused=false;renderJukebox();const i=jukeRows().findIndex(r=>r[0]===k);titleSel=i>=0?i:Math.min(titleSel,titleBtns().length-1);renderTitleSel();}
+function jukePlayKey(k){JUKE.key=k;JUKE.paused=false;renderJukebox();const i=jukeRows().indexOf(k);titleSel=i>=0?i:Math.min(titleSel,titleBtns().length-1);renderTitleSel();}
 function jukeToggle(){initAudio();if(JUKE.key===null){jukePlayKey('menu');return;}JUKE.paused=!JUKE.paused;const p=MUS.cur;
   if(p&&p.el){clearTimeout(p.stopT);if(JUKE.paused){musLevelSet(p,0,0.12);p.stopT=setTimeout(()=>{if(JUKE.paused&&MUS.cur===p) p.el.pause();},900);}
     else{MUS.lastLv=-1;musPlay(p);}}}   // (in pausa sfuma e si ferma; ripartendo rientra in dissolvenza)
-// brano precedente / successivo fra quelli sbloccati
-function jukeStep(d){const R=jukeRows().filter(r=>r[2]),n=R.length;let i=R.findIndex(r=>r[0]===JUKE.key);if(i<0) i=d>0?-1:0;initAudio();jukePlayKey(R[(i+d+n)%n][0]);}
+// brano precedente / successivo
+function jukeStep(d){const R=jukeRows(),n=R.length;let i=R.indexOf(JUKE.key);if(i<0) i=d>0?-1:0;initAudio();jukePlayKey(R[(i+d+n)%n]);}
 function jukePlayerShow(on){const el=document.getElementById('jukePlayer');if(!el) return;el.hidden=!on;if(on&&!DANCER.raf) DANCER.raf=requestAnimationFrame(jukeFrame);}
 const DANCER={raf:0,e:0,t:0,last:0,notes:[],txt:''};
 const fmtMS=s=>!isFinite(s)||s<0?'0:00':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -23953,7 +23945,7 @@ function jukeFrame(now){
   DANCER.raf=requestAnimationFrame(jukeFrame);
   const dt=Math.min(0.05,(now-(DANCER.last||now))/1000);DANCER.last=now;
   const k=JUKE.key,el=MUS.cur&&MUS.ctx===k?MUS.cur.el:null,playing=!!(el&&!el.paused&&k!==null&&el.currentTime>0);
-  const R=jukeRows(),i=R.findIndex(r=>r[0]===k),sub=k===null?'':jukeSub(k);
+  const R=jukeRows(),i=R.indexOf(k),sub=k===null?'':jukeSub(k);
   const txt=(k===null?'Fermo':JUKE.paused?'In pausa':'In riproduzione')+'|'+(i>=0?(i+1)+' / '+R.length:'')+'|'+(k===null?'—':k==='menu'?'Dust & Motors Racer':COURSES[k].name)+'|'+sub;
   if(txt!==DANCER.txt){DANCER.txt=txt;const [a,b,c,d]=txt.split('|');jpLbl.textContent=a;jpNum.textContent=b;jpTitle.textContent=c;jpSub.textContent=d;jpPlay.textContent=JUKE.paused||k===null?'▶':'⏸';}
   jukePlayer.classList.toggle('playing',playing);
@@ -24102,7 +24094,7 @@ const JK_MAP={prev:{l:null,r:'play',u:'back',d:'vol'},play:{l:'prev',r:'next',u:
 function jukeNav(dx,dy){
   if(jkFocus==='vol'&&dx){initAudio();setVolume('music',volOf('music')+dx*0.1);return;}
   if(!jkFocus){
-    if(dy){const B=titleBtns(),n=B.length;let i=titleSel;for(let k=0;k<n;k++){i=(i+dy+n)%n;if(!B[i].disabled) break;}titleSel=i;B[i].scrollIntoView({block:'nearest'});}
+    if(dy){const B=titleBtns(),n=B.length;titleSel=(titleSel+dy+n)%n;B[titleSel].scrollIntoView({block:'nearest'});}
     else if(dx<0) jkFocus='play';
     renderTitleSel();return;}
   const m=JK_MAP[jkFocus],to=dx<0?m.l:dx>0?m.r:dy<0?m.u:m.d;
@@ -24114,13 +24106,14 @@ function jukeSeek(s){const el=MUS.cur&&MUS.ctx===JUKE.key&&JUKE.key!==null?MUS.c
   const bar=document.getElementById('jpBar');bar.classList.remove('seek');void bar.offsetWidth;bar.classList.add('seek');}
 // Invio / A sul comando scelto
 function jukeActivate(f){initAudio();if(f==='back') titleBack();else if(f==='play') jukeToggle();else if(f==='vol') toggleMusic();else jukeStep(f==='next'?1:-1);}
-const jukeRows=()=>[['menu','Tema principale',true],...JUKE_COURSES().map((c,i)=>[c,(i+1)+'. '+COURSES[c].name,stageDoneBy(c)])];
+// (Jukebox aperto da subito: tutti i brani si ascoltano dall'inizio, senza finire le tappe)
+const jukeRows=()=>['menu',...JUKE_COURSES()];
 // (percorso del brano: dal nome del file, senza il numero di versione in coda)
 const jukeSub=k=>k==='menu'?'Tema principale':((MUSIC_TRACKS[k]||'').split(' — ')[1]||'').replace(/\s\d+$/,'');
 function renderJukebox(){const L=TITLE_LISTS.jukebox,rows=jukeRows();
-  L.innerHTML='<div class="jkHead">Brani</div>'+rows.map(([k,name,ok],i)=>{const cur=JUKE.key===k,title=k==='menu'?'Dust & Motors Racer':COURSES[k].name;
-    return '<button data-act="jukePlay" data-k="'+k+'" class="jkRow'+(cur?' cur':'')+(ok?'':' locked')+'"'+(ok?'':' disabled')+'><span class="jkN" data-noi18n="1">'+String(i+1).padStart(2,'0')+'</span>'
-      +'<span class="jkT"><b data-noi18n="1">'+title+'</b><small'+(ok&&k!=='menu'?' data-noi18n="1"':'')+'>'+(ok?jukeSub(k):'Completa la tappa per sbloccarla')+'</small></span>'
+  L.innerHTML='<div class="jkHead">Brani</div>'+rows.map((k,i)=>{const cur=JUKE.key===k,title=k==='menu'?'Dust & Motors Racer':COURSES[k].name;
+    return '<button data-act="jukePlay" data-k="'+k+'" class="jkRow'+(cur?' cur':'')+'"><span class="jkN" data-noi18n="1">'+String(i+1).padStart(2,'0')+'</span>'
+      +'<span class="jkT"><b data-noi18n="1">'+title+'</b><small'+(k!=='menu'?' data-noi18n="1"':'')+'>'+jukeSub(k)+'</small></span>'
       +'<span class="jkEq" aria-hidden="true"><i></i><i></i><i></i></span></button>';}).join('');}
 function updatePilotLabel(){pilotBtn.textContent='Pilota: '+(pilotName||'—');document.getElementById('pilotBadgeName').textContent=pilotName||'—';}
 updatePilotLabel();
@@ -24553,7 +24546,7 @@ function titleAction(act){
   else if(act==='quit'){if(IS_APP) chrome.webview.postMessage('esci');}
   else if(act==='credits'){titleSub='credits';titleSel=0;renderTitleSel();}
   else if(act==='jukebox'){JUKE.key='menu';JUKE.paused=false;jkFocus=null;titleSub='jukebox';renderJukebox();titleSel=0;renderTitleSel();}
-  else if(act==='jukePlay'){const b=titleBtns()[titleSel];if(!b||b.disabled) return;initAudio();const k=b.dataset.k==='menu'?'menu':+b.dataset.k;
+  else if(act==='jukePlay'){const b=titleBtns()[titleSel];if(!b) return;initAudio();const k=b.dataset.k==='menu'?'menu':+b.dataset.k;
     if(k!==null&&k===JUKE.key) jukeToggle();else jukePlayKey(k);}   // (sul brano che suona: pausa / riprende)
   else if(act==='lang'){langReturn=titleSub==='splash'?'splash':titleSub==='name'?'name':'main';titleSub='lang';renderLangList();titleSel=Math.max(0,LANGS.findIndex(l=>l.id===LANG));renderTitleSel();}
   else if(act==='setlang'){const b=titleBtns()[titleSel];if(b&&b.dataset.l){setLang(b.dataset.l);renderLangList();renderTitleSel();}}
