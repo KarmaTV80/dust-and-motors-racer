@@ -451,6 +451,14 @@
   #vkbd[hidden]{display:none;}
   #vkName{min-height:40px;padding:6px 12px;margin-bottom:10px;border:1px solid #ffffff4d;border-radius:7px;background:#ffffff0f;font-size:24px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px;}
   #vkName small{font-size:13px;font-weight:400;opacity:.7;}
+  #vkbd{z-index:70;}   /* (anche sopra il riquadro di fine stage, per il nome del salvataggio) */
+  .oSaveBox{margin:10px auto 4px;max-width:340px;text-align:left;}
+  .oSaveBox label{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#edf1ed;opacity:.85;margin-bottom:6px;}
+  .oSaveBox input{width:100%;box-sizing:border-box;padding:10px 12px;font:600 16px system-ui,sans-serif;color:#fff;background:#0b1512;border:1px solid #ffffff40;border-radius:6px;outline:none;}
+  .oSaveBox input:focus,.oSaveBox input.navSel{border-color:var(--accent);box-shadow:0 0 0 2px #ffcf5c55;}
+  .oSaveBtns{display:flex;gap:8px;justify-content:center;margin-top:8px;}
+  .oSaveMsg{margin-top:8px;color:var(--accent);font-weight:700;}
+  .loadRow small{display:block;font-weight:500;opacity:.65;font-size:.8em;margin-top:2px;}
   .vkRow{display:flex;gap:5px;margin-bottom:5px;}
   .vkKey{flex:1 1 0;min-width:0;min-height:clamp(24px,6.4dvh,48px);padding:0;border:1px solid #ffffff2e;border-radius:6px;background:#ffffff14;color:#fff;font:700 clamp(14px,2.4dvh,19px) 'Saira Semi Condensed','Segoe UI',sans-serif;cursor:pointer;}
   .vkKey.wide{flex-grow:2;}.vkKey.space{flex-grow:5;}
@@ -1079,8 +1087,10 @@ window.LOADUI=(()=>{
     <button data-act="run1">Prima run · a terra</button>
     <button data-act="run2" id="runBtn2" hidden>Seconda run · in volo</button>
     <button data-act="run3" id="runBtn3" hidden>Terza run · stage per stage</button>
+    <button data-act="loadList" id="loadBtn">Carica partita</button>
     <button data-act="back">← Indietro</button>
   </div>
+  <div class="menuList titleMenu" id="titleLoad" style="display:none;max-height:64vh;overflow-y:auto;"></div>
   <div class="menuList titleMenu" id="titlePlan" style="display:none;max-height:64vh;overflow-y:auto;"></div>
   <div id="bonusBanner" hidden><b>Gioco completato: bonus sbloccato!</b><span>Tutte le auto in modalità volo sono tue.</span><span>Ora, nella Storia, affronterai gli stage con le auto volanti.</span></div>
   <div class="menuList titleMenu" id="titleTA" style="display:none;"></div>
@@ -1159,6 +1169,13 @@ window.LOADUI=(()=>{
     <ul class="stagelist" id="oList" style="display:none;"></ul>
     <div class="oBoard" id="oBoard" style="display:none;"></div>
     <button id="oB">Inizia</button><br>
+    <button class="secondary" id="oSave" style="display:none;">Salva partita</button>
+    <div class="oSaveBox" id="oSaveBox" hidden>
+      <label for="oSaveName">Nome del salvataggio</label>
+      <input id="oSaveName" maxlength="28" autocomplete="off" spellcheck="false" data-noi18n="1">
+      <div class="oSaveBtns"><button id="oSaveOk">Salva</button><button class="secondary" id="oSaveNo">Annulla</button></div>
+    </div>
+    <div class="oSaveMsg" id="oSaveMsg" hidden></div>
     <button id="oReplay" style="display:none;">🎬 Replay</button>
     <button class="secondary" id="oMenu" style="display:none;">Altre piste</button>
     <button class="secondary" id="oSet">⚙ Opzioni</button>
@@ -1367,6 +1384,14 @@ Fermo|Stopped|Detenido|Arrêté|Gestoppt|Parado|Остановлено|已停止
 LT / RT per andare indietro o avanti nel brano|LT / RT to rewind or fast-forward the track|LT / RT para retroceder o avanzar en la canción|LT / RT pour reculer ou avancer dans le morceau|LT / RT zum Zurück- oder Vorspulen|LT / RT para voltar ou avançar na música|LT / RT — перемотка назад или вперёд|LT / RT 快退或快进|LT / RT で巻き戻し・早送り
 Frecce per muoversi · Invio / A per scegliere · Esc / B indietro|Arrows to move · Enter / A to select · Esc / B back|Flechas para moverse · Intro / A para elegir · Esc / B atrás|Flèches pour se déplacer · Entrée / A pour choisir · Échap / B retour|Pfeile zum Bewegen · Enter / A zum Auswählen · Esc / B zurück|Setas para mover · Enter / A para escolher · Esc / B voltar|Стрелки — перемещение · Enter / A — выбор · Esc / B — назад|方向键移动 · Enter / A 选择 · Esc / B 返回|矢印で移動 · Enter / A で決定 · Esc / B で戻る
 Volume|Volume|Volumen|Volume|Lautstärke|Volume|Громкость|音量|音量
+Salva partita|Save game|Guardar partida|Sauvegarder la partie|Spiel speichern|Salvar jogo|Сохранить игру|保存游戏|セーブ
+Nome del salvataggio|Save name|Nombre de la partida|Nom de la sauvegarde|Name des Spielstands|Nome do jogo salvo|Название сохранения|存档名称|セーブ名
+Salva|Save|Guardar|Sauvegarder|Speichern|Salvar|Сохранить|保存|保存
+Annulla|Cancel|Cancelar|Annuler|Abbrechen|Cancelar|Отмена|取消|キャンセル
+Carica partita|Load game|Cargar partida|Charger une partie|Spiel laden|Carregar jogo|Загрузить игру|读取游戏|ロード
+Storia · carica partita|Story · load game|Historia · cargar partida|Histoire · charger une partie|Story · Spiel laden|História · carregar jogo|Сюжет · загрузить игру|故事 · 读取游戏|ストーリー · ロード
+Nessuna partita salvata|No saved games|No hay partidas guardadas|Aucune partie sauvegardée|Keine gespeicherten Spiele|Nenhum jogo salvo|Нет сохранений|没有存档|セーブデータなし
+Premi di nuovo X / Canc per eliminare|Press X / Del again to delete|Pulsa X / Supr otra vez para borrar|Appuyez encore sur X / Suppr pour effacer|Erneut X / Entf zum Löschen|Pressione X / Del de novo para apagar|Нажмите X / Del ещё раз, чтобы удалить|再按 X / Del 删除|もう一度 X / Del で削除
 Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Музыкальный автомат|点唱机|ジュークボックス
 Tema principale|Main theme|Tema principal|Thème principal|Hauptthema|Tema principal|Главная тема|主题曲|メインテーマ
 Completa la tappa per sbloccarla|Complete the stage to unlock it|Completa la etapa para desbloquearla|Terminez l'étape pour la débloquer|Beende die Etappe zum Freischalten|Complete a etapa para desbloqueá-la|Пройдите этап, чтобы открыть|完成该赛段即可解锁|ステージをクリアで解除
@@ -1580,6 +1605,8 @@ modificate|modified|modificadas|modifiées|bearbeitet|modificadas|изменен
 `;
 // frasi con un numero dentro ({0})
 const I18N_PAT_SRC=`
+Partita salvata: {0}|Game saved: {0}|Partida guardada: {0}|Partie sauvegardée : {0}|Spiel gespeichert: {0}|Jogo salvo: {0}|Игра сохранена: {0}|已保存：{0}|セーブしました：{0}
+Riprende dallo stage {0}|Resumes from stage {0}|Continúa desde el tramo {0}|Reprend à la spéciale {0}|Weiter ab Etappe {0}|Continua da etapa {0}|Продолжение с этапа {0}|从第{0}赛段继续|ステージ{0}から再開
 Stage {0} completato!|Stage {0} complete!|¡Tramo {0} completado!|Spéciale {0} terminée !|Etappe {0} geschafft!|Etapa {0} concluída!|Этап {0} пройден!|第{0}赛段完成！|ステージ{0}完走！
 `;
 const LANG_IDX={};LANGS.forEach((l,i)=>LANG_IDX[l.id]=i);
@@ -19477,7 +19504,40 @@ function startTimeAttack(c){
   LOADUI.run(()=>{loadStage(1,c);
     running=true;beginCountdown();});
 }
-function nextStage(){if(overlay.classList.contains('hide'))return;overlay.classList.add('hide');LOADUI.run(()=>{loadStage(stage+1);running=true;beginCountdown();});}
+// ---- partite salvate della Storia: a fine stage, con un nome; dal menu Storia si riprende dallo stage dopo ----
+// {id, nome, pilota, run, stage finito, tempi degli stage, auto, piano della terza run, data}
+const SAVES_KEY='dmSaves';
+let saves=[];try{saves=JSON.parse(localStorage.getItem(SAVES_KEY)||'[]')||[];}catch(e){saves=[];}
+const writeSaves=()=>{try{localStorage.setItem(SAVES_KEY,JSON.stringify(saves));}catch(e){}};
+const pilotSaves=()=>saves.filter(s=>s.pilot===pilotName).sort((a,b)=>b.d-a.d);
+const oSave=document.getElementById('oSave'),oSaveBox=document.getElementById('oSaveBox'),oSaveName=document.getElementById('oSaveName'),oSaveOk=document.getElementById('oSaveOk'),oSaveNo=document.getElementById('oSaveNo'),oSaveMsg=document.getElementById('oSaveMsg');
+function saveBoxOpen(){oSaveName.value=(pilotName||'Pilota')+' · Stage '+stage+' · '+COURSES[course].name;oSaveName.value=oSaveName.value.slice(0,28);
+  oSaveBox.hidden=false;oSave.style.display='none';oSaveMsg.hidden=true;NAV.overlay={r:0,c:0};navApply('overlay');
+  if(padIndex!==null) vkOpen(oSaveName,28,()=>{NAV.overlay={r:1,c:0};navApply('overlay');});else{oSaveName.focus();oSaveName.select();}}
+function saveBoxClose(){oSaveBox.hidden=true;oSaveName.blur();oSave.style.display='';NAV.overlay={r:0,c:0};navApply('overlay');}
+function saveGameConfirm(){const name=oSaveName.value.trim()||('Stage '+stage);
+  saves.push({id:Date.now()+'-'+Math.floor(Math.random()*1e6),name,pilot:pilotName,run:careerRun,stage,times:stageTimes.slice(),car:curCarId,plan:careerRun===3?Object.assign({},runPlan):null,d:Date.now()});
+  writeSaves();oSaveBox.hidden=true;oSaveName.blur();oSave.style.display='none';oSaveMsg.textContent='Partita salvata: '+name;oSaveMsg.hidden=false;NAV.overlay={r:0,c:0};navApply('overlay');}
+oSave.addEventListener('click',e=>{e.currentTarget.blur();saveBoxOpen();});
+oSaveOk.addEventListener('click',e=>{e.currentTarget.blur();saveGameConfirm();});
+oSaveNo.addEventListener('click',e=>{e.currentTarget.blur();saveBoxClose();});
+oSaveName.addEventListener('click',()=>{if(padIndex!==null&&!VK.open) vkOpen(oSaveName,28,()=>{NAV.overlay={r:1,c:0};navApply('overlay');});});
+// elenco nel menu Storia: ogni salvataggio col nome, lo stage da cui si riprende, la run e la data
+const loadEl=document.getElementById('titleLoad');let loadDel=null;
+function renderLoad(){const L=pilotSaves();
+  loadEl.innerHTML=(L.length?L.map(s=>'<button data-act="loadSave" data-id="'+s.id+'" class="loadRow"><span data-noi18n="1">'+escapeHTML(s.name)+'</span><small>'+(loadDel===s.id?'Premi di nuovo X / Canc per eliminare':'Riprende dallo stage '+(s.stage+1)+' · '+(s.run===3?'terza run':s.run===2?'seconda run':'prima run')+' · <span data-noi18n="1">'+new Date(s.d).toLocaleDateString(undefined,{day:'2-digit',month:'2-digit'})+'</span>')+'</small></button>').join(''):'<button data-act="back" disabled>Nessuna partita salvata</button>')
+    +'<button data-act="back">← Indietro</button>';}
+// riprende: run, auto, tempi fatti; parte dallo stage dopo quello salvato
+function loadSave(id){const s=saves.find(x=>x.id===id);if(!s) return;
+  careerRun=s.run||1;if(s.run===3&&s.plan){runPlan=Object.assign({},s.plan);try{localStorage.setItem('dmPlan',JSON.stringify(runPlan));}catch(e){}}
+  if(carModels[s.car]){setCar(s.car);savedCarId=s.car;}FLY_FORCE=s.run===2?true:s.run===1?false:null;
+  mobileFS();hideTitle();initAudio();gameMode='career';oMenu.style.display='none';legend.style.display='none';stageTimes=(s.times||[]).slice();overlay.classList.add('hide');oList.style.display='none';
+  LOADUI.run(()=>{loadStage(s.stage+1);running=true;beginCountdown();});}
+// X sul joypad o Canc: elimina il salvataggio scelto (due volte, per sicurezza)
+function loadDelete(){const b=titleBtns()[titleSel];if(!b||b.dataset.act!=='loadSave') return;const id=b.dataset.id;
+  if(loadDel===id){saves=saves.filter(s=>s.id!==id);writeSaves();loadDel=null;}else loadDel=id;
+  renderLoad();titleSel=Math.min(titleSel,titleBtns().length-1);renderTitleSel();}
+function nextStage(){if(overlay.classList.contains('hide'))return;if(VK.open) vkClose();oSave.style.display='none';oSaveBox.hidden=true;oSaveMsg.hidden=true;overlay.classList.add('hide');LOADUI.run(()=>{loadStage(stage+1);running=true;beginCountdown();});}
 function sumTimes(){return stageTimes.reduce((a,b)=>a+b,0);}
 
 // ================= SEQUENZE DI PARTENZA E ARRIVO =================
@@ -19592,7 +19652,9 @@ function showStageResult(){
     overlay.classList.remove('hide');
     return;
   }
+  oSaveBox.hidden=true;oSaveMsg.hidden=true;oSave.style.display='none';
   if(stage<TOTAL_STAGES){
+    oSave.style.display='';   // (salva la partita per riprenderla dallo stage dopo)
     oT.textContent='Stage '+stage+' completato! 🏁';
     oP.textContent='Tempo: '+fmtTime(elapsed)+'  •  Totale: '+fmtTime(sumTimes());
     oList.style.display='none';
@@ -23566,6 +23628,8 @@ window.addEventListener('keydown',e=>{
     return;
   }
   // mentre si scrive il nome del pilota i tasti scrivono (niente scorciatoie), tranne Esc e Invio
+  // (nome del salvataggio a fine stage: Invio salva, Esc annulla)
+  if(e.target===oSaveName){if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();saveGameConfirm();}else if(e.code==='Escape'){e.preventDefault();saveBoxClose();}return;}
   if(e.target&&e.target.tagName==='INPUT'&&e.code!=='Escape'){if(titleOpen()) titleKey(e);return;}
   // replay: Invio, Spazio o Esc tornano al riquadro del risultato
   if(replayMode){
@@ -23585,6 +23649,7 @@ window.addEventListener('keydown',e=>{
   if(settingsOpen()){navKey(e,'settings');return;}
   if(titleOpen()){titleKey(e);return;}
   if(pauseOpen()){pauseKey(e);return;}
+  if(VK.open&&!titleOpen()){vkKeyDown(e);return;}
   if(ovOpen()&&navKey(e,'overlay')) return;          // riquadro risultato/inizio: frecce + Invio
   if(!useKb()) return;
   const acts=kbActionsFor(e.code);
@@ -23788,7 +23853,7 @@ const titleOpen=()=>!titleEl.classList.contains('hide');
 let titleSub='main',titleSel=0,savedCarId=curCarId;
 let titleBoot=true,onboarding=false,langReturn='main',pilotReturn='options';
 const titleTA=document.getElementById('titleTA');
-const TITLE_LISTS={jukebox:document.getElementById('titleJukebox'),credits:document.getElementById('titleCredits'),splash:document.getElementById('titleSplash'),main:titleMain,options:titleOpts,graphics:document.getElementById('titleGraphics'),car:titleGarage,ta:titleTA,run:document.getElementById('titleRun'),plan:document.getElementById('titlePlan'),board:titleBoard,name:titleName,lang:document.getElementById('titleLang')};
+const TITLE_LISTS={load:document.getElementById('titleLoad'),jukebox:document.getElementById('titleJukebox'),credits:document.getElementById('titleCredits'),splash:document.getElementById('titleSplash'),main:titleMain,options:titleOpts,graphics:document.getElementById('titleGraphics'),car:titleGarage,ta:titleTA,run:document.getElementById('titleRun'),plan:document.getElementById('titlePlan'),board:titleBoard,name:titleName,lang:document.getElementById('titleLang')};
 let carCtx={mode:'show'},afterName=null;
 // ---- nome del pilota (chiesto la prima volta che si sceglie una modalità; si cambia dalle opzioni) ----
 let pilotName='';try{pilotName=localStorage.getItem('rallyDriftPilot')||'';}catch(e){}
@@ -24025,31 +24090,33 @@ const VK={open:false,r:1,c:0,shift:true,page:'lat',pages:{
   ru:['1234567890-'.split(''),'ЙЦУКЕНГШЩЗХ'.split(''),'ФЫВАПРОЛДЖЭ'.split(''),'ЯЧСМИТЬБЮЪЁ'.split(''),['SHIFT','ABC','SPACE','BS','OK']]}};
 VK.rows=VK.pages.lat;
 function vkPage(pg){VK.page=pg;VK.rows=VK.pages[pg];VK.r=Math.min(VK.r,VK.rows.length-1);VK.c=Math.min(VK.c,VK.rows[VK.r].length-1);}
-const vkEl=document.getElementById('vkbd');
+const vkEl=document.getElementById('vkbd');document.body.appendChild(vkEl);
 const vkLabel=k=>k==='SHIFT'?'⇧':k==='ABC'?(VK.page==='ru'?'ABC':'АБВ'):k==='SPACE'?'␣':k==='BS'?'⌫':k==='OK'?'✓':VK.shift?k:k.toLowerCase();
 function vkRender(){
-  const ps=curPadType==='ps',nm=pilotInput.value;
-  vkEl.innerHTML='<div id="vkName"><span data-noi18n="1">'+(escapeHTML(nm)||'&nbsp;')+'▏</span><small data-noi18n="1">'+nm.length+' / 16</small></div>'+
+  const ps=curPadType==='ps',nm=(VK.inp||pilotInput).value;
+  vkEl.innerHTML='<div id="vkName"><span data-noi18n="1">'+(escapeHTML(nm)||'&nbsp;')+'▏</span><small data-noi18n="1">'+nm.length+' / '+(VK.max||16)+'</small></div>'+
     VK.rows.map((row,r)=>'<div class="vkRow" data-noi18n="1">'+row.map((k,c)=>'<button type="button" class="vkKey'+(k.length>1?(k==='SPACE'?' space':' wide'):'')+(r===VK.r&&c===VK.c?' sel':'')+(k==='SHIFT'&&VK.shift?' on':'')+'" data-r="'+r+'" data-c="'+c+'">'+vkLabel(k)+'</button>').join('')+'</div>').join('')+
     '<div class="vkHint"><span><b data-noi18n="1">'+(ps?'✕':'A')+'</b> <span>Scrivi</span></span><span><b data-noi18n="1">'+(ps?'○':'B')+'</b> <span>Cancella</span></span><span><b data-noi18n="1">'+(ps?'△':'Y')+'</b> <span>Maiuscole</span></span><span><b data-noi18n="1">'+(ps?'□':'X')+'</b> <span>Alfabeto</span></span><span><b data-noi18n="1">'+(ps?'Options':'Start')+'</b> <span>Fine</span></span></div>';
 }
-function vkOpen(){VK.open=true;pilotInput.blur();VK.r=1;VK.c=0;VK.shift=!pilotInput.value;vkPage(LANG==='ru'||/[А-Яа-яЁё]/.test(pilotInput.value)?'ru':'lat');vkEl.hidden=false;vkRender();}
+// (inp: la casella da riempire, di norma il nome del pilota; max caratteri; done: cosa fare alla chiusura)
+function vkOpen(inp,max,done){VK.inp=inp||pilotInput;VK.max=max||16;VK.done=done||null;VK.open=true;VK.inp.blur();VK.r=1;VK.c=0;VK.shift=!VK.inp.value;vkPage(LANG==='ru'||/[А-Яа-яЁё]/.test(VK.inp.value)?'ru':'lat');vkEl.hidden=false;vkRender();}
 function vkClose(){VK.open=false;vkEl.hidden=true;
+  if(VK.done){const d=VK.done;VK.done=null;d();return;}
   const b=titleBtns().findIndex(x=>x.dataset.act==='nameOk');titleSel=Math.max(0,b);renderTitleSel();}
 function vkMove(dr,dc){
   if(dr){const n=VK.rows.length,f=(VK.c+0.5)/VK.rows[VK.r].length;VK.r=(VK.r+dr+n)%n;VK.c=Math.min(VK.rows[VK.r].length-1,Math.floor(f*VK.rows[VK.r].length));}
   if(dc){const n=VK.rows[VK.r].length;VK.c=(VK.c+dc+n)%n;}
   vkRender();
 }
-function vkType(ch){if(pilotInput.value.length>=16) return;pilotInput.value+=ch;document.getElementById('pilotNameError').classList.remove('show');pilotInput.removeAttribute('aria-invalid');}
-function vkBack(){if(!pilotInput.value){vkClose();return;}pilotInput.value=pilotInput.value.slice(0,-1);VK.shift=!pilotInput.value;vkRender();}
+function vkType(ch){const I=VK.inp||pilotInput;if(I.value.length>=(VK.max||16)) return;I.value+=ch;if(I===pilotInput){document.getElementById('pilotNameError').classList.remove('show');pilotInput.removeAttribute('aria-invalid');}}
+function vkBack(){const I=VK.inp||pilotInput;if(!I.value){vkClose();return;}I.value=I.value.slice(0,-1);VK.shift=!I.value;vkRender();}
 function vkPress(){
   const k=VK.rows[VK.r][VK.c];
   if(k==='OK'){vkClose();return;}
-  if(k==='BS'){if(pilotInput.value) vkBack();return;}
+  if(k==='BS'){if((VK.inp||pilotInput).value) vkBack();return;}
   if(k==='SHIFT'){VK.shift=!VK.shift;vkRender();return;}
   if(k==='ABC'){vkPage(VK.page==='ru'?'lat':'ru');vkRender();return;}
-  if(k==='SPACE'){if(pilotInput.value&&!pilotInput.value.endsWith(' ')){vkType(' ');VK.shift=true;}vkRender();return;}
+  if(k==='SPACE'){const I=VK.inp||pilotInput;if(I.value&&!I.value.endsWith(' ')){vkType(' ');VK.shift=true;}vkRender();return;}
   vkType(VK.shift?k:k.toLowerCase());VK.shift=false;vkRender();
 }
 vkEl.addEventListener('click',e=>{const b=e.target.closest('.vkKey');if(!b) return;VK.r=+b.dataset.r;VK.c=+b.dataset.c;vkPress();});
@@ -24069,7 +24136,7 @@ function updateNameVk(){
 // ---- flusso: modalità → (pista) → auto → via ----
 function beginFlow(ctx){if(!pilotName) openName(ctx);else openCars(ctx);}
 // Storia: la prima volta si parte e basta; finita, si sceglie la run (la seconda è solo in volo)
-function openStory(){if(pilotRuns()<1){beginFlow({mode:'career',run:1});return;}titleSub='run';titleSel=Math.min(2,pilotRuns());renderTitleSel();}
+function openStory(){const n=pilotSaves().length;document.getElementById('loadBtn').hidden=!n;if(pilotRuns()<1&&!n){beginFlow({mode:'career',run:1});return;}titleSub='run';titleSel=n&&pilotRuns()<1?1:Math.min(2,pilotRuns());renderTitleSel();}
 // terza run: per ogni stage si sceglie all'inizio se farlo a terra o in volo
 let runPlan={};try{runPlan=JSON.parse(localStorage.getItem('dmPlan')||'{}')||{};}catch(e){}
 const planEl=document.getElementById('titlePlan');
@@ -24170,7 +24237,7 @@ function renderBoard(){
 function cycleBoard(d){boardIdx=(boardIdx+d+COURSE_ORDER.length+1)%(COURSE_ORDER.length+1);renderBoard();}
 function cycleBoardCar(d){const n=boardCarIds().length;boardCarIdx=(boardCarIdx+d+n)%n;renderBoard();}
 function openBoard(){const ids=boardCarIds();boardIdx=0;boardCarIdx=Math.max(0,ids.indexOf(savedCarId+(flyMode()?'~v':'')));renderBoard();}
-const TITLE_HEAD={jukebox:'Jukebox',credits:'Ringraziamenti',options:'Opzioni',graphics:'Grafica',ta:'Time Attack · scegli la pista',run:'Storia · scegli la run',plan:'Terza run · stage per stage',board:'Classifiche',name:'Pilota',lang:'🌐 Lingua · Language'};
+const TITLE_HEAD={load:'Storia · carica partita',jukebox:'Jukebox',credits:'Ringraziamenti',options:'Opzioni',graphics:'Grafica',ta:'Time Attack · scegli la pista',run:'Storia · scegli la run',plan:'Terza run · stage per stage',board:'Classifiche',name:'Pilota',lang:'🌐 Lingua · Language'};
 // una riga dell'elenco delle piste: nome, fondo, ora del giorno, meteo e record (la pista evidenziata aggiorna solo la scheda informativa)
 function courseRow(c,label){
   const s=SURFACES[(c-1)%SURFACES.length],L=LIGHTS[STAGE_LIGHT[(c-1)%STAGE_LIGHT.length]];
@@ -24410,6 +24477,8 @@ function titleAction(act){
   else if(act==='run1') beginFlow({mode:'career',run:1});
   else if(act==='run2') beginFlow({mode:'career',run:2});
   else if(act==='run3'){renderPlan();titleSub='plan';titleSel=0;renderTitleSel();}
+  else if(act==='loadList'){loadDel=null;renderLoad();titleSub='load';titleSel=0;renderTitleSel();}
+  else if(act==='loadSave'){const b=titleBtns()[titleSel];if(b) loadSave(b.dataset.id);}
   else if(act==='planC'){const b=titleBtns()[titleSel];const k=titleSel;planToggle(+b.dataset.c);titleSel=k;renderTitleSel();}
   else if(act==='planAll'){const k=titleSel;planToggle(0);titleSel=k;renderTitleSel();}
   else if(act==='planGo') beginFlow({mode:'career',run:3});
@@ -24504,6 +24573,7 @@ function titleBack(){
   if(titleSub==='splash') return;
   if(titleSub==='lang'&&langReturn==='splash'){titleSub='splash';titleSel=1;renderTitleSel();return;}
   if(titleSub==='lang'&&langReturn==='name'){openName(null);return;}
+  if(titleSub==='load'){titleSub='run';titleSel=Math.max(0,titleBtns().length);renderTitleSel();titleSel=Math.max(0,titleBtns().findIndex(b=>b.dataset.act==='loadList'));renderTitleSel();return;}
   if(titleSub==='plan'||(titleSub==='car'&&carCtx.mode==='career'&&FLY_UNLOCK)){const k=titleSub==='plan'?2:Math.min((carCtx.run||1)-1,2);if(titleSub==='car') setCar(savedCarId);FLY_FORCE=null;titleSub='run';titleSel=k;renderTitleSel();return;}
   if(titleSub==='name'&&onboarding) return;   // (il pilota si crea per primo: non si salta)
   if(titleSub==='main') return;
@@ -24557,6 +24627,7 @@ function titleKey(e){
     else if(e.code==='ArrowDown'){e.preventDefault();pilotInput.blur();titleSel=0;renderTitleSel();}
     return;
   }
+  if(titleSub==='load'&&(e.code==='Delete'||e.code==='Backspace')){e.preventDefault();loadDelete();return;}
   if(['ArrowUp','KeyW'].includes(e.code)){e.preventDefault();moveTitle(-1);}
   else if(['ArrowDown','KeyS'].includes(e.code)){e.preventDefault();moveTitle(1);}
   else if(['ArrowLeft','KeyA','ArrowRight','KeyD'].includes(e.code)){if(titleSide(/Right|KeyD/.test(e.code)?1:-1)) e.preventDefault();}
@@ -24565,7 +24636,7 @@ function titleKey(e){
 // classifica: clic sulla parte sinistra di un selettore (◀) = indietro, altrove avanti
 titleBoard.addEventListener('click',e=>{const b=e.target.closest('#boardSel,#boardCar');if(!b) return;const r=b.getBoundingClientRect();
   if(e.clientX<r.left+r.width*0.35){e.stopPropagation();b.blur();titleSel=titleBtns().indexOf(b);renderTitleSel();b.id==='boardSel'?cycleBoard(-1):cycleBoardCar(-1);}},true);
-for(const list of [TITLE_LISTS.splash,TITLE_LISTS.jukebox,TITLE_LISTS.credits,titleMain,titleOpts,TITLE_LISTS.graphics,titleGarage,titleTA,TITLE_LISTS.run,TITLE_LISTS.plan,titleBoard,titleName,TITLE_LISTS.lang]){
+for(const list of [TITLE_LISTS.splash,TITLE_LISTS.load,TITLE_LISTS.jukebox,TITLE_LISTS.credits,titleMain,titleOpts,TITLE_LISTS.graphics,titleGarage,titleTA,TITLE_LISTS.run,TITLE_LISTS.plan,titleBoard,titleName,TITLE_LISTS.lang]){
   list.addEventListener('click',e=>{if(e.target.closest('.vBar')) return;const b=e.target.closest('button');if(b){b.blur();qaSel=-1;jkFocus=null;titleSel=titleBtns().indexOf(b);titleAction(b.dataset.act);}});
   list.addEventListener('focusin',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){titleSel=titleBtns().indexOf(b);renderTitleSel();}});
   list.addEventListener('pointermove',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){const next=titleBtns().indexOf(b);if(next!==titleSel||qaSel>=0){qaSel=-1;titleSel=next;renderTitleSel();}}});
@@ -24577,20 +24648,22 @@ document.getElementById('jukePlayer').addEventListener('click',e=>{const b=e.tar
   const bar=e.target.closest('.jpBar');if(bar&&MUS.cur&&MUS.ctx===JUKE.key&&isFinite(MUS.cur.el.duration)){const r=bar.getBoundingClientRect();MUS.cur.el.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*MUS.cur.el.duration;}});
 // la musica del menu parte al primo tocco/tasto (i browser vietano l'audio prima di un gesto)
 for(const ev of ['pointerdown','keydown']) window.addEventListener(ev,()=>{if(titleOpen()&&!audioCtx) initAudio();});
+// joypad sulla tastiera a schermo (nel titolo e a fine stage)
+function padVkInput(gp){
+  const on=i=>btnVal(gp.buttons[i])>0.5,ay=gp.axes[1]||0,ax=gp.axes[0]||0,up=on(12)||ay<-0.6,down=on(13)||ay>0.6,left=on(14)||ax<-0.6,right=on(15)||ax>0.6,ok=on(0)||on(9);
+  if(up&&!padPrev.up) vkMove(-1,0);if(down&&!padPrev.down) vkMove(1,0);if(left&&!padPrev.left) vkMove(0,-1);if(right&&!padPrev.right) vkMove(0,1);
+  padPrev.up=up;padPrev.down=down;padPrev.left=left;padPrev.right=right;
+  if(on(3)&&!padPrev.y){VK.shift=!VK.shift;vkRender();}padPrev.y=on(3);
+  if(on(2)&&!padPrev.x){vkPage(VK.page==='ru'?'lat':'ru');vkRender();}padPrev.x=on(2);
+  if(on(1)&&!padPrev.b) vkBack();
+  if(on(9)&&!padPrev.vs) vkClose();else if(on(0)&&!padPrev.a) vkPress();
+  padPrev.vs=on(9);padPrev.a=ok;padPrev.b=on(1);}
 function padTitleInput(gp){
   const on=i=>btnVal(gp.buttons[i])>0.5;
   if(!titleOpen()||settingsOpen()||capture){padPrev.a=on(0)||on(9);padPrev.b=on(1);return;}
   const ay=gp.axes[1]||0,ax=gp.axes[0]||0,up=on(12)||ay<-0.6,down=on(13)||ay>0.6,ok=on(0)||on(9);
   const left=on(14)||ax<-0.6,right=on(15)||ax>0.6;
-  if(VK.open){
-    if(up&&!padPrev.up) vkMove(-1,0);if(down&&!padPrev.down) vkMove(1,0);if(left&&!padPrev.left) vkMove(0,-1);if(right&&!padPrev.right) vkMove(0,1);
-    padPrev.up=up;padPrev.down=down;padPrev.left=left;padPrev.right=right;
-    if(on(3)&&!padPrev.y){VK.shift=!VK.shift;vkRender();}padPrev.y=on(3);
-    if(on(2)&&!padPrev.x){vkPage(VK.page==='ru'?'lat':'ru');vkRender();}padPrev.x=on(2);
-    if(on(1)&&!padPrev.b) vkBack();
-    if(on(9)&&!padPrev.vs) vkClose();else if(on(0)&&!padPrev.a) vkPress();
-    padPrev.vs=on(9);padPrev.a=ok;padPrev.b=on(1);return;
-  }
+  if(VK.open){padVkInput(gp);return;}
   padPrev.vs=on(9);
   if(up&&!padPrev.up) moveTitle(-1);
   if(down&&!padPrev.down) moveTitle(1);
@@ -24598,6 +24671,7 @@ function padTitleInput(gp){
   if(right&&!padPrev.right) titleSide(1);
   padPrev.up=up;padPrev.down=down;padPrev.left=left;padPrev.right=right;
   {const yNow=on(3);if(yNow&&!padPrev.y&&titleSub==='car') toggleFly();padPrev.y=yNow;}
+  {const xNow=on(2);if(xNow&&!padPrev.x&&titleSub==='load') loadDelete();padPrev.x=xNow;}
   // (Jukebox: grilletti LT / RT = 5 s indietro / avanti nel brano; tenuti premuti ripetono, prima ogni 0,4 s poi più svelti)
   if(titleSub==='jukebox'){const now=performance.now();
     for(const [bi,d] of [[6,-1],[7,1]]){const k='trig'+bi,p=btnVal(gp.buttons[bi])>0.5,S=padPrev[k]||(padPrev[k]={on:false,t:0,n:0});
@@ -24732,7 +24806,7 @@ function readInputInner(){
   }
   if(capture&&capture.dev==='pad') pollPadCapture(gp);
   if(gp&&usePad()){
-    if(titleOpen()) padTitleInput(gp); else padPauseInput(gp);
+    if(VK.open&&!titleOpen()) padVkInput(gp);else if(titleOpen()) padTitleInput(gp); else padPauseInput(gp);
   }
   let steer=0,thr=0,brk=0,hb=false,pitch=0;
   // in "Automatico" comanda l'ultimo dispositivo usato davvero: appena si usa il joypad i tasti della tastiera
@@ -24769,7 +24843,7 @@ function readInputInner(){
   // menu senza un gestore dedicato: "Comandi" e riquadro risultato/inizio (croce/stick, A conferma, B indietro)
   if(gp&&usePad()){
     if(settingsOpen()&&!capture) padNav(gp,'settings');
-    else if(ovOpen()&&!settingsOpen()) padNav(gp,'overlay');
+    else if(ovOpen()&&!settingsOpen()&&!VK.open) padNav(gp,'overlay');
     else{navPrev.ok=navPrev.back=true;}   // (i tasti ancora premuti non valgono nel menu che si apre dopo)
   }
   const live=running&&!paused;
@@ -25074,7 +25148,7 @@ const visible=el=>el&&el.offsetParent!==null&&!el.disabled&&el.style.display!=='
 function navRows(which){
   const rows=[];
   const push=list=>{const l=[...list].filter(visible);if(l.length) rows.push(l);};
-  if(which==='overlay'){push([oB]);push([oReplay]);push([oMenu]);push([document.getElementById('oSet')]);push([oQuit]);return rows;}
+  if(which==='overlay'){if(!oSaveBox.hidden){push([oSaveName]);push([oSaveOk,oSaveNo]);return rows;}push([oB]);push([oSave]);push([oReplay]);push([oMenu]);push([document.getElementById('oSet')]);push([oQuit]);return rows;}
   for(const id of ['segMode','segProfile','segTab']) push(document.querySelectorAll('#'+id+' button'));
   if(setTab==='kb') for(const tr of document.querySelectorAll('#kbTable tr')) push(tr.querySelectorAll('button'));
   else{
