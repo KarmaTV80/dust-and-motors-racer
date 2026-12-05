@@ -1198,7 +1198,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.370 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.371 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -25244,6 +25244,7 @@ function updateScene(){
    if(ck&&ck.tach){const f=Math.max(0,Math.min(1,rpm/8000)),v=Math.max(0,Math.min(1,Math.abs(car.speed)*KMH/200));
      ck.tach.rotation.z=(135-f*270)*Math.PI/180;ck.speedo.rotation.z=(135-v*270)*Math.PI/180;}}   // (destra = angolo positivo = volante in senso orario visto dal pilota)
   {const tb=tunnelCamBlend();tunCamS+=(tb-tunCamS)*(tb>tunCamS?0.18:0.05);if(tunCamS<0.002) tunCamS=0;}   // (si esce più piano di come si entra)
+  camOccTick();   // (griglia della visibilità delle telecamere: si prepara a pezzi, vedi camOccBuild)
   if(demoMode) demoCamera(cx,cz,dirX,dirZ);
   else if(replayMode) replayCamera(cx,cz,dirX,dirZ);
   else if(onboard){
@@ -25265,7 +25266,7 @@ function updateScene(){
     }
     const bx=-dirX,bz=-dirZ,ca=Math.cos(ang),sa=Math.sin(ang);
     camOffset.set(cx+(bx*ca-bz*sa)*dist,carVisElev+hgt,cz+(bx*sa+bz*ca)*dist);
-    gateCamSafe(camOffset);camera.position.lerp(camOffset,k);gateCamSafe(camera.position);costaCamSafe(camera.position);
+    gateCamSafe(camOffset);_oa.set(cx,carVisElev+0.6,cz);camOccSolve(_oa,camOffset,2.4);camera.position.lerp(camOffset,k);gateCamSafe(camera.position);costaCamSafe(camera.position);camOccKeep(_oa,camera.position);
     camTarget.set(cx+dirX*(countdownT>0?1.5:0),carVisElev+0.6,cz+dirZ*(countdownT>0?1.5:0));
     camYaw=car.angle; // alla fine della sequenza l'inseguimento riparte da dietro senza scatti
   }
@@ -25291,7 +25292,11 @@ function updateScene(){
     // galleria: in anticipo la camera scende, si avvicina e resta dentro la sezione (vedi tunnelCamFrom)
     if(tunCamS>0){tunnelCamFrom(cdx,cdz,TUN_CAM_D);camOffset.lerp(_tp,tunCamS);}
     groundSafe(camOffset);gateCamSafe(camOffset);
+    // palazzi, cartelloni, muri e pendii fra auto e camera: più in alto, più in basso o più vicina (vedi camOccSolve);
+    // il controllo è sul punto d'arrivo, quindi la camera si sposta mentre l'ostacolo arriva e non dopo averlo attraversato
+    _oa.set(cx,carVisElev+0.9+carAirY*0.5,cz);if(tunCamS<0.05) camOccSolve(_oa,camOffset,2.4);
     camera.position.lerp(camOffset,camK((camMode==='tight'?0.24:0.12)+0.16*tunCamS));gateCamSafe(camera.position);costaCamSafe(camera.position);   // (quella attaccata segue più stretta)
+    if(tunCamS<0.05) camOccKeep(_oa,camera.position);
     if(camShake>0.01){
       const sh=camShake*0.35*(1-0.6*tunCamS)*Math.min(1,D/7);   // (vicina all'auto lo stesso scossone sembrava un tremolio)
       camera.position.x+=(Math.random()-0.5)*sh;
@@ -25737,8 +25742,8 @@ function demoCamera(cx,cz,dirX,dirZ){
   }
   followYaw();
   if(tunCamS>0){tunnelCamFrom(Math.cos(camYaw),Math.sin(camYaw),TUN_CAM_D);camOffset.lerp(_tp,tunCamS);}
-  groundSafe(camOffset);gateCamSafe(camOffset);
-  camera.position.lerp(camOffset,0.05+0.2*tunCamS);gateCamSafe(camera.position);costaCamSafe(camera.position);
+  groundSafe(camOffset);gateCamSafe(camOffset);_oa.set(cx,y+0.8,cz);if(tunCamS<0.05) camOccSolve(_oa,camOffset,2.4);
+  camera.position.lerp(camOffset,0.05+0.2*tunCamS);gateCamSafe(camera.position);costaCamSafe(camera.position);if(tunCamS<0.05) camOccKeep(_oa,camera.position);
   camTarget.set(cx+dirX*1.5,0.7+y,cz+dirZ*1.5);
   if(tunCamS>0) camTarget.lerp(_tt,tunCamS);
 }
@@ -25880,43 +25885,213 @@ function replayStep(dt){
   VB.contacts=carAirY>0.05?0:4;
   tunnelT+=((wps[lastIdx].tunnel?(wps[lastIdx].tunLight||1):0)-tunnelT)*Math.min(1,dt*3);
 }
-// regia: inquadrature da 4–6 s; nei tunnel e sui ponti solo inseguimento
-const TV_SHOTS=['track','chase','side','track','heli','front','track','orbit'];
+// ======================= VISIBILITÀ DELLE TELECAMERE =======================
+// Le telecamere esterne (inseguimento, aerea, partenza e arrivo, presentazione, replay) non devono entrare in palazzi,
+// cartelloni, muri, tribune e pendii né avere un solido fra sé e l'auto. Alla prima inquadratura di ogni tracciato si
+// raccolgono i triangoli solidi della scena vicini alla strada (entro la portata delle telecamere) in una griglia a
+// celle di 2 unità; un segmento si prova solo contro i triangoli delle celle che attraversa.
+// (esclusi: l'auto, cielo e mare, le sagome con trasparenza ritagliata — fogliame, pubblico disegnato — e i pezzi
+// ripetuti in istanze: alberi, cespugli, auto parcheggiate, pali; per quelli la camera di gara non deve scattare.
+// Le chiome degli alberi sono a parte, come sfere "morbide": le usa la regia del replay per non mettere le
+// telecamere fra le foglie né riprendere l'auto attraverso una chioma)
+const CAMOCC={key:'',T:null,st:null,ix:null,stamp:null,sid:0,C:2,x0:0,z0:0,nx:0,nz:0};
+// (la raccolta si fa a pezzi, pochi millisecondi per fotogramma: nel frattempo la camera si regola come prima)
+function camOccKey(){return course+':'+wps.length+':'+(wps.length?wps[0].x.toFixed(2)+','+wps[wps.length-1].y.toFixed(2):'')+':'+decorGroup.children.length+':'+crowdGroup.children.length;}
+function* camOccBuild(){
+  const O=CAMOCC,C=O.C,R=24;O.T=null;if(!wps.length) return;
+  // corridoio: celle entro R unità dal bordo della strada (le telecamere stanno al massimo una ventina di unità dall'auto)
+  let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const w of wps){const x=w.x*S3,z=w.y*S3;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;}
+  x0-=R+8;z0-=R+8;x1+=R+8;z1+=R+8;const nx=Math.ceil((x1-x0)/C),nz=Math.ceil((z1-z0)/C),N=nx*nz,cor=new Uint8Array(N);
+  for(let k=0;k<wps.length;k+=2){const w=wps[k],r=w.half*S3+R,cx=w.x*S3,cz=w.y*S3,i0=Math.max(0,Math.floor((cx-r-x0)/C)),i1=Math.min(nx-1,Math.floor((cx+r-x0)/C)),
+    j0=Math.max(0,Math.floor((cz-r-z0)/C)),j1=Math.min(nz-1,Math.floor((cz+r-z0)/C));
+    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){const ex=x0+(i+0.5)*C-cx,ez=z0+(j+0.5)*C-cz;if(ex*ex+ez*ez<(r+C)*(r+C)) cor[j*nx+i]=1;}}
+  yield;
+  // triangoli: prima si contano per cella, poi si riempie l'indice (elenco compatto per cella)
+  let T=new Float32Array(9*65536),B=new Int32Array(4*65536),nt=0;const cnt=new Int32Array(N),v=new THREE.Vector3(),skip=new Set([carGroup,seaGroup,skyMesh,panoMesh,sunDisc]);
+  if(typeof trackMesh!=='undefined'&&trackMesh) skip.add(trackMesh);
+  const meshes=[];
+  (function walk(o){if(skip.has(o)||!o.visible) return;if(o.isInstancedMesh||o.isSprite||o.isPoints||o.isLine) return;
+    if(o.isMesh&&o.geometry&&o.geometry.attributes.position){const m=Array.isArray(o.material)?o.material[0]:o.material;
+      if(m&&!(m.alphaTest>0)&&!(m.transparent&&m.opacity<0.6)&&!(m.transparent&&m.depthWrite===false)) meshes.push(o);}
+    for(const c of o.children) walk(c);})(scene);
+  yield;scene.updateMatrixWorld(true);yield;
+  let W=new Float32Array(3*65536),WG=new Uint32Array(65536),wg=0,work=0,t0=performance.now();
+  for(const o of meshes){const g=o.geometry,p=g.attributes.position,ia=g.index&&g.index.array,n=ia?g.index.count:p.count,e=o.matrixWorld.elements;
+    if(!g.boundingBox) g.computeBoundingBox();v.copy(g.boundingBox.min).applyMatrix4(o.matrixWorld);const bx0=v.x,bz0=v.z;v.copy(g.boundingBox.max).applyMatrix4(o.matrixWorld);
+    if(Math.max(bx0,v.x)<x0||Math.min(bx0,v.x)>x1||Math.max(bz0,v.z)<z0||Math.min(bz0,v.z)>z1) continue;
+    // (diversi pezzi condividono un solo grande elenco di vertici e ne usano pochi: si trasformano solo quelli usati)
+    if(W.length<p.count*3){W=new Float32Array(p.count*3+1024);WG=new Uint32Array(p.count+1024);}if(++wg>4e9){WG.fill(0);wg=1;}
+    const pa=p.isInterleavedBufferAttribute?null:p.array,tv=i=>{if(WG[i]===wg) return;WG[i]=wg;const x=pa?pa[i*3]:p.getX(i),y=pa?pa[i*3+1]:p.getY(i),z=pa?pa[i*3+2]:p.getZ(i);
+      W[i*3]=e[0]*x+e[4]*y+e[8]*z+e[12];W[i*3+1]=e[1]*x+e[5]*y+e[9]*z+e[13];W[i*3+2]=e[2]*x+e[6]*y+e[10]*z+e[14];};
+    const r0=g.drawRange.start,r1=Math.min(n,r0+g.drawRange.count);
+    for(let t=r0;t+2<r1;t+=3){const ai=ia?ia[t]:t,bi=ia?ia[t+1]:t+1,ci=ia?ia[t+2]:t+2;tv(ai);tv(bi);tv(ci);if(++work>20000){work=0;if(performance.now()-t0>4){yield;t0=performance.now();}}const a=ai*3,b=bi*3,c=ci*3;
+      const ax=W[a],az=W[a+2],bx=W[b],bz=W[b+2],cx=W[c],cz=W[c+2];
+      const i0=Math.max(0,Math.floor((Math.min(ax,bx,cx)-0.3-x0)/C)),i1=Math.min(nx-1,Math.floor((Math.max(ax,bx,cx)+0.3-x0)/C)),
+        j0=Math.max(0,Math.floor((Math.min(az,bz,cz)-0.3-z0)/C)),j1=Math.min(nz-1,Math.floor((Math.max(az,bz,cz)+0.3-z0)/C));
+      if(i0>i1||j0>j1) continue;
+      // (scarta i triangoli minuscoli: cornici, bulloni, profili — non coprono l'auto)
+      const ay=W[a+1],ux=bx-ax,uy=W[b+1]-ay,uz=bz-az,wx=cx-ax,wy=W[c+1]-ay,wz=cz-az,qx=uy*wz-uz*wy,qy=uz*wx-ux*wz,qz=ux*wy-uy*wx;if(qx*qx+qy*qy+qz*qz<4e-4) continue;
+      let any=0;for(let j=j0;j<=j1;j++){const r=j*nx;for(let i=i0;i<=i1;i++) if(cor[r+i]){cnt[r+i]++;any=1;}}work+=(i1-i0+1)*(j1-j0+1);
+      if(!any) continue;
+      if(nt*9+9>T.length){const T2=new Float32Array(T.length*2);T2.set(T);T=T2;const B2=new Int32Array(B.length*2);B2.set(B);B=B2;}
+      const o9=nt*9;T[o9]=ax;T[o9+1]=ay;T[o9+2]=az;T[o9+3]=bx;T[o9+4]=W[b+1];T[o9+5]=bz;T[o9+6]=cx;T[o9+7]=W[c+1];T[o9+8]=cz;
+      B[nt*4]=i0;B[nt*4+1]=i1;B[nt*4+2]=j0;B[nt*4+3]=j1;nt++;
+      if(work>20000){work=0;if(performance.now()-t0>4){yield;t0=performance.now();}}}
+    if(performance.now()-t0>4){yield;t0=performance.now();}}
+  const st=new Int32Array(N+1);for(let k=0;k<N;k++) st[k+1]=st[k]+cnt[k];
+  const ix=new Int32Array(st[N]),fill=st.slice(0,N);
+  yield;
+  for(let t=0;t<nt;t++){const i0=B[t*4],i1=B[t*4+1],j0=B[t*4+2],j1=B[t*4+3];
+    for(let j=j0;j<=j1;j++){const r=j*nx;for(let i=i0;i<=i1;i++){const k=r+i;if(cor[k]) ix[fill[k]++]=t;}}work+=(i1-i0+1)*(j1-j0+1);
+    if(work>20000){work=0;if(performance.now()-t0>4){yield;t0=performance.now();}}}
+  // chiome: dal riquadro del modello di ogni specie, sfere impilate dal 30% dell'altezza alla cima (larghe come la
+  // chioma, un po' strette: i rami radi del bordo non contano), portate al posto dell'albero con la sua matrice
+  const SP=[],sc=new Int32Array(N),SB=[],KB={},_s=new THREE.Vector3();
+  if(TREEX) for(const it of TREEX.items){
+    let kb=KB[it.key];if(!kb){const bb=new THREE.Box3(),L=TREEX.lv[0][it.key];if(L) for(const nm of L.meshes){const g=nm.geometry;if(!g.boundingBox) g.computeBoundingBox();bb.union(g.boundingBox);}
+      if(bb.isEmpty()){KB[it.key]=kb=[];}else{const h=bb.max.y-bb.min.y,R=Math.max(0.5,(bb.max.x-bb.min.x+bb.max.z-bb.min.z)*0.25*0.8),y0=bb.min.y+h*0.3,n=Math.max(1,Math.round((bb.max.y-y0)/(R*1.5)));
+        kb=KB[it.key]=[];for(let q=0;q<n;q++) kb.push([(bb.min.x+bb.max.x)/2,y0+(bb.max.y-y0)*(q+0.5)/n,(bb.min.z+bb.max.z)/2,Math.min(R,(bb.max.y-y0)/n*0.75+R*0.4)]);}}
+    const M4=it.lift&&it.mf?it.mf:it.m,m=M4.elements,ks=Math.hypot(m[0],m[1],m[2]);   // (chioma alzata: vedi treeLiftCosta)
+    for(const [lx,ly,lz,lr] of kb){_s.set(lx,ly,lz).applyMatrix4(M4);const R=lr*ks,x=_s.x,z=_s.z,i0=Math.max(0,Math.floor((x-R-x0)/C)),i1=Math.min(nx-1,Math.floor((x+R-x0)/C)),j0=Math.max(0,Math.floor((z-R-z0)/C)),j1=Math.min(nz-1,Math.floor((z+R-z0)/C));
+      if(i0>i1||j0>j1) continue;let any=0;for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++) if(cor[j*nx+i]){sc[j*nx+i]++;any=1;}
+      if(any){SP.push(x,_s.y,z,R);SB.push(i0,i1,j0,j1);}}}
+  const sst=new Int32Array(N+1);for(let k=0;k<N;k++) sst[k+1]=sst[k]+sc[k];
+  const six=new Int32Array(sst[N]),sf=sst.slice(0,N);
+  for(let t=0;t<SB.length/4;t++){const i0=SB[t*4],i1=SB[t*4+1],j0=SB[t*4+2],j1=SB[t*4+3];for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){const k=j*nx+i;if(cor[k]) six[sf[k]++]=t;}}
+  Object.assign(O,{T:T.slice(0,nt*9),st,ix,stamp:new Uint32Array(nt),sid:0,x0,z0,nx,nz,S:new Float32Array(SP),sst,six,sstamp:new Uint32Array(SP.length/4)});
+}
+// avanza la raccolta (chiamata a ogni fotogramma dalle telecamere)
+function camOccTick(){const O=CAMOCC;if(!wps.length||typeof decorGroup==='undefined') return;const k=camOccKey();
+  if(O.key!==k){O.key=k;O.job=camOccBuild();O.T=null;}
+  if(O.job&&O.job.next().done) O.job=null;}
+// parte libera del segmento a→b (1 = nessun solido in mezzo; altrimenti la frazione del primo contatto); soft: anche le chiome
+function camOccHit(ax,ay,az,bx,by,bz,soft){
+  const O=CAMOCC;if(!O.T) return 1;
+  const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dz),n=Math.max(1,Math.ceil(L/(O.C*0.4))),T=O.T,C=O.C;
+  if(++O.sid>4e9){O.stamp.fill(0);O.sstamp.fill(0);O.sid=1;}const sid=O.sid;let best=1,last=-1;
+  for(let s=0;s<=n;s++){const f=s/n;if(f>best+0.15) break;
+    const i=Math.floor((ax+dx*f-O.x0)/C),j=Math.floor((az+dz*f-O.z0)/C);if(i<0||j<0||i>=O.nx||j>=O.nz) continue;const k=j*O.nx+i;if(k===last) continue;last=k;
+    for(let q=O.st[k],qe=O.st[k+1];q<qe;q++){const t=O.ix[q];if(O.stamp[t]===sid) continue;O.stamp[t]=sid;const o=t*9;
+      // Möller–Trumbore, tutte e due le facce
+      const e1x=T[o+3]-T[o],e1y=T[o+4]-T[o+1],e1z=T[o+5]-T[o+2],e2x=T[o+6]-T[o],e2y=T[o+7]-T[o+1],e2z=T[o+8]-T[o+2];
+      const px=dy*e2z-dz*e2y,py=dz*e2x-dx*e2z,pz=dx*e2y-dy*e2x,det=e1x*px+e1y*py+e1z*pz;if(det>-1e-9&&det<1e-9) continue;const id=1/det;
+      const sx=ax-T[o],sy=ay-T[o+1],sz=az-T[o+2],u=(sx*px+sy*py+sz*pz)*id;if(u<0||u>1) continue;
+      const qx=sy*e1z-sz*e1y,qy=sz*e1x-sx*e1z,qz=sx*e1y-sy*e1x,w=(dx*qx+dy*qy+dz*qz)*id;if(w<0||u+w>1) continue;
+      const h=(e2x*qx+e2y*qy+e2z*qz)*id;if(h>0&&h<best) best=h;}
+    if(soft) for(let q=O.sst[k],qe=O.sst[k+1];q<qe;q++){const t=O.six[q];if(O.sstamp[t]===sid) continue;O.sstamp[t]=sid;const S=O.S,o=t*4;
+      const mx=ax-S[o],my=ay-S[o+1],mz=az-S[o+2],dd=dx*dx+dy*dy+dz*dz,b=mx*dx+my*dy+mz*dz,c=mx*mx+my*my+mz*mz-S[o+3]*S[o+3];
+      if(c<0){best=0;break;}const disc=b*b-dd*c;if(disc<0||b>0) continue;const h=(-b-Math.sqrt(disc))/dd;if(h<best) best=h;}}
+  return best;
+}
+// posizione della telecamera P che guarda il punto A dell'auto: se un solido sta in mezzo (o P ci sta dentro) cerca
+// l'alternativa che cambia meno l'inquadratura — più in alto (sopra muretti e cartelloni), più in basso (sotto
+// striscioni e passerelle) o più vicina all'auto, subito prima dell'ostacolo. Restituisce quanto si è dovuta accostare (0..1).
+const CAMOCC_DH=[0,1.2,2.5,4,6,-1.2,-2.4],_oa=new THREE.Vector3();
+function camOccSolve(A,P,minD,soft){
+  if(camOccHit(A.x,A.y,A.z,P.x,P.y,P.z,soft)>=1) return 0;
+  const dx=P.x-A.x,dz=P.z-A.z,gd=terrainAt(P.x/S3,P.z/S3)+1.2;let bs=1e9,by=P.y,bk=1,bl=0;
+  // (le camere alte — lontana, aerea — possono anche scendere molto: sotto un cavalcavia o una passerella che sta sopra l'auto)
+  const hi=P.y-A.y,DH=hi>5?CAMOCC_DH.concat([-hi*0.45,-hi*0.7]):CAMOCC_DH;
+  for(const dh of DH){const py=P.y+dh;if(dh<0&&(py<gd||py<A.y+0.5)) continue;
+    const dy=py-A.y,L=Math.hypot(dx,dy,dz),h=camOccHit(A.x,A.y,A.z,P.x,py,P.z,soft);
+    const keep=h>=1?1:Math.max(Math.min(1,(minD||2.4)/L),(h*L-0.55)/L),cost=(1-keep)*L*1.1+Math.abs(dh)*(dh>0?0.8:0.6);
+    if(cost<bs){bs=cost;by=py;bk=keep;bl=1-keep;}}
+  P.set(A.x+dx*bk,A.y+(by-A.y)*bk,A.z+dz*bk);return bl;
+}
+// dopo l'ammorbidimento: se la camera vera (in ritardo sul punto d'arrivo camOffset, già controllato) ha un solido davanti,
+// scivola verso il punto d'arrivo quel tanto che basta; solo se nemmeno quello è libero si porta davanti all'ostacolo
+// (prima saltava sempre verso l'auto: fino a 9 unità in un fotogramma, poi tornava indietro)
+const _ok=new THREE.Vector3();
+function camOccKeep(A,P,soft){const h=camOccHit(A.x,A.y,A.z,P.x,P.y,P.z,soft);if(h>=1) return;
+  // (al massimo ~80 unità al secondo: dietro un ostacolo sottile — ringhiera, pannello — un attimo coperta ma senza salti;
+  // se invece il solido è a ridosso della camera, che ci starebbe dentro, lo scarto è immediato)
+  const L0=Math.hypot(P.x-A.x,P.y-A.y,P.z-A.z),inside=(1-h)*L0<0.6,M=Math.max(1.2,80*(camDt||1/60));
+  for(const g of [0.25,0.5,0.75,1]){_ok.lerpVectors(P,camOffset,g);if(camOccHit(A.x,A.y,A.z,_ok.x,_ok.y,_ok.z,soft)>=1){
+    const d=P.distanceTo(_ok);if(inside||d<=M) P.copy(_ok);else P.lerp(_ok,M/d);return;}}
+  const dx=P.x-A.x,dy=P.y-A.y,dz=P.z-A.z,L=Math.hypot(dx,dy,dz),k=Math.max(Math.min(1,2.2/L),(h*L-0.45)/L);P.set(A.x+dx*k,A.y+dy*k,A.z+dz*k);}
+// quota della prima superficie solida sotto (x,z) partendo da yTop (terreno, marciapiede, terrazza, tetto); sopra il mare non
+// meno del pelo dell'acqua
+function camOccSurf(x,z,yTop){const g=terrainAt(x/S3,z/S3),yb=Math.min(g,yTop-60),f=camOccHit(x,yTop,z,x,yb,z);let y=f<1?yTop+(yb-yTop)*f:g;
+  if(seaGroup&&seaGroup.visible&&y<SEA_Y) y=SEA_Y;return y;}
+
+// ======================= REGIA DEL REPLAY =======================
+// Inquadrature da 4–7 s scelte secondo il tracciato: telecamere fisse a bordo pista dove si vede un lungo tratto
+// (all'esterno delle curve, in alto su pendii, terrazze e tetti quando ci sono: l'auto arriva, passa e si allontana
+// mentre la camera la segue e stringe lo zoom), carrello che scorre accanto alla strada, elicottero, ripresa davanti e
+// inseguimento. Ogni posizione passa dalla griglia della visibilità: se l'auto sparisce dietro un ostacolo si cambia.
+// In galleria (e finché la camera ne sta uscendo) solo inseguimento; appena fuori parte subito un'inquadratura nuova.
+const TV_SHOTS=['tv','chase','tv','dolly','tv','heli','front','tv','dolly'];
+const _ra=new THREE.Vector3();
+// punto del tracciato in coordinate del mondo (con l'altezza dell'auto sopra la strada)
+function tvWp(k,h){const w=wps[Math.max(0,Math.min(wps.length-1,k))];return _ra.set(w.x*S3,w.elev+h,w.y*S3);}
+// telecamera fissa per l'auto al punto i: si cercano posti accanto a un punto un po' più avanti, a destra e a sinistra,
+// a varie distanze dal ciglio e altezze; vince quello che vede l'auto più a lungo, da adesso in avanti (senza
+// ostacoli fra camera e auto), con un premio per l'esterno della curva e per i posti alti
+function tvSpot(i){
+  const n=wps.length,step=2,P=new THREE.Vector3();let best=null,bs=0;
+  // il punto d'appoggio: circa 14 unità di strada più avanti
+  let j=i,acc=0;while(j<n-2&&acc<14){const a=wps[j],b=wps[j+1];acc+=Math.hypot(b.x-a.x,b.y-a.y)*S3;j++;}
+  const w=wps[j],dh=Math.atan2(Math.sin(wps[Math.min(n-1,j+10)].heading-wps[Math.max(0,j-10)].heading),Math.cos(wps[Math.min(n-1,j+10)].heading-wps[Math.max(0,j-10)].heading));
+  for(const side of [-1,1]) for(const lat of [2.5,5,9,15]) for(const hh of [2.2,3.6,6.5]){   // (non più bassa di 2,2: ciuffi d'erba e felci davanti all'obiettivo)
+    const nn=w.heading+Math.PI/2,o=w.half*S3+lat,x=w.x*S3+Math.cos(nn)*o*side,z=w.y*S3+Math.sin(nn)*o*side;
+    const sy=camOccSurf(x,z,w.elev+40);if(sy<w.elev-12) continue;   // (strapiombo: niente camera sospesa nel vuoto)
+    P.set(x,sy+hh,z);
+    // (dentro un solido o sotto qualcosa — balcone, tettoia, chioma — no)
+    if(camOccHit(x,P.y+0.05,z,x,P.y+3,z,true)<1) continue;
+    // quanto tratto si vede, dall'auto adesso in avanti, senza interruzioni
+    let seen=0,last=i,k=i,d=0;
+    for(;k<n-1&&d<70;k+=step){const q=tvWp(k,0.7);const dd=Math.hypot(q.x-P.x,q.z-P.z);if(dd>60) break;
+      if(camOccHit(P.x,P.y,P.z,q.x,q.y,q.z,true)<0.985) break;last=k;const a=wps[k],b=wps[Math.min(n-1,k+step)];d+=Math.hypot(b.x-a.x,b.y-a.y)*S3;}
+    if(last<j) continue;   // (deve vedere l'auto almeno fino al punto d'appoggio)
+    seen=d;let sc=seen+(Math.abs(dh)>0.25&&side===-Math.sign(dh)?8:0)+Math.min(6,(P.y-w.elev)*0.8)-lat*0.25;
+    if(sc>bs){bs=sc;best={pos:P.clone(),last};}}
+  return best;
+}
 function replayCamera(cx,cz,dirX,dirZ){
-  const w=wps[lastIdx],y=carVisElev;
+  const w=wps[lastIdx],y=carVisElev,A=_oa.set(cx,y+0.8,cz),inTun=tunCamS>0.02||!!w.tunnel;
+  if(replayShot&&replayShot.forced&&!inTun) replayShot.end=0;
   if(!replayShot||replayT>replayShot.end){
-    const k=replayShot?(replayShot.k+1)%TV_SHOTS.length:0;
-    replayShot={k,kind:TV_SHOTS[k],start:replayT,end:replayT+4+Math.random()*2};
-    if(replayShot.kind==='track'){
-      // telecamera fissa a bordo pista, un tratto più avanti: l'auto arriva, passa e si allontana
-      const j=Math.min(wps.length-1,lastIdx+14+Math.floor(Math.random()*8)),p=wps[j],side=Math.random()<0.5?-1:1,n=p.heading+Math.PI/2;
-      const lat=(p.half+26+Math.random()*20)*side,px=p.x+Math.cos(n)*lat,py=p.y+Math.sin(n)*lat;
-      replayShot.pos=new THREE.Vector3(px*S3,Math.max(terrainAt(px,py),p.elev)+2+Math.random()*2.5,py*S3);
-      replayShot.end=replayT+6;
-      if(inStand(replayShot.pos.x,replayShot.pos.y,replayShot.pos.z)) replayShot.kind='side';
-    }
+    // (in galleria: inseguimento "di servizio" che non consuma il giro delle inquadrature)
+    let k=replayShot?(replayShot.forced?replayShot.k:(replayShot.k+1)%TV_SHOTS.length):0,kind=inTun?'chase':TV_SHOTS[k],sp=null;
+    if(kind==='tv'){sp=tvSpot(lastIdx);if(!sp) kind=TV_SHOTS[(k+1)%TV_SHOTS.length]==='tv'?'dolly':TV_SHOTS[(k+1)%TV_SHOTS.length];}
+    replayShot={k,kind,start:replayT,end:replayT+4.5+Math.random()*2.5,side:Math.random()<0.5?-1:1,blk:0,forced:inTun};
+    if(sp){replayShot.pos=sp.pos;replayShot.last=sp.last;replayShot.end=replayT+8;}
+    if(kind==='dolly'||kind==='heli'){   // (dalla parte dove c'è spazio: quella con meno ostacoli a fianco dell'auto)
+      const nx=-dirZ,nz=dirX,h1=camOccHit(cx,y+1,cz,cx+nx*7,y+1,cz+nz*7),h2=camOccHit(cx,y+1,cz,cx-nx*7,y+1,cz-nz*7);replayShot.side=h1>h2+0.05?1:h2>h1+0.05?-1:replayShot.side;}
   }
-  let kind=(tunCamS>0.02||w.tunnel||w.bridgeF>0)?'chase':replayShot.kind;
-  const nx=-dirZ,nz=dirX,s=replayShot;
-  if(kind==='track'){
+  const s=replayShot,kind=inTun?'chase':s.kind;
+  const nx=-dirZ,nz=dirX,dt=camDt||1/60;
+  if(kind==='tv'){
     camera.position.copy(s.pos);camTarget.set(cx,0.7+y,cz);
     // teleobiettivo: più lontana è l'auto, più si stringe l'inquadratura
-    const d=camera.position.distanceTo(camTarget);camera.fov=Math.max(18,Math.min(55,900/Math.max(8,d)));
-    if(d>70) s.end=0;   // troppo lontana: si cambia inquadratura
+    const d=camera.position.distanceTo(camTarget);camera.fov=Math.max(16,Math.min(55,900/Math.max(8,d)));
+    // (auto ormai oltre il tratto visto, troppo lontana o coperta per un attimo: si cambia inquadratura)
+    s.blk=camOccHit(s.pos.x,s.pos.y,s.pos.z,cx,0.7+y,cz,true)<0.985?s.blk+dt:0;
+    if(d>62||lastIdx>s.last+2||s.blk>0.25) s.end=0;
     return;
   }
-  camera.fov=kind==='heli'?42:50;
-  if(kind==='heli') camOffset.set(cx-dirX*16+nx*10,y+14,cz-dirZ*16+nz*10);
-  else if(kind==='orbit'){const a=(replayT-s.start)*0.3;camOffset.set(cx+Math.cos(a)*9,y+2.6,cz+Math.sin(a)*9);}
-  else if(kind==='side') camOffset.set(cx+nx*6+dirX*2,y+1.1,cz+nz*6+dirZ*2);
+  camera.fov=kind==='heli'?42:kind==='dolly'?44:50;
+  // (la strada qui: il carrello corre parallelo al ciglio, non al muso dell'auto che derapa)
+  const tdx=Math.cos(w.heading),tdz=Math.sin(w.heading),tnx=-tdz,tnz=tdx;
+  if(kind==='heli'){camOffset.set(cx-dirX*14+nx*9*s.side,0,cz-dirZ*14+nz*9*s.side);camOffset.y=Math.max(y+11,camOccSurf(camOffset.x,camOffset.z,y+40)+7);}
+  else if(kind==='dolly'){const c0=(car.x-w.x)*tnx+(car.y-w.y)*tnz;   // (scostamento dell'auto dal centro, unità pista)
+    // (rasoterra sul bordo della carreggiata, al di qua di guard rail e muri: come un'auto da ripresa che corre accanto;
+    // sulle strade strette almeno 4,6 dall'auto, che altrimenti esce dal quadro, e un po' più in alto per vedere sopra le barriere)
+    const ox=tnx*s.side,oz=tnz*s.side,want=Math.max(4.6,w.half*S3-0.3-c0*S3*s.side),free=camOccHit(cx,y+1.1,cz,cx+ox*want,y+1.1,cz+oz*want)*want-0.6,o=Math.max(2.2,free),
+      hy=o>w.half*S3-0.3-c0*S3*s.side+0.2?1.8:1.1;
+    camOffset.set(cx+ox*o+tdx*0.6,y+hy,cz+oz*o+tdz*0.6);}
   else if(kind==='front') camOffset.set(cx+dirX*9+nx*2.5,y+1.6,cz+dirZ*9+nz*2.5);
   else camOffset.set(cx-dirX*7.5,y+3.2,cz-dirZ*7.5);
   if(standBlocks(camOffset.x,camOffset.y,camOffset.z,cx,y+0.8,cz)) camOffset.set(cx+nx*6+dirX*2,y+1.1,cz+nz*6+dirZ*2);  // tribuna in mezzo: ripresa laterale
   followYaw();
   if(tunCamS>0){tunnelCamFrom(Math.cos(camYaw),Math.sin(camYaw),TUN_CAM_D);camOffset.lerp(_tp,tunCamS);}
   groundSafe(camOffset);gateCamSafe(camOffset);
+  // (ostacoli fra camera e auto: alternativa più vicina; se per mezzo secondo l'auto resta quasi coperta, si cambia)
+  if(tunCamS<0.05){const pull=camOccSolve(A,camOffset,2.4,true);s.blk=pull>0.5?s.blk+dt:0;if(s.blk>0.5&&kind!=='chase') s.end=0;}
   camera.position.lerp(camOffset,replayT-s.start<0.05?1:0.08+0.2*tunCamS);gateCamSafe(camera.position);costaCamSafe(camera.position);
-  camTarget.set(cx+dirX*1.5,0.7+y,cz+dirZ*1.5);
+  if(tunCamS<0.05) camOccKeep(A,camera.position,true);
+  // (il carrello inquadra l'auto al centro; le altre un po' davanti al muso)
+  if(kind==='dolly') camTarget.set(cx,0.6+y,cz);else camTarget.set(cx+dirX*1.5,0.7+y,cz+dirZ*1.5);
   if(tunCamS>0) camTarget.lerp(_tt,tunCamS);
 }
 const replayEl=document.createElement('div');
