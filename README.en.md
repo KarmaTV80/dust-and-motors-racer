@@ -14,6 +14,11 @@
 </p>
 
 <p align="center">
+  <a href="https://karmatv80.github.io/dust-and-motors-racer/"><img alt="Play in the browser" src="https://img.shields.io/badge/Play_in_the_browser-2ea44f?style=for-the-badge"></a>
+  <a href="https://github.com/KarmaTV80/dust-and-motors-racer/releases/latest/download/Dust-and-Motors-Setup.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download_for_Windows-0a66c2?style=for-the-badge"></a>
+</p>
+
+<p align="center">
   <img alt="Status" src="https://img.shields.io/badge/status-BETA-orange">
   <img alt="Platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20browser-2ea44f">
   <img alt="Languages" src="https://img.shields.io/badge/languages-9-blue">
@@ -43,7 +48,7 @@
 
 ### Windows program (recommended)
 
-The installer **Dust-and-Motors-Setup.exe** installs everything that is needed:
+**[Download Dust-and-Motors-Setup.exe](https://github.com/KarmaTV80/dust-and-motors-racer/releases/latest/download/Dust-and-Motors-Setup.exe)** (latest version, about 130 MB). The installer installs everything that is needed:
 
 - the game, which opens in its own window **in full screen** (F11 switches to a window);
 - the .NET runtime, already included, and **Microsoft Edge WebView2** if it is missing;
@@ -53,18 +58,18 @@ No administrator rights are needed and the game also works **offline**. The musi
 ends, and the **Exit** button in the main menu takes you back to the desktop.
 
 **Automatic updates.** At every start the program checks GitHub for a new version and downloads only the files that
-changed; a bar at the bottom of the window offers to restart. The repository is private, so updates need a
-**read-only GitHub token**, pasted into the installer or into the file
-`%LOCALAPPDATA%\DustMotors\github-token.txt`. Create it on GitHub under *Settings → Developer settings → Personal
-access tokens → Fine-grained tokens*, with access to this repository only and the *Contents: Read-only* permission.
-Without a token the game still works, just without updates.
+changed; a bar at the bottom of the window offers to restart. No token is needed: the repository is
+public.
 
 Requirements: 64-bit Windows 10 or 11, a graphics card with WebGL 2 support.
 
 ### In the browser
 
-The game is also a web page (`index.html`) for Chrome, Edge, Firefox or Safari, on computers and phones. It must be
-opened from a web server (opening the file directly does not load the 3D models), for example:
+**[Play now in the browser](https://karmatv80.github.io/dust-and-motors-racer/)**: the same version as the program, with music and 3D models, for Chrome,
+Edge, Firefox or Safari, on computers and phones.
+
+To run it from your own copy of the repository, open it from a web server (opening the file directly does not load
+the 3D models), for example:
 
 ```bash
 python -m http.server 8000
