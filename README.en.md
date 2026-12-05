@@ -67,14 +67,17 @@ Requirements: 64-bit Windows 10 or 11, a graphics card with WebGL 2 support.
 
 <p align="center">
   <img src=".github/installatore/1-benvenuto.png" alt="Welcome" width="32%">
-  <img src=".github/installatore/2-opzioni.png" alt="Options" width="32%">
-  <img src=".github/installatore/3-pronto.png" alt="Ready to install" width="32%">
+  <img src=".github/installatore/2-cartella.png" alt="Folder" width="32%">
+  <img src=".github/installatore/3-opzioni.png" alt="Options" width="32%">
+  <img src=".github/installatore/4-pronto.png" alt="Ready to install" width="32%">
+  <img src=".github/installatore/5-fine.png" alt="Finish" width="32%">
 </p>
 
 1. **Welcome**, with the version being installed.
-2. **Folder and options**: on the first install you choose where to put the game (updates keep the same folder) and
-   whether to create a desktop shortcut.
-3. **Ready**: the summary and the *Installa* (Install) button. At the end you can start the game right away.
+2. **Folder**: where to put the game. Shown only the first time: updates keep the same folder.
+3. **Options**: the desktop shortcut.
+4. **Ready**: the summary and the *Installa* (Install) button.
+5. **Finish**: with the *Avvia Dust & Motors* box ticked, the game starts right away.
 
 ### In the browser
 
