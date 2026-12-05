@@ -61,30 +61,47 @@ function segnaScope(){
     pulizia:{
       info(){const G=GROUND_GRID;return G?{course,monte:course===MONTE,nx:G.segX,nz:G.segZ,x0:G.minX,y0:G.minY,approvato:!!GROUND_TAGLI[course]}:null;},
       // calcolo a pezzi (prog(frazione)); restituisce la maschera delle celle da togliere
-      calcola(prog){return new Promise(res=>{
+      // (sync: tutto di fila, senza timer — per i controlli di Claude in una scheda di sfondo, dove i timer rallentano)
+      calcola(prog,sync){return new Promise(res=>{
         const G=GROUND_GRID,nx=G.segX,nz=G.segZ,W=nx+1,cw=G.dx*S3,ch=G.dz*S3,X0=G.minX*S3,Z0=G.minY*S3,hh=G.h,OF=G.off;
+        // (palude: si guarda la superficie dell'acqua, non il fondo — una conca sott'acqua dietro un dosso più basso dell'acqua si vede)
+        const SWL=typeof RW!=='undefined'&&RW&&RW.swamp?RW.swamp.level+0.15:null;
+        const LKS=typeof RW!=='undefined'&&RW&&RW.lakes?RW.lakes:[];   // (laghi: idem, la superficie dell'acqua)
+        const RVS=typeof RW!=='undefined'&&RW&&RW.rivers?RW.rivers:[];   // (fiumi, il Nilo: idem, il nastro d'acqua di buildRealWater)
+        const SEAL=COAST&&seaGroup&&seaGroup.visible?SEA_Y:null;   // (mare trasparente: idem, attraverso l'acqua si vedrebbe il buco)
         // (celle oltre la portata delle telecamere: il gioco non le costruisce; qui contano come fuori dalla griglia)
         const cOff=(i,j)=>OF&&(OF[j*W+i]||OF[j*W+i+1]||OF[(j+1)*W+i]||OF[(j+1)*W+i+1]);
         // (portata: la nebbia più lunga di tutte le ore del giorno più un margine; oltre, il terreno è tutto del colore della nebbia
         // e sotto l'orizzonte al suo posto c'è la gonna di nebbia. Sopra l'orizzonte conta fino al piano lontano della camera)
-        const D=GROUND_VIEW_D,FAR=500;
+        const FAR=500;   // (D: la nebbia vera dello stage nel punto della telecamera, vedi stageViewD)
         const H=(x,z)=>{const fi=(x-X0)/cw,fj=(z-Z0)/ch,i=Math.floor(fi),j=Math.floor(fj);if(i<0||j<0||i>=nx||j>=nz||cOff(i,j)) return null;const u=fi-i,v=fj-j;
-          return (hh[j*W+i]*(1-u)+hh[j*W+i+1]*u)*(1-v)+(hh[(j+1)*W+i]*(1-u)+hh[(j+1)*W+i+1]*u)*v;};
+          const hT=(hh[j*W+i]*(1-u)+hh[j*W+i+1]*u)*(1-v)+(hh[(j+1)*W+i]*(1-u)+hh[(j+1)*W+i+1]*u)*v;let hv=SWL===null?hT:Math.max(hT,SWL);if(SEAL!==null) hv=Math.max(hv,SEAL);for(const L of LKS){const dx=x/S3-L.x,dz=z/S3-L.y;if(dx*dx+dz*dz<(L.r+30)*(L.r+30)) hv=Math.max(hv,L.level);}
+          for(const V of RVS){const px=x/S3-V.x,pz=z/S3-V.y;if(Math.abs(px*V.dx+pz*V.dy)<V.half+50&&Math.abs(-px*V.dy+pz*V.dx)<V.L) hv=Math.max(hv,V.level);}return hv;};
         // telecamere di gioco attorno a ogni punto del percorso: [indietro, di lato, altezza] — a bordo, inseguimento, lontana,
         // aerea, elicottero e ripresa davanti del replay, telecamere fisse a bordo pista
         const CAMS=w=>[[0,0,1.2],[-7,0,3.6],[-11,0,5.2],[-17,0,12],[-14,9,11],[-14,-9,11],[9,2.5,1.6],[0,w.half*S3+9,6.5],[0,-(w.half*S3+9),6.5]];
         const VP=[];for(let k=0;k<wps.length;k+=6){const w=wps[k],hx=Math.cos(w.heading),hz=Math.sin(w.heading);
-          for(const [b,l,e] of CAMS(w)){const x=w.x*S3+hx*b-hz*l,z=w.y*S3+hz*b+hx*l,g=H(x,z);VP.push([x,z,Math.max(w.elev+e,(g===null?-1e9:g)+Math.min(e,6.5))]);}}
-        const vis=new Uint8Array(nx*nz),NR=Math.ceil(2*Math.PI*D/2.4);let q=0;
+          for(const [b,l,e] of CAMS(w)){const x=w.x*S3+hx*b-hz*l,z=w.y*S3+hz*b+hx*l,g=H(x,z);VP.push([x,z,Math.max(w.elev+e,(g===null?-1e9:g)+Math.min(e,6.5)),stageViewD(course,w.x,w.y)]);}}
+        const vis=new Uint8Array(nx*nz);let q=0;
         const passo=()=>{const t0=performance.now();
-          while(q<VP.length&&performance.now()-t0<40){const [vx,vz,vy]=VP[q++];
+          while(q<VP.length&&performance.now()-t0<40){const [vx,vz,vy,D]=VP[q++],NR=Math.ceil(2*Math.PI*D/2.4);
             for(let r=0;r<NR;r++){const a=r/NR*2*Math.PI,dx=Math.cos(a),dz=Math.sin(a);let mx=-1e9,d=1.5;
               while(d<FAR){const x=vx+dx*d,z=vz+dz*d,i=Math.floor((x-X0)/cw),j=Math.floor((z-Z0)/ch);if(i<0||j<0||i>=nx||j>=nz) break;
                 const y=H(x,z);if(y===null) break;const sl=(y-vy)/d;if(sl>=mx-1e-4&&(d<=D||sl>0)) vis[j*nx+i]=1;if(sl>mx) mx=sl;d+=d<D?2:2*d/D;}}}
           prog(q/VP.length);
-          if(q<VP.length){setTimeout(passo,0);return;}
+          if(q<VP.length){if(sync) passo();else setTimeout(passo,0);return;}
+          // (ombre: il terreno che fa ombra su una cella vista resta, anche se nessuna telecamera lo vede — col sole basso una collina
+          // lontana getta l'ombra sulla strada; l'ombra lontana del gioco prende chi la fa fino a ~350 verso il sole, vedi csmFrame)
+          {const sd=sunDir,hl=Math.hypot(sd.x,sd.z);if(sd.y>0.02&&hl>1e-3){const ux=sd.x/hl,uz=sd.z/hl,tn=sd.y/hl,R=360,st=Math.min(cw,ch)*0.7,add=[];
+            for(let j=0;j<nz;j++) for(let i=0;i<nx;i++){if(!vis[j*nx+i]) continue;const x0=X0+(i+0.5)*cw,z0=Z0+(j+0.5)*ch,y0=H(x0,z0);if(y0===null) continue;
+              for(let d=st;d<R;d+=st){const x=x0+ux*d,z=z0+uz*d,y=H(x,z);if(y===null) break;if(y>y0+d*tn) add.push(Math.floor((z-Z0)/ch)*nx+Math.floor((x-X0)/cw));}}
+            for(const k of add) vis[k]=1;}}
           // margine di 2 celle attorno a quelle viste; da togliere tutto il resto
           const keep=new Uint8Array(nx*nz);for(let j=0;j<nz;j++) for(let i=0;i<nx;i++) if(vis[j*nx+i]) for(let b=-2;b<=2;b++) for(let a=-2;a<=2;a++){const ii=i+a,jj=j+b;if(ii>=0&&jj>=0&&ii<nx&&jj<nz) keep[jj*nx+ii]=1;}
+          // (sotto gli oggetti alti, come le pale eoliche, il terreno resta sempre: la torre si vede sopra le creste e non deve stare sul vuoto)
+          if(typeof windGroup!=='undefined'&&windGroup) for(const t of windGroup.children){if(!t.position.x&&!t.position.z) continue;
+            const ci=Math.floor((t.position.x-X0)/cw),cj=Math.floor((t.position.z-Z0)/ch);
+            for(let b=-3;b<=3;b++) for(let a=-3;a<=3;a++){const ii=ci+a,jj=cj+b;if(ii>=0&&jj>=0&&ii<nx&&jj<nz) keep[jj*nx+ii]=1;}}
           const m=new Uint8Array(nx*nz);let n=0,tot=0;for(let k=0;k<m.length;k++){if(cOff(k%nx,(k/nx)|0)) continue;tot++;if(!keep[k]){m[k]=1;n++;}}
           res({m,n,tot,nx,nz,x0:G.minX,y0:G.minY,viste:VP.length});};
         passo();});},
@@ -668,6 +685,7 @@ addEventListener('wheel',e=>{if(!window.__SEGNA.on||!sulCanvas(e)) return;
 let posT=0;
 const _v=new T.Vector3();
 window.__SEGNA={on:false,
+  pulizia:G.pulizia,   // (per i controlli di Claude: calcola(prog,true), anteprima(m))
   // (per i controlli di Claude: inquadratura da un punto verso un altro, coordinate del mondo)
   vista(x,y,z,tx,ty,tz){camera.position.set(x,y,z);const dx=tx-x,dy=ty-y,dz=tz-z;cam.yaw=Math.atan2(-dx,-dz);cam.pitch=Math.atan2(dy,Math.hypot(dx,dz));},
   frame(dt){

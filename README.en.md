@@ -104,13 +104,13 @@ touch, keyboard or gamepad.
 | 9 | Is Arenas Pine Forest | Narbolia → the headland | Dirt | Dusk |
 | 10 | Stelvio Pass | Trafoi → the pass | Snow, ice at the top | Snowfall |
 | 11 | Cairo | Cairo → the Nile → Giza → Saqqara | Tarmac, hard sand, sand | Heat, sandy wind |
-| 12 | Monte Carlo | From the Grand Prix to the Col de Turini | Tarmac | Afternoon |
+| 12 | French Riviera | From the Grand Prix to the Col de Turini | Tarmac | Afternoon |
 | 13 | Welsh Forests | Llanidloes → slate quarries | Mixed | Night, rain and fog |
 | 14 | Costa Brava | Tossa de Mar → Sant Feliu | Tarmac above the sea | Afternoon |
 | 15 | Big Sur | Highway 1 | Tarmac, sand, dirt | Sunset over the Pacific |
 
 Every stage follows the layout of its real road, with the local towns and cities, bridges, tunnels, lakes and
-landmarks. In **Monte Carlo** you drive the Grand Prix circuit (Sainte Dévote, Beau Rivage, the Casino, the hairpin,
+landmarks. On the **French Riviera** you drive the Grand Prix circuit (Sainte Dévote, Beau Rivage, the Casino, the hairpin,
 the tunnel, the Piscine) built on the real measurements of the city, then leave the Principality towards La Turbie
 and the Col de Turini.
 

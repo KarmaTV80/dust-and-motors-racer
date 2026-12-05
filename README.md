@@ -104,13 +104,13 @@ tastiera o joypad.
 | 9 | Pineta di Is Arenas | Narbolia → il promontorio | Sterrato | Crepuscolo |
 | 10 | Passo dello Stelvio | Trafoi → il passo | Neve, ghiaccio in cima | Nevicata |
 | 11 | Il Cairo | Il Cairo → il Nilo → Giza → Saqqara | Asfalto, sabbia dura, sabbia | Caldo, vento di sabbia |
-| 12 | Montecarlo | Dal Gran Premio al Col de Turini | Asfalto | Pomeriggio |
+| 12 | Costa Azzurra | Dal Gran Premio al Col de Turini | Asfalto | Pomeriggio |
 | 13 | Foreste del Galles | Llanidloes → cave di ardesia | Misto | Notte, pioggia e nebbia |
 | 14 | Costa Brava | Tossa de Mar → Sant Feliu | Asfalto sul mare | Pomeriggio |
 | 15 | Big Sur | La Highway 1 | Asfalto, sabbia, sterrato | Tramonto sul Pacifico |
 
 Ogni stage segue i tratti della sua strada vera, con paesi e città del luogo, ponti, gallerie, laghi e monumenti.
-A **Montecarlo** si percorre il circuito del Gran Premio (Sainte Dévote, Beau Rivage, il Casinò, il tornante, il
+In **Costa Azzurra** si percorre il circuito del Gran Premio (Sainte Dévote, Beau Rivage, il Casinò, il tornante, il
 tunnel, la Piscine) costruito sulle misure vere della città, poi si esce dal Principato verso La Turbie e il
 Col de Turini.
 
