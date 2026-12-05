@@ -63,6 +63,19 @@ public.
 
 Requirements: 64-bit Windows 10 or 11, a graphics card with WebGL 2 support.
 
+**The installer pages** (the installer is in Italian)
+
+<p align="center">
+  <img src=".github/installatore/1-benvenuto.png" alt="Welcome" width="32%">
+  <img src=".github/installatore/2-opzioni.png" alt="Options" width="32%">
+  <img src=".github/installatore/3-pronto.png" alt="Ready to install" width="32%">
+</p>
+
+1. **Welcome**, with the version being installed.
+2. **Folder and options**: on the first install you choose where to put the game (updates keep the same folder) and
+   whether to create a desktop shortcut.
+3. **Ready**: the summary and the *Installa* (Install) button. At the end you can start the game right away.
+
 ### In the browser
 
 **[Play now in the browser](https://karmatv80.github.io/dust-and-motors-racer/)**: the same version as the program, with music and 3D models, for Chrome,
