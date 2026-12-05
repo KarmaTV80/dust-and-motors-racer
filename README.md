@@ -31,6 +31,19 @@
 > **Versione beta.** Il gioco è completo e giocabile, ma ancora in sviluppo: guida, grafica, suoni e piste
 > possono cambiare da una versione all'altra.
 
+## Immagini dal gioco
+
+<p align="center">
+  <img src=".github/gioco/1-val-dorcia.jpg" alt="Val d'Orcia" title="Val d'Orcia" width="49%">
+  <img src=".github/gioco/2-wadi-rum.jpg" alt="Wadi Rum" title="Wadi Rum" width="49%">
+  <img src=".github/gioco/3-stelvio.jpg" alt="Passo dello Stelvio" title="Passo dello Stelvio" width="49%">
+  <img src=".github/gioco/4-costa-azzurra.jpg" alt="Costa Azzurra" title="Costa Azzurra" width="49%">
+  <img src=".github/gioco/5-big-sur.jpg" alt="Big Sur" title="Big Sur" width="49%">
+  <img src=".github/gioco/6-il-cairo.jpg" alt="Il Cairo" title="Il Cairo" width="49%">
+</p>
+
+<p align="center"><sub>Val d'Orcia · Wadi Rum · Passo dello Stelvio · Costa Azzurra · Big Sur · Il Cairo</sub></p>
+
 ## Indice
 
 - [Come si gioca](#come-si-gioca)
