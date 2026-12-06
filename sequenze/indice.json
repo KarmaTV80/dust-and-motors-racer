@@ -1,0 +1,37 @@
+[
+ {
+  "nome": "arrivo",
+  "info": "Fine stage: i piloti sono scesi e festeggiano accanto all'auto",
+  "dur": 0
+ },
+ {
+  "nome": "arrivo_2",
+  "info": "Fine stage: davanti all'auto salutano il pubblico",
+  "dur": 0
+ },
+ {
+  "nome": "arrivo_3",
+  "info": "Fine stage: aspettano accanto all'auto, poi festeggiano insieme",
+  "dur": 0
+ },
+ {
+  "nome": "arrivo_4",
+  "info": "Fine stage: scendono, vanno davanti all'auto e festeggiano",
+  "dur": 0
+ },
+ {
+  "nome": "arrivo_solo",
+  "info": "Fine stage (un posto): il pilota saluta accanto all'auto",
+  "dur": 0
+ },
+ {
+  "nome": "arrivo_solo_2",
+  "info": "Fine stage (un posto): il pilota va davanti all'auto",
+  "dur": 0
+ },
+ {
+  "nome": "arrivo_solo_3",
+  "info": "Fine stage (un posto): saluta e poi fa due passi di gioia",
+  "dur": 0
+ }
+]

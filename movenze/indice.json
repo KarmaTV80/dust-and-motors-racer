@@ -1,0 +1,47 @@
+[
+ {
+  "nome": "mc_attesa",
+  "info": "Motion capture: attesa in piedi (CMU 137_28)",
+  "dur": 11.933
+ },
+ {
+  "nome": "mc_camminata",
+  "info": "Motion capture: camminata (CMU 07_01)",
+  "dur": 1.067
+ },
+ {
+  "nome": "mc_cinque",
+  "info": "Motion capture: batti cinque (solo mezzo busto) (CMU 141_22)",
+  "dur": 1.267
+ },
+ {
+  "nome": "mc_contento",
+  "info": "Motion capture: contento (CMU 80_43)",
+  "dur": 16.267
+ },
+ {
+  "nome": "mc_felice",
+  "info": "Motion capture: molto felice (CMU 79_69)",
+  "dur": 13.6
+ },
+ {
+  "nome": "mc_gioia",
+  "info": "Motion capture: camminata gioiosa, andata e ritorno (CMU 142_09)",
+  "dur": 11.933
+ },
+ {
+  "nome": "mc_saluta2",
+  "info": "Motion capture: saluta con il braccio (CMU 143_25)",
+  "dur": 5.467
+ },
+ {
+  "nome": "mc_saluto",
+  "info": "Motion capture: saluto con la mano (CMU 141_16)",
+  "dur": 2.467
+ },
+ {
+  "nome": "mc_seduto",
+  "info": "Motion capture: si siede su uno sgabello e si rialza (CMU 14_31)",
+  "dur": 13.933
+ }
+]

@@ -1203,7 +1203,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.378 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.379 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -15156,7 +15156,7 @@ function makePilot(o){
     onTorso(PJ.hip,r.k,hip);ank.set(...A);ank.y+=0.014*s*(r.press||0);   // (premendo, il tallone resta sul pavimento)
     
     const l1=r.th.userData.L0,l2=r.sn.userData.L0,d=hip.distanceTo(ank),f=Math.max(s,d/(l1+l2)*(o.legK||1.06)),a=l1*f,b=l2*f,x=(a*a-b*b+d*d)/(2*d),h=Math.sqrt(Math.max(0,a*a-x*x));
-    _d1.subVectors(ank,hip).normalize();if(o.knee)_n.set(o.knee[0]*r.k,o.knee[1],o.knee[2]);else _n.set(r.k*0.16,1,0);_n.addScaledVector(_d1,-_d1.dot(_n)).normalize();
+    _d1.subVectors(ank,hip).normalize();if(o.knees){const kv=o.knees[r.k>0?0:1];_n.set(kv[0],kv[1],kv[2]);}else _n.set(r.k*0.16,1,0);_n.addScaledVector(_d1,-_d1.dot(_n)).normalize();
     knee.copy(hip).addScaledVector(_d1,x).addScaledVector(_n,h);
     // (il davanti di coscia e stinco è il verso del ginocchio: stabile anche a gamba quasi dritta, dove il vecchio riferimento,
     // ricavato dalla piega, cambiava a ogni fotogramma e faceva ruotare e tremolare lo stinco)
@@ -22225,6 +22225,7 @@ function crossingFrame(dt){
 }
 // n = posizione nella carriera; c = percorso da caricare (di norma quello di quella posizione)
 function loadStage(n,c){
+  seqStop();seqLoadFine();   // (sequenze di fine stage: si preparano intanto)
   stage=n;course=c||COURSE_ORDER[(n-1)%COURSE_ORDER.length];
   // (Costa Azzurra guidata a terra: quello che non si vede da nessun punto del percorso non si costruisce; in volo tutto)
   COSTA_CULL=course===MONTE&&!flyMode();
@@ -23270,7 +23271,7 @@ function update(dt){
     const ap=finishAutopilot();
     inSteer=ap.steer;inThr=0;inBrk=ap.brk;inHb=false;engThr=0;
     // auto ferma: parte la festa del pubblico, e dopo qualche istante compare il risultato
-    if(!partyOn&&finishT>1.2&&Math.abs(car.speed)<3){startParty();partyT0=finishT;}
+    if(!partyOn&&finishT>1.2&&Math.abs(car.speed)<3){startParty();partyT0=finishT;seqFinish();}
     // (il risultato arriva quando buona parte del pubblico, entrato dal varco, ha raggiunto l'auto)
     if(finishT>16||(partyOn&&finishT-partyT0>3.4&&(partyArrived()>0.6||finishT-partyT0>8))) endFinish();
   }else engThr=ctl.thr;
@@ -26113,6 +26114,18 @@ function pilotGeoF(){
     return c;};
   return PILOT_GF=Object.assign({},G,{torso:morph(G.torso),limbs:morph(G.limbs)});
 }
+// punti veri della suola (piede sinistro, coordinate del modello): i vertici più bassi della scarpa, uno per spicchio attorno al
+// centro, più quelli di mezzo. Servono a posare il piede sul terreno con precisione, comunque sia girato
+let CREW_SOLE=null;
+function crewSoles(){if(CREW_SOLE) return CREW_SOLE;const g=pilotGeo().limbs,P=g.attributes.position,L=[];for(const i of new Set(g.index.array)){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(x>0&&y<-.955) L.push([x,y,z]);}
+  let cx=0,cz=0;for(const q of L){cx+=q[0];cz+=q[2];}cx/=L.length;cz/=L.length;const best=new Map();
+  for(const q of L){const a=Math.floor((Math.atan2(q[2]-cz,q[0]-cx)+Math.PI)/(Math.PI*2)*14),r=Math.hypot(q[0]-cx,q[2]-cz)-(q[1]+.9955)*4,k=a+(q[1]<-.985?'b':'a');if(!best.has(k)||r>best.get(k)[1]) best.set(k,[q,r]);}
+  CREW_SOLE=[...best.values()].map(b=>b[0]);let lo=null;for(const q of L) if(!lo||q[1]<lo[1]) lo=q;CREW_SOLE.push(lo,[cx,lo[1],cz]);
+  // (la punta arrotondata e il tallone: quando il piede spinge sulla punta o atterra sul tallone sono loro a toccare per primi)
+  const L2=[];for(const i of new Set(g.index.array)){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(x>0&&y<-.93) L2.push([x,y,z]);}
+  const zf=Math.max(...L2.map(q=>q[2])),zb=Math.min(...L2.map(q=>q[2]));
+  for(const [zz,sg] of [[zf,1],[zb,-1]]){const E=L2.filter(q=>Math.abs(q[2]-zz)<.03);E.sort((a,b)=>a[0]-b[0]);if(E.length) CREW_SOLE.push(E[0],E[E.length-1],E.reduce((a,b)=>b[2]*sg>a[2]*sg?b:a));}
+  return CREW_SOLE;}
 // figura in piedi col casco: def = colori della tuta {base,c1,c2,helm,acc,logos}; o.female navigatrice (corpo da donna, alta 1,70,
 // tuta fucsia con fianchi e riporti neri e i filetti chiari, anche sul casco)
 function makeFigure(def,size=512,o={}){
@@ -26120,27 +26133,65 @@ function makeFigure(def,size=512,o={}){
   const tor=new THREE.Group(),hd=new THREE.Group();F.add(tor,hd);
   const neckL=new THREE.Vector3(0,(PJ.neck[1]-PJ.pelvis[1])*s,(PJ.neck[2]-PJ.pelvis[2])*s);
   const hands=[1,-1].map(k=>{const h=makeHand(null,k,true);h.scale.setScalar(hS*(fem?.93:1));F.add(h);return h;});
-  const feet=[[.1,.105,0],[-.1,.105,0]],toes=[[0,0,0],[0,0,0]],knee=[0,0,1];
+  const feet=[[.1,.105,0],[-.1,.105,0]],toes=[[0,0,0],[0,0,0]],knees=[[0,0,1],[0,0,1]];
   // (fuori dall'auto le cinture dipinte prendono il colore della tuta)
   const col=Object.assign({},def,fem?{base:'#cf1a78',helm:'#cf1a78',c1:'#17171b',acc:'#17171b',c2:'#efe4ea'}:{});
-  const P=makePilot({B:F,geo:fem?pilotGeoF():null,col:Object.assign(col,{belt:col.base,buckle:col.base}),logos:def.logos,size,s,hs,tor,hd,hipL:new THREE.Vector3(),neckL,feet,hands,knee,toes,legK:1});
+  const P=makePilot({B:F,geo:fem?pilotGeoF():null,col:Object.assign(col,{belt:col.base,buckle:col.base}),logos:def.logos,size,s,hs,tor,hd,hipL:new THREE.Vector3(),neckL,feet,hands,knees,toes,legK:1});
   const meshes=[P.torso,P.limbs,P.helm,P.visor,...P.gloves];for(const m of meshes){m.castShadow=false;m.userData.crew=0;}
   const arms=[1,-1].map(k=>({k,S:new THREE.Vector3(),E:new THREE.Vector3(),W:new THREE.Vector3()})),fd=new THREE.Vector3(),pn=new THREE.Vector3(),nk=new THREE.Vector3(),
     eu=new THREE.Euler(0,0,0,'YXZ'),hq=new THREE.Quaternion(),dq=new THREE.Quaternion(),wv=new THREE.Vector3(),pK=new THREE.Vector3();
   // (piccoli movimenti propri di ogni figura: fasi diverse, così due persone non si muovono mai insieme)
   const ph=[...Array(12)].map(()=>Math.random()*6.28),hSm=[0,0],tSm=[0,0,0];
-  const fig={group:F,P,hands,arms,meshes,female:fem,k:kS,props:[],clip:null,t:0,lift:0,handDy:0,autoDy:0,base:[0,0,0],liftW:0,
-    hold(k,name){const i=k>0?0:1,o2=CREW_PROPS[name](k),hd2=new THREE.Group();hd2.scale.setScalar(1/(hS*(fem?.93:1)));hd2.add(o2);hands[i].add(hd2);fig.props.push(hd2);o2.traverse(q=>{if(q.isMesh){q.castShadow=false;q.receiveShadow=true;}});},
+  // (ultima posa applicata: quando la movenza cambia dentro un'inquadratura si sfuma da qui alla nuova, fig.fadeStart)
+  const last={p:[0,.835,0],t:[0,0,0],h:[0,0],fd:[new THREE.Vector3(0,-1,0),new THREE.Vector3(0,-1,0)],pn:[new THREE.Vector3(-1,0,0),new THREE.Vector3(1,0,0)],c:[.5,.5],e:[[.25,-.2,-1],[.25,-.2,-1]]};
+  // ---- per il risolutore della posa (apply): vettori di lavoro, lunghezza della gamba, punti della suola, urti col corpo ----
+  const v1=new THREE.Vector3(),v2=new THREE.Vector3(),v3=new THREE.Vector3(),v4=new THREE.Vector3(),v5=new THREE.Vector3(),v6=new THREE.Vector3(),ankV=new THREE.Vector3(),hc=new THREE.Vector3(),
+    hipV=[new THREE.Vector3(),new THREE.Vector3()],kneV=[new THREE.Vector3(),new THREE.Vector3()],fdv=[new THREE.Vector3(),new THREE.Vector3()],pnv=[new THREE.Vector3(),new THREE.Vector3()],
+    tqi=new THREE.Quaternion(),hqi=new THREE.Quaternion(),tq2=new THREE.Quaternion(),tq3=new THREE.Quaternion(),feetT=[[.1,.105,0],[-.1,.105,0]];
+  const LEG=(P.L.th.userData.L0+P.L.sn.userData.L0)*s*.995,SOLES=crewSoles();let gS=0;const held=[false,false];
+  // distanza fra due segmenti nel piano (x, z): [distanza, direzione da B ad A]
+  const segSeg2=(A,B)=>{let best=[9,1,0];const pt=(px,pz,S)=>{const ex=S[2]-S[0],ez=S[3]-S[1],l2=ex*ex+ez*ez||1e-9,t=Math.max(0,Math.min(1,((px-S[0])*ex+(pz-S[1])*ez)/l2));return [S[0]+ex*t,S[1]+ez*t];};
+    for(const [P2,S,sg] of [[[A[0],A[1]],B,1],[[A[2],A[3]],B,1],[[B[0],B[1]],A,-1],[[B[2],B[3]],A,-1]]){const c=pt(P2[0],P2[1],S),dx=(P2[0]-c[0])*sg,dz=(P2[1]-c[1])*sg,d=Math.hypot(dx,dz);if(d<best[0]) best=[d,d>1e-4?dx/d:1,d>1e-4?dz/d:0];}
+    // (se si incrociano la distanza è zero: si separano lungo il fianco del primo)
+    const cr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),a1=[A[0],A[1]],a2=[A[2],A[3]],b1=[B[0],B[1]],b2=[B[2],B[3]];
+    if(cr(a1,a2,b1)*cr(a1,a2,b2)<0&&cr(b1,b2,a1)*cr(b1,b2,a2)<0){const ex=A[2]-A[0],ez=A[3]-A[1],l=Math.hypot(ex,ez)||1,s2=Math.sign(cr(b1,b2,a1))||1;best=[0,-ez/l*s2,ex/l*s2];}
+    return best;};
+  // distanza fra due segmenti nello spazio (stinchi): [distanza, punto su A, punto su B]
+  const segSeg3=(a0,a1,b0,b1,pa,pb)=>{const d1=v4.subVectors(a1,a0),d2=v5.subVectors(b1,b0),r=v6.subVectors(a0,b0),a=d1.dot(d1),e=d2.dot(d2),f=d2.dot(r),c=d1.dot(r),b=d1.dot(d2),den=a*e-b*b;
+    let s2=den>1e-9?Math.max(0,Math.min(1,(b*f-c*e)/den)):0,t=(b*s2+f)/(e||1e-9);if(t<0){t=0;s2=Math.max(0,Math.min(1,-c/(a||1e-9)));}else if(t>1){t=1;s2=Math.max(0,Math.min(1,(b-c)/(a||1e-9)));}
+    pa.copy(a0).addScaledVector(d1,s2);pb.copy(b0).addScaledVector(d2,t);return pa.distanceTo(pb);};
+  const cap=(q,r,A,B,R,out)=>{v4.subVectors(B,A);const l2=v4.lengthSq()||1e-6,t=Math.max(0,Math.min(1,v5.subVectors(q,A).dot(v4)/l2));v4.multiplyScalar(t).add(A);v5.subVectors(q,v4);const d=v5.length(),RR=R+r;if(d<RR&&d>1e-4) out.addScaledVector(v5,(RR-d)/d);};
+  // (sezione del busto misurata sulla pelle: per quota sopra il bacino, davanti, dietro e mezza larghezza; la pancia con la fibbia
+  //  delle cinture sporge più del petto)
+  const TORSO=[[-.13,.077,-.107,.186],[-.04,.11,-.129,.183],[.05,.162,-.137,.17],[.14,.184,-.135,.168],[.23,.145,-.147,.165],[.32,.135,-.169,.173],[.41,.13,-.177,.187],[.5,.108,-.176,.18],[.58,.06,-.178,.184]];
+  // (il casco, nello spazio della testa: la mentoniera sporge davanti in basso, la calotta è più lunga dietro)
+  const HELM=[[-.16,.124,-.124,.123],[-.12,.156,-.141,.136],[-.08,.16,-.143,.138],[-.04,.172,-.164,.144],[0,.172,-.175,.145],[.04,.167,-.187,.144],[.08,.148,-.183,.138],[.12,.123,-.173,.124],[.16,.092,-.135,.099],[.2,.03,-.083,.053]];
+  // un solido a fette: v punto nel suo spazio (y lungo l'asse), r raggio del punto; mette in v5 lo spostamento per uscire, o dà false
+  const slab=(TB,v,r)=>{const n=TB.length,y0=TB[0][0],y1=TB[n-1][0];if(v.y<y0-r||v.y>y1+r) return false;let k=0;while(k<n-2&&v.y>TB[k+1][0]) k++;const A=TB[k],B=TB[k+1],u=Math.max(0,Math.min(1,(v.y-A[0])/(B[0]-A[0]))),zf=A[1]+(B[1]-A[1])*u,zb=A[2]+(B[2]-A[2])*u,
+      ex=A[3]+(B[3]-A[3])*u+r,ez=(zf-zb)/2+r,dz=v.z-(zf+zb)/2,e=(v.x/ex)*(v.x/ex)+(dz/ez)*(dz/ez);if(e>=1) return false;
+    const w=v.y<y0?1-(y0-v.y)/r:v.y>y1?1-(v.y-y1)/r:1;if(e<1e-3) v5.set(0,0,(ez-dz)*w);else{const sc=1/Math.sqrt(e)-1;v5.set(v.x*sc*w,0,dz*sc*w);}return true;};
+  function pushOut(q0,r,out){out.set(0,0,0);
+    v4.copy(q0).sub(tor.position).applyQuaternion(tqi);if(slab(TORSO,v4,r)) out.add(v5.applyQuaternion(tor.quaternion));
+    v4.copy(q0).add(out).sub(hd.position).applyQuaternion(hqi);if(slab(HELM,v4,r)) out.add(v5.applyQuaternion(hd.quaternion));
+    for(let i=0;i<2;i++){v6.copy(q0).add(out);cap(v6,r,hipV[i],kneV[i],.1,out);ankV.set(feet[i][0],feet[i][1],feet[i][2]);v6.copy(q0).add(out);cap(v6,r,kneV[i],ankV,.075,out);}}
+  const fig={sup:0,group:F,P,hands,arms,meshes,feet,tor,hd,pushOut,female:fem,k:kS,props:[],clip:null,t:0,lift:0,handDy:0,autoDy:0,base:[0,0,0],liftW:0,
+    hold(k,name){const i=k>0?0:1;held[i]=true;const o2=CREW_PROPS[name](k),hd2=new THREE.Group();hd2.scale.setScalar(1/(hS*(fem?.93:1)));hd2.add(o2);hands[i].add(hd2);fig.props.push(hd2);o2.traverse(q=>{if(q.isMesh){q.castShadow=false;q.receiveShadow=true;}});},
     // posto della figura (metri del mondo: y del pavimento; liftW di quanto il sedile è più alto di quello della clip)
     place(x,y,z,ry,liftW=0){fig.base=[x,y,z];fig.liftW=liftW;F.position.set(x,y,z);F.rotation.y=ry;fig.fit();},
-    fit(){const c=fig.clip;if(!c) return;const extra=c.seat?c.seat*(1-kS):0;F.position.y=fig.base[1]+fig.liftW+extra;fig.lift=(fig.liftW+extra)/kS;fig.autoDy=c.table?c.table*(1-kS)/kS:0;},
-    setClip(name){for(const q of fig.props) q.parent.remove(q);fig.props=[];const c=CREW_CLIPS[name];fig.clip=c;fig.name=name;fig.t=0;
+    fit(){const c=fig.clip;if(!c) return;const extra=c.seat?c.seat*(1-kS):0;F.position.y=fig.y0=fig.base[1]+fig.liftW+extra;fig.lift=(fig.liftW+extra)/kS;fig.autoDy=c.table?c.table*(1-kS)/kS:0;},
+    setClip(name){for(const q of fig.props) q.parent.remove(q);fig.props=[];held[0]=held[1]=false;fig.fresh=true;const c=CREW_CLIPS[name];fig.clip=c;fig.name=name;fig.t=0;
       if(!c.full){c.full=crewMerge(CREW_BASE,c.base||{});c.poses=c.keys.map(([t,p])=>[t,crewMerge(c.full,p)]);}
       for(const [s2,n] of Object.entries(c.hold||{})) fig.hold(s2==='L'?1:-1,n);fig.fit();},
     // posa all'istante t: spline che passa per le chiavi senza fermarsi su ognuna (Catmull-Rom, in giro), poi i movimenti piccoli
     pose(t){const c=fig.clip,K=c.poses,n=K.length,T=((t%c.dur)+c.dur)%c.dur;let i=n-1;while(i>0&&K[i][0]>T) i--;
       const t0=K[i][0],t1=i+1<n?K[i+1][0]:c.dur+K[0][0],u=(T-t0)/Math.max(1e-6,t1-t0);
-      const P0=K[(i-1+n)%n][1],P1=K[i][1],P2=K[(i+1)%n][1],P3=K[(i+2)%n][1],p=crewCR(P0,P1,P2,P3,u);
+      // (camminata che si ripete: le chiavi oltre la fine del giro sono quelle dell'inizio spostate in avanti di quanto la clip
+      //  cammina, e quelle prima dell'inizio spostate indietro; senza, nell'ultimo tratto il bacino tornava al punto di partenza
+      //  e a ogni giro la figura faceva un salto indietro di mezzo metro, come se ripartisse)
+      const D=c.ciclo&&c.deriva&&c.raw?c.deriva:null,sh=(q,k)=>{if(!D) return q;const o=Object.assign({},q);o.p=[q.p[0]+k*D[0],q.p[1],q.p[2]+k*D[1]];
+        if(q.fL) o.fL=[q.fL[0]+k*D[0],q.fL[1],q.fL[2]+k*D[1]];if(q.fR) o.fR=[q.fR[0]-k*D[0],q.fR[1],q.fR[2]+k*D[1]];return o;};
+      const P0=i-1<0?sh(K[n-1][1],-1):K[i-1][1],P1=K[i][1],P2=i+1>=n?sh(K[(i+1)%n][1],1):K[i+1][1],P3=i+2>=n?sh(K[(i+2)%n][1],1):K[i+2][1],p=crewCR(P0,P1,P2,P3,u);
+      fig.T=T;if(c.raw||fig.clean) return p;   // (motion capture: la posa è già viva, niente movimenti aggiunti; clean: l'editor guarda la posa nuda)
       p.tK=p.t.slice();p.pK=p.p.slice();const w=(k,f,a)=>a*Math.sin(t*f+ph[k]);
       const sw=c.sway!=null?c.sway:(c.seat?0:.6);
       if(sw){const ws=Math.sin(t*.62+ph[10])*sw,u=Math.max(0,ws),v=Math.max(0,-ws),tv=p.toe;
@@ -26156,31 +26207,218 @@ function makeFigure(def,size=512,o={}){
       p.h=[p.h[0]-.012*br+w(6,.41,.035),p.h[1]+w(7,.27,.07)];
       for(const [h,k] of [[p.L,8],[p.R,9]]){h.w=[h.w[0]+w(k,.53,.006),h.w[1]+w(k+2,.47,.006)+.004*br,h.w[2]+w(k,.39,.006)];h.c+=w(k,.7,.08);}
       if(c.fx) c.fx(p,T);return p;},
+// ---- il corpo non si attraversa: busto (ellisse lungo la schiena), casco (sfera), cosce e stinchi (capsule). pushOut dà lo
+    //      spostamento che porta fuori un punto di raggio r; misure prese dalla pelle del pilota, in metri ----
     apply(p,dt=0){
+      if(fig.fresh){fig.fresh=false;fig.apply(p,0);}   // (appena cambiata movenza: una passata in più, gli urti usano le ginocchia dell'ultima posa)
       // (testa e busto seguono la posa con un filo di ritardo: girano dolci, non a scatti)
-      const a=dt?1-Math.exp(-dt*6):1,b=dt?1-Math.exp(-dt*10):1;hSm[0]+=(p.h[0]-hSm[0])*a;hSm[1]+=(p.h[1]-hSm[1])*a;for(let k=0;k<3;k++)tSm[k]+=(p.t[k]-tSm[k])*b;
-      tor.position.set(p.p[0],p.p[1],p.p[2]);eu.set(tSm[0],tSm[1],tSm[2]);tor.quaternion.setFromEuler(eu);
-      nk.copy(neckL).applyQuaternion(tor.quaternion).add(tor.position);
-      eu.set(hSm[0],hSm[1],0);hd.quaternion.copy(tor.quaternion).multiply(hq.setFromEuler(eu));hd.position.set(0,.19*hs,.05*hs).applyQuaternion(hd.quaternion).add(nk);
-      // (piedi a terra anche se la figura è alzata sul sedile: fig.lift)
-      const f=[p.fL,p.fR];for(let i=0;i<2;i++){const k=i?-1:1,tv=(i?p.tR:p.tL)||p.toe;feet[i][0]=k*f[i][0];feet[i][1]=f[i][1]-fig.lift;feet[i][2]=f[i][2];toes[i][0]=k*tv[0];toes[i][1]=tv[1];toes[i][2]=tv[2];}
-      knee[0]=p.kn[0];knee[1]=p.kn[1];knee[2]=p.kn[2];
+      const c=fig.clip,sm=dt&&!(c&&c.raw),a=sm?1-Math.exp(-dt*6):1,b=sm?1-Math.exp(-dt*10):1;hSm[0]+=(p.h[0]-hSm[0])*a;hSm[1]+=(p.h[1]-hSm[1])*a;for(let k=0;k<3;k++)tSm[k]+=(p.t[k]-tSm[k])*b;
+      const F0=fig.f0&&fig.fu<1?fig.f0:null,fu=F0?fig.fu*fig.fu*(3-2*fig.fu):1,mx=(a0,b0)=>a0+(b0-a0)*fu,SV=!fig.noSolve,cl=(v,lo,hi)=>v<lo?lo:v>hi?hi:v;
+      const tp=F0?p.p.map((v,j)=>mx(F0.p[j],v)):p.p,tt=F0?tSm.map((v,j)=>mx(F0.t[j],v)):tSm.slice(),th=F0?hSm.map((v,j)=>mx(F0.h[j],v)):hSm.slice();
+      last.p=[tp[0],tp[1],tp[2]];last.t=[tt[0],tt[1],tt[2]];last.h=[th[0],th[1]];
+      // (limiti: il busto non si piega oltre il possibile, la testa non gira più di 77°)
+      if(SV){tt[0]=cl(tt[0],-.6,1.45);tt[2]=cl(tt[2],-.65,.65);th[0]=cl(th[0],-.75,.85);th[1]=cl(th[1],-1.35,1.35);}
+      tor.position.set(tp[0],tp[1],tp[2]);eu.set(tt[0],tt[1],tt[2]);tor.quaternion.setFromEuler(eu);
+      // (piedi: a terra anche se la figura è alzata sul sedile, fig.lift; sul terreno vero, fig.groundFn dà la quota sotto ogni piede)
+      const f=[p.fL,p.fR];for(let i=0;i<2;i++){const k=i?-1:1,tv=(i?p.tR:p.tL)||p.toe;feet[i][0]=k*f[i][0];feet[i][1]=f[i][1]-fig.lift;feet[i][2]=f[i][2];toes[i][0]=k*tv[0];toes[i][1]=tv[1];toes[i][2]=tv[2];
+        const kv=(i?p.knR:p.knL)||p.kn;knees[i][0]=k*kv[0];knees[i][1]=kv[1];knees[i][2]=kv[2];}
+      if(F0) for(let i=0;i<2;i++) for(let j=0;j<3;j++){feet[i][j]=mx(F0.feet[i][j],feet[i][j]);toes[i][j]=mx(F0.toes[i][j],toes[i][j]);knees[i][j]=mx(F0.knees[i][j],knees[i][j]);}
+      for(let i=0;i<2;i++) for(let j=0;j<3;j++) feetT[i][j]=feet[i][j];
+      // (camminata sul posto: la figura torna indietro di quanto la clip avanza, così il giro si ripete senza salti)
+      if(c&&c.ciclo&&c.deriva){const u=fig.inPlace?(fig.T||0)/c.dur:0,ry=F.rotation.y,dx=c.deriva[0]*u*kS,dz=c.deriva[1]*u*kS;F.position.x=fig.base[0]-(dx*Math.cos(ry)+dz*Math.sin(ry));F.position.z=fig.base[2]-(-dx*Math.sin(ry)+dz*Math.cos(ry));}
+      // (nell'editor, una clip che cammina senza ripetersi, come «cinque»: il bacino resta fermo e i passi scorrono sotto, così
+      //  non si allontana per poi tornare indietro di colpo; nelle sequenze no, lì la figura va dove la porta la clip; nemmeno
+      //  quando la clip va a sedersi, perché lo sgabello sta fermo)
+      else if(c&&c.deriva&&!c.sedile&&fig.lockRoot&&Math.hypot(c.deriva[0],c.deriva[1])>.4){const ry=F.rotation.y,dx=tp[0]*kS,dz=tp[2]*kS;F.position.x=fig.base[0]-(dx*Math.cos(ry)+dz*Math.sin(ry));F.position.z=fig.base[2]-(-dx*Math.sin(ry)+dz*Math.cos(ry));}
+      const GR=[0,0];
+      if(fig.groundFn){F.updateMatrixWorld(true);for(let i=0;i<2;i++){GR[i]=fig.groundFn(feet[i][0],feet[i][2]);feet[i][1]+=GR[i];}
+        const ga=(GR[0]+GR[1])/2;gS=dt?gS+(ga-gS)*Math.min(1,dt*8):ga;tor.position.y+=gS;}
+      if(SV){
+        // le gambe non s'incrociano: di fianco al busto la caviglia sinistra resta almeno 7 cm a sinistra della destra (prima delle
+        // regole qui sotto, che allontanano i piedi ma da come li trovano: incrociati li terrebbero incrociati)
+        {const lx=Math.cos(tt[1]),lz=-Math.sin(tt[1]),g=(feet[0][0]-feet[1][0])*lx+(feet[0][2]-feet[1][2])*lz;if(g<.07){const e=.07-g,w0=cl(.5+(feet[0][1]-feet[1][1])/.03,0,1);
+          feet[0][0]+=lx*e*w0;feet[0][2]+=lz*e*w0;feet[1][0]-=lx*e*(1-w0);feet[1][2]-=lz*e*(1-w0);}}
+        // i piedi non si sovrappongono: le caviglie stanno ad almeno 15 cm
+        {const dx=feet[0][0]-feet[1][0],dz=feet[0][2]-feet[1][2],d=Math.hypot(dx,dz),dh=feet[0][1]-feet[1][1];if(d<.15&&Math.abs(dh)<.12){const e=.15-d,ux=d>1e-3?dx/d:1,uz=d>1e-3?dz/d:0,
+            w0=cl(.5+dh/.03,0,1);   // (si scosta il piede più alto, quello che sta passando: quello appoggiato non deve scivolare)
+          feet[0][0]+=ux*e*w0;feet[0][2]+=uz*e*w0;feet[1][0]-=ux*e*(1-w0);feet[1][2]-=uz*e*(1-w0);}}
+        // (le scarpe intere: ogni piede è una capsula dal tallone alla punta, larga 5 cm per parte; se le due si avvicinano più di
+        //  13 cm (la scarpa è larga 6 cm per parte, più un filo) si scosta la più alta, così il piede che passa non sfiora quello a terra, nemmeno tallone contro punta)
+        for(let it=0;it<2;it++){const sg=i=>{const tx=toes[i][0],tz=toes[i][2],l=Math.hypot(tx,tz)||1;return [feet[i][0]-tx/l*.07,feet[i][2]-tz/l*.07,feet[i][0]+tx,feet[i][2]+tz];};
+          const A2=sg(0),B2=sg(1),q=segSeg2(A2,B2),dh=feet[0][1]-feet[1][1];if(q[0]<.13&&Math.abs(dh)<.12){const e=.13-q[0],ux=q[1],uz=q[2],w0=cl(.5+dh/.03,0,1);feet[0][0]+=ux*e*w0;feet[0][2]+=uz*e*w0;feet[1][0]-=ux*e*(1-w0);feet[1][2]-=uz*e*(1-w0);}}
+        // il ginocchio piega in avanti rispetto al bacino, mai all'indietro
+        {const fx=Math.sin(tt[1]),fz=Math.cos(tt[1]);for(let i=0;i<2;i++){const kn=knees[i],l=Math.hypot(kn[0],kn[1],kn[2])||1,d=(kn[0]*fx+kn[2]*fz)/l;if(d<.2){kn[0]+=fx*(.2-d)*1.5*l;kn[2]+=fz*(.2-d)*1.5*l;}}}
+        // la gamba non si stira: se la caviglia è più lontana dell'anca di quanto la gamba è lunga, scende il bacino (se il piede è a
+        // terra), e quel che resta lo fa il piede avvicinandosi
+        P.torsoUpd();let drop=0;const over=[0,0];
+        for(let i=0;i<2;i++){P.onTorso(PJ.hip,i?-1:1,hipV[i]);ankV.set(feet[i][0],feet[i][1],feet[i][2]);const d=hipV[i].distanceTo(ankV);over[i]=d-LEG;
+          if(over[i]>0&&feet[i][1]-(GR[i]-fig.lift)<.18) drop=Math.max(drop,over[i]/Math.max(.45,(hipV[i].y-ankV.y)/d));}
+        if(drop>0){tor.position.y-=Math.min(.09,drop);P.torsoUpd();}
+        for(let i=0;i<2;i++){P.onTorso(PJ.hip,i?-1:1,hipV[i]);ankV.set(feet[i][0],feet[i][1],feet[i][2]);const d=hipV[i].distanceTo(ankV);if(d>LEG){ankV.sub(hipV[i]).multiplyScalar(LEG/d).add(hipV[i]);feet[i][0]=ankV.x;feet[i][1]=ankV.y;feet[i][2]=ankV.z;}}
+        // la caviglia ha i suoi limiti: fra la punta e lo stinco restano da 50° a 128°
+        for(let i=0;i<2;i++){const kp=(i?P.R:P.L).sn.position;v1.set(feet[i][0]-kp.x,feet[i][1]-kp.y,feet[i][2]-kp.z);if(v1.lengthSq()<.01) continue;v1.normalize();v2.set(toes[i][0],toes[i][1],toes[i][2]);const L=v2.length()||.2;v2.divideScalar(L);
+          const ang=Math.acos(cl(v2.dot(v1),-1,1)),lim=cl(ang,.87,2.23);if(lim!==ang){v3.copy(v2).addScaledVector(v1,-v2.dot(v1));if(v3.lengthSq()<1e-6) v3.set(0,0,1).addScaledVector(v1,-v1.z);v3.normalize();v2.copy(v1).multiplyScalar(Math.cos(lim)).addScaledVector(v3,Math.sin(lim));toes[i][0]=v2.x*L;toes[i][1]=v2.y*L;toes[i][2]=v2.z*L;}}
+      }
       P.torsoUpd();
+      nk.copy(neckL).applyQuaternion(tor.quaternion).add(tor.position);
+      eu.set(th[0],th[1],0);hd.quaternion.copy(tor.quaternion).multiply(hq.setFromEuler(eu));hd.position.set(0,.19*hs,.05*hs).applyQuaternion(hd.quaternion).add(nk);
       // (rotazione del busto dovuta ai piccoli movimenti, rispetto alla posa della clip: le mani libere la seguono)
       const tk=p.tK||p.t;eu.set(tk[0],tk[1],tk[2]);dq.copy(tor.quaternion).multiply(hq.setFromEuler(eu).invert());pK.set(...(p.pK||p.p));
-      arms.forEach((a2,i)=>{const k=a2.k,h=i?p.R:p.L,r=Math.max(0,Math.min(1,h.rel==null?1:h.rel));a2.W.set(k*h.w[0],h.w[1],h.w[2]);
-        fd.set(k*h.fd[0],h.fd[1],h.fd[2]).normalize();pn.set(k*h.pn[0],h.pn[1],h.pn[2]).normalize();
-        if(r>0){wv.copy(a2.W).sub(pK).applyQuaternion(dq).add(tor.position);a2.W.lerp(wv,r);wv.copy(fd).applyQuaternion(dq);fd.lerp(wv,r).normalize();wv.copy(pn).applyQuaternion(dq);pn.lerp(wv,r).normalize();}
-        a2.W.y+=-fig.lift+fig.handDy/kS+fig.autoDy;P.shoulder(k,a2.S);solveArm(a2.S,a2.W,a2.E,k,L1,L2,h.e);poseHand(hands[i],a2.W,fd,pn,Math.max(0,Math.min(1.45,h.c)));});
-      P.update(arms);},
-    update(dt){if(!fig.clip) return;fig.t+=dt;fig.apply(fig.pose(fig.t),dt);},
+      const AR=[];
+      arms.forEach((a2,i)=>{const k=a2.k,h=i?p.R:p.L,r=Math.max(0,Math.min(1,h.rel==null?1:h.rel)),fd=fdv[i],pn=pnv[i];
+        fd.set(k*h.fd[0],h.fd[1],h.fd[2]).normalize();pn.set(k*h.pn[0],h.pn[1],h.pn[2]).normalize();P.shoulder(k,a2.S);
+        // (ws: polso dato rispetto alla spalla, come nel motion capture; w: polso nello spazio della figura)
+        if(h.ws) a2.W.set(a2.S.x+k*h.ws[0],a2.S.y+h.ws[1],a2.S.z+h.ws[2]);
+        else{a2.W.set(k*h.w[0],h.w[1],h.w[2]);
+          if(r>0){wv.copy(a2.W).sub(pK).applyQuaternion(dq).add(tor.position);a2.W.lerp(wv,r);wv.copy(fd).applyQuaternion(dq);fd.lerp(wv,r).normalize();wv.copy(pn).applyQuaternion(dq);pn.lerp(wv,r).normalize();}
+          a2.W.y+=-fig.lift+fig.handDy/kS+fig.autoDy+(fig.groundFn?gS:0);}
+        let cc=h.c,ee=h.e;
+        if(F0){a2.W.lerpVectors(F0.W[i],a2.W,fu);fd.lerpVectors(F0.fd[i],fd,fu).normalize();pn.lerpVectors(F0.pn[i],pn,fu).normalize();cc=mx(F0.c[i],cc);ee=[0,1,2].map(j=>mx(F0.e[i][j],h.e[j]));}
+        last.fd[i].copy(fd);last.pn[i].copy(pn);last.c[i]=cc;last.e[i]=[ee[0],ee[1],ee[2]];AR[i]={cc,ee};});
+      if(SV){
+        // mani fuori dal corpo: polso e palmo si provano contro busto, casco e gambe, due volte; poi le due mani fra loro
+        tqi.copy(tor.quaternion).invert();hqi.copy(hd.quaternion).invert();hc.set(0,.023,0).applyQuaternion(hd.quaternion).add(hd.position);
+        for(let i=0;i<2;i++){P.onTorso(PJ.hip,i?-1:1,hipV[i]);kneV[i].copy((i?P.R:P.L).sn.position);}
+        for(let it=0;it<2;it++) arms.forEach((a2,i)=>{pushOut(a2.W,.04,v1);a2.W.add(v1);v2.copy(a2.W).addScaledVector(fdv[i],.085);pushOut(v2,.045,v1);a2.W.add(v1);
+          // (la mano che tocca il corpo ci si appoggia di piatto: palmo verso il corpo, dita distese lungo la superficie)
+          if(v1.lengthSq()>4e-6&&!held[i]){v3.copy(v1).normalize();const d=fdv[i].dot(v3);if(d<0) fdv[i].addScaledVector(v3,-d).normalize();pnv[i].lerp(v2.copy(v3).negate(),.7).normalize();AR[i].cc=Math.min(AR[i].cc,.3);}
+          v2.copy(a2.W).addScaledVector(fdv[i],.125);pushOut(v2,.035,v1);if(v1.lengthSq()>1e-6) fdv[i].multiplyScalar(.125).add(v1).normalize();
+          // (le dita: se la punta entra nel corpo è la mano a girarsi quanto basta, restando dov'è)
+          v2.copy(a2.W).addScaledVector(fdv[i],.17);pushOut(v2,.03,v1);if(v1.lengthSq()>1e-6) fdv[i].multiplyScalar(.17).add(v1).normalize();});
+        {const d=arms[0].W.distanceTo(arms[1].W);if(d<.09){v1.subVectors(arms[0].W,arms[1].W);if(d<1e-4) v1.set(1,0,0);else v1.divideScalar(d);arms[0].W.addScaledVector(v1,(.09-d)/2);arms[1].W.addScaledVector(v1,-(.09-d)/2);}}
+      }
+      arms.forEach((a2,i)=>{const k=a2.k,fd=fdv[i],pn=pnv[i];let ee=AR[i].ee;solveArm(a2.S,a2.W,a2.E,k,L1,L2,ee);
+        if(SV){
+          // gomito e avambraccio fuori dal busto: il gomito si apre, il polso si scosta, e il braccio si ricalcola
+          pushOut(a2.E,.05,v1);v2.copy(a2.E).add(a2.W).multiplyScalar(.5);pushOut(v2,.045,v3);
+          if(v1.lengthSq()>1e-5||v3.lengthSq()>1e-5){v2.copy(a2.E).addScaledVector(v1,1.6).sub(a2.S);ee=[k*v2.x,v2.y,v2.z];a2.W.addScaledVector(v3,1.2);solveArm(a2.S,a2.W,a2.E,k,L1,L2,ee);}
+          // il polso non si piega oltre 85° rispetto all'avambraccio
+          v1.subVectors(a2.W,a2.E).normalize();const ang=fd.angleTo(v1);if(ang>1.48){tq2.setFromUnitVectors(v1,fd);tq3.identity().slerp(tq2,1.48/ang);fd.copy(v1).applyQuaternion(tq3).normalize();}
+        }
+        poseHand(hands[i],a2.W,fd,pn,Math.max(0,Math.min(1.45,AR[i].cc)));});
+      P.update(arms);
+      if(SV){
+        // la suola sul terreno: tallone, pianta e punta veri del piede dopo il calcolo della gamba; mai sotto, e se sono entro 5 cm
+        // si posano: sotto 2 cm del tutto, fino a 6 cm in parte (un piede che deve stare a terra non resta sospeso)
+        let ch=false;for(let i=0;i<2;i++){const k=i?-1:1,G=GR[i]-fig.lift;let m=1e9;for(const s0 of SOLES) m=Math.min(m,P.onFoot(k,s0,v1).y);m-=G;
+          // (motion capture: il piede a terra è già alla sua quota, e quello che avanza nel passo sfiora il terreno senza esserci tirato)
+          const z0=c&&c.raw?.006:.02,z1=c&&c.raw?.02:.06,u=cl((m-z0)/(z1-z0),0,1),tg=m<z0?0:m<z1?m*u*u*(3-2*u):m,dy=tg-m;if(Math.abs(dy)>2e-4){feet[i][1]+=dy;ch=true;}}
+        if(ch) P.legsUpd();
+        // piede sulle punte (motion capture): un piede quasi fermo con la suola fra 0,4 e 8 cm da terra non resta sospeso, la punta
+        // scende finché tocca (entro il limite della caviglia), come chi sta col tallone alzato
+        if(c&&c.raw){const T0=fig.T,dtp=1/15,p2=fig.pose(T0+dtp);fig.T=T0;let ch2=false;
+          for(let i=0;i<2;i++){const k=i?-1:1,f1=i?p2.fR:p2.fL,f0=i?p.fR:p.fL,spd=Math.hypot(f1[0]-f0[0],f1[2]-f0[2])/dtp,G=GR[i]-fig.lift;if(spd>.35||feet[i][1]-G>.19) continue;   // (con la caviglia più su di 19 cm il piede sta già staccandosi: non si forza la punta)
+            for(let it=0;it<3;it++){let m=1e9;for(const s0 of SOLES) m=Math.min(m,P.onFoot(k,s0,v1).y);m-=G;if(m<.004||m>.08) break;
+              const L=Math.hypot(toes[i][0],toes[i][1],toes[i][2])||.2,h=Math.hypot(toes[i][0],toes[i][2])||1e-6,pt=Math.asin(cl(toes[i][1]/L,-1,1)),np=Math.max(-.95,pt-Math.asin(cl(m/(L*.9),0,1)));   // (al massimo 54° sotto l'orizzonte, come nella spinta del passo)
+              toes[i][0]=toes[i][0]/h*Math.cos(np)*L;toes[i][2]=toes[i][2]/h*Math.cos(np)*L;toes[i][1]=Math.sin(np)*L;P.legsUpd();ch2=true;}}
+          if(ch2){for(let i=0;i<2;i++){const k=i?-1:1;let m=1e9;for(const s0 of SOLES) m=Math.min(m,P.onFoot(k,s0,v1).y);m-=GR[i]-fig.lift;if(m<0) feet[i][1]-=m;}P.legsUpd();}}
+        // gli stinchi non si sfiorano (capsule di 8 cm, il polpaccio sotto il ginocchio): se a metà passo si avvicinano, la caviglia
+        // della gamba più alta si scosta
+        {const A0=P.L.sn.position,A1=P.L.ft.position,B0=P.R.sn.position,B1=P.R.ft.position,pa=hc,pb=ankV,d=segSeg3(A0,A1,B0,B1,pa,pb);
+          if(d<.16){const dh=feet[0][1]-feet[1][1],w0=cl(.5+dh/.03,0,1);v1.subVectors(pa,pb).setY(0);if(v1.lengthSq()<1e-8) v1.set(1,0,0);v1.normalize().multiplyScalar((.16-d)*1.3);
+            feet[0][0]+=v1.x*w0;feet[0][2]+=v1.z*w0;feet[1][0]-=v1.x*(1-w0);feet[1][2]-=v1.z*(1-w0);P.legsUpd();}}
+        // appoggio (motion capture): camminando c'è sempre un piede a terra. Se tutti e due sono sollevati ma il più basso sta entro
+        // 7 cm, l'intera figura scende finché lo tocca (piccole imprecisioni della ripresa); più in alto è un salto vero e resta
+        if(c&&c.raw&&fig.y0!=null){let lo=1e9;for(let i=0;i<2;i++){const k=i?-1:1;for(const s0 of SOLES) lo=Math.min(lo,P.onFoot(k,s0,v1).y-(GR[i]-fig.lift));}
+          const want=lo>.004&&lo<.07?lo:0;fig.sup=dt?fig.sup+(want-fig.sup)*Math.min(1,dt*20):want;F.position.y=fig.y0-fig.sup*kS;}
+      }},
+    fadeStart(d=.35){fig.f0={p:last.p.slice(),t:last.t.slice(),h:last.h.slice(),feet:feetT.map(a=>a.slice()),toes:toes.map(a=>a.slice()),knees:knees.map(a=>a.slice()),W:arms.map(a=>a.W.clone()),
+      fd:last.fd.map(v=>v.clone()),pn:last.pn.map(v=>v.clone()),c:last.c.slice(),e:last.e.map(a=>a.slice())};fig.fu=0;fig.fdur=d;},
+    update(dt){if(!fig.clip) return;fig.t+=dt;if(fig.f0&&fig.fu<1) fig.fu=Math.min(1,fig.fu+dt/fig.fdur);fig.apply(fig.pose(fig.t),dt);},
     dispose(){F.parent&&F.parent.remove(F);for(const m of meshes){const ms=Array.isArray(m.material)?m.material:[m.material];for(const q of ms){if(q.map&&q.map.isCanvasTexture) q.map.dispose();}}}};
   return fig;
 }
+// movenza da motion capture (strumenti/mocap/converti.py -> gioco/movenze/<nome>.json): 50 numeri per fotogramma, in fila
+// bacino, busto, testa, poi per lato polso dalla spalla, gomito, dita, palmo, poi caviglie, punte e ginocchia (destra specchiata)
+function crewAddMocap(d){if(d.keys) return crewAddClip(d);const v=(f,i)=>[f[i],f[i+1],f[i+2]],arm=(f,i)=>({ws:v(f,i),e:v(f,i+3),fd:v(f,i+6),pn:v(f,i+9),c:.5,rel:0});
+  CREW_CLIPS[d.nome]={dur:d.dur,info:d.info,raw:true,sway:0,look:0,mocap:true,deriva:d.deriva,ciclo:d.ciclo,sedile:d.sedile,inq:d.inq,
+    keys:d.f.map((f,i)=>[i/d.fps,{p:v(f,0),t:v(f,3),h:[f[6],f[7]],L:arm(f,8),R:arm(f,20),fL:v(f,32),fR:v(f,35),tL:v(f,38),tR:v(f,41),knL:v(f,44),knR:v(f,47)}])};
+  return CREW_CLIPS[d.nome];}
+// movenza salvata dall'editor (gioco/movenze/<nome>.json con le chiavi [secondo, posa completa]): sostituisce quella con lo stesso
+// nome (di quelle scritte qui sopra resta il ritocco fx, se c'è)
+function crewAddClip(d){const old=CREW_CLIPS[d.nome]||{},c={dur:d.dur,info:d.info||'',keys:d.keys,salvata:true};
+  for(const k of ['raw','sway','look','hold','seat','table','ciclo','deriva','sedile','mocap','inq']) if(d[k]!=null) c[k]=d[k];
+  if(old.fx&&!d.raw) c.fx=old.fx;CREW_CLIPS[d.nome]=c;return c;}
 // spline di Catmull-Rom fra pose (numeri, vettori e oggetti, come crewLerp)
 function crewCR(a,b,c,d,u){if(typeof b==='number'){const u2=u*u,u3=u2*u;return .5*(2*b+(-a+c)*u+(2*a-5*b+4*c-d)*u2+(-a+3*b-3*c+d)*u3);}
   if(Array.isArray(b)) return b.map((v,i)=>crewCR(a[i],v,c[i],d[i],u));
   if(b&&typeof b==='object'){const o={};for(const k in b) o[k]=(k in a&&k in c&&k in d)?crewCR(a[k],b[k],c[k],d[k],u):b[k];return o;}return u<.5?b:c;}
+// ================= SEQUENZE: inquadrature coi piloti (fine stage, intermezzi) =================
+// Una sequenza (gioco/sequenze/<nome>.json, fatta con l'editor ?sequenze) è un elenco di inquadrature. Misure in metri nello
+// spazio dell'auto: origine a terra sotto il centro dell'auto, +z il muso, +x la sinistra. Per inquadratura: dur, testo,
+// cam {p, g (dove guarda), p2, g2 (se si muove), fov}, att {attore: {clip, x, z, ry, t0 (da che secondo; senza, la movenza
+// continua), verso [x,z] (ci cammina, con la clip ciclica) e poi (movenza all'arrivo)}}. fine 'ripeti' = resta sull'ultima.
+// Chi la ospita (host): parent (gruppo in metri), defs (tute), cam(p,g,fov), caption(testo), onEnd, onStop, loop.
+// Statura: accanto all'auto i piloti sono alti come il pubblico del gioco (0,98 unità mondo), non 1,78 m «veri» in scala con la
+// lunghezza dell'auto: l'auto è stilizzata e bassa, e a misura vera il tetto arrivava alla vita. SEQ_WU = unità mondo per metro
+// di sequenza: nell'editor è l'auto a essere ingrandita di 1/SEQ_WU.
+const SEQ={on:false,lib:{},got:{}},SEQ_WU=.98/CREW_H;
+function seqNeeds(seq){const s=new Set();for(const q of seq.inq) for(const id in (q.att||{})){const e=q.att[id];if(e.clip) s.add(e.clip);if(e.poi) s.add(e.poi);}return [...s];}
+function seqMoves(names){if(!SEQ.idx) SEQ.idx=fetch('movenze/indice.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
+  return SEQ.idx.then(L=>Promise.all(names.filter(n=>!SEQ.got[n]&&L.some(c=>c.nome===n)).map(n=>fetch('movenze/'+n+'.json').then(r=>r.json()).then(d=>{crewAddMocap(d);SEQ.got[n]=1;}))));}
+function seqLoad(nome){if(SEQ.lib[nome]!==undefined) return Promise.resolve(SEQ.lib[nome]);SEQ.lib[nome]=null;
+  return fetch('sequenze/'+nome+'.json').then(r=>r.ok?r.json():null).then(seq=>seq?seqMoves(seqNeeds(seq)).then(()=>SEQ.lib[nome]=seq):null).catch(()=>null);}
+function seqStart(seq,host){seqStop();const S=SEQ;S.on=true;S.seq=seq;S.host=host;S.figs={};
+  for(const a of seq.attori||[]){const d=host.defs&&host.defs[a.who];if(!d) continue;const f=makeFigure(d,host.size||512,{female:a.who===1});f.group.visible=false;host.parent.add(f.group);
+    if(host.shadows) for(const m of f.meshes) m.castShadow=true;if(host.ground) f.groundFn=host.ground(f);S.figs[a.id]=f;}
+  seqRewind();}
+function seqRewind(){const S=SEQ;S.T=0;for(const id in S.figs){S.figs[id].seqClip=null;S.figs[id].f0=null;}seqShot(0);}
+function seqStop(){const S=SEQ;if(!S.on) return;for(const id in S.figs) S.figs[id].dispose();S.figs={};S.on=false;const h=S.host;S.host=null;if(h&&h.caption) h.caption('');if(h&&h.onStop) h.onStop();}
+// (l'attore sta in x, z girato di ry nell'istante in cui l'inquadratura comincia: le movenze da motion capture camminano e si girano
+//  per conto loro, quindi si toglie lo spostamento che la movenza ha già fatto fino a quell'istante)
+function seqAnchor(f,x,z,ry){const p0=f.pose(f.t),g=ry-p0.t[1],cs=Math.cos(g),sn=Math.sin(g),px=p0.p[0]*f.k,pz=p0.p[2]*f.k;f.place(x-(px*cs+pz*sn),0,z-(-px*sn+pz*cs),g);}
+function seqShot(i){const S=SEQ,q=S.seq.inq[i];S.i=i;S.t=0;S.mb=null;
+  for(const id in S.figs){const f=S.figs[id],e=q.att&&q.att[id];f.group.visible=!!(e&&CREW_CLIPS[e.clip]);f.seqE=null;if(!f.group.visible){f.seqClip=null;continue;}
+    if(f.seqClip!==e.clip||e.t0!=null){f.setClip(e.clip);f.t=e.t0||0;f.seqClip=e.clip;f.f0=null;}
+    f.inPlace=true;if(e.verso) f.place(e.x||0,0,e.z||0,e.ry||0);else seqAnchor(f,e.x||0,e.z||0,e.ry||0);f.seqE=e;f.seqArr=!e.verso;}
+  if(S.host.caption) S.host.caption(q.testo||'');}
+function seqUpdate(dt){const S=SEQ;if(!S.on) return;let q=S.seq.inq[S.i];S.t+=dt;S.T+=dt;
+  if(S.t>=q.dur){if(S.i+1<S.seq.inq.length){seqShot(S.i+1);q=S.seq.inq[S.i];}
+    else if(S.host.loop){seqRewind();q=S.seq.inq[0];}
+    else if(S.seq.fine!=='ripeti'){const h=S.host;seqStop();if(h.onEnd) h.onEnd();return;}}
+  for(const id in S.figs){const f=S.figs[id],e=f.seqE;if(!e) continue;
+    if(e.verso&&!f.seqArr){   // (cammina dritto fino al punto, alla velocità della clip: i piedi non scivolano)
+      const c=f.clip,v=(c.deriva?Math.hypot(c.deriva[0],c.deriva[1])/c.dur:1.25)*f.k,dx=e.verso[0]-(e.x||0),dz=e.verso[1]-(e.z||0),dist=Math.hypot(dx,dz)||1e-6,go=v*S.t,ry=Math.atan2(dx,dz);
+      if(go>=dist){f.seqArr=true;const r2=e.ryPoi!=null?e.ryPoi:ry;if(e.poi&&CREW_CLIPS[e.poi]){f.fadeStart(.4);f.setClip(e.poi);f.t=0;f.seqClip=e.poi;f.inPlace=true;seqAnchor(f,e.verso[0],e.verso[1],r2);}else f.place(e.verso[0],0,e.verso[1],r2);}
+      else f.place((e.x||0)+dx/dist*go,0,(e.z||0)+dz/dist*go,ry);}
+    f.update(dt);}
+  const cm=q.cam||{},u0=Math.min(1,S.t/q.dur),u=u0*u0*(3-2*u0),mix=(a,b)=>b?a.map((v,j)=>v+(b[j]-v)*u):a;
+  if(!cm.p||!S.host.cam) return;const fov=cm.fov||40,cp=mix(cm.p,cm.p2),cg=mix(cm.g,cm.g2),mb=seqMezzo(S,cp,cg,fov,dt);
+  S.host.cam(mb?mb.p:cp,mb?mb.g:cg,fov);}
+// Inquadratura forzata a mezzo busto: se un attore in scena fa una movenza segnata inq 'mezzobusto' (le gambe non sono
+// abbastanza buone da mostrare, come «cinque»), la telecamera lo prende dal bacino a sopra il casco (c'è posto per la mano alzata), dalla stessa parte da cui guardava
+// l'inquadratura, e lo segue se cammina. Le gambe restano fuori dal quadro.
+function seqMezzo(S,cp,cg,fov,dt){let f=null;for(const id in S.figs){const g=S.figs[id];if(g.group.visible&&g.clip&&g.clip.inq==='mezzobusto'){f=g;break;}}
+  if(!f){S.mb=null;return null;}
+  const v=f.tor.getWorldPosition(new THREE.Vector3());S.host.parent.worldToLocal(v);
+  const k=f.k||1,t=[v.x,v.y+.62*k,v.z],H=1.3*k,d=H/2/Math.tan(fov*Math.PI/360);let dx=cp[0]-cg[0],dz=cp[2]-cg[2],l=Math.hypot(dx,dz);if(l<1e-3){dx=0;dz=1;l=1;}
+  // (segue il bacino senza ritardo: la traccia del mocap è già liscia, e col ritardo chi cammina verso la telecamera usciva dal basso)
+  S.mb=t;return {p:[t[0]+dx/l*d,t[1],t[2]+dz/l*d],g:t};}
+// nel mondo del gioco, attorno all'auto ferma (fine stage): un gruppo in metri posato come l'auto; i piloti nell'auto spariscono
+function seqWorldHost(){const root=carModels[curCarId].root,an=new THREE.Group(),gv=new THREE.Vector3();an.position.set(carGroup.position.x,groundAt(car.x,car.y),carGroup.position.z);
+  // (in piedi diritti, girati come l'auto; sotto ogni piede la quota vera di strada o terreno: su una strada in pendenza o a schiena
+  //  d'asino i piedi restano posati)
+  an.rotation.y=carGroup.rotation.y;an.scale.setScalar(SEQ_WU);scene.add(an);an.updateMatrixWorld(true);
+  let defs=null;root.traverse(q=>{if(!defs&&q.userData.crewDefs) defs=q.userData.crewDefs;});const crew=crewMeshesOf(root),vis=crew.map(q=>q.visible);
+  let cap=document.getElementById('seqCap');if(!cap){cap=document.createElement('div');cap.id='seqCap';cap.style.cssText='position:fixed;left:50%;bottom:9%;transform:translateX(-50%);max-width:70%;padding:.5em 1.1em;border-radius:.5em;background:rgba(10,14,9,.72);color:#f4efe2;font:600 clamp(16px,2.2vw,30px) "Saira Semi Condensed",sans-serif;text-align:center;z-index:40;pointer-events:none;display:none';document.body.appendChild(cap);}
+  return {parent:an,defs:defs||[],shadows:true,world:true,ground:f=>(x,z)=>{gv.set(x,0,z).applyMatrix4(f.group.matrixWorld);return ((groundAt(gv.x/S3,gv.z/S3)-an.position.y)/SEQ_WU-f.group.position.y)/f.k;},cam(p,g,fov){SEQ.camW={p:an.localToWorld(new THREE.Vector3(p[0],p[1],p[2])),g:an.localToWorld(new THREE.Vector3(g[0],g[1],g[2])),fov};},
+    caption(t){cap.textContent=t;cap.style.display=t?'':'none';},hide(){for(const q of crew) q.visible=false;},
+    onStop(){scene.remove(an);crew.forEach((q,i)=>q.visible=vis[i]);SEQ.camW=null;}};}
+// fine stage: l'auto è ferma e parte la festa; i piloti sono già scesi (stacco di inquadratura) e festeggiano
+// Le sequenze di fine stage sono tutte quelle il cui nome comincia con «arrivo» (sequenze/indice.json): se ne sceglie una a caso
+// fra quelle che hanno tanti attori quanti sono i posti dell'auto (la buggy è monoposto: solo le varianti col pilota), mai la
+// stessa di prima se ce n'è un'altra.
+function seqLoadFine(){if(!SEQ.fineIdx) SEQ.fineIdx=fetch('sequenze/indice.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
+  return SEQ.fineIdx.then(L=>Promise.all(L.filter(c=>/^arrivo/.test(c.nome)).map(c=>seqLoad(c.nome))));}
+function seqFinish(){if(demoMode||replayMode||flying()) return;const h=seqWorldHost(),posti=h.defs.filter(Boolean).length;
+  const ok=Object.values(SEQ.lib).filter(q=>q&&/^arrivo/.test(q.nome)&&q.attori.length===posti&&q.attori.every(a=>h.defs[a.who]));
+  if(!ok.length){h.onStop();return;}
+  const pool=ok.length>1?ok.filter(q=>q.nome!==SEQ.lastFine):ok,seq=pool[Math.floor(Math.random()*pool.length)];SEQ.lastFine=seq.nome;
+  h.hideOn=seq.vuota!==false;seqStart(seq,h);if(h.hideOn) h.hide();}
+// (dalla telecamera del gioco, a ogni fotogramma: la sequenza avanza e decide l'inquadratura)
+function seqWorldFrame(dt){if(!SEQ.on||!SEQ.host||!SEQ.host.world) return;if(SEQ.host.hideOn) SEQ.host.hide();   // (il gioco riaccende casco e busto del pilota a ogni fotogramma)
+  seqUpdate(dt);const cw=SEQ.camW;if(!cw) return;
+  camera.position.copy(cw.p);const gy=terrainAt(cw.p.x/S3,cw.p.z/S3)+.3;if(camera.position.y<gy) camera.position.y=gy;camera.up.set(0,1,0);camera.lookAt(cw.g);camera.fov=cw.fov;}
 // garage: i piloti dell'auto al lavoro nell'officina (E.crew = [{who 0 pilota / 1 navigatore, clip, x, y, z, ry, lift, handDy}]),
 // l'auto resta vuota. Si fanno la prima volta che l'ambiente si apre con quell'auto; niente ombre vere (la mappa delle ombre del
 // garage non si ricalcola a ogni fotogramma), sotto i piedi un'ombra morbida che li segue
@@ -26404,6 +26642,7 @@ function updateScene(){
   treeLodFrame();   // alberi vicini dettagliati, lontani leggeri
   if(!replayMode) camera.fov=demoMode?50:onboard?(camMode==='bumper'?74:camMode==='cockpit'?COCK_CFG.fov:68):camMode==='heli'?48:60+Math.min(4,carAirY*1.8)-jumpAnticipation*4;
   if(!onboard&&tunCamS>0) camera.fov+=(64-camera.fov)*tunCamS;   // in galleria un'inquadratura un po' più ampia
+  seqWorldFrame(paused?0:camDt);   // (sequenza coi piloti in corso, es. a fine stage: l'inquadratura è la sua)
   // piano di taglio vicino: in abitacolo montanti, portiere e roll-bar stanno a pochi centimetri dagli occhi
   // (con 0,1 unità ≈ 18 cm venivano tagliati ai bordi dello schermo)
   camera.near=onboard&&camMode==='cockpit'&&!replayMode&&!demoMode?0.012:0.1;
@@ -26918,7 +27157,7 @@ function recFrame(dt){
     // auto volante: ruote ripiegate e posa vera dell'auto (nel tubo e nelle conche non si ricava dagli altri dati)
     flying()?[HOVER.fold,carGroup.position.x,carGroup.position.y,carGroup.position.z,carGroup.quaternion.x,carGroup.quaternion.y,carGroup.quaternion.z,carGroup.quaternion.w]:0]);
 }
-function startReplay(){
+function startReplay(){seqStop();
   if(rec.length<10) return;
   overlay.classList.add('hide');warn.classList.remove('show');
   replayMode=true;replayT=0;replayShot=null;lastIdx=START_I;VB.init=true;carGroup.visible=true;
@@ -28594,7 +28833,7 @@ function toggleRays(){
   if(OPT_RAYS&&!RAYS.grp&&wps.length) buildSunRays();updateDisplayLabels();
 }
 function toggleBloom(){OPT_BLOOM=!OPT_BLOOM;try{localStorage.setItem('dmBloom',OPT_BLOOM?'1':'0');}catch(e){}updateDisplayLabels();}
-function showTitle(){
+function showTitle(){seqStop();
   running=false;paused=false;keys={};FLY_FORCE=null;careerRun=1;refreshUnlock();
   overlay.classList.add('hide');pauseEl.classList.add('hide');warn.classList.remove('show');
   gameMode='career';taPreviewC=0;
@@ -29425,7 +29664,8 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){window.__GAME={eval:s=>eval(s)};const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
-  if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}}
+  if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
+  if(/[?&]sequenze\b/.test(location.search)){const sq=document.createElement('script');sq.src='sequenze.js?v='+Date.now();document.body.appendChild(sq);}}
 updateScene();// app installata (PWA): il service worker conserva gioco e motore 3D per giocare anche offline (solo su https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 requestAnimationFrame(loop);},0);})();
