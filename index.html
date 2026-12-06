@@ -1204,7 +1204,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.381 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.382 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -20019,7 +20019,98 @@ function faunaBuild(){
     FAUNA.raptors.push({b,cx:w.x*S3+(r()-0.5)*60,cz:w.y*S3+(r()-0.5)*60,h:faunaGround(w.x,w.y)+22+r()*12,R:18+r()*15,a:r()*6.28,v:0.25+r()*0.15});}
   // elicottero della TV (in tutti gli stage)
   {const h=faunaHeli();if(h){h.visible=false;grp.add(h);FAUNA.heli={g:h,state:'away',t:5+r()*6,pos:new THREE.Vector3(),vel:new THREE.Vector3(),side:1};}}
+  FAUNA.plan=faunaPlan(S,night);
+  // (l'elicottero aspetta a terra accanto alla partenza e decolla con l'auto, vedi heliStartFrame)
+  if(FAUNA.heli){const H=FAUNA.heli,hm=heliHome(H.g);if(hm){H.home=hm;H.state='ground';H.yaw=-hm.heading;H.g.visible=true;H.g.position.set(hm.x,hm.y,hm.z);H.g.rotation.set(0,H.yaw,0,'YXZ');H.side=hm.side;}}
 }
+// Posto a terra per l'elicottero alla partenza: di fianco alla strada, 8-15 unità oltre il bordo, 25-60 unità davanti alla partenza,
+// con i pattini a terra e coda e rotore sopra il pendio, a ±3 dalla quota della strada, libero da oggetti (raggi dall'alto sugli oggetti vicini:
+// tribune, palchi, gazebo, alberi, barriere), da alberi e cespugli (faunaFree) e dalle tribune ad anello (standZones).
+function heliHome(hg){const bb=new THREE.Box3();hg.position.set(0,0,0);hg.rotation.set(0,0,0);hg.updateMatrixWorld(true);bb.setFromObject(hg);const y0=-bb.min.y,R=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)/2;
+  scene.updateMatrixWorld(true);const rc=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),up=new THREE.Vector3(0,1,0),sp=new THREE.Sphere();
+  // sagoma del fondo: su una griglia in pianta, la quota più bassa dell'elicottero sopra il suo punto più basso (pattini ~0,
+  // coda e rotore più su): così basta che i pattini poggino e che il pendio stia sotto coda e rotore, senza pretendere il piano
+  const ms=[];hg.traverse(o=>{if(o.isMesh) ms.push(o);});const und=[];
+  for(let a=bb.min.x;a<=bb.max.x;a+=0.5) for(let b=bb.min.z;b<=bb.max.z;b+=0.5){let u=1e9;
+    rc.set(new THREE.Vector3(a,bb.min.y-1,b),up);rc.far=bb.max.y-bb.min.y+2;for(const h of rc.intersectObjects(ms,false)) u=Math.min(u,h.point.y-bb.min.y);
+    rc.set(new THREE.Vector3(a,bb.max.y+1,b),down);for(const h of rc.intersectObjects(ms,false)) u=Math.min(u,h.point.y-bb.min.y);
+    if(u<1e8) und.push([a,b,u]);}
+  // telecamera al VIA (dietro l'auto, 7 indietro e 3,25 sopra, 19° in giù): il posto deve stare nel suo quadro (la strada lontana
+  // sta in alto, vicino all'orizzonte) e restarci mentre si stacca e sale a 4, senza nulla davanti (folla, portale, collina)
+  const w0=wps[0],cam=new THREE.PerspectiveCamera(48,16/9,0.5,2000),cf=new THREE.Vector3(Math.cos(w0.heading),0,Math.sin(w0.heading));
+  cam.position.set(w0.x*S3-cf.x*7,w0.elev+3.25,w0.y*S3-cf.z*7);cam.lookAt(cam.position.x+cf.x*0.94,cam.position.y-0.33,cam.position.z+cf.z*0.94);cam.updateMatrixWorld(true);
+  rc.camera=cam;const pv=new THREE.Vector3(),inQ=(x,y,z,mx,my)=>{pv.set(x,y,z).project(cam);return pv.z<1&&Math.abs(pv.x)<mx&&pv.y>-0.55&&pv.y<my;};
+  // candidati: davanti alla partenza, prima a 40-70 unità (grande nel quadro, lo si vede staccarsi) e poco discosti;
+  // per ultimi i posti sulla strada stessa (dritta e in piano): si alza al VIA, ben prima che l'auto arrivi
+  const cand=[];for(let k=14;k<=160;k+=3) for(const side of [1,-1]){for(const off of [0,2,4,6,9,12,16,20,25,30]) cand.push([k,side,off,Math.abs(k-45)+off*1.5]);}
+  for(let k=30;k<=160;k+=6) cand.push([k,1,null,1000+k]);cand.sort((a,b)=>a[3]-b[3]);
+  for(const [k,side,off] of cand){
+    const w=wps[k];if(!w) continue;const n=w.heading+Math.PI/2,lat=off===null?0:w.half*S3+off+R*0.6;
+    if(off===null){let st=true;for(let j=k-6;j<=k+6;j++){const v=wps[j];if(!v||Math.abs(v.elev-w.elev)>0.5||Math.abs(v.heading-w.heading)>0.12) st=false;}if(!st) continue;}
+    const x=w.x*S3+Math.cos(n)*lat*side,z=w.y*S3+Math.sin(n)*lat*side,ch=Math.cos(w.heading),sh=Math.sin(w.heading);
+    if(!inQ(x,w.elev+1.5,z,0.72,0.84)||!inQ(x,w.elev+4,z,0.8,0.97)) continue;
+    const gr=und.map(([a,b,u])=>{const X=x+a*ch-b*sh,Z=z+a*sh+b*ch;return [u,off===null?w.elev:terrainMeshAt(X/S3,Z/S3)];});
+    let g0=-1e9;for(const [u,t] of gr) g0=Math.max(g0,t-u);if(Math.abs(g0-w.elev)>3) continue;   // poggia sul punto più alto
+    if(gr.some(([u,t])=>u<0.25&&g0+u-t>0.3)) continue;                                            // tutti i pattini a terra
+    if([-0.55,0,0.55].some(f=>!faunaFree((x+ch*R*f)/S3,(z+sh*R*f)/S3,(R*0.5+1)/S3))) continue;   // (tre cerchi lungo l'elicottero, è lungo e stretto)
+    if(standZones.some(q=>Math.hypot(q.x-x,q.z-z)<(q.r1||0)+R+4)) continue;
+    const near=[];scene.traverse(o=>{if(!o.isMesh||!o.visible||o===skyMesh||o===groundMesh) return;let q=o;while(q){if(q===hg||q===carGroup) return;q=q.parent;}
+      if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();sp.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);if(sp.distanceToPoint(new THREE.Vector3(x,g0,z))<R+3) near.push(o);});
+    let hit=false;for(let a=-1;a<=1&&!hit;a++) for(let b=-1;b<=1&&!hit;b++){rc.set(new THREE.Vector3(x+a*R*0.9,g0+14,z+b*R*0.9),down);rc.far=14;if(rc.intersectObjects(near,false).some(h=>h.point.y>terrainMeshAt(h.point.x/S3,h.point.z/S3)+0.4)) hit=true;}
+    if(hit) continue;
+    let vis=0;for(const hy of [1.2,2.4]){const tp=new THREE.Vector3(x,g0+hy,z),dv=tp.clone().sub(cam.position),dl=dv.length();rc.set(cam.position,dv.normalize());rc.far=dl-R*0.8;
+      if(!rc.intersectObjects(scene.children,true).some(h=>{let q=h.object;while(q){if(q===hg||q===carGroup||q===skyMesh) return false;q=q.parent;}return h.object.visible;})) vis++;}
+    if(vis) return {x,y:g0+y0,z,side,heading:w.heading,y0};}
+  return null;}
+// decollo con l'auto: a terra, davanti alla partenza, il rotore gira al minimo per tutto il conto alla rovescia; 1,2 s prima del VIA
+// si stacca: in 1,4 s sale a 3, poi abbassa il muso e prende velocità lungo la strada salendo piano fino a 12 (resta nella
+// metà alta del quadro della telecamera dietro l'auto); a 6 s passa alla ripresa di fianco («flank»), segue l'auto ~9 s e se ne va con calma (poi torna nei punti del piano)
+function heliStartFrame(H,dt,F){const P=H.home,hx=Math.cos(P.heading),hz=Math.sin(P.heading);let x=P.x,y=P.y,z=P.z,pit=0;
+  if(H.state==='ground'){if(running&&countdownT>0&&!F.snd) faunaHeliSound(true);if(running&&countdownT<=1.2){H.state='lift';H.lt=0;}   // (si stacca nell'ultimo secondo del conto: la ripresa della partenza lo vede alzarsi)
+    H.g.userData.rot.rotation.y+=dt*(running?18:0);H.g.userData.tr.rotation.x+=dt*(running?32:0);}
+  if(H.state==='lift'){H.lt+=dt;const t=H.lt,sm=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v);},fw=Math.max(0,t-1)**2*1.3;
+    y=P.y+3*sm(t/1.4)+9*sm((t-1.4)/4.6);x+=hx*fw;z+=hz*fw;pit=0.14*sm((t-1)/1.5);
+    H.g.userData.rot.rotation.y+=dt*38;H.g.userData.tr.rotation.x+=dt*70;
+    if(t>=6){H.state='in';H.mode='flank';H.pt=H.dur=9;H.t=9;H.ph=0;H.pos.set(x,y,z);H.vel.set(hx*2.6*(t-1),0.6,hz*2.6*(t-1));H.pit=pit;H.rol=0;}}
+  H.g.position.set(x,y,z);H.g.rotation.set(0,H.yaw,-pit,'YXZ');
+  if(F.snd){const dd=H.g.position.distanceTo(camera.position),q=Math.max(0,1-dd/500)*(H.state==='ground'?0.6:1),T=audioCtx.currentTime;F.snd.out.gain.setTargetAtTime(0.55*q*q,T,0.1);F.snd.lp.frequency.setTargetAtTime(260+1100*q*q,T,0.15);}}
+// PIANO DELLA FAUNA (07-12-2026, richiesta dell'utente: «invece che una routine, punti precisi dove farli comparire senza problemi»).
+// Alla partenza dello stage si scelgono sul percorso i punti adatti: tratto dritto per ~50 m davanti, niente gallerie, ponti,
+// rampe, strutture o telecamera bassa, e il cielo davanti libero (tetti, chiome e pendii ai lati della strada fino a 30 m bassi
+// rispetto alla strada). Il percorso si divide in parti uguali e in ognuna si prende il punto migliore: passaggi dell'elicottero,
+// stormi posati a bordo strada (si alzano quando arriva l'auto), stormi in volo; mai due cose a meno di ~30 m.
+// Quando l'auto arriva al punto: elicottero e stormi in volo entrano da appena fuori il bordo del quadro e lo attraversano
+// all'altezza giusta (posizioni calcolate sulla telecamera di quel momento, qualunque sia), poi se ne vanno con calma.
+function faunaPlan(S,night){
+  const N=wps.length,ev=[],H=FAUNA&&FAUNA.heli,air=S.air||(S.birds==='sparrow'?'crow':S.birds||'crow');
+  // (punteggio del punto i: più basso è meglio; -1 = non adatto)
+  // (tratto dritto ~40 m davanti; quota minima di volo misurata nel corridoio della strada, 25-55 m più avanti, fino a 12 di lato)
+  const score=(i,mx)=>{if(i<35||i>N-70) return -1;const h0=wps[i].heading;let hd=0;
+    for(let k=i-4;k<=i+30;k++){const q=wps[k];if(!q||q.struct||q.tunnel||q.tube||q.over||q.ramp||q.lowCam||q.tunNear) return -1;hd=Math.max(hd,Math.abs(angWrap(q.heading-h0)));}
+    if(hd>0.5) return -1;let fl=0;
+    for(const a of [20,30,45]){const w=wps[i+a],n=w.heading+Math.PI/2;for(const lat of [-12,0,12]) fl=Math.max(fl,heliFloor(w.x*S3+Math.cos(n)*lat,w.y*S3+Math.sin(n)*lat)-w.elev);}   // (il corridoio della strada: ai lati il passaggio si stringe da solo)
+    return fl>mx?-1:fl+hd*15;};   // (elicottero: oltre 17 sopra la strada, fra montagne e boschi, volerebbe troppo alto e lontano: meglio un passaggio in meno; uccelli fino a 35)
+  const pick=(kind,cnt,ok)=>{for(let s=0;s<cnt;s++){const a=Math.floor(N*(0.06+0.86*s/cnt)),b=Math.floor(N*(0.06+0.86*(s+1)/cnt));let best=null;
+      for(let i=a;i<b;i+=3){if(ev.some(e=>Math.abs(e.i-i)<25)||kind==='heli'&&i<260) continue;   // (fino a ~310 unità l'elicottero è ancora quello decollato con l'auto)
+      const sc=score(i,kind==='heli'?17:35);if(sc<0) continue;const x=ok?ok(i):{};if(!x) continue;if(!best||sc<best.sc) best=Object.assign({i,sc,kind,side:Math.random()<0.5?-1:1},x);}
+      if(best) ev.push(best);}};
+  if(H) pick('heli',3);
+  if(S.birds&&!night) pick('flock',5,i=>{const w=wps[i+40],sd=Math.random()<0.5?-1:1,n=w.heading+Math.PI/2;
+    for(const sdd of [sd,-sd]){const lat=(w.half+(3+Math.random()*3)/S3)*sdd,x=w.x+Math.cos(n)*lat,y=w.y+Math.sin(n)*lat;if(Math.abs(terrainMeshAt(x,y)-w.elev)<2.5&&faunaFree(x,y,4)) return {x,y,fi:i+40,side:sdd};}return null;});
+  if(air&&!night) pick('air',4);
+  return ev.sort((a,b)=>a.i-b.i);}
+// (avvio di un evento del piano: elicottero o stormo in volo dentro l'inquadratura, stormo posato più avanti)
+function faunaPlanRun(e){const F=FAUNA,cp=camera.position;camera.getWorldDirection(_heF);_heF.y=0;_heF.normalize();
+  const tv=Math.tan(camera.fov*Math.PI/360),th=tv*camera.aspect,at=(D,fx,fy)=>[cp.x+_heF.x*D-_heF.z*D*th*fx,cp.y+D*tv*fy,cp.z+_heF.z*D+_heF.x*D*th*fx];
+  if(e.kind==='heli'){const H=F.heli;if(!H||H.state!=='away') return;const p=at(45,1.5*e.side,0.25),[vx,vz]=carWorldVel();
+    H.state='in';H.mode='pass';H.side=e.side;H.pt=H.dur=8.5;H.t=9;H.pos.set(p[0],Math.max(p[1],heliFloor(p[0],p[2])),p[2]);H.vel.set(vx*S3,0,vz*S3);H.yaw=undefined;H.g.visible=true;faunaHeliSound(true);}
+  else if(e.kind==='flock') F.flocks.push({i:e.fi,x:e.x,y:e.y,sd:e.side,n:12+Math.floor(Math.random()*10),state:'wait',birds:null,t:0});
+  else if(e.kind==='air'){const kind=F.S.air||(F.S.birds==='sparrow'?'crow':F.S.birds||'crow'),p=at(65,1.2*e.side,0.42),[vx,vz]=carWorldVel(),v=6.5;
+    // (avanza un po' meno dell'auto e attraversa il quadro di lato: resta in vista diversi secondi)
+    const f={kind,t:0,x:p[0],y:p[1],z:p[2],vx:vx*S3*0.75+_heF.z*e.side*v,vz:vz*S3*0.75-_heF.x*e.side*v,birds:[]};
+    const bs=Math.max(1.4,1.3/BIRD[kind].s),cnt=9+Math.floor(Math.random()*9);
+    for(let j=0;j<cnt;j++){const b=faunaBird(kind);b.scale.setScalar(bs);F.grp.add(b);f.birds.push({b,ox:(Math.random()-0.5)*9,oy:(Math.random()-0.5)*3,oz:(Math.random()-0.5)*9,ph:Math.random()*6.28});}
+    F.air.push(f);}}
 // stormi e animali che attraversano: a intervalli casuali si cerca, davanti all'auto, un punto su un tratto abbastanza
 // dritto da vederlo arrivare (niente ponti, gallerie, rampe), con terreno praticabile ai lati. Stormo: posato a 50-100 m,
 // si alza quando l'auto arriva. Animale: parte dal bordo così da essere in mezzo alla strada quando l'auto è ancora
@@ -20033,7 +20124,8 @@ function faunaSpawn(dt,spd){
       if(q.elev>e0+(e1-e0)*(k-i0)/(i1-i0||1)+0.2) return false;}return true;};
   const sideAt=(i,lat)=>{const w=wps[i],n=w.heading+Math.PI/2;return [w.x+Math.cos(n)*lat,w.y+Math.sin(n)*lat];};
   const groundOk=(x,y,i)=>Math.abs(terrainMeshAt(x,y)-wps[i].elev)<2.5;
-  if(S.birds&&!F.night&&(F.nextFlock-=dt)<=0){F.nextFlock=0.7;   // (punto non adatto: si riprova fra poco)
+  const PL=F.plan||[];
+  if(S.birds&&!F.night&&!PL.some(e=>e.kind==='flock')&&(F.nextFlock-=dt)<=0){F.nextFlock=0.7;   // (punto non adatto: si riprova fra poco)
     // (sulle strade tortuose, se più avanti non si vede, più vicino)
     let i=idxAt(50+r()*50);if(!clearRun(lastIdx,i+4)) i=idxAt(35);
     if(clearRun(lastIdx,i+4)){const sd=r()<0.5?-1:1,[x,y]=sideAt(i,(wps[i].half+(2.5+r()*4)/S3)*sd);
@@ -20042,7 +20134,7 @@ function faunaSpawn(dt,spd){
   // incontro: passano nell'inquadratura a 40-60 m. (dove non ci sono stormi posati, in campagna, corvi)
   // (i passeri marroni contro gli alberi spariscono: in volo stormi scuri, che si stagliano)
   const air=S.air||(S.birds==='sparrow'?'crow':S.birds||'crow');
-  if(air&&!F.night&&(F.nextAir-=dt)<=0){F.nextAir=0.7;
+  if(air&&!F.night&&!PL.some(e=>e.kind==='air')&&(F.nextAir-=dt)<=0){F.nextAir=0.7;
     const v=6+r()*2.5,side=r()<0.5?-1:1,L=28+r()*14,Tc=L/(v*0.85),i=idxAt(Math.min(170,(spd+v*0.45)*Tc+35));
     const skyRun=(i0,i1)=>{if(i1>=N-30) return false;const h0=wps[i0].heading;
       for(let k=i0;k<=i1;k++){const q=wps[k];if(q.tunnel||q.tube||q.lowCam||Math.abs(q.heading-h0)>1.2) return false;}return true;};
@@ -20071,6 +20163,7 @@ function faunaUpdate(dt){
   // (dei modelli animati si libera anche la texture delle ossa di ogni scheletro clonato)
   const drop=o=>{F.grp.remove(o);if(o.userData.mix){o.userData.mix.stopAllAction();o.traverse(m=>{if(m.isSkinnedMesh) m.skeleton.dispose();});}disposeObject(o);};
   faunaSpawn(dt,spd);
+  if(running) for(const e of F.plan||[]){if(e.done) continue;const lead=e.kind==='flock'?0:e.kind==='heli'?4:6;if(lastIdx>=e.i-lead){e.done=true;faunaPlanRun(e);}}
   // --- stormi: si creano quando l'auto si avvicina; posati beccano, poi si alzano in volo via dalla strada ---
   F.flocks=F.flocks.filter(f=>f.state!=='gone');
   for(const f of F.flocks){
@@ -20087,14 +20180,14 @@ function faunaUpdate(dt){
         const w=wps[f.i],n=w.heading+Math.PI/2,ox=-Math.cos(n)*f.sd,oz=-Math.sin(n)*f.sd,hx=Math.cos(w.heading),hz=Math.sin(w.heading);
         // (si alzano e attraversano in volo la strada davanti all'auto, in alto contro il cielo: lì si vedono)
         // (con calma, uno dopo l'altro: si vedono alzarsi e allontanarsi)
-        // (velocità da uccello vero, 3-5 m/s all'inizio; prima 4-7 e piena da subito: schizzavano via)
-        for(const o of f.birds){const s=1.7+Math.random()*1.1,al=0.3+Math.random()*0.7;o.vx=(ox*(0.7+Math.random()*0.4)+hx*al)*s;o.vz=(oz*(0.7+Math.random()*0.4)+hz*al)*s;o.vy=1.2+Math.random()*0.8;o.del=Math.random()*1.2;o.acc=0;}
+        // (le velocità di sempre: devono attraversare la strada davanti all'auto; ma ci arrivano in 0,8 s, non di colpo)
+        for(const o of f.birds){const s=2.4+Math.random()*1.6,al=0.3+Math.random()*0.7;o.vx=(ox*(0.7+Math.random()*0.4)+hx*al)*s;o.vz=(oz*(0.7+Math.random()*0.4)+hz*al)*s;o.vy=1.6+Math.random()*1.1;o.del=Math.random()*1.2;o.acc=0;}
         faunaSfx('flap',Math.max(0,1-d/80));}
       else if(d>220){for(const o of f.birds) drop(o.b);f.birds=null;f.state='gone';}}   // (superati senza farli volare)
     else if(f.state==='fly'){f.t+=dt;
       for(const o of f.birds){if(o.del>0){o.del-=dt;continue;}
-        // (si staccano da terra e prendono velocità in un secondo e mezzo, battendo le ali più forte all'inizio)
-        o.acc=Math.min(1,(o.acc||0)+dt/1.5);const m=0.15+0.85*o.acc*o.acc*(3-2*o.acc);
+        // (si staccano da terra e prendono velocità in 0,8 s)
+        o.acc=Math.min(1,(o.acc||0)+dt/0.8);const m=0.3+0.7*o.acc*o.acc*(3-2*o.acc);
         o.b.position.x+=o.vx*dt*m;o.b.position.y+=o.vy*dt*(0.5+0.5*m);o.b.position.z+=o.vz*dt*m;o.vy=Math.max(0.4,o.vy-dt*0.25);
         // (mai dentro il pendio o fra le chiome; appena alzati in volo, a terra, si lasciano stare)
         if(f.t>0.8){const fl=birdFloor(o.b.position.x,o.b.position.z)-4;if(o.b.position.y<fl){o.b.position.y+=(fl-o.b.position.y)*Math.min(1,dt*6);o.vy=Math.max(o.vy,3);}}
@@ -20127,20 +20220,22 @@ function faunaUpdate(dt){
   const H=F.heli;if(H){H.t-=dt;
     const N=wps.length,ahead=m=>wps[Math.max(0,Math.min(N-1,lastIdx+Math.round(m/(STEP*S3))))];
     const floor=(x,z)=>heliFloor(x,z);
-    if(H.state==='away'&&H.t<=0&&running){
+    if(H.state==='away'&&H.t<=0&&running&&!(F.plan||[]).some(e=>e.kind==='heli')){   // (col piano entra solo nei suoi punti)
       let ok=true;for(let m=30;m<=300&&ok;m+=30){const w=ahead(m);if(w.tunnel||w.tunNear||w.struct||floor(w.x*S3,w.y*S3)>w.elev+18) ok=false;}
       if(!ok) H.t=3;   // (non qui: riprova fra poco)
       else{H.state='in';H.t=35+Math.random()*20;H.mode=undefined;H.pt=0;H.ph=Math.random()*6.28;
         const w=ahead(260),n=w.heading+Math.PI/2,at=s=>[w.x*S3+Math.cos(n)*90*s,w.y*S3+Math.sin(n)*90*s];
         H.side=floor(...at(1))<floor(...at(-1))?1:-1;const [ex,ez]=at(H.side);
         H.pos.set(ex,Math.max(w.elev+30,floor(ex,ez)+10),ez);H.vel.set(0,0,0);H.g.visible=true;faunaHeliSound(true);}}
-    if(H.state!=='away'){
+    if(H.state==='ground'||H.state==='lift') heliStartFrame(H,dt,F);
+    else if(H.state!=='away'){
       let tx,ty,tz;H.ph+=dt;
       if(H.state==='in'){
         // regia: una ripresa dopo l'altra, ognuna di 5-9 s. Di fianco, dietro che insegue, davanti (solo se il tratto
         // davanti è dritto e libero), attraversando la strada; ogni tanto esce di vista (vira largo e sale) e poi torna
         H.pt=(H.pt||0)-dt;
-        if(H.pt<=0){const a20=ahead(20),a150=ahead(150),a80=ahead(80),st=Math.abs(Math.atan2(Math.sin(a150.heading-a20.heading),Math.cos(a150.heading-a20.heading)))<0.35,open=floor(a80.x*S3,a80.y*S3)-a80.elev<12;
+        if(H.mode==='pass'){if(H.pt<=0){H.state='out';H.t=12;H.side=-H.side;}}   // (finito il passaggio esce dal lato verso cui andava)
+        else if(H.pt<=0){const a20=ahead(20),a150=ahead(150),a80=ahead(80),st=Math.abs(Math.atan2(Math.sin(a150.heading-a20.heading),Math.cos(a150.heading-a20.heading)))<0.35,open=floor(a80.x*S3,a80.y*S3)-a80.elev<12;
           const opts=['flank','over','over'];if(st&&open) opts.push('lead','cross','lead');if(H.mode!=='gone'&&H.mode!==undefined) opts.push('gone');
           let M0;do{M0=opts[Math.floor(Math.random()*opts.length)];}while(M0===H.mode&&opts.length>1);
           if(H.mode==='gone'&&Math.random()<0.5) H.side=-H.side;   // (torna anche dall'altra parte)
@@ -20151,22 +20246,42 @@ function faunaUpdate(dt){
         // sopra la telecamera ed entra nell'inquadratura allontanandosi; via: esce di lato e sale
         const M=H.mode,u=1-Math.max(0,H.pt)/(H.dur||1),cp=camera.position;camera.getWorldDirection(_heF);_heF.y=0;_heF.normalize();
         const tv=Math.tan(camera.fov*Math.PI/360),th=tv*camera.aspect;
-        let D=M==='flank'?28:M==='cross'?46:M==='over'?-14+u*80:M==='gone'?70:36+spd*0.2,
-          fx=M==='flank'?0.55*H.side:M==='cross'?Math.sin(H.ph*0.55)*0.85:M==='over'?0.28*H.side:M==='gone'?2.6*H.side:0.18*H.side+0.25*Math.sin(H.ph*0.35),
-          fy=M==='flank'?0.12:M==='cross'?0.3:M==='over'?0.5:M==='gone'?1.4:0.32+0.08*Math.sin(H.ph*0.5);
+        let D=M==='pass'?45:M==='flank'?28:M==='cross'?46:M==='over'?-14+u*80:M==='gone'?70:36+spd*0.2,
+          fx=M==='pass'?H.side*(1.5-3*u):M==='flank'?0.55*H.side:M==='cross'?Math.sin(H.ph*0.55)*0.85:M==='over'?0.28*H.side:M==='gone'?2.6*H.side:0.18*H.side+0.25*Math.sin(H.ph*0.35),
+          fy=M==='pass'?0.25:M==='flank'?0.12:M==='cross'?0.3:M==='over'?0.5:M==='gone'?1.4:0.32+0.08*Math.sin(H.ph*0.5);
         const Dz=Math.max(12,D);   // (da dietro: la larghezza del quadro come se fosse già un poco davanti)
         tx=cp.x+_heF.x*D-_heF.z*Dz*th*fx;tz=cp.z+_heF.z*D+_heF.x*Dz*th*fx;ty=cp.y+Math.max(2.5,Dz*tv*fy);
-        if(H.t<=0||ahead(90).tunnel||ahead(50).tunNear||ahead(50).struct){H.state='out';H.t=12;}}
+        // (tra le montagne, i boschi e le case, richiesta dell'utente 07-12-2026: «più vicino e più basso». Se il fondo nel punto
+        //  scelto lo costringerebbe a salire oltre 3 sopra la quota voluta, cioè è sopra un pendio o le chiome ai lati, vola nel
+        //  corridoio della strada: sopra la strada davanti (a D, 0,7·D o 16), sul ciglio o al centro, dove il fondo è più basso.
+        //  Il passaggio da un lato all'altro invece si stringe verso il centro del quadro e si avvicina)
+        if(M!=='gone'&&floor(tx,tz)>ty+3){
+          if(M==='pass'){let f=fx,Dd=D;for(let it=0;it<5&&floor(tx,tz)>ty+3;it++){f*=0.6;Dd=Math.max(24,Dd*0.85);tx=cp.x+_heF.x*Dd-_heF.z*Dd*th*f;tz=cp.z+_heF.z*Dd+_heF.x*Dd*th*f;}}
+          else{let bx=tx,bz=tz,bf=floor(tx,tz);const s0=Math.sign(fx)||H.side||1;
+            for(const m of [Math.max(16,D),Math.max(16,D*0.7),16]) for(const l of [1,0.5,0]){const w=ahead(m),n=w.heading+Math.PI/2,lat=(w.half*S3+2)*l*s0,
+              x=w.x*S3+Math.cos(n)*lat,z=w.y*S3+Math.sin(n)*lat,f=floor(x,z);if(f<bf-1&&(x-cp.x)*_heF.x+(z-cp.z)*_heF.z>10){bx=x;bz=z;bf=f;}}   // (solo davanti alla telecamera)
+            tx=bx;tz=bz;}}
+        // (dove la strada entra nel bosco fitto o fra pendii alti, se ne va: sopra le chiome sarebbe solo un punto lontano in cima allo
+        //  schermo. Torna nei passaggi del piano, scelti dove il cielo sopra la strada è aperto)
+        const a40=ahead(40),a80=ahead(80),shut=M!=='pass'&&Math.min(floor(a40.x*S3,a40.y*S3)-a40.elev,floor(a80.x*S3,a80.y*S3)-a80.elev)>16;
+        if(H.t<=0||shut||ahead(90).tunnel||ahead(50).tunNear||ahead(50).struct){H.state='out';H.t=12;}}
       else{const w=wps[lastIdx],n=w.heading+Math.PI/2;tx=H.pos.x+Math.cos(n)*H.side*200+Math.cos(w.heading)*120;ty=H.pos.y+60;tz=H.pos.z+Math.sin(n)*H.side*200+Math.sin(w.heading)*120;
         if(H.t<=0&&(H.pos.distanceTo(camera.position)>230||H.t<-25)){H.state='away';H.t=10+Math.random()*12;H.g.visible=false;faunaHeliSound(false);}}
       ty=Math.max(ty,floor(tx,tz),floor(H.pos.x,H.pos.z),floor(H.pos.x+H.vel.x,H.pos.z+H.vel.z));
+      // (dove deve volare alto, sopra tetti e chiome, si allontana quanto basta per restare nel quadro: alla stessa distanza
+      //  finiva sopra il bordo alto dello schermo e si vedeva solo l'ombra)
+      // (controllo con la telecamera vera, che di solito guarda un po' in basso: se il punto cade sopra il 75% del quadro si
+      //  allontana a passi del 35%, al massimo 5)
+      if(H.state==='in'&&H.mode!=='gone'){const cp=camera.position;
+        for(let it=0;it<5;it++){_heP.set(tx,ty,tz).project(camera);if(_heP.z>1||_heP.y<=0.75) break;tx=cp.x+(tx-cp.x)*1.35;tz=cp.z+(tz-cp.z)*1.35;ty=Math.max(ty,floor(tx,tz));}}
       // (in ripresa si muove con l'auto più la correzione verso il suo posto nell'inquadratura: prima rallentava
       // avvicinandosi e restava indietro, fuori campo)
-      // (velocità vere: in ripresa la correzione rispetto all'auto non supera ~25 unità/s, e uscendo di scena (via) ~14; andando via
-      //  accelera piano fino a ~22 unità/s, 150 km/h; in salita al massimo ~4 unità/s, 7 m/s. Prima arrivava a 80: 520 km/h)
-      const gone=H.state==='out'||H.mode==='gone',dx=tx-H.pos.x,dy=ty-H.pos.y,dz=tz-H.pos.z,dl=Math.hypot(dx,dy,dz)||1,want=Math.min(H.state==='out'?22:gone?14:25,dl*(H.state==='out'?0.5:1.5)),k=Math.min(1,dt*(H.state==='out'?0.45:gone?1.2:3));
+      // (andando via è un elicottero vero: accelera piano fino a ~22 unità/s, 150 km/h, e sale al massimo ~4 unità/s, 7 m/s; prima
+      //  arrivava a 80, 520 km/h. Uscendo di scena per poco (modo «via») ~30. Arrivando e in ripresa resta veloce: deve stare dietro
+      //  all'auto e prendere il suo posto nell'inquadratura, se no non si vede)
+      const out=H.state==='out',gone=out||H.mode==='gone',dx=tx-H.pos.x,dy=ty-H.pos.y,dz=tz-H.pos.z,dl=Math.hypot(dx,dy,dz)||1,want=Math.min(out?22:H.mode==='gone'?30:80,dl*(out?0.5:1.5)),k=Math.min(1,dt*(out?0.45:H.mode==='gone'?1.4:3));
       const [cvx,cvz]=H.state==='in'?carWorldVel():[0,0];
-      H.vel.x+=(cvx*S3+dx/dl*want-H.vel.x)*k;H.vel.y+=(Math.max(-3,Math.min(4,dy/dl*want))-H.vel.y)*k;H.vel.z+=(cvz*S3+dz/dl*want-H.vel.z)*k;
+      H.vel.x+=(cvx*S3+dx/dl*want-H.vel.x)*k;H.vel.y+=((gone?Math.max(-3,Math.min(4,dy/dl*want)):dy/dl*want)-H.vel.y)*k;H.vel.z+=(cvz*S3+dz/dl*want-H.vel.z)*k;
       H.pos.addScaledVector(H.vel,dt);
       {const f=floor(H.pos.x,H.pos.z);if(H.pos.y<f){H.pos.y=f;if(H.vel.y<0) H.vel.y=0;}}   // (mai dentro un pendio, un albero o una casa)
       H.g.position.copy(H.pos);
@@ -20190,14 +20305,14 @@ function faunaUpdate(dt){
     }}
 }
 // quota minima dell'elicottero in un punto (mondo): terreno più 6, le chiome degli alberi vicini (griglia propria, più
-// fine di quella degli uccelli) e i tetti delle case attorno, con 3 di margine
+// fine di quella degli uccelli; altezza ×1,15 + 3, prima ×1,35 + 4 e tra i boschi volava altissimo) e i tetti delle case attorno, con 3 di margine
 let HELI_TG=null;
 function heliFloor(x,z){
   const tx=x/S3,ty=z/S3;let top=terrainMeshAt(tx,ty)+6;
   if(!HELI_TG||HELI_TG.c!==course){const m=new Map();for(const t of treesList){const k=Math.floor(t.x/60)+','+Math.floor(t.y/60);(m.get(k)||m.set(k,[]).get(k)).push(t);}HELI_TG={c:course,m};}
   const gx=Math.floor(tx/60),gy=Math.floor(ty/60);
   for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){const L=HELI_TG.m.get((gx+a)+','+(gy+b));if(L) for(const t of L) if((t.x-tx)**2+(t.y-ty)**2<55*55){
-    const h=terrainMeshAt(t.x,t.y)+(BIRD_TREE_H[t.sp]||7)*(t.sz||1)*1.35+4;if(h>top) top=h;}}
+    const h=terrainMeshAt(t.x,t.y)+(BIRD_TREE_H[t.sp]||7)*(t.sz||1)*1.15+3;if(h>top) top=h;}}
   return Math.max(top,heliBldTop(tx,ty)+3);}
 // tetto più alto delle case e dei monumenti attorno al punto (unità pista; quota in mondo): per l'elicottero
 function heliBldTop(x,y){const M=MONTE_CITY;if(!M) return -1e9;let top=-1e9;const gx=Math.floor(x/M.G),gy=Math.floor(y/M.G);
@@ -22965,7 +23080,7 @@ function hoverEngine(dt,thr){
 // vapore dai mozzi mentre le ruote si ribaltano
 const HOVER_STEAM={life:[0.7,1.5],size:[0.2,1.0],alpha:0.45,grav:0,rise:0.5};
 const _hvV=new THREE.Vector3(),_hvD=new THREE.Vector3();
-const _heF=new THREE.Vector3();
+const _heF=new THREE.Vector3(),_heP=new THREE.Vector3();
 // (ruote ripiegate in orizzontale, all'altezza del mozzo, con il centro sul filo della scocca: più di metà resta fuori. Il
 // buggy, che le ha già fuori, le tiene in fondo ai bracci. Sotto ogni ruota la luce dell'antigravità; m.flyW = quanto si
 // allarga l'auto in volo, in unità pista, per le collisioni: vedi carCapsule)
@@ -26513,7 +26628,7 @@ function finPodH(x,z){const P=FIN_POD,q=finC2P(x,z),ax=Math.abs(q[0]),az=Math.ab
 // e il palco. La distanza si sceglie fra alcune (13 m prima) controllando con pochi raggi dall'alto che nell'ingombro non ci sia
 // niente di già costruito (portale d'arrivo, barriere, tribune); resta quella col minor numero di urti.
 function finAn(){const an=new THREE.Group();an.position.set(carGroup.position.x,groundAt(car.x,car.y),carGroup.position.z);an.rotation.y=carGroup.rotation.y;an.scale.setScalar(SEQ_WU);an.updateMatrixWorld(true);return an;}
-function finPlace(){const an=finAn(),P=FIN_POD,rc=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),c0=carGroup.position;P.placed=true;
+function finPlace(){const an=finAn(),P=FIN_POD,rc=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),c0=carGroup.position;P.placed=true;rc.camera=camera;   // (fra i figli degli oggetti vicini ci possono essere sprite: senza la telecamera il raggio va in errore e la festa non parte)
   // (solo gli oggetti vicini: raggio di 14 unità del mondo attorno al punto fra auto e palco)
   const mid=an.localToWorld(new THREE.Vector3(0,0,14)),objs=[],sp=new THREE.Sphere();
   scene.traverse(o=>{if(!o.isMesh||!o.visible||o===skyMesh||o===groundMesh||o.isPoints) return;let q=o.parent;while(q){if(q===carGroup||!q.visible) return;q=q.parent;}
