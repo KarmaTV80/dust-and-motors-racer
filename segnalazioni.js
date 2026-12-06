@@ -603,7 +603,6 @@ function chiudiPulizia(){const P=PUL;PUL=null;const el=document.getElementById('
 function pulUI(){const el=document.getElementById('sgPul');if(!el) return;const P=PUL;if(!P){el.style.display='none';return;}el.style.display='';
   const inf=G.pulizia.info();let h=`<div class="t">Pulizia terreno — ${esc(G.courseName(CUR))}</div>`;
   if(!inf) h+=`<div class="m">Questo tracciato non ha la griglia del terreno largo.</div><div class="b"><button data-a="chiudi">Chiudi</button></div>`;
-  else if(inf.monte) h+=`<div class="m">Costa Azzurra ha già il suo taglio (la maschera di visibilità dei settori): qui non serve.</div><div class="b"><button data-a="chiudi">Chiudi</button></div>`;
   else if(P.stato==='pronto') h+=`<div class="m">Calcola quali pezzi del terreno nessuna telecamera di gioco vede (a bordo, inseguimento, lontana, aerea, replay), tenendo conto della nebbia.${inf.approvato?'<br>Questo stage ha già un taglio nel gioco: il nuovo calcolo lo sostituirà se lo approvi.':''}</div>
     <div class="b"><button class="pri" data-a="calcola">Calcola</button><button data-a="chiudi">Chiudi</button></div>`;
   else if(P.stato==='calcolo') h+=`<div class="m">Calcolo in corso… ${Math.round((P.prog||0)*100)}%</div>`;
