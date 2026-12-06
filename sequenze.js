@@ -9,7 +9,7 @@
 if(!/[?&]sequenze\b/.test(location.search)||!window.__GAME) return;
 const T=window.THREE,E=s=>window.__GAME.eval(s);
 const start=()=>{
-  let G;try{G=E('({CREW_CLIPS,SEQ,seqStart,seqStop,seqRewind,seqUpdate,crewAddMocap,crewMeshesOf,renderer,carModels,carGroup,setCar,hideTitle,SEQ_WU,CAR_BASE_Y})');}catch(e){setTimeout(start,500);return;}
+  let G;try{G=E('({CREW_CLIPS,SEQ,seqStart,seqStop,seqRewind,seqUpdate,crewAddMocap,crewMeshesOf,crewSeatsEmpty,renderer,carModels,carGroup,setCar,hideTitle,SEQ_WU,CAR_BASE_Y})');}catch(e){setTimeout(start,500);return;}
   if(!G.carModels||!G.carModels.raid||!G.carModels.raid.root){setTimeout(start,500);return;}
   try{G.hideTitle();}catch(e){}
   const U=G.SEQ_WU;   // (unità del gioco per metro di sequenza: i piloti sono alti come il pubblico, l'auto si ingrandisce di 1/U)
@@ -32,9 +32,9 @@ const start=()=>{
   function snap(){undo.push(JSON.stringify(seq));if(undo.length>80) undo.shift();dirty=true;stat();}
   function doUndo(){const s=undo.pop();if(!s) return;const o=JSON.parse(s);seqs[seq.nome]=seq=o;si=Math.min(si,seq.inq.length-1);restart();ui();}
   // ---- auto in scena (in metri: il gruppo dell'auto del gioco, rimpicciolito di 1/unità) ----
-  function putCar(){const id=seq.auto||'hatch';if(id!==carId){crew.forEach((q,i)=>q.visible=crewVis[i]);G.setCar(id);carId=id;crew=G.crewMeshesOf(G.carModels[id].root);crewVis=crew.map(q=>q.visible);}
+  function putCar(){const id=seq.auto||'hatch';if(id!==carId){crew.forEach((q,i)=>q.visible=crewVis[i]);if(carId) G.crewSeatsEmpty(G.carModels[carId].root,false);G.setCar(id);carId=id;crew=G.crewMeshesOf(G.carModels[id].root);crewVis=crew.map(q=>q.visible);}
     const cg=G.carGroup;if(cg.parent!==S) S.add(cg);cg.scale.setScalar(1/U);cg.position.set(0,G.CAR_BASE_Y/U,0);cg.quaternion.identity();cg.visible=true;
-    cg.children.forEach(q=>{if(q.isSprite) q.visible=false;});crew.forEach((q,i)=>q.visible=seq.vuota===false?crewVis[i]:false);}
+    cg.children.forEach(q=>{if(q.isSprite) q.visible=false;});crew.forEach((q,i)=>q.visible=seq.vuota===false?crewVis[i]:false);G.crewSeatsEmpty(G.carModels[carId].root,seq.vuota!==false);}
   // ---- riproduzione: il motore è quello del gioco (seqStart / seqUpdate) ----
   const cap=document.createElement('div');
   const host={parent:S,size:1024,shadows:true,defs:[],mute:false,cam(p,g,fov){if(!host.mute) camS={p,g,fov};},caption(t){cap.textContent=t;cap.style.display=t?'':'none';},loop:false};

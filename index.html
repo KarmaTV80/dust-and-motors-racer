@@ -595,6 +595,7 @@
   .coursePreview[hidden],.garagePaint[hidden],#titleRun [hidden],#bonusBanner[hidden]{display:none!important;}
   #bonusBanner{position:absolute;left:50%;top:clamp(10px,4dvh,44px);transform:translateX(-50%);z-index:4;width:min(520px,calc(100vw - 32px));box-sizing:border-box;display:flex;flex-direction:column;gap:3px;padding:12px 18px;text-align:center;font-size:14px;color:#eef2ec;background:rgba(9,17,20,.92);border:1px solid rgba(255,207,92,.45);border-top:2px solid var(--accent);border-radius:9px;}
   #bonusBanner b{color:var(--accent);font-size:18px;}
+  body.seqCine #hudTimeBox,body.seqCine #hudPen,body.seqCine #hudDelta,body.seqCine #hudRecBox,body.seqCine #hudGauge,body.seqCine #hudTyres,body.seqCine #paceNote,body.seqCine .hud,body.seqCine #warn{visibility:hidden!important;}
   #titleMain>.locked{filter:saturate(.2) brightness(.55);pointer-events:none;}
   .courseArt{position:relative;height:220px;padding:25px 28px;background:radial-gradient(ellipse at 70% 80%,var(--land),transparent 72%),linear-gradient(135deg,#172824,#0a1518);overflow:hidden;}
   .coursePhoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
@@ -1203,7 +1204,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.379 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.380 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -1461,6 +1462,7 @@ Tutte le auto in modalità volo sono tue.|All the cars in flight mode are yours.
 Ora, nella Storia, affronterai gli stage con le auto volanti.|Now, in the Story, you will face the stages with the flying cars.|Ahora, en la Historia, afrontarás los tramos con los coches voladores.|Désormais, dans l'Histoire, vous affronterez les étapes avec les voitures volantes.|Jetzt fährst du die Etappen der Story mit den fliegenden Autos.|Agora, na História, enfrentarás as etapas com os carros voadores.|Теперь в сюжете вы пройдёте этапы на летающих машинах.|现在，在故事模式中你将驾驶飞行赛车挑战赛段。|これからストーリーでは空飛ぶ車でステージに挑む。
 Bonus sbloccato|Bonus unlocked|Bonus desbloqueado|Bonus débloqué|Bonus freigeschaltet|Bónus desbloqueado|Бонус открыт|奖励已解锁|ボーナス解放
 Scopri il bonus →|See the bonus →|Ver el bonus →|Voir le bonus →|Bonus ansehen →|Ver o bónus →|Смотреть бонус →|查看奖励 →|ボーナスを見る →
+Premi un tasto per continuare|Press any key to continue|Pulsa cualquier tecla para continuar|Appuyez sur une touche pour continuer|Beliebige Taste drücken, um fortzufahren|Prima qualquer tecla para continuar|Нажмите любую клавишу, чтобы продолжить|按任意键继续|何かキーを押して続行
 Scopri il bonus|See the bonus|Ver el bonus|Voir le bonus|Bonus ansehen|Ver o bónus|Смотреть бонус|查看奖励|ボーナスを見る
 Continua|Continue|Continuar|Continuer|Weiter|Continuar|Продолжить|继续|続ける
 Auto volante · sempre in volo|Flying car · always in flight|Coche volador · siempre en vuelo|Voiture volante · toujours en vol|Fliegendes Auto · immer im Flug|Carro voador · sempre em voo|Летающая машина · всегда в полёте|飞行赛车 · 全程飞行|空飛ぶ車 · 常に飛行
@@ -15134,7 +15136,8 @@ function makePilot(o){
   // busto (nel suo gruppo) e testa
   const torso=mkBone(o.tor,PV(PJ.pelvis),PV(PJ.neck),Zp),head=mkBone(o.hd,PV(PJ.head));
   torso.position.copy(o.hipL);boneQuat(torso.quaternion,o.hipL,o.neckL,Zp);torso.scale.set(s,o.hipL.distanceTo(o.neckL)/torso.userData.L0,s);head.scale.setScalar(o.hs);
-  const side=k=>{const P=n=>PVs(PJ[n],k),r={k};
+  const J=o.pj?Object.assign({},PJ,o.pj):PJ;   // (o.pj: articolazioni diverse, come le spalle più strette della navigatrice)
+  const side=k=>{const P=n=>PVs(J[n],k),r={k};
     r.shH=mkBone(B,P('sh'));r.up=mkBone(B,P('sh'),P('el'),Zp);r.elH=mkBone(B,P('el'));r.fa=mkBone(B,P('el'),P('wr'),Zp);
     r.hpH=mkBone(B,P('hip'));r.th=mkBone(B,P('hip'),P('knee'),Zp);r.knH=mkBone(B,P('knee'));r.sn=mkBone(B,P('knee'),P('ankle'),Zp);r.ft=mkBone(B,P('ankle'),P('toe'),Yp);return r;};
   const L=side(1),R=side(-1),skel=new THREE.Skeleton(bones,inv);
@@ -15167,7 +15170,7 @@ function makePilot(o){
   const suit=stdMat({map:suitTex(o.col,o.logos,o.size),roughness:0.82,metalness:0.02}),hm=physMat({map:helmTex({base:o.col.helm,acc:o.col.acc,c2:o.col.c2},o.logos[2],LITE?512:1024),metalness:0.35,roughness:0.28,clearcoat:1,clearcoatRoughness:0.05}),gl=stdMat({map:gloveTex(o.col),roughness:0.85});
   const skin=(geo,mat,sk)=>{const m=new THREE.SkinnedMesh(geo,mat);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;B.add(m);m.bind(sk,new THREE.Matrix4());m.userData.crew=1;return m;};
   const pilot={torso:skin(G.torso,suit,skel),limbs:skin(G.limbs,suit,skel),helm:skin(G.helm,hm,skel),visor:skin(G.visor,visorMat(),skel),gloves:[],torsoUpd,
-    shoulder:(k,out)=>onTorso(PJ.sh,k,out),onTorso,L,R,
+    shoulder:(k,out)=>onTorso(J.sh,k,out),onTorso,L,R,
     // punti e orientamento del piede nella posa attuale (a: punto a riposo, lato sinistro)
     onFoot(k,a,out){const r=k>0?L:R;r.ft.updateMatrix();return out.set(a[0]*k,a[1],a[2]).applyMatrix4(inv[bones.indexOf(r.ft)]).applyMatrix4(r.ft.matrix);},
     footQuat(k,out){return rel(k>0?L.ft:R.ft,out);},
@@ -15343,7 +15346,7 @@ function raceSeat(B,o){
       R.push([q[0],q[1]+N.getY(k)*d,q[2]+N.getZ(k)*d]);}rows.push(R);}
     part(g,gridGeo(rows,true),o.pad||INT.pad,0,0,0);}
   // asole, cinture dalle asole alla barra, staffe e piedi imbullonati
-  const iS=25,ys=st[iS][1];o.slot=new THREE.Vector3(0,ys,st[iS][0]+0.004).applyAxisAngle(new THREE.Vector3(1,0,0),-o.lean).add(g.position);
+  const iS=25,ys=st[iS][1];o.slotY=ys;o.slot=new THREE.Vector3(0,ys,st[iS][0]+0.004).applyAxisAngle(new THREE.Vector3(1,0,0),-o.lean).add(g.position);
   for(const sd of [-1,1]){
     part(g,new THREE.BoxGeometry(0.044,0.02,0.03),CM.black,sd*0.048,ys,st[iS][0]-0.002);
     if(o.bar) beltStrip(B,o.belt,[[o.x+sd*0.048,o.slot.y,o.slot.z-0.008],[o.x+sd*0.05,(o.slot.y+o.bar[0])/2,(o.slot.z+o.bar[1])/2-0.004],[o.x+sd*0.052,o.bar[0],o.bar[1]]],0.036);
@@ -15695,6 +15698,23 @@ const crewCols=(base,c1,c2,logos)=>[{base,c1,c2,helm:base,acc:c1,logos},{base:'#
 const pilotArms=arms=>[1,-1].map(k=>{const a=arms.find(q=>q.k===k);return {S:a.sh,E:a.E,W:a.Hp};});
 // bretella: dall'asola del sedile alla spalla (il resto delle cinture sta sul busto); to = punto della spalla
 function shoulderBelt(grp,mat,slot,x,k,to){const n0=grp.children.length;beltStrip(grp,mat,[[x+k*0.048,slot.y,slot.z],[(x+k*0.048+to.x)/2,(slot.y+to.y)/2+0.006,(slot.z+to.z)/2],[to.x,to.y,to.z+0.004]],0.026);for(let i=n0;i<grp.children.length;i++)grp.children[i].traverse(q=>q.userData.crew=1);}
+// cinture del sedile vuoto (i piloti sono scesi: garage, sequenze): le bretelle scendono dalle asole lungo lo schienale e si
+// appoggiano sulla seduta, le fasce addominali dai fianchi del guscio, il cosciale dal bordo davanti, tutte alla fibbia. Nello
+// spazio del sedile (raceSeat: x di fianco, y in su dalla seduta, z avanti dallo schienale); nascoste finché c'è il pilota.
+let BUCKLE_M=null;
+function emptyHarness(B,q,mat){const g=new THREE.Group();g.position.set(q.x,q.y,q.z);g.rotation.x=-q.lean;B.add(g);
+  const L=q.len,ys=q.slotY,bz=Math.min(0.13,L*0.42),by=0.058,W=q.W;
+  for(const k of [-1,1]) beltStrip(g,mat,[[k*0.048,ys-0.004,-0.047],[k*0.046,(ys+0.17)/2,-0.044],[k*0.04,0.15,-0.038],[k*0.03,0.08,-0.002],[k*0.02,by+0.004,0.07],[k*0.012,by,bz-0.012]],0.026);
+  beltStrip(g,mat,[[0,0.045,Math.min(L-0.02,L*0.7)],[0,by+0.002,(bz+L*0.7)/2],[0,by,bz+0.015]],0.026);
+  // (fasce addominali: corrono di fianco, la larghezza va lungo z: si disegnano in un gruppo girato di 90°)
+  const lg=new THREE.Group();lg.rotation.y=Math.PI/2;g.add(lg);const r=p=>[-p[2],p[1],p[0]];
+  for(const k of [-1,1]) beltStrip(lg,mat,[r([k*W*0.82,0.092,0.012]),r([k*W*0.55,0.066,0.06]),r([k*0.05,by+0.002,bz-0.004])],0.036);
+  if(!BUCKLE_M) BUCKLE_M=stdMat({color:0xb8bcc2,roughness:0.35,metalness:0.7});
+  part(g,new THREE.CylinderGeometry(0.03,0.03,0.008,20),BUCKLE_M,0,by+0.004,bz);part(g,new THREE.BoxGeometry(0.03,0.004,0.012),INT.red,0,by+0.0095,bz);
+  g.traverse(o=>{o.userData.crewEmpty=1;if(o.isMesh){o.visible=false;o.castShadow=false;}});}
+// piloti a bordo o scesi: on = auto vuota (spariscono i piloti con le loro cinture, compaiono quelle appoggiate sul sedile)
+function crewSeatsEmpty(root,on){if(!root.userData.crewEmptyL){const L=[];root.traverse(q=>{if(q.isMesh&&q.userData.crewEmpty) L.push(q);});root.userData.crewEmptyL=L;}
+  for(const q of root.userData.crewEmptyL) q.visible=on;}
 // pagina delle note del navigatore
 let NOTES_M=null;
 function notesMat(){if(NOTES_M) return NOTES_M;const cv=document.createElement('canvas');cv.width=128;cv.height=96;const g=cv.getContext('2d');g.fillStyle='#f4f1e6';g.fillRect(0,0,128,96);g.fillStyle='#b9b3a2';g.fillRect(63,0,2,96);
@@ -15730,7 +15750,7 @@ function crewMember(B,o,s,x,belt){
   const neckL=new THREE.Vector3(0,hy-0.19*hs-tor.position.y,Z-0.05*hs-tor.position.z);
   const hands=[1,-1].map(k=>{const h=makeHand(null,k,true);h.scale.setScalar(o.handS);B.add(h);return h;}),az=Math.min(o.aZ0-0.13,Z-0.02+0.8*bs*1.15);
   const P=makePilot({B,col:c,logos:c.logos,size:(s>0?1024:512)/(LITE?2:1),s:bs,hs,tor,hd,hipL:new THREE.Vector3(0,0,0),neckL,feet:[1,-1].map(k=>[x+k*0.05,o.floorY+0.006+0.135*bs,az]),hands});
-  for(const k of [-1,1]) shoulderBelt(B,belt,q.slot,x,k,P.onTorso([0.114,0.606,-0.168],k,new THREE.Vector3()));
+  for(const k of [-1,1]) shoulderBelt(B,belt,q.slot,x,k,P.onTorso([0.114,0.606,-0.168],k,new THREE.Vector3()));emptyHarness(B,q,belt);
   footwell(B,P,x,o.floorY,s>0,bs);
   if(s>0){
     B.userData.pilot=P;B.userData.drvBody=[P.torso];B.userData.drvHelmet={meshes:[P.helm,P.visor],pos:[x,hy,Z]};
@@ -16256,7 +16276,7 @@ function buildBuggyDriver(B){
   // (le spalle seguono il busto, che si piega e sobbalza)
   const shL=new THREE.Object3D(),shR=new THREE.Object3D();torso.add(shL,shR);
   for(const [q,k] of [[shL,1],[shR,-1]]){pilot.onTorso([0.19,0.49,-0.07],k,q.position);B.updateMatrixWorld(true);torso.worldToLocal(B.localToWorld(q.position));}
-  for(const k of [-1,1]){const to=pilot.onTorso([0.114,0.606,-0.168],k,new THREE.Vector3());shoulderBelt(B,INT.belt,seatQ.slot,DRV_X,k,to);}
+  for(const k of [-1,1]){const to=pilot.onTorso([0.114,0.606,-0.168],k,new THREE.Vector3());shoulderBelt(B,INT.belt,seatQ.slot,DRV_X,k,to);}emptyHarness(B,seatQ,INT.belt);
   const arms=[];
   for(const k of [-1,1]){
     const grip=new THREE.Object3D();grip.position.set(k*0.1*Math.cos(0.15),0.1*Math.sin(0.15),0);wheelSpin.add(grip);
@@ -22596,7 +22616,7 @@ function finishAutopilot(){
   return {steer:Math.max(-1,Math.min(1,hdErr*3)),brk:v>140?0.55:v>60?0.4:v>4?0.3:0.8};
 }
 function endFinish(){
-  finishing=false;
+  finishing=false;seqSkipHint(false);
   finishEl.classList.remove('show');
   showStageResult();
 }
@@ -23273,7 +23293,9 @@ function update(dt){
     // auto ferma: parte la festa del pubblico, e dopo qualche istante compare il risultato
     if(!partyOn&&finishT>1.2&&Math.abs(car.speed)<3){startParty();partyT0=finishT;seqFinish();}
     // (il risultato arriva quando buona parte del pubblico, entrato dal varco, ha raggiunto l'auto)
-    if(finishT>16||(partyOn&&finishT-partyT0>3.4&&(partyArrived()>0.6||finishT-partyT0>8))) endFinish();
+    // con la sequenza dei piloti: quando è finita (o saltata), al massimo dopo 40 s; senza, quando il pubblico è arrivato
+    if(partyOn&&SEQ.on&&SEQ.host&&SEQ.host.world){if(seqFinishDone()||finishT-partyT0>40) endFinish();}
+    else if(finishT>16||(partyOn&&finishT-partyT0>3.4&&(partyArrived()>0.6||finishT-partyT0>8))) endFinish();
   }else engThr=ctl.thr;
   // motore rotto: niente gas, l'auto si ferma (si può ancora sterzare)
   // (il freno solo finché si muove: da fermi il freno inserirebbe la retromarcia)
@@ -26099,17 +26121,49 @@ function crewGeoFix(){
 // ---- corpo femminile: lo stesso corpo del pilota ritoccato nei vertici (posa a T, unità del modello, alta 2): spalle e braccia
 // più strette, seno, vita, fianchi e glutei; si fa una volta sola ----
 let PILOT_GF=null;
+// Fuori dall'auto il pilota non ha le cinture né il collare HANS: nel modello sono strati a sé sopra la tuta (bretelle, fasce
+// addominali e fibbia; il collare nero sulle spalle), i triangoli con i campioni di tinta «cinture», «nero» e «fibbia» della
+// texture (u ≥ 0,69 con v 0,25-0,5), senza vertici in comune con la tuta; si tolgono dall'indice del busto. Resta il colletto
+// della tuta (u 0,6-0,69). Nell'auto restano: lì il pilota è allacciato al sedile e porta il HANS.
+function crewNoBelts(G){if(G._nb) return G._nb;const t=G.torso,U=t.attributes.uv,ix=t.index.array,keep=[];
+  for(let i=0;i<ix.length;i+=3){let u=0,v=0;for(let j=0;j<3;j++){u+=U.getX(ix[i+j]);v+=U.getY(ix[i+j]);}u/=3;v/=3;
+    if(!(v>=.25&&v<=.5&&u>=.69)) keep.push(ix[i],ix[i+1],ix[i+2]);}
+  const g=t.clone();g.setIndex(keep);g.computeBoundingSphere();sharedRes.add(g);const nb=Object.assign({},G,{torso:g});
+  Object.defineProperty(G,'_nb',{value:nb});return nb;}
+const PILOT_F_PJ={sh:[0.145,0.49,-0.07],el:[0.41,0.493,-0.10],wr:[0.655,0.512,-0.09]};
 function pilotGeoF(){
   if(PILOT_GF) return PILOT_GF;crewGeoFix();const G=pilotGeo(),ex=(v,c,w)=>Math.exp(-(((v-c)/w)**2)),sm=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
-  const morph=g=>{const c=g.clone(),P=c.attributes.position;
-    for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const ax=Math.abs(x),sx=Math.sign(x)||1;
-      if(y>.3&&ax>.1){const k=sm(.3,.46,y)*sm(.1,.22,ax);x-=sx*.06*k;}                                                   // spalle più strette
-      if(ax>.24&&y>.36){const k=sm(.24,.32,ax);y=y+(.5-y)*.16*k;z=z+(-.085-z)*.16*k;}                                   // braccia più sottili
-      if(ax<.22&&y<.27&&y>-.05) x*=1-.17*ex(y,.11,.085);                                                                    // vita
-      if(ax<.3&&y<.05&&y>-.42) x*=1+.13*ex(y,-.1,.12);                                                                  // fianchi
-      if(z>-.03&&y>.26&&y<.53){const r=Math.hypot((ax-.068)/.075,(y-.395)/.07);if(r<1) z+=.072*Math.pow(1-r*r,.65);}   // seno: alto e tondo, non a punta
-      if(z<-.04&&y<-.08&&y>-.42) z-=.032*Math.exp(-(((y+.24)/.09)**2+((ax-.075)/.08)**2));                          // glutei, sotto le anche
-      if(z<-.06&&y>-.06&&y<.2) z+=.014*Math.exp(-(((y-.06)/.07)**2+(ax/.12)**2));                                    // la schiena rientra appena sopra
+  // FREF: [y del modello, mezza larghezza del busto della donna vera alla stessa frazione di statura (statura del modello 1,91),
+  // scarto della schiena donna-uomo]. La larghezza è un obiettivo assoluto: il busto del pilota (W0, misurato qui sotto quota per
+  // quota) si stringe o si allarga fino a quella. Col solo rapporto donna/uomo restava il rientro sotto l'ascella del modello.
+  const FREF=[[-0.099,0.2097,0.0006],[-0.080,0.2082,0.0080],[-0.061,0.2057,0.0099],[-0.042,0.2028,0.0138],[-0.023,0.1983,0.0117],[-0.004,0.1942,0.0149],[0.015,0.1912,0.0138],[0.034,0.1878,0.0155],[0.053,0.1839,0.0138],[0.073,0.1795,0.0103],[0.092,0.1750,0.0061],[0.111,0.1702,-0.0032],[0.130,0.1633,-0.0132],[0.149,0.1562,-0.0214],[0.168,0.1486,-0.0265],[0.187,0.1419,-0.0330],[0.206,0.1364,-0.0397],[0.225,0.1347,-0.0422],[0.245,0.1354,-0.0428],[0.264,0.1377,-0.0432],[0.283,0.1398,-0.0426],[0.302,0.1423,-0.0426],[0.321,0.1463,-0.0422],[0.340,0.1499,-0.0418],[0.359,0.1583,-0.0426],[0.378,0.1633,-0.0409],[0.397,0.1639,-0.0409],[0.416,0.1677,-0.0409]];
+  const W0=(()=>{const b=new Map();for(const g of [G.torso,G.limbs]){const P=g.attributes.position,U=g.attributes.uv;for(const i of new Set(g.index.array)){const u=U.getX(i),v=U.getY(i);if(v>=.25&&v<=.5&&u>=.6) continue;
+      const x=Math.abs(P.getX(i));if(x>.22) continue;const k=Math.round((P.getY(i)+.997)/1.91*100);b.set(k,Math.max(b.get(k)||0,x));}}
+    // (il busto ha pochi vertici: in una fascia di 1% può mancare il punto più largo; si prende l'inviluppo su ±2 fasce, poi la media)
+    const env=h=>{let m=0;for(let d=-2;d<=2;d++) m=Math.max(m,b.get(h+d)||0);return m;};
+    return h=>(env(h-1)+env(h)+env(h+1))/3;})();
+  // (alla quota y: fattore di larghezza e scarto della schiena, interpolati; sopra il seno e sotto le anche sfumano a nulla)
+  const fref=y=>{const T=FREF,n=T.length;if(y<T[0][0]-.1||y>T[n-1][0]+.08) return null;
+    const at=j=>{const h=Math.round((T[j][0]+.997)/1.91*100),w=W0(h);return [w?Math.max(.72,Math.min(1.12,T[j][1]/w)):1,T[j][2]];};   // (mai oltre ±28/12%: dove il modello ha pochi punti la misura sbaglia)
+    if(y<=T[0][0]){const u=sm(T[0][0]-.1,T[0][0],y),r=at(0);return [1+(r[0]-1)*u,r[1]*u];}
+    if(y>=T[n-1][0]){const u=1-sm(T[n-1][0],T[n-1][0]+.08,y),r=at(n-1);return [1+(r[0]-1)*u,r[1]*u];}
+    let k=1;while(T[k][0]<y) k++;const A=at(k-1),B=at(k),t=(y-T[k-1][0])/(T[k][0]-T[k-1][0]);return [A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];};
+  const morph=g=>{const c=g.clone(),P=c.attributes.position,U=c.attributes.uv;
+    for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const ax=Math.abs(x),sx=Math.sign(x)||1,acc=U&&U.getY(i)>=.25&&U.getY(i)<=.5&&U.getX(i)>=.6;   // (acc: collo, HANS, cinture: non sono il corpo)
+      // spalle più strette: le braccia si spostano tutte insieme di 4,5 cm verso il busto, e con loro le articolazioni (PILOT_F_PJ):
+      // con le braccia lungo i fianchi è l'attacco della spalla a fare la larghezza (spostare solo la pelle la faceva scorrere sul braccio)
+      if(y>.38&&ax>.1){const k=sm(.38,.45,y)*sm(.12,.2,ax);x-=sx*.045*k;}   // (solo sopra l'ascella: più in basso è il torace, che deve restare largo)
+      if(ax>.15&&y>.36){const k=sm(.15,.3,ax);y=y+(.5-y)*.28*k;z=z+(-.085-z)*.28*k;}                                   // braccia e spalle più sottili (prima -16%: restavano da uomo)
+      // PROPORZIONI DAL CORPO VERO (Blender Studio, Human Base Meshes v1.4.1, CC0): sezioni orizzontali del busto della donna e
+      // dell'uomo realistici, normalizzate per la statura; per ogni quota il rapporto delle larghezze e lo scarto della schiena
+      // (FREF: [y del modello, larghezza donna/uomo, schiena donna-uomo]) si applicano al busto del pilota. Così vita, torace e
+      // fianchi hanno le proporzioni di una donna vera e non correzioni a occhio. (Le braccia ne restano fuori.)
+      {const wa=1-sm(.2,.26,ax),r=fref(y);if(wa>0&&r){x*=1+(r[0]-1)*wa;if(z<0&&!acc) z-=r[1]*Math.min(1,-z/.1)*wa;}}
+      // fianchi e glutei (dal confronto con la donna vera: in posa, con le gambe dritte, i fianchi restavano stretti quanto la vita e di
+      // profilo mancava la curva a S): la parte alta delle cosce si allarga in fuori e il sedere sporge dietro, sotto le anche
+      if(y<.02&&y>-.4){const k=ex(y,-.13,.11);x+=sx*Math.max(0,ax-.03)*.16*k;if(z<0) z-=.045*Math.exp(-(((y+.12)/.1)**2+((ax-.075)/.085)**2));}
+      if(z>.1&&ax<.17&&y>.02&&y<.24) z-=.032*ex(y,.125,.05)*sm(.1,.16,z)*(1-sm(.06,.17,ax));                          // pancia più piatta (la tuta sporgeva di 4 cm sul petto)
+      if(!acc&&z>-.03&&y>.29&&y<.56){const r=Math.hypot((ax-.068)/.075,(y-.425)/.07);if(r<1) z+=.072*Math.pow(1-r*r,.65);}   // seno: alto e tondo, non a punta
       P.setXYZ(i,x,y,z);}
     return c;};
   return PILOT_GF=Object.assign({},G,{torso:morph(G.torso),limbs:morph(G.limbs)});
@@ -26134,9 +26188,8 @@ function makeFigure(def,size=512,o={}){
   const neckL=new THREE.Vector3(0,(PJ.neck[1]-PJ.pelvis[1])*s,(PJ.neck[2]-PJ.pelvis[2])*s);
   const hands=[1,-1].map(k=>{const h=makeHand(null,k,true);h.scale.setScalar(hS*(fem?.93:1));F.add(h);return h;});
   const feet=[[.1,.105,0],[-.1,.105,0]],toes=[[0,0,0],[0,0,0]],knees=[[0,0,1],[0,0,1]];
-  // (fuori dall'auto le cinture dipinte prendono il colore della tuta)
   const col=Object.assign({},def,fem?{base:'#cf1a78',helm:'#cf1a78',c1:'#17171b',acc:'#17171b',c2:'#efe4ea'}:{});
-  const P=makePilot({B:F,geo:fem?pilotGeoF():null,col:Object.assign(col,{belt:col.base,buckle:col.base}),logos:def.logos,size,s,hs,tor,hd,hipL:new THREE.Vector3(),neckL,feet,hands,knees,toes,legK:1});
+  const P=makePilot({B:F,geo:crewNoBelts(fem?pilotGeoF():pilotGeo()),pj:fem?PILOT_F_PJ:null,col,logos:def.logos,size,s,hs,tor,hd,hipL:new THREE.Vector3(),neckL,feet,hands,knees,toes,legK:1});
   const meshes=[P.torso,P.limbs,P.helm,P.visor,...P.gloves];for(const m of meshes){m.castShadow=false;m.userData.crew=0;}
   const arms=[1,-1].map(k=>({k,S:new THREE.Vector3(),E:new THREE.Vector3(),W:new THREE.Vector3()})),fd=new THREE.Vector3(),pn=new THREE.Vector3(),nk=new THREE.Vector3(),
     eu=new THREE.Euler(0,0,0,'YXZ'),hq=new THREE.Quaternion(),dq=new THREE.Quaternion(),wv=new THREE.Vector3(),pK=new THREE.Vector3();
@@ -26363,7 +26416,7 @@ function seqStart(seq,host){seqStop();const S=SEQ;S.on=true;S.seq=seq;S.host=hos
     if(host.shadows) for(const m of f.meshes) m.castShadow=true;if(host.ground) f.groundFn=host.ground(f);S.figs[a.id]=f;}
   seqRewind();}
 function seqRewind(){const S=SEQ;S.T=0;for(const id in S.figs){S.figs[id].seqClip=null;S.figs[id].f0=null;}seqShot(0);}
-function seqStop(){const S=SEQ;if(!S.on) return;for(const id in S.figs) S.figs[id].dispose();S.figs={};S.on=false;const h=S.host;S.host=null;if(h&&h.caption) h.caption('');if(h&&h.onStop) h.onStop();}
+function seqStop(){const S=SEQ;if(!S.on) return;if(typeof seqSkipHint==='function') seqSkipHint(false);for(const id in S.figs) S.figs[id].dispose();S.figs={};S.on=false;const h=S.host;S.host=null;if(h&&h.caption) h.caption('');if(h&&h.onStop) h.onStop();}
 // (l'attore sta in x, z girato di ry nell'istante in cui l'inquadratura comincia: le movenze da motion capture camminano e si girano
 //  per conto loro, quindi si toglie lo spostamento che la movenza ha già fatto fino a quell'istante)
 function seqAnchor(f,x,z,ry){const p0=f.pose(f.t),g=ry-p0.t[1],cs=Math.cos(g),sn=Math.sin(g),px=p0.p[0]*f.k,pz=p0.p[2]*f.k;f.place(x-(px*cs+pz*sn),0,z-(-px*sn+pz*cs),g);}
@@ -26402,8 +26455,8 @@ function seqWorldHost(){const root=carModels[curCarId].root,an=new THREE.Group()
   let defs=null;root.traverse(q=>{if(!defs&&q.userData.crewDefs) defs=q.userData.crewDefs;});const crew=crewMeshesOf(root),vis=crew.map(q=>q.visible);
   let cap=document.getElementById('seqCap');if(!cap){cap=document.createElement('div');cap.id='seqCap';cap.style.cssText='position:fixed;left:50%;bottom:9%;transform:translateX(-50%);max-width:70%;padding:.5em 1.1em;border-radius:.5em;background:rgba(10,14,9,.72);color:#f4efe2;font:600 clamp(16px,2.2vw,30px) "Saira Semi Condensed",sans-serif;text-align:center;z-index:40;pointer-events:none;display:none';document.body.appendChild(cap);}
   return {parent:an,defs:defs||[],shadows:true,world:true,ground:f=>(x,z)=>{gv.set(x,0,z).applyMatrix4(f.group.matrixWorld);return ((groundAt(gv.x/S3,gv.z/S3)-an.position.y)/SEQ_WU-f.group.position.y)/f.k;},cam(p,g,fov){SEQ.camW={p:an.localToWorld(new THREE.Vector3(p[0],p[1],p[2])),g:an.localToWorld(new THREE.Vector3(g[0],g[1],g[2])),fov};},
-    caption(t){cap.textContent=t;cap.style.display=t?'':'none';},hide(){for(const q of crew) q.visible=false;},
-    onStop(){scene.remove(an);crew.forEach((q,i)=>q.visible=vis[i]);SEQ.camW=null;}};}
+    caption(t){cap.textContent=t;cap.style.display=t?'':'none';},hide(){for(const q of crew) q.visible=false;crewSeatsEmpty(root,true);},
+    onStop(){scene.remove(an);crew.forEach((q,i)=>q.visible=vis[i]);crewSeatsEmpty(root,false);SEQ.camW=null;}};}
 // fine stage: l'auto è ferma e parte la festa; i piloti sono già scesi (stacco di inquadratura) e festeggiano
 // Le sequenze di fine stage sono tutte quelle il cui nome comincia con «arrivo» (sequenze/indice.json): se ne sceglie una a caso
 // fra quelle che hanno tanti attori quanti sono i posti dell'auto (la buggy è monoposto: solo le varianti col pilota), mai la
@@ -26414,7 +26467,21 @@ function seqFinish(){if(demoMode||replayMode||flying()) return;const h=seqWorldH
   const ok=Object.values(SEQ.lib).filter(q=>q&&/^arrivo/.test(q.nome)&&q.attori.length===posti&&q.attori.every(a=>h.defs[a.who]));
   if(!ok.length){h.onStop();return;}
   const pool=ok.length>1?ok.filter(q=>q.nome!==SEQ.lastFine):ok,seq=pool[Math.floor(Math.random()*pool.length)];SEQ.lastFine=seq.nome;
-  h.hideOn=seq.vuota!==false;seqStart(seq,h);if(h.hideOn) h.hide();}
+  h.hideOn=seq.vuota!==false;seqStart(seq,h);if(h.hideOn) h.hide();
+  // (niente sovrapposizioni: la scritta del tempo della tappa sparisce quando comincia la sequenza, il risultato arriva quando
+  //  la sequenza è finita; un tasto, un clic o un pulsante del joypad la saltano. Il pulsante già premuto all'arrivo, come il
+  //  gas, non vale: va lasciato e ripremuto)
+  finishEl.classList.remove('show');SEQ.skip=0;SEQ.padHeld=true;seqSkipHint(true);}
+function seqSkipHint(on){let e=document.getElementById('seqSkip');if(!e&&!on) return;
+  if(!e){e=document.createElement('div');e.id='seqSkip';e.textContent='Premi un tasto per continuare';e.style.cssText='position:fixed;right:2.2%;bottom:3%;padding:.35em .8em;border-radius:.4em;background:rgba(10,14,9,.55);color:#e8eadf;font:500 clamp(12px,1.2vw,17px) "Saira Semi Condensed",sans-serif;z-index:40;pointer-events:none;display:none';document.body.appendChild(e);}
+  e.style.display=on?'':'none';document.body.classList.toggle('seqCine',on);}   // (seqCine: durante la sequenza niente cronometro, contagiri, gomme)
+// la sequenza di fine stage è finita (tutte le inquadrature) o è stata saltata
+function seqFinishDone(){const S=SEQ;if(!S.on||!S.host||!S.host.world) return true;
+  const pads=navigator.getGamepads?navigator.getGamepads():[];let any=false;for(const p of pads) if(p) for(const b of p.buttons) if(b.pressed) any=true;
+  if(any&&!S.padHeld) S.skip=1;S.padHeld=any;
+  return S.skip||S.T>=S.seq.inq.reduce((a,q)=>a+q.dur,0);}
+addEventListener('keydown',e=>{if(!e.repeat&&finishing&&SEQ.on&&SEQ.host&&SEQ.host.world) SEQ.skip=1;},true);
+addEventListener('pointerdown',()=>{if(finishing&&SEQ.on&&SEQ.host&&SEQ.host.world) SEQ.skip=1;},true);
 // (dalla telecamera del gioco, a ogni fotogramma: la sequenza avanza e decide l'inquadratura)
 function seqWorldFrame(dt){if(!SEQ.on||!SEQ.host||!SEQ.host.world) return;if(SEQ.host.hideOn) SEQ.host.hide();   // (il gioco riaccende casco e busto del pilota a ogni fotogramma)
   seqUpdate(dt);const cw=SEQ.camW;if(!cw) return;
@@ -26484,7 +26551,7 @@ function renderWorkshop(){
   // (i piloti scendono dall'auto e lavorano nell'officina: wsCrewFrame)
   const crewM=crewMeshesOf(root),crewV=crewM.map(q=>q.visible);wsCrewFrame(E,root,dt);
   try{
-    for(const q of crewM) q.visible=false;
+    for(const q of crewM) q.visible=false;crewSeatsEmpty(root,true);   // (scesi: sul sedile restano le cinture)
     E.scene.add(carGroup);carGroup.position.set(0,CAR_BASE_Y+base+hover,0);carGroup.quaternion.identity();carGroup.updateMatrixWorld(true);
     GRIME.u.uDirt.value=GRIME.u.uSnow.value=0;GRIME.u.uCarInv.value.copy(root.matrixWorld).invert();
     renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=changed||flying();
@@ -26493,7 +26560,7 @@ function renderWorkshop(){
     parent.add(carGroup);carGroup.position.copy(pos);carGroup.quaternion.copy(quat);carGroup.updateMatrixWorld(true);
     GRIME.u.uDirt.value=dirt;GRIME.u.uSnow.value=snow;GRIME.u.uCarInv.value.copy(inv);
     for(const [q,visible]of sprites)q.visible=visible;
-    crewM.forEach((q,i)=>q.visible=crewV[i]);
+    crewM.forEach((q,i)=>q.visible=crewV[i]);crewSeatsEmpty(root,false);
     renderer.shadowMap.autoUpdate=shadowAuto;renderer.shadowMap.needsUpdate=shadowNeeds;
   }
 }
