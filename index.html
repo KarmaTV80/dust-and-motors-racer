@@ -1203,7 +1203,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.377 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.378 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -25393,7 +25393,7 @@ WS_BUILD.service=function(K){
   R.updateMatrixWorld(true);const wp=new THREE.Vector3();R.traverse(o=>{if(o.isMesh&&o.castShadow&&(o.getWorldPosition(wp).z>Z1+1.5||Math.abs(wp.x)>X+1.5)) o.castShadow=false;});
   return wsFinish(S,R,{floorY:.066,maxY:2.75,fog:[40,110],key,shadowR:7,bounds:{x0:-3.2,x1:2.6,z0:-3.25,z1:3.3},
     // (i due dell'equipaggio sul lato del banco, oltre il limite della telecamera)
-    crew:[{who:0,clip:'seduto_pc',x:3.03,y:.066,z:-1.9,ry:Math.PI/2,lift:.01,handDy:-.03},{who:1,clip:'caffe',x:3.3,y:.066,z:1.15,ry:Math.PI/2}]});
+    crew:[{who:0,clip:'seduto_pc',x:3.03,y:.066,z:-1.9,ry:Math.PI/2,lift:.01,handDy:.005},{who:1,clip:'caffe',x:3.22,y:.066,z:1.15,ry:Math.PI/2}]});
 };
 // Coupé '70: il box di un rally storico, anni Settanta, nel pomeriggio. Box di 9 x 10 m (gronda a 3,6 m; la telecamera resta
 // dentro, a 4 m dall'auto al massimo): muri di mattoni intonacati e scrostati con lo zoccolo verde e l'impianto elettrico a
@@ -25586,7 +25586,7 @@ WS_BUILD.heritage=function(K){
   R.updateMatrixWorld(true);const wp=new THREE.Vector3();R.traverse(o=>{if(o.isMesh&&o.castShadow&&o.getWorldPosition(wp).z>Z+1.2) o.castShadow=false;});
   return wsFinish(S,R,{floorY:0,maxY:3.3,fog:[35,90],key,shadowR:8,bounds:{x0:-3.75,x1:3.75,z0:-3.4,z1:4.3},
     // (al banco di fondo: il pilota lima un pezzo nella morsa, il navigatore appoggiato al banco col caffè gli parla)
-    crew:[{who:0,clip:'morsa',x:-.1,y:0,z:-3.86,ry:Math.PI},{who:1,clip:'appoggiato',x:-1.55,y:0,z:-3.96,ry:Math.PI/2}]});
+    crew:[{who:0,clip:'morsa',x:-.1,y:0,z:-3.76,ry:Math.PI},{who:1,clip:'appoggiato',x:-1.0,y:0,z:-3.96,ry:Math.PI/2}]});
 };
 // Rally Raid: il bivacco nel deserto al tramonto. Il camion d'assistenza 6x6 del team (fermo sulle sue ruote, con le gomme di
 // scorta sul tetto e un vano aperto con gli scaffali) fa da fondo; dalla sua fiancata parte il telo ombreggiante, 8 x 6,5 m, su due
@@ -26013,8 +26013,8 @@ WS_BUILD.beach=function(K){
   const fill=new THREE.DirectionalLight(0xffe6c0,.24);fill.position.set(-5,3,8);S.add(fill);
   R.updateMatrixWorld(true);const wp=new THREE.Vector3();R.traverse(o=>{if(o.isMesh&&o.castShadow){o.getWorldPosition(wp);if(Math.hypot(wp.x,wp.z)>9) o.castShadow=false;}});
   return wsFinish(S,R,{floorY:.1,maxY:2.25,fog:[45,130],key,shadowR:7,bounds:{x0:-3.15,x1:2.55,z0:-2.55,z1:5.2},
-    // (il pilota seduto sul frigo portatile, beve guardando l'officina)
-    crew:[{who:0,clip:'seduto_beve',x:3.55,y:.1,z:.6,ry:-Math.PI/2-.2,lift:-.015}]});
+    // (il pilota seduto sulla metà davanti del frigo portatile, le gambe che scendono oltre il bordo)
+    crew:[{who:0,clip:'seduto_beve',x:3.43,y:.1,z:.575,ry:-Math.PI/2-.2,lift:.005}]});
 };
 // ================= PERSONE: il pilota con lo scheletro, fuori dall'auto, animato =================
 // Stesso corpo, tuta, casco e guanti dei piloti nell'abitacolo (makePilot). Pose in metri nello spazio della figura: terra a y 0,
@@ -26032,7 +26032,8 @@ function crewMerge(a,b){if(!b) return a;const o=Array.isArray(a)?a.slice():Objec
 function crewLerp(a,b,u){if(typeof a==='number') return a+(b-a)*u;if(Array.isArray(a)) return a.map((v,i)=>crewLerp(v,b[i],u));
   if(a&&typeof a==='object'){const o={};for(const k in a) o[k]=k in b?crewLerp(a[k],b[k],u):a[k];return o;}return u<.5?a:b;}
 // (seduto: sedile alto .46, la figura sta sul centro del sedile)
-const CREW_SIT={p:[0,.575,-.06],t:[.06,0,0],fL:[.12,.1,.44],fR:[.12,.1,.44],toe:[.02,-.07,.18],kn:[.12,1,.35]};
+// (talloni un poco alzati, come chi sta seduto: le ginocchia restano all'altezza del sedile e le cosce non lo attraversano)
+const CREW_SIT={p:[0,.61,-.02],t:[.06,0,0],fL:[.12,.14,.37],fR:[.12,.14,.37],toe:[.02,-.115,.16],kn:[.12,1,.35]};
 const CREW_CLIPS={
   fermo:{dur:9,sway:1,look:1,info:'In piedi, fermo: il peso passa da un piede all\'altro, si guarda attorno',
     keys:[[0,{}],[2.5,{p:[.025,.83,0],t:[0,.08,-.03],h:[.05,.35]}],[5,{p:[-.02,.832,0],t:[-.02,-.05,.025],h:[-.05,-.3],L:{w:[.21,.88,.02]}}],[7.5,{h:[.15,0]}]]},
@@ -26044,24 +26045,29 @@ const CREW_CLIPS={
   caffe:{dur:8,sway:.8,look:.5,info:'In piedi con la tazza, l\'altra mano sul fianco: legge la lavagna degli orari e la indica con la tazza',hold:{R:'cup'},
     base:{h:[-.12,0],R:{w:[.13,1.05,.24],e:[.6,-.5,-.4],fd:[-.4,0,1],pn:[-1,0,-.4],c:1.1},L:{w:[.2,.98,-.06],e:[.9,0,-.3],fd:[-.3,-1,-.3],pn:[-1,0,.2],c:.6}},
     keys:[[0,{}],[2.2,{}],[2.9,{h:[-.22,.08],t:[0,-.06,0],R:{w:[.16,1.2,.4],e:[.7,-.3,-.3],fd:[-.3,.2,1],pn:[-1,.1,-.3]}}],[3.9,{h:[-.25,.12],t:[0,-.06,0],R:{w:[.14,1.22,.42],e:[.7,-.3,-.3],fd:[-.3,.2,1],pn:[-1,.1,-.3]}}],[4.6,{}],[6.4,{h:[-.05,.25],t:[0,.05,0]}]]},
-  morsa:{dur:6,sway:.25,look:.2,info:'Al banco, lavora con la lima sul pezzo stretto nella morsa',hold:{R:'file'},
-    base:{p:[0,.82,0],t:[.32,0,0],h:[.4,0],fL:[.13,.105,-.05],fR:[.1,.105,.1],R:{w:[.13,1.08,.22],e:[.7,-.4,-.5],fd:[-1,-.2,.2],pn:[0,1,.3],c:1.2,rel:0},L:{w:[-.04,1.08,.47],e:[.8,-.2,-.3],fd:[0,-.4,1],pn:[0,-1,.1],c:.4,rel:0}},
-    keys:[[0,{}],[.6,{t:[.36,0,0],R:{w:[.13,1.07,.36]},L:{w:[-.04,1.07,.6]}}],[1.2,{}],[1.8,{t:[.36,0,0],R:{w:[.13,1.07,.36]},L:{w:[-.04,1.07,.6]}}],[2.4,{}],[3,{t:[.36,0,0],R:{w:[.13,1.07,.36]},L:{w:[-.04,1.07,.6]}}],
-      [3.6,{}],[4.3,{t:[.12,0,0],h:[.25,.1],L:{w:[.2,.9,.05],fd:[-.1,-1,.05],pn:[-1,0,.15],c:.5,rel:1}}],[5.4,{t:[.12,0,0],h:[.3,-.1],L:{w:[.2,.9,.05],fd:[-.1,-1,.05],pn:[-1,0,.15],c:.5,rel:1}}]]},
+  morsa:{dur:6,sway:.25,look:.2,info:'Al banco, lavora con la lima sul pezzo stretto nella morsa; ogni tanto si ferma, abbassa la lima e guarda il pezzo',hold:{R:'file'},
+    base:{p:[0,.82,0],t:[.2,0,0],h:[.45,0],fL:[.13,.105,.04],fR:[.1,.105,-.08],R:{w:[.12,1.22,.28],e:[.7,-.4,-.5],fd:[-1,-.2,.2],pn:[0,1,.3],c:1.2,rel:0},L:{w:[-.04,1.25,.52],e:[.8,-.2,-.3],fd:[0,-.4,1],pn:[0,-1,.1],c:.4,rel:0}},
+    keys:[[0,{}],[.6,{p:[0,.815,.03],t:[.26,0,0],R:{w:[.12,1.2,.4]},L:{w:[-.04,1.24,.63]}}],[1.2,{}],[1.8,{p:[0,.815,.03],t:[.26,0,0],R:{w:[.12,1.2,.4]},L:{w:[-.04,1.24,.63]}}],[2.4,{}],[3,{p:[0,.815,.03],t:[.26,0,0],R:{w:[.12,1.2,.4]},L:{w:[-.04,1.24,.63]}}],
+      [3.6,{}],
+      // (prima di abbassarle, le mani si alzano e tornano indietro: non passano attraverso la morsa)
+      [4.0,{t:[.14,0,0],h:[.35,0],R:{w:[.14,1.37,.18]},L:{w:[.04,1.37,.3],c:.5}}],
+      [4.5,{t:[.1,0,0],h:[.3,.1],R:{w:[.2,.98,.06],fd:[-.2,-1,.3],pn:[-1,0,.2]},L:{w:[.2,.9,.04],fd:[-.1,-1,.05],pn:[-1,0,.15],c:.5,rel:1}}],
+      [5.3,{t:[.1,0,0],h:[.35,-.1],R:{w:[.2,.98,.06],fd:[-.2,-1,.3],pn:[-1,0,.2]},L:{w:[.2,.9,.04],fd:[-.1,-1,.05],pn:[-1,0,.15],c:.5,rel:1}}],
+      [5.7,{t:[.14,0,0],h:[.4,0],R:{w:[.14,1.37,.18]},L:{w:[.04,1.37,.3],c:.5}}]]},
   appoggiato:{dur:10,sway:.4,look:.6,info:'Appoggiato al banco con una mano, la tazza nell\'altra, parla con chi lavora davanti a lui',hold:{R:'cup'},
-    base:{p:[.03,.83,0],t:[0,.15,-.05],h:[.1,.15],L:{w:[.33,.97,-.05],e:[.8,-.1,-.4],fd:[.2,-.2,1],pn:[0,-1,0],c:.35,rel:0},R:{w:[.13,1.05,.24],e:[.6,-.5,-.4],fd:[-.4,0,1],pn:[-1,0,-.4],c:1.1},fR:[.13,.105,.08]},
+    base:{p:[.03,.83,0],t:[0,.15,-.05],h:[.1,.15],L:{w:[.25,.975,-.05],e:[.3,-.6,-.5],fd:[.2,-.2,1],pn:[0,-1,0],c:.35,rel:0},R:{w:[.13,1.05,.24],e:[.6,-.5,-.4],fd:[-.4,0,1],pn:[-1,0,-.4],c:1.1},fR:[.13,.105,.08]},
     keys:[[0,{}],[2,{h:[.05,.3],R:{w:[.17,1.12,.32]}}],[3.4,{h:[0,.2]}],[4.6,{h:[0,.25],t:[0,.25,-.05],R:{w:[.2,1.14,.36],e:[.7,-.3,-.3],fd:[-.2,.1,1],pn:[-1,0,-.2]}}],[5.6,{h:[.05,.3],t:[0,.25,-.05],R:{w:[.22,1.1,.34],e:[.7,-.3,-.3],fd:[-.2,.1,1],pn:[-1,0,-.2]}}],[6.4,{}],[8.2,{h:[.15,.35],t:[0,.22,-.05]}]]},
   seduto_pc:{dur:9,look:.3,info:'Seduto al banco della telemetria: scrive al portatile, ogni tanto guarda i monitor',seat:.46,table:.76,
-    base:crewMerge(CREW_SIT,{t:[.16,0,0],h:[.38,0],L:{w:[.12,.83,.35],e:[.7,-.6,-.4],fd:[-.15,-.35,1],pn:[0,-1,.2],c:.35,rel:0},R:{w:[.12,.83,.35],e:[.7,-.6,-.4],fd:[-.15,-.35,1],pn:[0,-1,.2],c:.35,rel:0}}),
+    base:crewMerge(CREW_SIT,{t:[.16,0,0],h:[.38,0],L:{w:[.12,.875,.3],e:[.7,-.6,-.4],fd:[-.15,-.22,1],pn:[0,-1,.2],c:.35,rel:0},R:{w:[.12,.875,.3],e:[.7,-.6,-.4],fd:[-.15,-.22,1],pn:[0,-1,.2],c:.35,rel:0}}),
     keys:[[0,{}],[4,{}],[4.8,{t:[.08,0,0],h:[-.05,.1]}],[6.6,{t:[.08,0,0],h:[-.05,-.25]}],[7.4,{}]],
     fx(P,t){const a=Math.sin(t*23),b=Math.sin(t*19+1.3);P.L.w[1]+=.008*Math.max(0,a);P.R.w[1]+=.008*Math.max(0,b);P.L.c+=.12*a;P.R.c+=.12*b;}},
   seduto_roadbook:{dur:10,look:.25,info:'Seduto al tavolo: segna le note sul road-book con la penna',hold:{R:'pen'},seat:.44,table:.74,
-    base:crewMerge(CREW_SIT,{t:[.28,0,0],h:[.55,0],L:{w:[.16,.8,.38],e:[.8,-.5,-.3],fd:[-.6,-.2,1],pn:[0,-1,0],c:.3,rel:0},R:{w:[.0,.81,.42],e:[.8,-.5,-.4],fd:[-.4,-.6,.6],pn:[-.3,-1,0],c:1.1,rel:0}}),
-    keys:[[0,{}],[6,{}],[6.8,{t:[.05,0,0],h:[.1,.3],R:{w:[.08,.86,.32]}}],[8.4,{t:[.05,0,0],h:[.05,.25],R:{w:[.08,.86,.32]}}],[9.2,{}]],
+    base:crewMerge(CREW_SIT,{t:[.28,0,0],h:[.55,0],L:{w:[.16,.86,.38],e:[.8,-.5,-.3],fd:[-.6,-.12,1],pn:[0,-1,0],c:.3,rel:0},R:{w:[.0,.88,.42],e:[.8,-.5,-.4],fd:[-.4,-.45,.6],pn:[-.3,-1,0],c:1.1,rel:0}}),
+    keys:[[0,{}],[6,{}],[6.8,{t:[.05,0,0],h:[.1,.3],R:{w:[.08,.9,.32]}}],[8.4,{t:[.05,0,0],h:[.05,.25],R:{w:[.08,.9,.32]}}],[9.2,{}]],
     fx(P,t){if(t<6){P.R.w[0]+=.025*Math.sin(t*7);P.R.w[2]+=.01*Math.sin(t*14)+t*.006;}}},
   seduto_beve:{dur:11,look:.9,info:'Seduto, appoggiato indietro con la bottiglia: la guarda, svita il tappo, poi si guarda attorno',hold:{R:'bottle'},seat:.46,
-    base:crewMerge(CREW_SIT,{t:[-.06,0,0],h:[.05,0],fL:[.13,.1,.5],fR:[.1,.1,.4],L:{w:[.14,.6,.3],e:[.9,-.4,-.2],fd:[-.2,-.8,.5],pn:[0,-1,0],c:.6},R:{w:[.2,.75,.25],e:[.8,-.6,-.2],fd:[-.3,0,1],pn:[-1,0,-.3],c:1.15}}),
-    keys:[[0,{}],[3,{h:[0,.3]}],[4.2,{}],[5,{t:[.05,0,0],h:[.35,0],R:{w:[.1,.86,.34],fd:[-.4,.1,1],pn:[-1,0,-.3]},L:{w:[.0,.9,.42],e:[.8,-.5,-.3],fd:[-.6,-.3,.6],pn:[.2,-1,0],c:.9}}],[6.4,{t:[.05,0,0],h:[.38,.05],R:{w:[.1,.86,.34],fd:[-.4,.1,1],pn:[-1,0,-.3]},L:{w:[.0,.9,.42],e:[.8,-.5,-.3],fd:[-.6,-.3,.6],pn:[.2,-1,0],c:1.2}}],[7.2,{}],[9.5,{h:[.1,-.3]}]]},
+    base:crewMerge(CREW_SIT,{p:[0,.62,-.02],t:[-.02,0,0],h:[.05,0],fL:[.13,.1,.4],fR:[.1,.1,.4],L:{w:[.14,.6,.3],e:[.9,-.4,-.2],fd:[-.2,-.8,.5],pn:[0,-1,0],c:.6},R:{w:[.2,.75,.25],e:[.8,-.6,-.2],fd:[-.3,0,1],pn:[-1,0,-.3],c:1.15}}),
+    keys:[[0,{}],[3,{h:[0,.3]}],[4.2,{}],[5,{t:[.05,0,0],h:[.38,0],R:{w:[.1,.88,.26],fd:[-.4,.1,1],pn:[-1,0,-.3]},L:{w:[.0,.93,.33],e:[.8,-.5,-.3],fd:[-.6,-.3,.6],pn:[.2,-1,0],c:.9}}],[6.4,{t:[.05,0,0],h:[.4,.05],R:{w:[.1,.88,.26],fd:[-.4,.1,1],pn:[-1,0,-.3]},L:{w:[.0,.93,.33],e:[.8,-.5,-.3],fd:[-.6,-.3,.6],pn:[.2,-1,0],c:1.2}}],[7.2,{}],[9.5,{h:[.1,-.3]}]]},
 };
 // oggetti in mano (metri, nello spazio della mano: polso nell'origine, dita verso -y, palmo verso +z, lato dell'indice verso k·x)
 const CREW_PROPS={
