@@ -1204,7 +1204,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.384 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.385 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -3735,7 +3735,7 @@ function crowdFences(list,grp,sy){
   // (len: lunghezza in m, da un punto della fila al successivo)
   list.forEach(([x,y,yy,hd,len])=>{const sx=(len||2.4)/2.4;dm.position.set(x*S3,yy,y*S3);dm.rotation.set(0,-hd,0);dm.scale.set(sx,sy,sy);dm.updateMatrix();M.push(dm.matrix.clone());});
   for(const {im,idx} of chunkedInst(crowdFenceGeo,new THREE.MeshLambertMaterial({color:0xb4b9bf}),M,grp,im=>{im.castShadow=!LITE;im.receiveShadow=true;}))
-    idx.forEach((i,j)=>{const [x,y,yy,hd,len]=list[i],sx=(len||2.4)/2.4,cx=Math.cos(hd)*h*sx,cy=Math.sin(hd)*h*sx;CROWD_FENCE.push({ax:x-cx,ay:y-cy,bx:x+cx,by:y+cy,k:'metal',e:yy,im,ii:j});});
+    idx.forEach((i,j)=>{const [x,y,yy,hd,len]=list[i],sx=(len||2.4)/2.4,cx=Math.cos(hd)*h*sx,cy=Math.sin(hd)*h*sx;CROWD_FENCE.push({ax:x-cx,ay:y-cy,bx:x+cx,by:y+cy,k:'metal',e:yy,im,ii:j,h:1.1});   /* (h: transenna alta ~1,1 m) */});
 }
 // pubblico 2D: lungo i bordi a gruppi, più fitto nelle curve, mai su ponti, gallerie, scarpate, fra gli alberi o addosso
 // agli oggetti, né alla partenza e all'arrivo (lì c'è quello in 3D); spalti ogni tanto, anche loro con il pubblico 2D
@@ -4284,13 +4284,16 @@ function buildTrack(stage){
   let railRuns=[],railPoints=[],monteBack=null;
   const railExt=(i,side)=>surf.monte&&wps[i]&&!wps[i].tunnel&&!wps[i].struct?monteExt(i,side):0;
   // (e = quota: la barriera ferma solo chi sta alla sua altezza — sotto il cavalcavia si passa)
-  const addRailPoints=(start,end,side,off,k)=>{let px=null,py=0,pe=0;
+  // (h: altezza vera della barriera sopra la sua base, mondo — chi ci sta più in alto la scavalca, chi sta sotto no. Prima
+  // valeva 0,7 per tutte: sui muretti e sui muri di cemento, più alti, l'auto arrivando da fuori pista un po' più in alto
+  // passava attraverso la parte superiore; le reti sopra il guard-rail della Costa Azzurra non contavano)
+  const addRailPoints=(start,end,side,off,k,h)=>{let px=null,py=0,pe=0;
     for(let i=start;i<=end;i++){
       const w=wps[i],n=w.heading+Math.PI/2,o=w.half+off+railExt(i,side);
       const x=w.x+Math.cos(n)*o*side,y=w.y+Math.sin(n)*o*side;
       // (dove la barriera va di sbieco a chiudere la via di fuga, punti ogni ~8 unità: oltre 16 non si collegano)
-      if(px!==null){const L=Math.hypot(x-px,y-py),m=Math.ceil(L/8);for(let q=1;q<m;q++) railPoints.push({x:px+(x-px)*q/m,y:py+(y-py)*q/m,k:k||'metal',e:pe+(w.elev-pe)*q/m,wi:i});}
-      railPoints.push({x,y,k:k||'metal',e:w.elev,wi:i});px=x;py=y;pe=w.elev;
+      if(px!==null){const L=Math.hypot(x-px,y-py),m=Math.ceil(L/8);for(let q=1;q<m;q++) railPoints.push({x:px+(x-px)*q/m,y:py+(y-py)*q/m,k:k||'metal',e:pe+(w.elev-pe)*q/m,wi:i,h});}
+      railPoints.push({x,y,k:k||'metal',e:w.elev,wi:i,h});px=x;py=y;pe=w.elev;
     }
   };
   const nRails=surf.monte?0:Math.round(N/130*(0.6+Math.min(stage,10)*0.12));
@@ -4298,7 +4301,7 @@ function buildTrack(stage){
   // (senza uno stile dato: nelle curve l'esterno è a settori rossi e bianchi e l'interno gialli e neri, così si capisce
   // il verso della curva; sui dritti lo stile del paesaggio, lo stesso per tutto il tratto)
   // ('hid': barriera che non si disegna, dove cadrebbe dentro un palazzo: resta solo l'urto, il muro lì non ferma l'auto)
-  const styledRun1=(s,e,side,style)=>{if(style!=='hid') railRuns.push({start:s,end:e,side,style});addRailPoints(s,e,side,4,RAIL_SND[style]||'metal');};
+  const styledRun1=(s,e,side,style)=>{if(style!=='hid') railRuns.push({start:s,end:e,side,style});addRailPoints(s,e,side,4,RAIL_SND[style]||'metal',railTopOf(style));};
   const styledRun=(s,e,side,style)=>{
     if(style){styledRun1(s,e,side,style);return;}
     const base=railStyleFor(surf.scene,course*7919+s*13+(side>0?1:0));
@@ -4383,7 +4386,7 @@ function buildTrack(stage){
       // senza, si usciva di strada appena prima del ponte e si finiva sul fondo, senza modo di risalire
       // (ponte in legno: staccionata di travi; ad archi: parapetto in pietra; gli altri: guard-rail)
       const a=Math.max(0,s.start-9),b=Math.min(N-1,s.end+9),look=s.style==='wood'?'wood':s.style==='stone'?'stone':'metal';
-      for(const side of [-1,1]){railRuns.push({start:a,end:b,side,look});addRailPoints(a,b,side,4,look==='metal'?'metal':look);}
+      for(const side of [-1,1]){railRuns.push({start:a,end:b,side,look});addRailPoints(a,b,side,4,look==='metal'?'metal':look,look==='stone'?1.0:undefined);}
     }else if(s.type==='overpass'){
       // cavalcavia: guard-rail sull'impalcato e sulle rampe, dove la scarpata è alta
       let a=s.start,b=s.end;
@@ -4397,13 +4400,13 @@ function buildTrack(stage){
       // (Costa Azzurra, gallerie in città: la parete arriva due punti fuori da ogni bocca, sulla linea delle barriere, che lì
       // si fermano; niente trincea)
       const m=surf.monte&&wps[s.start].sec<=4?2:6;
-      for(const side of [-1,1]){const n0=railPoints.length;addRailPoints(Math.max(0,s.start-m),Math.min(N-1,s.end+m),side,4,'stone');
+      for(const side of [-1,1]){const n0=railPoints.length;addRailPoints(Math.max(0,s.start-m),Math.min(N-1,s.end+m),side,4,'stone',4);
         // (nella trincea la barriera resta solo dove la parete è alta: vedi loadStage, dopo buildStructures)
         // (il punto della strada di ogni punto di barriera, wi: dove la barriera va di sbieco ce n'è più d'uno per punto, e
         // contandoli uno a uno metà galleria risultava "trincea" e perdeva la parete: da lì si usciva dalla mappa)
         if(m===6) for(let j=n0;j<railPoints.length;j++){const i=railPoints[j].wi;if(i<s.start||i>s.end) railPoints[j].trench=[i,side];}}
     }else{
-      for(const side of [-1,1]) addRailPoints(s.start,s.end,side,4,'stone');
+      for(const side of [-1,1]) addRailPoints(s.start,s.end,side,4,'stone',4);
       // (dall'esterno la collina sopra la galleria è suolo solido, vedi groundAt: ci si sale sopra e la facciata
       // dell'imbocco, ripida, ferma l'auto come una parete di roccia. Restano le barriere del paravalanghe: dal lato
       // del monte il muro di testa in calcestruzzo chiude il riempimento fino al pendio)
@@ -12326,6 +12329,9 @@ const RAIL_STYLES={
   wall:{parts:[{geo:railUnitGeo,mat:parapetMat,up:0.34,thick:0.42,tall:0.72,jit:0.18,vary:1},
     {geo:logRailGeo,mat:copingMat,up:0.7,thick:0.5,tall:0.16,jit:0.18,top:1,vary:1}],post:null}
 };
+// altezza vera di ogni barriera sopra la sua base (mondo): sopra si scavalca, sotto si urta (le reti contano come muro)
+const railTopOf=st=>!st?undefined:/^tyre/.test(st)?0.66:/^(gp3f|gp|concf)/.test(st)?2.6:st==='gp3'?1.22:/^conc/.test(st)?1.0:
+  st==='double'||st==='gpl'?1.0:st==='wall'?0.96:st==='jersey'||st==='blocks'?0.8:st==='hid'?1.0:undefined;
 // stile di un tratto: dipende dallo scenario e varia da un tratto all'altro (sempre lo stesso a ogni partita)
 function railStyleFor(scene,key){
   const L=scene==='mountain'||scene==='snow'?['wood','wbeam','cable','wood','double']:
@@ -17465,9 +17471,17 @@ function flagTexture(d){
 }
 const humanMat=new THREE.MeshLambertMaterial({color:0xffffff});
 // (tutte le bandiere su un'unica texture, 3×2: il drappo sceglie la sua con l'attributo aFlag)
+// (09-12-2026, «striscia scura ai bordi»: ogni bandiera ha attorno un margine di FLAG_PAD pixel col colore del suo bordo.
+// Senza, filtro e mipmap mescolavano al bordo del drappo la bandiera accanto nella texture — la verde, la scacchi nera)
+const FLAG_PAD=10,FLAG_CW=128+2*FLAG_PAD,FLAG_CH=86+2*FLAG_PAD;
 const flagMats=[new THREE.MeshLambertMaterial({side:THREE.DoubleSide,map:(()=>{
-  const c=document.createElement('canvas');c.width=384;c.height=172;const g=c.getContext('2d');
-  for(let d=0;d<FLAG_N;d++){const t=flagTexture(d);g.drawImage(t.image,(d%3)*128,(1-Math.floor(d/3))*86);t.dispose();}
+  const c=document.createElement('canvas');c.width=3*FLAG_CW;c.height=2*FLAG_CH;const g=c.getContext('2d');
+  for(let d=0;d<FLAG_N;d++){const t=flagTexture(d),x=(d%3)*FLAG_CW,y=(1-Math.floor(d/3))*FLAG_CH,P=FLAG_PAD,im=t.image;
+    // (margine: le righe e le colonne del bordo stirate fino al limite della cella, poi la bandiera vera al centro)
+    g.drawImage(im,0,0,1,86,x,y+P,P,86);g.drawImage(im,127,0,1,86,x+P+128,y+P,P,86);
+    g.drawImage(im,0,0,128,1,x+P,y,128,P);g.drawImage(im,0,85,128,1,x+P,y+P+86,128,P);
+    for(const [sx,sy,dx,dy] of [[0,0,x,y],[127,0,x+P+128,y],[0,85,x,y+P+86],[127,85,x+P+128,y+P+86]]) g.drawImage(im,sx,sy,1,1,dx,dy,P,P);
+    g.drawImage(im,x+P,y+P);t.dispose();}
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;sharedRes.add(t);return t;})()})];
 sharedRes.add(humanMat);flagMats.forEach(m=>sharedRes.add(m));
 // il drappo è stoffa simulata (vedi flagSim): la forma viene dai punti simulati, qui sotto solo la superficie che ci passa e le normali
@@ -17504,11 +17518,13 @@ ${FLAG_VS}`)
       //  toccava solo vUv, già sovrascritto: il ritaglio non valeva e ogni drappo mostrava tutte e sei le bandiere)
       .replace('#include <uv_vertex>',`#include <uv_vertex>
 #ifdef USE_MAP
-vMapUv=vec2((vMapUv.x+mod(aFlag,3.0))/3.0,(vMapUv.y+floor(aFlag/3.0))/2.0);
+vMapUv=vec2((mod(aFlag,3.0)*${FLAG_CW.toFixed(1)}+${FLAG_PAD.toFixed(1)}+vMapUv.x*128.0)/${(3*FLAG_CW).toFixed(1)},(floor(aFlag/3.0)*${FLAG_CH.toFixed(1)}+${FLAG_PAD.toFixed(1)}+vMapUv.y*86.0)/${(2*FLAG_CH).toFixed(1)});
 vUv=vMapUv;
 #endif`)
+      // (normali con le differenze prese verso l'interno del drappo: sul bordo alto e su quello libero il passo verso l'esterno
+      //  cadeva fuori dal drappo — u e v bloccati —, la normale veniva sbagliata e lì la stoffa si vedeva scura: «striscia scura ai bordi»)
       .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
-${PH}{vec3 f0=flagD(position,fph),fx=flagD(position+vec3(0.01,0.,0.),fph),fy=flagD(position+vec3(0.,0.01,0.),fph);objectNormal=normalize(cross(fx-f0,fy-f0));}`)
+${PH}{float ex=position.x<0.3?0.01:-0.01,ey=position.y>-0.2?-0.01:0.01;vec3 f0=flagD(position,fph),fx=flagD(position+vec3(ex,0.,0.),fph),fy=flagD(position+vec3(0.,ey,0.),fph);objectNormal=normalize(cross(fx-f0,fy-f0))*sign(ex*ey);}`)
       .replace('#include <begin_vertex>',`#include <begin_vertex>
 transformed=flagD(position,fph);`);
   };
@@ -19354,11 +19370,13 @@ function buildSpectators(){
     // (né dentro i muretti, le siepi e le staccionate dei giardini delle case)
     {const q=fenceClear(x,y,5);x=q[0];y=q[1];}
     // (Costa Azzurra: nessuno sulla corsia dei box: chi ci capita si sposta fra il guard-rail e la corsia)
-    if(course===MONTE&&montePitD(x,y)<PIT_HW+3){let bi=0,bd=1e18;for(let k=0;k<Math.min(wps.length,200);k++){const d=(wps[k].x-x)**2+(wps[k].y-y)**2;if(d<bd){bd=d;bi=k;}}
+    // (i giudici no: il loro posto è già scelto libero accanto alla strada, vedi official; spostati finivano nelle New Jersey)
+    const offi=!!(extra&&extra.official);
+    if(!offi&&course===MONTE&&montePitD(x,y)<PIT_HW+3){let bi=0,bd=1e18;for(let k=0;k<Math.min(wps.length,200);k++){const d=(wps[k].x-x)**2+(wps[k].y-y)**2;if(d<bd){bd=d;bi=k;}}
       const w=wps[bi],nn=w.heading+Math.PI/2,sd=Math.sign((x-w.x)*Math.cos(nn)+(y-w.y)*Math.sin(nn))||1,al=(x-w.x)*Math.cos(w.heading)+(y-w.y)*Math.sin(w.heading),o=(PIT_LAT-PIT_HW+w.half+4)/2;
       x=w.x+Math.cos(w.heading)*al+Math.cos(nn)*o*sd;y=w.y+Math.sin(w.heading)*al+Math.sin(nn)*o*sd;}
     // (né in carreggiata o nelle vie di fuga: chi ci capita va oltre il ciglio, dietro la barriera)
-    if(course===MONTE&&MONTE_CITY){const [dd,ii]=MONTE_CITY.near(x,y);if(dd<6){const w=MONTE_CITY.wps[ii],nn=w.heading+Math.PI/2,sd=((x-w.x)*Math.cos(nn)+(y-w.y)*Math.sin(nn))>=0?1:-1;x+=Math.cos(nn)*sd*(7-dd);y+=Math.sin(nn)*sd*(7-dd);}}
+    if(!offi&&course===MONTE&&MONTE_CITY){const [dd,ii]=MONTE_CITY.near(x,y);if(dd<6){const w=MONTE_CITY.wps[ii],nn=w.heading+Math.PI/2,sd=((x-w.x)*Math.cos(nn)+(y-w.y)*Math.sin(nn))>=0?1:-1;x+=Math.cos(nn)*sd*(7-dd);y+=Math.sin(nn)*sd*(7-dd);}}
     const gy=standY(x,y);
     shadows.push([x*S3,gy+0.02,y*S3]);
     // hx,hy = posto di partenza (ci tornano dopo essere scappati); sh = indice della loro ombra
@@ -19500,13 +19518,28 @@ function buildSpectators(){
      const b=sponsorBoard3D(keys[Math.floor(rng()*keys.length)],W,START_BOARD.H,START_BOARD.L,true);b.position.set(x*S3,gy-0.05,y*S3);b.rotation.y=yaw;crowdGroup.add(b);
      propsList.push({type:'paddock',x,y,r:W/2/S3+2,cols:[-1,-0.5,0,0.5,1].map(t=>[x+ax*t,y+ay*t,0.45/S3])});}}
   // giudici: starter e cronometrista alla partenza, bandiera a scacchi e cronometrista all'arrivo
-  const official=(i,side,lat,kind,f)=>{const w=wps[i],n=w.heading+Math.PI/2,o=(w.half+lat)*side;
-    return put(w.x+Math.cos(n)*o,w.y+Math.sin(n)*o,w.x,w.y,1.0,{official:kind,look:officialLook(f),kind:'watch',item:null});};
-  // (lo starter un passo più avanti del portale e appena fuori dalla torre: a START_I+1, a 3 dal bordo, stava dentro il traliccio)
-  officials.starter=official(START_I+2,-1,6.5,'starter',1);officials.starter.zone=1;
-  officials.startTimer=official(START_I+2,1,4,'timer',0);officials.startTimer.zone=1;
-  officials.checker=official(finishIdx,1,3,'checker',2);officials.checker.zone=finishIdx;
-  officials.finishTimer=official(finishIdx-1,-1,4,'timer',3);officials.finishTimer.zone=finishIdx;
+  // (09-12-2026: il posto si cerca fra la carreggiata e la fila di New Jersey, a 8 dal bordo: il più lontano dalla strada
+  // che resti libero da guard-rail — linea a 4 dal bordo, dove c'è —, New Jersey, cartelli e oggetti, con mezzo corpo, ~0,22 m,
+  // di margine. A posti fissi il cronometrista dell'arrivo stava dentro la lama del guard-rail, la bandiera a scacchi dentro la
+  // torre del portale d'arrivo e lo starter dentro le New Jersey)
+  const offClear=(x,y)=>{let m=1e9;const L=railsList;
+    for(let k=0;k<L.length;k++){const a=L[k];if(Math.abs(a.x-x)>40||Math.abs(a.y-y)>40) continue;const th=a.e===undefined?1.75:1.0,b=L[k+1];
+      const q=b&&!b.brk&&Math.hypot(b.x-a.x,b.y-a.y)<16?closestOnSeg(a.x,a.y,b.x,b.y,x,y):[a.x,a.y];m=Math.min(m,Math.hypot(q[0]-x,q[1]-y)-th);}
+    for(const p of propsList){if(Math.abs(p.x-x)>60||Math.abs(p.y-y)>60) continue;
+      if(p.cols) for(const c of p.cols) m=Math.min(m,Math.hypot(c[0]-x,c[1]-y)-c[2]);else m=Math.min(m,Math.hypot(p.x-x,p.y-y)-(p.r||2)*0.8);}
+    for(const q of Object.values(officials)) m=Math.min(m,Math.hypot(q.x-x,q.yy-y)-1.9);   // (e dagli altri giudici)
+    return m;};
+  // (se dal suo lato non c'è posto — guard-rail lungo tutto il rettilineo — passa dall'altra parte)
+  const official=(i,side,kind,f)=>{const w=wps[i],n=w.heading+Math.PI/2;let best=null;
+    for(const sd of [side,-side]){for(let lat=course===MONTE?3.0:4.6;lat>=1.5;lat-=0.3){   /* (Costa Azzurra: il cordolo del marciapiede sta a ~4 dal bordo) */const o=(w.half+lat)*sd,x=w.x+Math.cos(n)*o,y=w.y+Math.sin(n)*o,c=offClear(x,y)-(sd===side?0:0.3);
+      if(!best||c>best.c+0.4) best={x,y,c};if(c>=1.9) {best={x,y,c};break;}}if(best.c>=1.9) break;}
+    return put(best.x,best.y,w.x,w.y,1.0,{official:kind,look:officialLook(f),kind:'watch',item:null});};
+  // (lo starter un passo più avanti del portale e appena fuori dalla torre: a START_I+1 stava dentro il traliccio)
+  officials.starter=official(START_I+2,-1,'starter',1);officials.starter.zone=1;
+  officials.startTimer=official(START_I+2,1,'timer',0);officials.startTimer.zone=1;
+  // (la bandiera a scacchi due punti prima del portale d'arrivo: a finishIdx stava dentro la torre a traliccio)
+  officials.checker=official(finishIdx-2,1,'checker',2);officials.checker.zone=finishIdx;
+  officials.finishTimer=official(finishIdx-1,-1,'timer',3);officials.finishTimer.zone=finishIdx;
   // manichini: una InstancedMesh per parte del corpo, a blocchi con la loro sfera d'ingombro
   // (all'arrivo la sfera è più ampia: il pubblico va a far festa attorno all'auto ferma)
   // chi ha davanti una barriera (guard-rail, New Jersey, staccionata) è riparato: quando arriva l'auto non scappa
@@ -21516,12 +21549,12 @@ function wallNudge(nx,ny,dt){
   const c2=Math.cos(car.angle),s2=Math.sin(car.angle);
   car.speed=wx*c2+wy*s2;car.vy=-wx*s2+wy*c2;
 }
-let railSegs=[],railGrid=new Map();
+let railSegs=[],railGrid=new Map(),RAIL_F=0;   // (RAIL_F: contatore dei passi della fisica, per il lato memorizzato delle barriere)
 const RG=32;
 function buildRailSegs(){
   railSegs=[];railGrid=new Map();
   const add=(a,b)=>{
-    const s={ax:a.x,ay:a.y,bx:b.x,by:b.y,k:a.k||b.k||'metal',e:a.e!==undefined&&b.e!==undefined?(a.e+b.e)/2:undefined};railSegs.push(s);
+    const s={ax:a.x,ay:a.y,bx:b.x,by:b.y,k:a.k||b.k||'metal',e:a.e!==undefined&&b.e!==undefined?(a.e+b.e)/2:undefined,h:Math.max(a.h||RAIL_TOP,b.h||RAIL_TOP)};railSegs.push(s);
     // (guard-rail a bordo strada: direzione verso la carreggiata, per sapere da che parte della lama sta l'auto)
     if(s.e!==undefined){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;let bi=0,bd=1e18;for(let k=0;k<wps.length;k+=2){const d=(wps[k].x-mx)**2+(wps[k].y-my)**2;if(d<bd){bd=d;bi=k;}}
       for(let k=Math.max(0,bi-2);k<=Math.min(wps.length-1,bi+2);k++){const d=(wps[k].x-mx)**2+(wps[k].y-my)**2;if(d<bd){bd=d;bi=k;}}
@@ -23563,7 +23596,7 @@ function update(dt){
   }
   debrisHits(cap);}
   // barriere (guard-rail, parapetti, pareti delle gallerie, transenne, facciate): segmenti continui
-  {const gx=Math.floor(car.x/RG),gy=Math.floor(car.y/RG),seen=new Set();
+  {const gx=Math.floor(car.x/RG),gy=Math.floor(car.y/RG),seen=new Set();RAIL_F++;
   for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){
     const cell=railGrid.get((gx+a)+','+(gy+b));if(!cell) continue;
     for(const sg of cell){
@@ -23571,27 +23604,42 @@ function update(dt){
       // barriera a un'altra quota (cavalcavia), oppure auto in volo con le ruote più in alto della lama (dopo un
       // salto): la scavalca e, sulla strada a strapiombo, finisce oltre e precipita (prima era un muro invisibile)
       if(sg.e!==undefined&&sg.e-VB.y>2.6) continue;
-      const cap=carCapsule(),[p,q]=segSeg(cap,sg);
+      const cap=carCapsule(),[p,q]=segSeg(cap,sg),minD=cap.r+RAIL_HALF,ov=Math.hypot(p[0]-q[0],p[1]-q[1])<minD;
+      // LATO DELLA BARRIERA (09-12-2026, «da fuori pista le attraverso»): finché l'auto non la tocca vale il lato del suo
+      // centro; durante il contatto resta quello di prima, così la barriera respinge sempre da dove si è arrivati, da
+      // dentro e da fuori. Prima, con il centro già oltre la lama dal lato opposto alla strada, il guard-rail veniva
+      // ignorato del tutto (pensato per chi lo scavalca saltando) e da fuori lo si attraversava; e con l'asse dell'auto
+      // a cavallo della lama la spinta andava dalla parte sbagliata. (sf: aggiornato al fotogramma prima, altrimenti
+      // -- auto rimessa in strada, barriera appena entrata nella griglia -- si riprende il lato del centro)
+      const ex=sg.bx-sg.ax,ey=sg.by-sg.ay,el=Math.hypot(ex,ey);let nx=0,ny=0;
+      if(el>1e-3){nx=-ey/el;ny=ex/el;if(!ov||(sg.sf!==RAIL_F-1&&sg.sf!==RAIL_F)) sg.side=(car.x-sg.ax)*nx+(car.y-sg.ay)*ny>=0?1:-1;sg.sf=RAIL_F;}
       // (se la si scavalca in volo, finché l'auto ci sta a cavallo la barriera non la ributta in strada: ricade
       // dall'altra parte; prima, toccando terra con la carrozzeria già oltre la lama, veniva respinta di colpo)
-      {const ov=Math.hypot(p[0]-q[0],p[1]-q[1])<cap.r+RAIL_HALF;
-       // (sulla pista sospesa le pareti d'energia sono invalicabili: niente scavalcamenti in volo)
-       if(sg.e!==undefined&&VB.y-sg.e>RAIL_TOP){if(ov) sg.jumped=true;continue;}
-       if(sg.jumped){if(ov) continue;sg.jumped=false;}
-       // (auto con il centro già oltre la lama, dal lato opposto alla strada: è passata, la barriera non la riporta indietro)
-       if(sg.rx!==undefined&&(car.x-q[0])*sg.rx+(car.y-q[1])*sg.ry<-1) continue;}
-      // (la spinta è sempre perpendicolare alla lama: prima, scorrendo lungo la barriera, il punto più vicino cadeva
-      // spesso sulla giunzione fra due tratti, la spinta veniva di sbieco, un po' all'indietro, e frenava l'auto
-      // fino quasi a fermarla. Solo all'estremità di una barriera conta il suo spigolo)
-      const ex=sg.bx-sg.ax,ey=sg.by-sg.ay,el=Math.hypot(ex,ey);let qq=q;
-      if(el>1e-3){let nx=-ey/el,ny=ex/el;const ox=p[0]-q[0],oy=p[1]-q[1];if(nx*ox+ny*oy<0){nx=-nx;ny=-ny;}
+      // (sulla pista sospesa le pareti d'energia sono invalicabili: niente scavalcamenti in volo)
+      if(sg.e!==undefined&&VB.y-sg.e>(sg.h||RAIL_TOP)){if(ov) sg.jumped=true;continue;}
+      if(sg.jumped){if(ov) continue;sg.jumped=false;}
+      if(!ov) continue;
+      // (la spinta è sempre perpendicolare alla lama, verso il lato dell'auto: prima, scorrendo lungo la barriera, il
+      // punto più vicino cadeva spesso sulla giunzione fra due tratti, la spinta veniva di sbieco e frenava l'auto.
+      // Solo all'estremità di una barriera conta il suo spigolo)
+      let cp=p,qq=q;
+      if(el>1e-3){
         // (solo all'interno del tratto: oltre i suoi estremi il prolungamento della lama, in curva, attraversa la
         // carreggiata e creava urti fantasma; lì vale il punto vero, la giunzione o lo spigolo)
-        const t=((q[0]-sg.ax)*ex+(q[1]-sg.ay)*ey)/(el*el),inner=t>0.02&&t<0.98;
-        if(inner){const dp=ox*nx+oy*ny;qq=[p[0]-nx*dp,p[1]-ny*dp];}}
+        const t=((q[0]-sg.ax)*ex+(q[1]-sg.ay)*ey)/(el*el);
+        if(t>0.02&&t<0.98){const Nx=nx*sg.side,Ny=ny*sg.side;
+          // il punto dell'asse dell'auto più dentro la barriera, misurato dal lato giusto: il più vicino oppure
+          // un'estremità (muso o coda) già passata oltre la lama
+          let dm=(p[0]-sg.ax)*Nx+(p[1]-sg.ay)*Ny;
+          for(const e of [[cap.ax,cap.ay],[cap.bx,cap.by]]){const te=((e[0]-sg.ax)*ex+(e[1]-sg.ay)*ey)/(el*el);if(te<0||te>1) continue;
+            const de=(e[0]-sg.ax)*Nx+(e[1]-sg.ay)*Ny;if(de<dm){dm=de;cp=e;}}
+          if(dm>=minD) continue;
+          // (oltre la lama: prima la si riporta dal suo lato, poi l'urto normale)
+          if(dm<0.05){const sh=0.05-dm;car.x+=Nx*sh;car.y+=Ny*sh;cp=[cp[0]+Nx*sh,cp[1]+Ny*sh];dm=0.05;}
+          qq=[cp[0]-Nx*dm,cp[1]-Ny*dm];}}
       // il guard-rail fa strisciare: si perde velocità ma si scivola lungo la barriera
       // (lamiera e cemento lisci: si striscia; staccionate di legno e facciate trattengono un po' di più)
-      const vn=resolveHit(p,qq,RAIL_HALF,0.2,sg.k==='wood'?0.85:0.93);
+      const vn=resolveHit(cp,qq,RAIL_HALF,0.2,sg.k==='wood'?0.85:0.93);
       if(vn<0) continue;
       if(hitCd<=0&&vn>8){const s=Math.min(1,vn/150);sfxImpact(s,sg.k);rumble(0.3+0.5*s,0.8,220);hitCd=0.35;}
       // strisciando lungo la barriera: stridio di lamiera continuo
@@ -24155,7 +24203,7 @@ function crashCollide(h){
   for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){
     const cell=railGrid.get((gx+a)+','+(gy+b));if(!cell) continue;
     for(const sg of cell){if(seen.has(sg)) continue;seen.add(sg);
-      if(sg.e!==undefined&&(CRASH.p.y-CAR_BASE_Y-sg.e>RAIL_TOP+0.3||sg.e-(CRASH.p.y-CAR_BASE_Y)>2.6)) continue;
+      if(sg.e!==undefined&&(CRASH.p.y-CAR_BASE_Y-sg.e>(sg.h||RAIL_TOP)+0.3||sg.e-(CRASH.p.y-CAR_BASE_Y)>2.6)) continue;
       const q=closestOnSeg(sg.ax,sg.ay,sg.bx,sg.by,px,py);push(q[0],q[1],RAIL_HALF,0.2,0.8,sg.k);}
   }
   // (le piante basse non respingono la scocca che rotola: la frenano)
@@ -30372,7 +30420,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.384');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.385');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
