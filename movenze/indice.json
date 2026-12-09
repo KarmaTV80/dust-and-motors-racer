@@ -20,6 +20,11 @@
   "dur": 16.267
  },
  {
+  "nome": "mc_corsa",
+  "info": "Motion capture: corsa (CMU 09_02)",
+  "dur": 0.733
+ },
+ {
   "nome": "mc_felice",
   "info": "Motion capture: molto felice (CMU 79_69)",
   "dur": 13.6
