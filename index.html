@@ -977,6 +977,7 @@
 #titleRun>[data-act="run1"]{--submenu-art:url('anteprime-stage/stage-16.webp');}
 #titleRun>[data-act="run2"]{--submenu-art:url('anteprime-stage/stage-24.webp');}
 #titleRun>[data-act="run3"]{--submenu-art:url('anteprime-stage/stage-27.webp');}
+#titleRun>[data-act="run4"]{--submenu-art:url('anteprime-stage/stage-15.webp');}
 #titleRun>[data-act="loadList"],#titleLoad>[data-act="loadSave"]{--submenu-art:url('anteprime-menu/pilota.webp');}
 #titleGraphics>[data-act="fs"]{--submenu-art:url('anteprime-menu/schermo.webp');}
 /* fila dei tasti piccoli del menu principale: immagine smorzata come i riquadri grandi */
@@ -1123,7 +1124,8 @@ window.LOADUI=(()=>{
   <div class="menuList titleMenu" id="titleRun" style="display:none;">
     <button data-act="run1">Prima run · a terra</button>
     <button data-act="run2" id="runBtn2" hidden>Seconda run · in volo</button>
-    <button data-act="run3" id="runBtn3" hidden>Terza run · a terra</button>
+    <button data-act="run3" id="runBtn3" hidden>Terza run · contro gli alieni</button>
+    <button data-act="run4" id="runBtn4" hidden>Quarta run · in volo contro gli alieni</button>
     <button data-act="loadList" id="loadBtn">Carica partita</button>
     <button data-act="back">← Indietro</button>
   </div>
@@ -1202,7 +1204,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.383 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.384 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -1465,7 +1467,11 @@ Riepilogo della run|Run summary|Resumen de la ronda|Récapitulatif de la manche|
 Scopri il bonus|See the bonus|Ver el bonus|Voir le bonus|Bonus ansehen|Ver o bónus|Смотреть бонус|查看奖励|ボーナスを見る
 Continua|Continue|Continuar|Continuer|Weiter|Continuar|Продолжить|继续|続ける
 Auto volante · sempre in volo|Flying car · always in flight|Coche volador · siempre en vuelo|Voiture volante · toujours en vol|Fliegendes Auto · immer im Flug|Carro voador · sempre em voo|Летающая машина · всегда в полёте|飞行赛车 · 全程飞行|空飛ぶ車 · 常に飛行
-Terza run · a terra|Third run · on the ground|Tercera vuelta · en tierra|Troisième run · au sol|Dritter Lauf · am Boden|Terceira run · no chão|Третий заезд · по земле|第三轮 · 地面|3回目 · 地上
+Terza run · contro gli alieni|Third run · against the aliens|Tercera vuelta · contra los alienígenas|Troisième run · contre les aliens|Dritter Lauf · gegen die Aliens|Terceira run · contra os alienígenas|Третий заезд · против пришельцев|第三轮 · 对抗外星人|3回目 · エイリアンと対決
+Quarta run · in volo contro gli alieni|Fourth run · in flight against the aliens|Cuarta vuelta · en vuelo contra los alienígenas|Quatrième run · en vol contre les aliens|Vierter Lauf · im Flug gegen die Aliens|Quarta run · em voo contra os alienígenas|Четвёртый заезд · в полёте против пришельцев|第四轮 · 飞行对抗外星人|4回目 · 飛行でエイリアンと対決
+Quarta run: sempre in volo|Fourth run: always in flight|Cuarta vuelta: siempre en vuelo|Quatrième run : toujours en vol|Vierter Lauf: immer im Flug|Quarta run: sempre em voo|Четвёртый заезд: всегда в полёте|第四轮：始终飞行|4回目：常に飛行
+Quarta run|Fourth run|Cuarta vuelta|Quatrième run|Vierter Lauf|Quarta run|Четвёртый заезд|第四轮|4回目
+Classifica quarta run|Fourth run standings|Clasificación cuarta vuelta|Classement quatrième run|Wertung vierter Lauf|Classificação quarta run|Таблица четвёртого заезда|第四轮排行榜|4回目ランキング
 Terza run: sempre a terra|Third run: always on the ground|Tercera vuelta: siempre en tierra|Troisième run : toujours au sol|Dritter Lauf: immer am Boden|Terceira run: sempre no chão|Третий заезд: всегда по земле|第三轮：始终在地面|3回目：常に地上
 Terza run|Third run|Tercera vuelta|Troisième run|Dritter Lauf|Terceira run|Третий заезд|第三轮|3回目
 Prima run|First run|Primera vuelta|Première run|Erster Lauf|Primeira run|Первый заезд|第一轮|1回目
@@ -1477,10 +1483,12 @@ Classifica seconda run|Second run ranking|Clasificación segunda vuelta|Classeme
 Classifica terza run|Third run ranking|Clasificación tercera vuelta|Classement troisième run|Wertung dritter Lauf|Classificação terceira run|Рейтинг третьего заезда|第三轮排名|3回目ランキング
 Sbloccata: terza run, a terra|Unlocked: third run, on the ground|Desbloqueada: tercera vuelta, en tierra|Débloquée : troisième run, au sol|Freigeschaltet: dritter Lauf, am Boden|Desbloqueada: terceira run, no chão|Открыт третий заезд, по земле|已解锁：第三轮（地面）|解放：3回目（地上）
 Sbloccate: la terza run, a terra, e la modalità volo nel Time Attack|Unlocked: the third run, on the ground, and flight mode in Time Attack|Desbloqueados: la tercera vuelta, en tierra, y el modo vuelo en Time Attack|Débloqués : la troisième run, au sol, et le mode vol en Time Attack|Freigeschaltet: der dritte Lauf, am Boden, und der Flugmodus im Time Attack|Desbloqueados: a terceira run, no chão, e o modo voo no Time Attack|Открыты третий заезд по земле и режим полёта в Time Attack|已解锁：第三轮（地面）及竞速模式中的飞行模式|解放：3回目（地上）とタイムアタックのフライトモード
-Sbloccata: la modalità volo anche nel Garage|Unlocked: flight mode in the Garage too|Desbloqueado: el modo vuelo también en el Garaje|Débloqué : le mode vol aussi au Garage|Freigeschaltet: der Flugmodus auch in der Garage|Desbloqueado: o modo voo também na Garagem|Открыт режим полёта и в гараже|已解锁：车库中也可使用飞行模式|解放：ガレージでもフライトモード
+Sbloccate: la quarta run, in volo contro gli alieni, e la modalità volo nel Garage|Unlocked: the fourth run, in flight against the aliens, and flight mode in the Garage|Desbloqueados: la cuarta vuelta, en vuelo contra los alienígenas, y el modo vuelo en el Garaje|Débloqués : la quatrième run, en vol contre les aliens, et le mode vol au Garage|Freigeschaltet: der vierte Lauf, im Flug gegen die Aliens, und der Flugmodus in der Garage|Desbloqueados: a quarta run, em voo contra os alienígenas, e o modo voo na Garagem|Открыты четвёртый заезд в полёте против пришельцев и режим полёта в гараже|已解锁：第四轮（飞行对抗外星人）及车库飞行模式|解放：4回目（飛行でエイリアンと対決）とガレージのフライトモード
 Assoluta (tutte le auto)|Overall (all cars)|Absoluta (todos los coches)|Général (toutes les voitures)|Gesamt (alle Autos)|Geral (todos os carros)|Общий зачёт (все машины)|总榜（所有赛车）|総合（全車）
 Assoluta a terra|Overall on the ground|Absoluta en tierra|Général au sol|Gesamt am Boden|Geral no chão|Общий зачёт по земле|地面总榜|地上総合
 Assoluta in volo|Overall in flight|Absoluta en vuelo|Général en vol|Gesamt im Flug|Geral em voo|Общий зачёт в полёте|飞行总榜|飛行総合
+Alieni a terra|Aliens, on the ground|Alienígenas, en tierra|Aliens, au sol|Aliens, am Boden|Alienígenas, no chão|Пришельцы, по земле|外星人 · 地面|エイリアン・地上
+Alieni in volo|Aliens, in flight|Alienígenas, en vuelo|Aliens, en vol|Aliens, im Flug|Alienígenas, em voo|Пришельцы, в полёте|外星人 · 飞行|エイリアン・飛行
 fuori dai primi 10|outside the top 10|fuera de los 10 primeros|hors du top 10|außerhalb der Top 10|fora dos 10 primeiros|вне первой десятки|未进前十|トップ10圏外
 Auto preferita|Favourite car|Coche favorito|Voiture préférée|Lieblingsauto|Carro favorito|Любимая машина|最爱赛车|お気に入りの車
 Modalità volo|Flight mode|Modo vuelo|Mode vol|Flugmodus|Modo voo|Режим полёта|飞行模式|フライトモード
@@ -1662,6 +1670,9 @@ modificate|modified|modificadas|modifiées|bearbeitet|modificadas|изменен
 // frasi con un numero dentro ({0})
 const I18N_PAT_SRC=`
 Partita salvata: {0}|Game saved: {0}|Partida guardada: {0}|Partie sauvegardée : {0}|Spiel gespeichert: {0}|Jogo salvo: {0}|Игра сохранена: {0}|已保存：{0}|セーブしました：{0}
+Partita salvata|Game saved|Partida guardada|Partie sauvegardée|Spiel gespeichert|Jogo guardado|Игра сохранена|游戏已保存|セーブしました
+Il volo è tornato|Flight is back|El vuelo ha vuelto|Le vol est de retour|Das Fliegen ist zurück|O voo voltou|Полёт вернулся|飞行能力恢复了|飛行が戻った
+Sbloccata: quarta run, in volo contro gli alieni|Unlocked: fourth run, in flight against the aliens|Desbloqueada: cuarta vuelta, en vuelo contra los alienígenas|Débloquée : quatrième run, en vol contre les aliens|Freigeschaltet: vierter Lauf, im Flug gegen die Aliens|Desbloqueada: quarta run, em voo contra os alienígenas|Открыт четвёртый заезд в полёте против пришельцев|已解锁：第四轮，飞行对抗外星人|解放：4回目、飛行でエイリアンと対決
 Riprende dallo stage {0}|Resumes from stage {0}|Continúa desde el tramo {0}|Reprend à la spéciale {0}|Weiter ab Etappe {0}|Continua da etapa {0}|Продолжение с этапа {0}|从第{0}赛段继续|ステージ{0}から再開
 Stage {0} completato!|Stage {0} complete!|¡Tramo {0} completado!|Spéciale {0} terminée !|Etappe {0} geschafft!|Etapa {0} concluída!|Этап {0} пройден!|第{0}赛段完成！|ステージ{0}完走！
 `;
@@ -1804,7 +1815,7 @@ const surfEl=document.getElementById('surfName'),gearEl=document.getElementById(
 const overlay=document.getElementById('overlay'),oT=document.getElementById('oT'),oP=document.getElementById('oP'),oB=document.getElementById('oB'),oList=document.getElementById('oList'),legend=document.getElementById('legend');
 const warn=document.getElementById('warn'),padHint=document.getElementById('padHint');
 
-let bestTotal=null;const bestRuns={};try{for(const r of [2,3]) bestRuns[r]=parseFloat(localStorage.getItem('dmBestRun'+r))||null;}catch(e){}
+let bestTotal=null;const bestRuns={};try{for(const r of [2,3,4]) bestRuns[r]=parseFloat(localStorage.getItem('dmBestRun'+r))||null;}catch(e){}
 const runBest=()=>careerRun>1?bestRuns[careerRun]:bestTotal;
 // v3: record azzerato con gli stage lunghi con ponti e tunnel (i tempi non sono confrontabili)
 const BEST_KEY='rallyDrift3DBestTotal_v11';   // v11: la carriera dei luoghi veri con il Cairo, 15 stage (i totali precedenti non sono confrontabili)
@@ -13532,9 +13543,13 @@ let OPT_FLY=true;try{OPT_FLY=localStorage.getItem('dmFly')!=='0';}catch(e){}
 //  scegliendo l'auto per il Time Attack o lo si sta correndo)
 let FLY_UNLOCK=false,FLY_FREE=false,FLY_TA=false,TA_CTX=false,FLY_FORCE=null,careerRun=1;
 const flyFree=()=>FLY_FREE||(FLY_TA&&TA_CTX);
+// Time Attack con gli alieni (09-12-2026): a terra dopo la terza run, in volo dopo la quarta; record e classifiche a parte
+// (auto «…~a»; classifiche assolute board.stagesA / stagesAV)
+let TA_ALIENS=false;try{TA_ALIENS=localStorage.getItem('dmTaAlieni')==='1';}catch(e){}
+const alienTA=()=>TA_ALIENS&&TA_CTX&&pilotRuns()>=3&&(!flyMode()||pilotRuns()>=4);
 const flyMode=()=>FLY_FORCE!==null?FLY_FORCE:OPT_FLY&&flyFree();
 const flying=flyMode;
-const recCar=()=>curCarId+(flying()?'~v':'');
+const recCar=()=>curCarId+(flying()?'~v':'')+(gameMode==='ta'&&alienTA()?'~a':'');
 
 // riflessi: mappa d'ambiente generata dai colori del cielo dello stage
 const pmrem=new THREE.PMREMGenerator(renderer);
@@ -22491,7 +22506,7 @@ let taBest={};try{taBest=JSON.parse(localStorage.getItem(TA_KEY)||'{}')||{};}cat
 // record e intermedi sono per pista e per auto: chiave 'pista|auto'
 const recKey=(c,car)=>c+'|'+(car||recCar());
 // miglior tempo della pista fra tutte le auto: {t, car}
-function absBest(c){let b=null;const fm=flyMode();for(const k in taBest){const [kc,car]=k.split('|');if(+kc===+c&&String(car).endsWith('~v')===fm&&(!b||taBest[k]<b.t)) b={t:taBest[k],car};}return b;}
+function absBest(c){let b=null;const fm=flyMode(),al=alienTA();for(const k in taBest){const [kc,car]=k.split('|');if(+kc===+c&&/~v/.test(car)===fm&&/~a/.test(car)===al&&(!b||taBest[k]<b.t)) b={t:taBest[k],car};}return b;}
 // ================= INTERMEDI =================
 // 4 rilevamenti lungo la tappa (20, 40, 60, 80% del percorso, mai dentro gallerie o su ponti), segnalati da
 // cartelli viola ai lati e da una linea a scacchi sull'asfalto. Per ogni pista si conservano i tempi
@@ -22635,7 +22650,7 @@ function renderLoad(){const L=pilotSaves();
 // riprende: run, auto, tempi fatti; parte dallo stage dopo quello salvato
 function loadSave(id){const s=saves.find(x=>x.id===id);if(!s) return;
   careerRun=s.run||1;
-  if(carModels[s.car]){setCar(s.car);savedCarId=s.car;}FLY_FORCE=s.run===2?true:s.run===1?false:null;
+  if(carModels[s.car]){setCar(s.car);savedCarId=s.car;}FLY_FORCE=s.run===2||s.run===4;   // (seconda e quarta run in volo, prima e terza a terra: prima una terza run ripresa poteva volare)
   mobileFS();hideTitle();initAudio();gameMode='career';oMenu.style.display='none';legend.style.display='none';stageTimes=(s.times||[]).slice();overlay.classList.add('hide');oList.style.display='none';
   LOADUI.run(()=>{loadStage(s.stage+1);running=true;beginCountdown();});}
 // X sul joypad o Canc: elimina il salvataggio scelto (due volte, per sicurezza)
@@ -22671,6 +22686,9 @@ function beep(freq,dur,gain){
 // partenza: auto ferma sui freni, motore libero (frizione premuta), camera che gira intorno all'auto
 function beginCountdown(){
   countdownT=COUNT_TOTAL;engineFree=true;lastCountShown='';
+  // (terza e quarta run della Storia: in ogni stage le navicelle aliene a caccia, a terra e in volo — vedi alieni.js, careerStage)
+  if(gameMode==='career'&&careerRun>=3&&!demoMode&&!replayMode&&window.__ALIENI&&window.__ALIENI.careerStage) window.__ALIENI.careerStage();   // (e nella quarta, in volo)
+  else if(gameMode==='ta'&&alienTA()&&!demoMode&&!replayMode&&window.__ALIENI&&window.__ALIENI.taStage) window.__ALIENI.taStage();   // (Time Attack con gli alieni)
   recReset();   // nuova prova (o ripartenza): si registra da capo per il replay
   countdownEl.className='countdown';countdownEl.textContent='';
 }
@@ -22744,13 +22762,13 @@ function showStageResult(){
   // classifica dell'auto su questa pista; sotto, la posizione nella classifica assoluta (tutte le auto)
   showResultBoard(COURSES[course].name+' · '+carName(recCar()),carBoard(course,recCar()),lastStageEntry,lastStagePos,lastStageTime);
   {const ab=stageAbs(course);
-   oBoard.innerHTML+='<div class="oBoardAbs">'+(flying()?'🛸':'🏁')+' <span>'+(!FLY_UNLOCK?'Assoluta (tutte le auto)':flying()?'Assoluta in volo':'Assoluta a terra')+'</span>: '+(lastGlobalPos&&lastGlobalPos<=10?lastGlobalPos+'° posto':'<span>fuori dai primi 10</span>')+(ab[0]?' · 1° '+escapeHTML(ab[0].n)+' · '+carName(ab[0].car)+' '+fmtClock(ab[0].t):'')+'</div>';}
+   oBoard.innerHTML+='<div class="oBoardAbs">'+(flying()?'🛸':'🏁')+' <span>'+(gameMode==='ta'&&alienTA()?(flying()?'Alieni in volo':'Alieni a terra'):!FLY_UNLOCK?'Assoluta (tutte le auto)':flying()?'Assoluta in volo':'Assoluta a terra')+'</span>: '+(lastGlobalPos&&lastGlobalPos<=10?lastGlobalPos+'° posto':'<span>fuori dai primi 10</span>')+(ab[0]?' · 1° '+escapeHTML(ab[0].n)+' · '+carName(ab[0].car)+' '+fmtClock(ab[0].t):'')+'</div>';}
   if(gameMode==='ta'){
     const K=recKey(course),prev=taBest[K],rec=!prev||elapsed<prev;
     if(rec&&!isTestPilot()){taBest[K]=elapsed;saveTA();}
     updateHudMode();
     oT.textContent=rec&&prev?'🏆 Nuovo record della pista!':rec?'⏱ Primo record della pista!':'⏱ '+COURSES[course].name;
-    oP.textContent='Tempo: '+fmtTime(elapsed)+'  •  Record '+carName(recCar())+': '+fmtTime(taBest[K])+(rec?'':'  (+'+(elapsed-prev).toFixed(2)+'s)');
+    oP.textContent='Tempo: '+fmtTime(elapsed)+'  •  Record '+carName(recCar())+': '+fmtTime(taBest[K]||elapsed)+(rec?'':'  (+'+(elapsed-prev).toFixed(2)+'s)');
     oList.style.display='none';legend.style.display='none';
     oB.textContent='↻ Riprova';oB.onclick=()=>startTimeAttack(course);
     oMenu.style.display='';
@@ -22774,14 +22792,14 @@ function showStageResult(){
     else if(bestTotal===null||total<bestTotal){bestTotal=total;newBest=true;try{localStorage.setItem(BEST_KEY,String(bestTotal));}catch(e){}}
     bestEl.textContent=(b=>b?b.toFixed(2)+'s':'--')(runBest());
     oT.textContent=newBest?'Tutti gli stage! Nuovo record 🏆':'Tutti gli stage completati! 🏁';
-    oP.textContent='Tempo totale: '+total.toFixed(2)+'s';legend.style.display='none';   // (09-12-2026: nel riepilogo della run i comandi non servono)
+    oP.textContent='Tempo totale: '+total.toFixed(2)+'s';legend.style.display='none';oQuit.style.display='none';   // (09-12-2026: nel riepilogo della run i comandi non servono, e «Menu principale» c'è già come pulsante principale)
     const firstRun=isTestPilot()||pilotRuns()<careerRun?careerRun:0;
     if(firstRun){if(!isTestPilot()){runsDone[pilotName]=careerRun;saveRuns();refreshUnlock();}
-      if(firstRun<=3){const u=document.createElement('div');u.textContent=firstRun===1?'Sbloccati: Time Attack e la seconda run della Storia, tutta in volo':firstRun===2?'Sbloccate: la terza run, a terra, e la modalità volo nel Time Attack':'Sbloccata: la modalità volo anche nel Garage';u.style.cssText='margin-top:8px;color:var(--accent);font-weight:700;';oP.appendChild(u);}}
+      if(firstRun<=3){const u=document.createElement('div');u.textContent=firstRun===1?'Sbloccati: Time Attack e la seconda run della Storia, tutta in volo':firstRun===2?'Sbloccate: la terza run, a terra, e la modalità volo nel Time Attack':'Sbloccate: la quarta run, in volo contro gli alieni, e la modalità volo nel Garage';u.style.cssText='margin-top:8px;color:var(--accent);font-weight:700;';oP.appendChild(u);}}
     oList.innerHTML=stageTimes.map((t,i)=>'<li><span>Stage '+(i+1)+'</span><span>'+t.toFixed(2)+'s</span></li>').join('');
     oList.style.display='block';
     const pos=addCareerResult(total);
-    showResultBoard(careerRun===3?'Classifica terza run':careerRun===2?'Classifica seconda run':'Classifica storia',careerList(),lastEntryId,pos,total);
+    showResultBoard(careerRun===4?'Classifica quarta run':careerRun===3?'Classifica terza run':careerRun===2?'Classifica seconda run':'Classifica storia',careerList(),lastEntryId,pos,total);
     oB.textContent=firstRun===1?'Scopri il bonus →':'Menu principale';
     oB.onclick=firstRun===1?()=>LOADUI.run(()=>{showTitle();openBonus();}):()=>LOADUI.run(showTitle);
     overlay.classList.remove('hide');
@@ -28919,7 +28937,7 @@ function renderCarCard(id){
     (inFly?'<div class="ccNote">🛸 Muso su/giù con E/Q; il freno a mano chiude le traiettorie.</div>':'')+
     '<div class="ccNote" style="opacity:0.7">Pilota: da “car racer driver, T pose” di Chenzoss (Sketchfab) · CC BY 4.0, modificato</div>'+
     '<div class="ccNote">Trascina per ruotare · rotellina per lo zoom</div>';
-  garagePaint.dataset.car=id;garagePaint.innerHTML=carCard.querySelector('.ccCols').outerHTML+(carCtx.bonus?'':carCtx.run===3?'<div style="margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26;font-size:14px;">Terza run: sempre a terra</div>':FLY_FORCE===true?'<div style="margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26;font-size:14px;">🛸 Seconda run: sempre in volo</div>':FLY_FORCE===false?'':!flyFree()?'':'<div class="flyHint" role="button" tabindex="-1" style="display:flex;justify-content:space-between;gap:14px;margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26;font-size:14px;cursor:pointer;"><span>🛸 Modalità volo: '+(OPT_FLY?'sì':'no')+'</span><span data-noi18n="1" style="color:var(--accent);font-weight:700;">V / '+(curPadType==='ps'?'△':'Y')+'</span></div>');
+  garagePaint.dataset.car=id;garagePaint.innerHTML=carCard.querySelector('.ccCols').outerHTML+(carCtx.bonus?'':carCtx.run===3?'<div style="margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26;font-size:14px;">Terza run: sempre a terra</div>':carCtx.run===4?'<div style="margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26;font-size:14px;">🛸 Quarta run: sempre in volo</div>':FLY_FORCE===true?'<div style="margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26;font-size:14px;">🛸 Seconda run: sempre in volo</div>':FLY_FORCE===false?'':!flyFree()?'':'<div class="flyHint" role="button" tabindex="-1" style="display:flex;justify-content:space-between;gap:14px;margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26;font-size:14px;cursor:pointer;"><span>🛸 Modalità volo: '+(OPT_FLY?'sì':'no')+'</span><span data-noi18n="1" style="color:var(--accent);font-weight:700;">V / '+(curPadType==='ps'?'△':'Y')+'</span></div>');
   for(const b of garagePaint.querySelectorAll('.ccSw')) b.setAttribute('aria-pressed',b.classList.contains('on')?'true':'false');
 }
 const titleOpen=()=>!titleEl.classList.contains('hide');
@@ -28958,7 +28976,7 @@ function refreshUnlock(){
   FLY_UNLOCK=pilotRuns()>=1;FLY_TA=pilotRuns()>=2;FLY_FREE=pilotRuns()>=3;
   const b=titleMain.querySelector('[data-act="ta"]');b.classList.toggle('locked',!FLY_UNLOCK);b.disabled=!FLY_UNLOCK;
   b.querySelector('.navDesc').textContent=FLY_UNLOCK?'Scegli la pista. Batti il tempo.':'🔒 Finisci la Storia per sbloccarlo';
-  document.getElementById('runBtn2').hidden=!FLY_UNLOCK;document.getElementById('runBtn3').hidden=pilotRuns()<2;
+  document.getElementById('runBtn2').hidden=!FLY_UNLOCK;document.getElementById('runBtn3').hidden=pilotRuns()<2;document.getElementById('runBtn4').hidden=pilotRuns()<3;
 }
 const JUKE_COURSES=()=>COURSE_ORDER.filter(c=>MUSIC_TRACKS[c]);
 // Jukebox: suona il brano k (null = silenzio) e lo segna nell'elenco, dove resta scelto
@@ -29219,14 +29237,14 @@ function updateNameVk(){
 // ---- flusso: modalità → (pista) → auto → via ----
 function beginFlow(ctx){if(!pilotName) openName(ctx);else openCars(ctx);}
 // Storia: la prima volta si parte e basta; finita, si sceglie la run (la seconda è solo in volo)
-function openStory(){const n=pilotSaves().length;document.getElementById('loadBtn').hidden=!n;if(pilotRuns()<1&&!n){beginFlow({mode:'career',run:1});return;}titleSub='run';titleSel=n&&pilotRuns()<1?1:Math.min(2,pilotRuns());renderTitleSel();}
+function openStory(){const n=pilotSaves().length;document.getElementById('loadBtn').hidden=!n;if(pilotRuns()<1&&!n){beginFlow({mode:'career',run:1});return;}titleSub='run';titleSel=n&&pilotRuns()<1?1:Math.min(3,pilotRuns());renderTitleSel();}
 // terza run: per ogni stage si sceglie all'inizio se farlo a terra o in volo
 function openBonus(){openCars({mode:'show',bonus:true});}
 function openCars(ctx){
   SHOWCAM.yaw=.85;SHOWCAM.pitch=.24;SHOWCAM.zoom=false;SHOWCAM.last=performance.now();
   const ids=CARS.map(c=>c.id);if(!ids.includes(savedCarId)) savedCarId=ids[0];
   titleGarage.innerHTML=ids.map(id=>'<button data-act="car" data-car="'+id+'">'+carName(id)+'</button>').join('')+'<button data-act="back">'+(ctx.bonus?'Continua →':'← Indietro')+'</button>';
-  FLY_FORCE=ctx.bonus?true:ctx.mode==='career'?ctx.run===2:null;TA_CTX=ctx.mode==='ta';
+  FLY_FORCE=ctx.bonus?true:ctx.mode==='career'?(ctx.run===2||ctx.run===4):null;TA_CTX=ctx.mode==='ta';
   carCtx=ctx;titleSub='car';titleSel=Math.max(0,ids.indexOf(savedCarId));demoTime=0;renderTitleSel();
 }
 function startWithCar(){
@@ -29241,7 +29259,7 @@ function saveBoard(){try{localStorage.setItem(BOARD_KEY,JSON.stringify(board));}
 // per ogni pista c'è anche la classifica di ogni auto (board.cars[pista][auto]); board.stages[pista] resta quella
 // assoluta di tutte le auto. Le classifiche salvate prima si dividono per auto dalle loro righe
 // (prima run e tempi a terra da una parte, seconda run e tempi in volo dall'altra, terza run a sé)
-const isFlyId=id=>String(id).endsWith('~v');
+const isFlyId=id=>/~v/.test(String(id));
 if(!board.cars){board.cars={};for(const c in board.stages) for(const e of board.stages[c]){const L=((board.cars[c]||(board.cars[c]={}))[e.car]||(board.cars[c][e.car]=[]));L.push(e);}}
 // record Time Attack e intermedi salvati prima (uno per pista): passano all'auto che li ha fatti, trovata nella
 // classifica della pista (se non si trova, il tempo non è attribuibile e si lascia cadere)
@@ -29261,11 +29279,11 @@ const TRACK_VER={2:2};   // (2: Sentiero nel bosco diventato strada di montagna 
  if(ch){saveTA();saveSplits();saveBoard();try{localStorage.setItem('rallyDriftTrackVer',JSON.stringify(seen));}catch(e){}}}
 if(!board.stagesV){board.stagesV={};for(const c in board.stages){const v=board.stages[c].filter(e=>isFlyId(e.car));if(v.length){board.stagesV[c]=v;board.stages[c]=board.stages[c].filter(e=>!isFlyId(e.car));}}}
 if(!board.career2){board.career2=board.career.filter(e=>isFlyId(e.car));board.career=board.career.filter(e=>!isFlyId(e.car));}
-if(!board.career3) board.career3=[];
+if(!board.career3) board.career3=[];if(!board.stagesA) board.stagesA={};if(!board.stagesAV) board.stagesAV={};if(!board.career4) board.career4=[];
 {const kt=L=>L.filter(e=>String(e.n).trim().toLowerCase()!=='karmatest');let ch=false;const clean=(o,k)=>{if(!o[k]) return;const a=kt(o[k]);if(a.length!==o[k].length){o[k]=a;ch=true;}};
- for(const k of ['career','career2','career3']) clean(board,k);for(const m of [board.stages,board.stagesV]) for(const c in m) clean(m,c);for(const c in board.cars) for(const a in board.cars[c]) clean(board.cars[c],a);if(ch) saveBoard();}
-const careerList=()=>careerRun===3?board.career3:careerRun===2?board.career2:board.career;
-const stageAbs=c=>{const m=flying()?board.stagesV:board.stages;return m[c]||(m[c]=[]);};
+ for(const k of ['career','career2','career3','career4']) clean(board,k);for(const m of [board.stages,board.stagesV,board.stagesA,board.stagesAV]) for(const c in m) clean(m,c);for(const c in board.cars) for(const a in board.cars[c]) clean(board.cars[c],a);if(ch) saveBoard();}
+const careerList=()=>careerRun===4?board.career4:careerRun===3?board.career3:careerRun===2?board.career2:board.career;
+const stageAbs=c=>{const al=gameMode==='ta'&&alienTA(),m=al?(flying()?board.stagesAV:board.stagesA):flying()?board.stagesV:board.stages;return m[c]||(m[c]=[]);};
 let lastEntryId=null,lastGlobalPos=0;
 function addBoardEntry(list,time,e){
   if(isTestPilot()){lastEntryId=null;return list.filter(x=>x.t<time).length+1;}   // (il pilota di prova non entra in classifica)
@@ -29284,7 +29302,7 @@ function addStageResult(c,t){
   return pos;
 }
 // (terza run: l'auto senza "volo", gli stage sono di entrambi i tipi)
-const addCareerResult=t=>addBoardEntry(careerList(),t,careerRun===3?{n:pilotName||'Pilota',car:curCarId,t:+t.toFixed(3),d:Date.now(),id:Date.now()+'-'+Math.floor(Math.random()*1e6)}:undefined);
+const addCareerResult=t=>addBoardEntry(careerList(),t,careerRun>=3?{n:pilotName||'Pilota',car:curCarId,t:+t.toFixed(3),d:Date.now(),id:Date.now()+'-'+Math.floor(Math.random()*1e6)}:undefined);
 function boardHTML(list,max,hiId,hiPos,hiTime){
   if(!list||!list.length) return '<p class="bEmpty">Nessun tempo ancora: finisci la tappa per entrare in classifica.</p>';
   let h='<table class="bTable"><thead><tr><th class="bPos">#</th><th>Pilota</th><th>Auto</th><th class="bTime">Tempo</th></tr></thead><tbody>';
@@ -29297,19 +29315,19 @@ function boardHTML(list,max,hiId,hiPos,hiTime){
   if(hiPos&&hiPos>max) h+='<tr class="me mine"><td class="bPos">'+(hiPos>10?'—':hiPos)+'</td><td class="bName">'+escapeHTML(pilotName||'Pilota')+'</td><td class="bCar">'+carName(recCar())+'</td><td class="bTime">'+fmtClock(hiTime)+'</td></tr>';
   return h+'</tbody></table>';
 }
-const carName=id=>{const v=String(id).endsWith('~v'),k=v?id.slice(0,-2):id;return (CARS.find(c=>c.id===k)||{name:'—'}).name+(v?' · volo':'');};
+const carName=id=>{id=String(id);const v=/~v/.test(id),a=/~a/.test(id),k=id.replace(/~[va]/g,'');return (CARS.find(c=>c.id===k)||{name:'—'}).name+(v?' · volo':'')+(a?' · alieni':'');};
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let boardIdx=0;   // 0 = carriera completa, poi le piste nell'ordine della carriera
 // secondo selettore: l'auto (prima la propria), oppure "Tutte le auto" (classifica assoluta)
 let boardCarIdx=0;
 const boardCarIds=()=>{const g=CARS.map(c=>c.id);if(!FLY_UNLOCK) return g.concat(['all']);
-  return g.concat(['all'],g.map(i=>i+'~v'),['allv'],!boardIdx&&pilotRuns()>=2?['all3']:[]);};
-const boardAllName=a=>a==='all3'?'Terza run':a==='allv'?(boardIdx?'Tutte in volo':'Seconda run'):!FLY_UNLOCK?'Tutte le auto':boardIdx?'Tutte a terra':'Prima run';
+  return g.concat(['all'],g.map(i=>i+'~v'),['allv'],!boardIdx&&pilotRuns()>=2?['all3']:[],!boardIdx&&pilotRuns()>=3?['all4']:[],boardIdx&&pilotRuns()>=3?['alla']:[],boardIdx&&pilotRuns()>=4?['allav']:[]);};
+const boardAllName=a=>a==='alla'?'Alieni a terra':a==='allav'?'Alieni in volo':a==='all4'?'Quarta run':a==='all3'?'Terza run':a==='allv'?(boardIdx?'Tutte in volo':'Seconda run'):!FLY_UNLOCK?'Tutte le auto':boardIdx?'Tutte a terra':'Prima run';
 function renderBoard(){
   const c=boardIdx?COURSE_ORDER[boardIdx-1]:0,ids=boardCarIds(),car=ids[boardCarIdx%ids.length];
   boardSelBtn.innerHTML='<span class="bsLbl">Pista</span>◀  '+(c?COURSES[c].name:'Storia completa')+'  ▶';
   boardCarBtn.innerHTML='<span class="bsLbl">Auto</span>◀  '+(car.startsWith('all')?'🏁 '+boardAllName(car):'🚗 '+carName(car))+'  ▶';
-  const list=c?(car==='all'?board.stages[c]:car==='allv'?board.stagesV[c]:(board.cars[c]||{})[car]):(car==='all'?board.career:car==='allv'?board.career2:car==='all3'?board.career3:(isFlyId(car)?board.career2:board.career).filter(e=>e.car===car));
+  const list=c?(car==='all'?board.stages[c]:car==='allv'?board.stagesV[c]:car==='alla'?board.stagesA[c]:car==='allav'?board.stagesAV[c]:(board.cars[c]||{})[car]):(car==='all'?board.career:car==='allv'?board.career2:car==='all4'?board.career4:car==='all3'?board.career3:(isFlyId(car)?board.career2:board.career).filter(e=>e.car===car));
   boardTable.innerHTML=boardHTML(list,10,lastEntryId);
   document.getElementById('boardHead').innerHTML='🏆 '+(c?COURSES[c].name:'Storia completa')+'<span class="bpSub">'+(car.startsWith('all')?'Classifica · '+boardAllName(car):'Classifica '+escapeHTML(carName(car)))+' · i 10 migliori tempi</span>';
 }
@@ -29324,7 +29342,7 @@ function courseRow(c,label){
 }
 function renderTAList(){
   // gli stage della Storia, nel loro ordine (solo il nome della pista)
-  titleTA.innerHTML=COURSE_ORDER.map(c=>courseRow(c)).join('')+'<button data-act="back">← Indietro</button>';
+  titleTA.innerHTML=(pilotRuns()>=3?'<button data-act="taAlieni"><span>🛸 Alieni: '+(TA_ALIENS?'sì':'no')+'<br><small>'+(pilotRuns()>=4?'a terra e in volo':'a terra')+' · record e classifiche a parte</small></span><span></span></button>':'')+COURSE_ORDER.map(c=>courseRow(c)).join('')+'<button data-act="back">← Indietro</button>';
 }
 let taPreviewC=0;
 function previewCourse(c){
@@ -29361,7 +29379,7 @@ function renderTitleSel(){
   carCard.style.display=titleSub==='car'?'':'none';garagePaint.hidden=titleSub!=='car';coursePreview.hidden=titleSub!=='ta';jukePlayerShow(titleSub==='jukebox');
   boardTable.style.display=titleSub==='board'?'':'none';document.getElementById('boardPanel').style.display=titleSub==='board'?'flex':'none';titleEl.classList.toggle('boardOpen',titleSub==='board');
   titleRecordEl.style.display=titleSub==='main'?'':'none';
-  const head=titleSub==='car'?(carCtx.bonus?'Bonus sbloccato':carCtx.mode==='show'?'Garage':'Scegli l\'auto · '+(carCtx.mode==='ta'?COURSES[carCtx.course].name:carCtx.run===3?'Terza run':carCtx.run===2?'Seconda run':'Storia')):(onboarding&&titleSub==='name'?'Crea il tuo pilota':TITLE_HEAD[titleSub]);
+  const head=titleSub==='car'?(carCtx.bonus?'Bonus sbloccato':carCtx.mode==='show'?'Garage':'Scegli l\'auto · '+(carCtx.mode==='ta'?COURSES[carCtx.course].name:carCtx.run===4?'Quarta run':carCtx.run===3?'Terza run':carCtx.run===2?'Seconda run':'Storia')):(onboarding&&titleSub==='name'?'Crea il tuo pilota':TITLE_HEAD[titleSub]);
   titleHead.style.display=head?'':'none';titleHead.textContent=head||'';
   titleEl.classList.toggle('wide',titleSub==='car'||titleSub==='board');
   if(titleSub!=='main') qaSel=-1;
@@ -29564,6 +29582,7 @@ function titleAction(act){
   else if(act==='run1') beginFlow({mode:'career',run:1});
   else if(act==='run2') beginFlow({mode:'career',run:2});
   else if(act==='run3') beginFlow({mode:'career',run:3});
+  else if(act==='run4') beginFlow({mode:'career',run:4});
   else if(act==='loadList'){loadDel=null;renderLoad();titleSub='load';titleSel=0;renderTitleSel();}
   else if(act==='loadSave'){const b=titleBtns()[titleSel];if(b) loadSave(b.dataset.id);}
   else if(act==='none'){}
@@ -29577,6 +29596,7 @@ function titleAction(act){
   else if(act==='setlang'){const b=titleBtns()[titleSel];if(b&&b.dataset.l){setLang(b.dataset.l);renderLangList();renderTitleSel();}}
   else if(act==='ta'){if(!FLY_UNLOCK) return;TA_CTX=true;titleSub='ta';titleSel=0;taPreviewC=0;renderTAList();renderTitleSel();}
   else if(act==='talist'){TA_CTX=true;titleSub='ta';titleSel=0;taPreviewC=0;renderTAList();renderTitleSel();}
+  else if(act==='taAlieni'){TA_ALIENS=!TA_ALIENS;try{localStorage.setItem('dmTaAlieni',TA_ALIENS?'1':'0');}catch(e){}const k=titleSel;renderTAList();titleSel=k;renderTitleSel();}
   else if(act==='course'){const b=titleBtns()[titleSel];beginFlow({mode:'ta',course:+b.dataset.c});}
   else if(act==='showroom') openCars({mode:'show'});
   else if(act==='car'){
@@ -29611,14 +29631,14 @@ const resetRecBtn=document.getElementById('resetRecBtn');let resetPending=false,
 function resetRecordLabel(t){resetRecBtn.textContent=t;}
 function resetRecord(){
   clearTimeout(resetTimer);
-  if(!bestTotal&&!Object.keys(taBest).length&&!Object.keys(bestSplits).length&&!board.career.length&&!board.career2.length&&!board.career3.length&&!Object.keys(board.stages).length&&!Object.keys(board.cars||{}).length){resetPending=false;resetRecordLabel('🏆 Nessun record da azzerare');resetTimer=setTimeout(()=>resetRecordLabel('🏆 Azzera record'),2000);return;}
+  if(!bestTotal&&!Object.keys(taBest).length&&!Object.keys(bestSplits).length&&!board.career.length&&!board.career2.length&&!board.career3.length&&!(board.career4||[]).length&&!Object.keys(board.stages).length&&!Object.keys(board.cars||{}).length){resetPending=false;resetRecordLabel('🏆 Nessun record da azzerare');resetTimer=setTimeout(()=>resetRecordLabel('🏆 Azzera record'),2000);return;}
   if(!resetPending){
     resetPending=true;resetRecordLabel('⚠ Sei sicuro? Premi di nuovo');
     resetTimer=setTimeout(()=>{resetPending=false;resetRecordLabel('🏆 Azzera record');},4000);
     return;
   }
   resetPending=false;
-  bestTotal=null;bestRuns[2]=bestRuns[3]=null;try{localStorage.removeItem('dmBestRun2');localStorage.removeItem('dmBestRun3');}catch(e){}taBest={};bestSplits={};board={stages:{},stagesV:{},career:[],career2:[],career3:[],cars:{}};
+  bestTotal=null;bestRuns[2]=bestRuns[3]=bestRuns[4]=null;try{localStorage.removeItem('dmBestRun2');localStorage.removeItem('dmBestRun3');localStorage.removeItem('dmBestRun4');}catch(e){}taBest={};bestSplits={};board={stages:{},stagesV:{},stagesA:{},stagesAV:{},career:[],career2:[],career3:[],career4:[],cars:{}};
   try{localStorage.removeItem(BEST_KEY);localStorage.removeItem(TA_KEY);localStorage.removeItem(SPLIT_KEY);localStorage.removeItem(BOARD_KEY);}catch(e){}
   bestEl.textContent='--';
   document.getElementById('titleBest').textContent='--';
@@ -29688,7 +29708,7 @@ function titleBack(){
   if(titleSub==='lang'&&langReturn==='splash'){titleSub='splash';titleSel=1;renderTitleSel();return;}
   if(titleSub==='lang'&&langReturn==='name'){openName(null);return;}
   if(titleSub==='load'){titleSub='run';titleSel=Math.max(0,titleBtns().length);renderTitleSel();titleSel=Math.max(0,titleBtns().findIndex(b=>b.dataset.act==='loadList'));renderTitleSel();return;}
-  if(titleSub==='car'&&carCtx.mode==='career'&&FLY_UNLOCK){const k=Math.min((carCtx.run||1)-1,2);setCar(savedCarId);FLY_FORCE=null;titleSub='run';titleSel=k;renderTitleSel();return;}
+  if(titleSub==='car'&&carCtx.mode==='career'&&FLY_UNLOCK){const k=Math.min((carCtx.run||1)-1,3);setCar(savedCarId);FLY_FORCE=null;titleSub='run';titleSel=k;renderTitleSel();return;}
   if(titleSub==='name'&&onboarding) return;   // (il pilota si crea per primo: non si salta)
   if(titleSub==='main') return;
   // scelta dell'auto per il Time Attack, o nome chiesto dopo la pista: si torna all'elenco delle piste
@@ -30350,11 +30370,14 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 // (la schermata iniziale e il ciclo del gioco in un secondo passo: tutto insieme il primo avvio era un blocco unico di
 // molti secondi e il browser lo segnalava come pagina che non risponde)
 setTimeout(()=>{showTitle();LOADUI.bootReady();
+// (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
+//  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.384');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
-if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){window.__GAME={eval:s=>eval(s)};const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
   if(/[?&]sequenze\b/.test(location.search)){const sq=document.createElement('script');sq.src='sequenze.js?v='+Date.now();document.body.appendChild(sq);}
-  if(/[?&]alieni\b/.test(location.search)){const al=document.createElement('script');al.src='alieni.js?v='+Date.now();document.body.appendChild(al);}}
+}
 updateScene();// app installata (PWA): il service worker conserva gioco e motore 3D per giocare anche offline (solo su https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 requestAnimationFrame(loop);},0);})();
