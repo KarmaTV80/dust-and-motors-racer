@@ -1204,7 +1204,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.387 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.388 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -18187,6 +18187,9 @@ function follaClip(p,t){
 const _fP=new THREE.Matrix4(),_fH=new THREE.Matrix4(),_fa=new THREE.Vector3(),_fb=new THREE.Vector3(),_fc=new THREE.Vector3();
 function follaFrame(p,t){
   if(p.nascosto) return;   // (senza posto libero dalle pareti: vedi crowdAppoggio)
+  // (p.sc quasi zero: la persona è sparita, crowdVanishStuck in alieni.js; le altre variazioni di p.sc non contano più, l'altezza
+  //  la decidono T.k e p.fj — prima la cerimonia degli alieni ingrandiva del 10% il pubblico basso attorno al palco)
+  if(p.sc<0.01){if(p.hadFlag!==false){p.bank.m.pole.setMatrixAt(p.i,H_ZERO);p.bank.cloth[0].setMatrixAt(p.i,H_ZERO);p.hadFlag=false;}if(p.hadCart){p.bank.m.clip.setMatrixAt(p.i,H_ZERO);p.hadCart=false;}return;}
   const T=FOLLA.tipi[p.ft],c=follaClip(p,t);
   if(c!==p.cA){p.cB=p.cA;p.tc=t;p.cA=c;}
   const fr=nm=>{const C=T.CL[nm]||T.CL.fermo;return C.r+Math.floor(((t+p.phase)*FOLLA.fps)%C.n);};
@@ -18253,6 +18256,7 @@ function follaRimonta(gen){
 // definitiva e appena prima di disegnare, si riaccendono i blocchi entrati in quadro (e le loro persone si mettono in posa)
 function humVista(){
   if(!HUM.banks.length) return;
+  {const A=window.__ALIENI;if(A&&(A.on||A.rpOn)) return;}   // (con gli alieni il pubblico è spento, crowdOff in alieni.js: non va riacceso)
   camera.updateMatrixWorld();_hPM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_hF.setFromProjectionMatrix(_hPM);let nuovi=false;
   for(const b of HUM.banks){
     if(!b.sphere||b.group.visible) continue;
@@ -30901,7 +30905,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.387');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.388');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}

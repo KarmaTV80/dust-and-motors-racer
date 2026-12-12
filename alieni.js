@@ -77,7 +77,7 @@ const boot=()=>{
   E(`seqWorldFrame=(function(o){return function(dt){o(dt);const A=window.__ALIENI;if(A&&A.on) A.camHook();};})(seqWorldFrame)`);
   // (scena d'arrivo nella cerimonia di fine seconda run: le inquadrature degli alieni al posto di quella dello sblocco)
   E(`finSeq=(function(o){return function(posti,sblocco){const s=o(posti,sblocco);const A=window.__ALIENI;if(sblocco===2&&A&&A.finScene) A.finScene(s);return s;};})(finSeq)`);
-  E(`finAct=(function(o){return function(S,a){const A=window.__ALIENI;if(/^al_/.test(a)&&A){S.finFase='alieni';A.finAct(S,a);return;}const r=o(S,a);if(a==='salita'&&A&&A.finScale) A.finScale(S);return r;};})(finAct)`);
+  E(`finAct=(function(o){return function(S,a){const A=window.__ALIENI;if(/^al_/.test(a)&&A){S.finFase='alieni';A.finAct(S,a);return;}return o(S,a);};})(finAct)`);
   // (dopo il boato della scena niente più applausi né cori: il pubblico è scappato; e nelle tappe con gli alieni il pubblico non c'è)
   E(`crowdAudio=(function(o){return function(dt){const A=window.__ALIENI;if(A&&(A.crowdMute||A.on||A.rpOn)){if(crowdAud&&audioCtx) for(const g of [crowdAud.cheer,crowdAud.applause]) if(g&&g.gain.value>0.001) g.gain.setTargetAtTime(0,audioCtx.currentTime,0.3);return;}return o(dt);};})(crowdAudio)`);
   // (nella fuga della scena lo sterzo lo decide la traiettoria: ruote, volante e mani del pilota la seguono)
@@ -561,12 +561,6 @@ function finScene(seq){const C=G.finPC,L=seq.inq,last=L[L.length-1];if(last&&las
   // movenza «guarda in alto» (testa all'indietro, busto appena inclinato, piccoli spostamenti dello sguardo)
   if(G.CREW_CLIPS&&!G.CREW_CLIPS.guarda_su) G.CREW_CLIPS.guarda_su={dur:6,sway:.35,look:0,info:'In piedi, guarda in alto (le navicelle)',
     keys:[[0,{h:[-.55,.1],t:[-.08,0,0]}],[1.5,{h:[-.62,-.18],t:[-.09,.04,0]}],[3,{h:[-.5,.25],t:[-.07,-.03,0]}],[4.5,{h:[-.64,0],t:[-.1,0,0]}],[6,{h:[-.55,.1],t:[-.08,0,0]}]]};}
-// (proporzioni: nella cerimonia i piloti erano ~10% più alti del pubblico attorno al palco — pilota 0,97 unità, navigatrice 0,92,
-//  pubblico in media 0,88: si portano alla stessa scala)
-// (prima si rimpiccolivano i piloti: ma il gioco compensa l'avanzamento della camminata con la misura originale e a ogni giro di passo
-//  restava un salto di ~12 cm — «si vede che riparte la sequenza». Ora si ingrandisce il pubblico attorno al palco, solo nella cerimonia)
-function finScale(S){const an=S.host&&S.host.parent;if(!an) return;an.updateMatrixWorld();const q=G.finPC(0,0,4),c=an.localToWorld(new T.Vector3(q[0],q[1],q[2]));
-  for(const p of (G.HUM&&G.HUM.list)||[]){if(p.alSc) continue;const x=p.world?p.wx:p.x*G.S3,z=p.world?p.wz:p.yy*G.S3;if(Math.hypot(x-c.x,z-c.z)>90) continue;p.alSc=true;p.sc*=1.1;p.drawn=false;}}
 function finActAlien(S,a){const t=a.slice(3);if(t!=='stelle'&&t!=='discesa') crowdVanishStuck();
   if(t==='stelle'){S.alT0=S.T;sceneStart(S);}
   if(t==='discesa'){cardsHide(true);window.__ALIENI.crowdMute=true;}
@@ -1408,7 +1402,7 @@ function soundCompare(){let el=document.getElementById('alCmp');if(el){el.remove
     try{localStorage.setItem('dmSuoniScelte',JSON.stringify(SEL));}catch(e){}
     const n=Object.keys(SEL).filter(k=>!k.startsWith('nota:')).length;el.querySelector('#alCmpSum').textContent=n?('✓ '+n+' suoni spuntati, salvati'):'Nessun suono spuntato';};
   el.querySelectorAll('input[data-sel]').forEach(x=>x.onchange=()=>{save();x.blur();});el.querySelectorAll('input[data-note]').forEach(x=>{x.oninput=save;x.onkeydown=e=>e.stopPropagation();});save();}
-window.__ALIENI={get rpOn(){return RP.play},get stats(){return ST},statsReset(){for(const k in ST) ST[k]=0;},careerStage,careerEnd,taStage,raggioStart,get raggio(){return RG},isLast:()=>!!((CH.career||CH.ta)&&CH.last),finScene,finScale,finAct:finActAlien,finFrame:finFrameAlien,get on(){return CH.on},get audioLog(){return AREC.ev},get audioWatchLog(){return AW.ev},get ALS(){return ALS},get dbg(){return CH},get SND(){return SND},P,crowdOff,portalFinish,camHook,startFly(){start(true);},chargeSound,shotSound,blastSound,carHitSound,setSNDX(v){SNDX=v;},
+window.__ALIENI={get rpOn(){return RP.play},get stats(){return ST},statsReset(){for(const k in ST) ST[k]=0;},careerStage,careerEnd,taStage,raggioStart,get raggio(){return RG},isLast:()=>!!((CH.career||CH.ta)&&CH.last),finScene,finAct:finActAlien,finFrame:finFrameAlien,get on(){return CH.on},get audioLog(){return AREC.ev},get audioWatchLog(){return AW.ev},get ALS(){return ALS},get dbg(){return CH},get SND(){return SND},P,crowdOff,portalFinish,camHook,startFly(){start(true);},chargeSound,shotSound,blastSound,carHitSound,setSNDX(v){SNDX=v;},
   bumpHit(s){if(!P.crash||CH.dead) return;const n=Math.round(Math.max(0,s-0.3)*DIFF.urti);if(n>0){ST.bump+=n;damage(n);}},
   frame(dt){
     if(CH.on||SC.on) alsLoad();
