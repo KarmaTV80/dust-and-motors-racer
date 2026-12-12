@@ -1204,7 +1204,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.398 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.399 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -26241,7 +26241,9 @@ WS_BUILD.bivouac=function(K){
       const t1=x*.055+z*.02+Math.sin(z*.035)*1.6,t2=x*.022-z*.035+Math.sin(x*.02)*2;
       let h=3.0*Math.pow(.5+.5*Math.sin(t1+.75*Math.sin(t1)),2)+6.5*Math.pow(.5+.5*Math.sin(t2+.6*Math.sin(t2)),2.2)*Math.min(1,Math.max(0,(rr-40)/30))+.25*Math.sin(x*.23+z*.11)*Math.sin(z*.19);return Math.max(0,h*s)+micro;};
     for(const rr of RAD)for(let i=0;i<N;i++){const a=i/N*Math.PI*2,x=Math.cos(a)*rr,z=Math.sin(a)*rr;pos.push(x,dune(x,z),z);uv.push(x/8.3,z/8.3);}
-    for(let j=0;j<RAD.length-1;j++)for(let i=0;i<N;i++){const a=j*N+i,b=j*N+(i+1)%N,c=(j+1)*N+i,d=(j+1)*N+(i+1)%N;idx.push(a,c,b,b,c,d);}
+    // (triangoli rivolti verso l'alto: con l'ordine inverso il terreno era girato, invisibile da sopra, e al suo posto si vedeva
+    //  la cupola del cielo attraverso il piano trasparente del campo calpestato: un velo dai bordi dritti dietro l'auto)
+    for(let j=0;j<RAD.length-1;j++)for(let i=0;i<N;i++){const a=j*N+i,b=j*N+(i+1)%N,c=(j+1)*N+i,d=(j+1)*N+(i+1)%N;idx.push(a,b,c,b,d,c);}
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
     const q=new THREE.Mesh(geo,K.std({color:0xd8c8b4,roughness:.97,map:WS_TEX.bvSand3}));q.receiveShadow=true;q.userData.noAO=true;R.add(q);}
   const track=K.std({map:K.tex('bvTrack',64,512,(g,w,h,r)=>{for(let y=0;y<h;y+=8){g.fillStyle=`rgba(90,55,25,${.25+r()*.15})`;g.fillRect(4,y,24,5);g.fillRect(36,y+4,24,5);}}),transparent:true,depthWrite:false,roughness:1});
@@ -30892,7 +30894,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.398');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.399');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
