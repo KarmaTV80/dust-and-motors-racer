@@ -1,5 +1,7 @@
 // Navicelle aliene della terza run (07/08-12-2026). Disegno originale: due ali volanti a manta.
-//  · Esploratrice: piccola e veloce, emettitore sotto il muso, due motori.
+//  · Esploratrice: piccola e veloce, due motori, emettitore sulla punta del muso. Simmetrica sopra/sotto (richiesta
+//    dell'utente 12-12-2026: vola spesso di taglio, in verticale, e così da qualunque lato la si veda ha la stessa forma):
+//    ventre uguale al dorso, ali piatte, una cupola sopra e una sotto, gobbe dei motori sopra e sotto.
 //  · Madre: grande, a razza, cresta dorsale, due derive, tre motori, anello-cannone sotto la pancia.
 // Lo scafo è una superficie a griglia sulla pianta (bordo d'attacco xn(s), bordo d'uscita xt(s), s = |z|/apertura):
 // dorso e ventre si chiudono sullo spigolo, quindi un solo pezzo senza fessure. Unità = unità del mondo del gioco
@@ -11,10 +13,10 @@ export function alienShips(THREE){
   const scout=build(THREE,mats,glowTex,{
     // (manta: bordo d'attacco che si curva indietro verso le punte, bordo d'uscita a W con la coda a punta)
     span:4,xn:s=>4.2-3.2*s-3.2*s**3,xt:s=>-3+0.8*Math.pow(s,1.2)+0.7*Math.sin(Math.PI*s),
-    T:s=>(0.18+0.6*Math.exp(-((s/0.18)**2)))*Math.sqrt(Math.max(0,1-s**4)),belly:0.55,droop:0.55,peak:1.25,
-    canopy:{x:1.5,len:1.0,h:0.26,w:0.34},
+    T:s=>(0.14+0.48*Math.exp(-((s/0.18)**2)))*Math.sqrt(Math.max(0,1-s**4)),belly:1,droop:0,peak:1.25,sym:true,
+    canopy:{x:1.5,len:1.0,h:0.22,w:0.32},
     engines:[{z:0.95,x0:-2.65,x1:-1.6,r:0.27},{z:-0.95,x0:-2.65,x1:-1.6,r:0.27}],
-    gun:{x:2.1,r:0.2,ring:0.32},edge:{from:0.3,to:0.85,n:5},tip:0xff3d7a,seed:3});
+    gun:{nose:true,r:0.2},edge:{from:0.3,to:0.85,n:5},tip:0xff3d7a,seed:3});
   const mother=build(THREE,mats,glowTex,{
     span:11,xn:s=>8*Math.pow(Math.cos(s*Math.PI/2),0.55)-2.6*s,xt:s=>-8+5.4*Math.pow(s,0.75),
     T:s=>(0.42+1.25*Math.exp(-((s/0.24)**2)))*Math.sqrt(Math.max(0,1-s**3)),belly:0.6,droop:1.1,peak:1.0,
@@ -59,7 +61,10 @@ function hullMats(THREE){
   const ceramic=new THREE.MeshStandardMaterial({color:0x8f8a80,metalness:0.2,roughness:0.55});
   // ventre più chiaro e meno metallico: da sotto (in volo sopra l'auto) altrimenti è una sagoma nera
   const belly=new THREE.MeshStandardMaterial({color:0x6a6f82,metalness:0.3,roughness:0.55,emissive:0xffffff,emissiveMap:emi,emissiveIntensity:0.45});
-  return {hull,belly,dark,glass,ceramic};
+  // (esploratrice simmetrica: lo stesso scafo sopra e sotto, meno metallico del dorso della madre, così non è una sagoma
+  //  nera da nessun lato)
+  const sym=new THREE.MeshStandardMaterial({map,metalness:0.3,roughness:0.5,emissive:0xffffff,emissiveMap:emi,emissiveIntensity:0.5});sym.color.setRGB(2.5,2.5,2.65);   // (tinta oltre 1: schiarisce la trama)
+  return {hull,belly,dark,glass,ceramic,sym};
 }
 function glowTexture(THREE){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);
   gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.25,'rgba(255,255,255,0.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
@@ -86,11 +91,13 @@ function build(THREE,M,GT,P){
     groups.push([i0,idx.length-i0]);}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
   geo.addGroup(groups[0][0],groups[0][1],0);geo.addGroup(groups[1][0],groups[1][1],1);
-  const hull=new THREE.Mesh(geo,[M.hull,M.belly]);hull.castShadow=true;hull.receiveShadow=true;g.add(hull);
+  const hull=new THREE.Mesh(geo,P.sym?[M.sym,M.sym]:[M.hull,M.belly]);hull.castShadow=true;hull.receiveShadow=true;g.add(hull);
   const add=(m,x,y,z)=>{m.position.set(x,y,z);m.castShadow=true;g.add(m);return m;};
   const sprite=(col,sc,x,y,z,op=1)=>{const s=new THREE.Sprite(glowMat(THREE,GT,col,op));s.scale.setScalar(sc);s.position.set(x,y,z);g.add(s);return s;};
   // cupola (esploratrice): ellissoide di vetro scuro, la base affonda nel dorso
-  if(P.canopy){const c=P.canopy,top=ud.hullAt(c.x,0,true);const m=add(new THREE.Mesh(new THREE.SphereGeometry(1,32,16),M.glass),c.x,top-c.h*0.5,0);m.scale.set(c.len,c.h,c.w);}
+  // (simmetrica: la stessa cupola anche sotto)
+  if(P.canopy){const c=P.canopy;for(const top of P.sym?[true,false]:[true]){const y=ud.hullAt(c.x,0,top);
+      const m=add(new THREE.Mesh(new THREE.SphereGeometry(1,32,16),M.glass),c.x,y+(top?-1:1)*c.h*0.5,0);m.scale.set(c.len,c.h,c.w);}}
   // derive (madre): lame sottili in piedi, la radice dentro lo scafo
   for(const f of P.fins||[]){const sh=new THREE.Shape();sh.moveTo(-f.len/2,-0.4);sh.lineTo(f.len/2,-0.4);sh.lineTo(f.len*0.05,0.25);sh.quadraticCurveTo(-f.len*0.35,f.h*0.9,-f.len*0.62,f.h);sh.lineTo(-f.len/2,-0.4);
     const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.12,bevelEnabled:true,bevelThickness:0.04,bevelSize:0.04,bevelSegments:2}),M.hull);
@@ -111,8 +118,11 @@ function build(THREE,M,GT,P){
   for(const sd of [1,-1]) for(let i=0;i<P.edge.n;i++){const s=P.edge.from+(P.edge.to-P.edge.from)*i/(P.edge.n-1),z=sd*s*P.span,x=P.xn(s)-0.06,y=-P.droop*Math.pow(s,2.4);
     const m=new THREE.Mesh(new THREE.SphereGeometry(0.035+P.span*0.003,10,8),lm);add(m,x,y,z).castShadow=false;ud.edge.push(m);}
   for(const sd of [1,-1]){const s=0.985,z=sd*s*P.span,x=(P.xn(s)+P.xt(s))/2,y=-P.droop*Math.pow(s,2.4);ud.glows.push({s:sprite(P.tip,P.span*0.16,x,y,z,0.9),k:'blink',ph:sd});}
-  // arma dell'esploratrice: sfera sotto il muso in un anello
-  if(P.gun){const q=P.gun,y=ud.hullAt(q.x,0,false);const orbM=new THREE.MeshBasicMaterial({color:0x40121e});
+  // arma dell'esploratrice: sfera incassata nella punta del muso, sul piano delle ali (uguale sopra e sotto)
+  if(P.gun&&P.gun.nose){const q=P.gun,x=P.xn(0)-q.r*0.45,orbM=new THREE.MeshBasicMaterial({color:0x40121e});
+    const orb=add(new THREE.Mesh(new THREE.SphereGeometry(q.r,20,14),orbM),x,0,0);orb.scale.set(1.25,0.8,1);
+    ud.gun={orb,orbM,halo:sprite(0xff3d7a,0.01,x+q.r*0.7,0,0,1),at:new THREE.Vector3(x+q.r*0.7,0,0)};}
+  else if(P.gun){const q=P.gun,y=ud.hullAt(q.x,0,false);const orbM=new THREE.MeshBasicMaterial({color:0x40121e});
     const orb=add(new THREE.Mesh(new THREE.SphereGeometry(q.r,20,14),orbM),q.x,y-q.r*0.35,0);
     const ring=add(new THREE.Mesh(new THREE.TorusGeometry(q.ring,0.06,10,28),M.dark),q.x,y-0.02,0);ring.rotation.x=Math.PI/2;
     ud.gun={orb,orbM,halo:sprite(0xff3d7a,0.01,q.x,y-q.r*0.6,0,1),at:new THREE.Vector3(q.x,y-q.r*0.6,0)};}
