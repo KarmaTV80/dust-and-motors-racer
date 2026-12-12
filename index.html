@@ -1204,7 +1204,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.391 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.392 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -1302,7 +1302,7 @@ window.LOADUI=(()=>{
 </div>
 <!-- three.js r160 (moduli): il gioco qui sotto parte quando la libreria è pronta, con lo strato di compatibilità
      che tiene l'aspetto di prima (colori e luci "vecchio stile", coordinate delle texture come la r128) -->
-<script src="fisica3d.js?v=0.390"></script><!-- fisica dell'auto (window.VFAuto): vedi «FISICA 3D» più avanti -->
+<script src="fisica3d.js?v=0.392b"></script><!-- fisica dell'auto (window.VFAuto): vedi «FISICA 3D» più avanti -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 <script type="module">
 import * as T from 'three';
@@ -4095,13 +4095,18 @@ function buildTrack(stage){
     // prima i salti (cercati con più tentativi, servono tratti quasi dritti), poi le ondulazioni
     const jump=c<nJumps;
     for(let tries=0;tries<(jump?160:30);tries++){
-      // salto: rampa 11–17°, cresta raccordata su ~3 m (decollo oltre ~60–70 km/h), discesa lunga
+      // salto: rampa 4–6°, cresta raccordata su ~3 m (decollo oltre ~60 km/h), discesa lunga
       // che accompagna la parabola; ondulazione: cresta larga, si resta a terra anche forte
+      // (con la gravità vera della fisica 3D, dalla 0.390, le rampe di 11–17° fatte per la vecchia gravità doppia
+      //  davano voli di quasi 2 s e 6 m d'altezza a 120 km/h; e l'altezza cresceva col numero dello stage, 14…28,
+      //  fino a 5 unità ≈ 8 m: ora 1,1–1,9 m dappertutto, e a 130–140 km/h si vola ~1 s, come prima. Il tempo in
+      //  aria lo decide soprattutto la rampa: la spinta verso l'alto al decollo è velocità × pendenza)
       // ondulazione: curvatura in cima (S+Sd)/crest < g/v² anche alla velocità massima → mai in volo
-      const height=jump?(1.0+rng()*1.0)*(1+stage*0.06):0.6+rng()*0.8;
-      const S=jump?0.2+rng()*0.1:0.08+rng()*0.06;
+      // (g vera = 9,81 m/s² = 6,3 unità mondo/s², v massima ~30 unità mondo/s: g/v² ≈ 0,007)
+      const height=jump?0.7+rng()*0.5:0.6+rng()*0.8;
+      const S=jump?0.07+rng()*0.03:0.08+rng()*0.06;
       const Sd=jump?Math.max(0.08,height/(14+rng()*8)):S;  // discesa di 14–22 m: si atterra in pendenza
-      const crest=jump?2.6+rng()*1.0:Math.max(14+rng()*8,(S+Sd)/0.015);
+      const crest=jump?2.6+rng()*1.0:Math.max(14+rng()*8,(S+Sd)/0.007);
       // conca alla base ampia sulle ondulazioni: niente compressione brusca e rimbalzo delle molle
       const b=bumpShape(height,S,Sd,crest,jump?6:Math.max(12,crest*0.7));
       const lenWp=Math.ceil(b.len/S3/STEP)+1;
@@ -13035,13 +13040,21 @@ function coastUpdate(dt){
     S.shadow.autoUpdate=S.intensity>0;}}   // (lontano dai fari la sua ombra non si ridisegna: niente lavoro a vuoto)
   sunGlare();
 }
+// raffica di vento: forza sul fianco dell'auto, ½·ρ·Cd·area·v² (aria 1,2 kg/m³, Cd ~1, area laterale dal guscio HULL),
+// divisa per la massa: la Rally Raid, alta, prende più vento ma pesa di più; il buggy leggero sbanda di più.
+// (dx,dy) direzione in pianta (unitaria), vw velocità del vento in m/s. Passa alla scocca 3D come le altre velocità del gioco
+function raffica(dx,dy,vw,dt){
+  const H=HULL[curCarId]||HULL.hatch,area=(H.f-H.r)*(H.t-H.b)*M_PER_W*M_PER_W;
+  const a=0.5*1.2*area*vw*vw/(CAR_MASS[curCarId]||1230),dv=a*dt/(S3*M_PER_W),c=Math.cos(car.angle),s=Math.sin(car.angle);
+  car.speed+=dv*(dx*c+dy*s);car.vy+=dv*(-dx*s+dy*c);
+}
 // raffiche di vento dal mare sul ponte di Bixby: spingono l'auto verso i monti (+y), a folate, con il loro soffio
 const GUST={t:0,on:false};
 function coastWind(dt){
   if(!COAST||course!==BIGSUR||!running||CRASH.on||!wps[lastIdx]) return;
   const w=wps[lastIdx];if(w.sec!==8||!w.struct){GUST.on=false;return;}
   GUST.t+=dt;const g=Math.max(0,Math.sin(GUST.t*0.8)+0.4*Math.sin(GUST.t*2.9+1.3)-0.25);
-  const F=g*16*dt;car.vy+=F*Math.cos(car.angle);car.speed+=F*Math.sin(car.angle)*0.3;
+  raffica(0,1,24*g,dt);   // (folate fino a ~28 m/s, 100 km/h: ~1,6 m/s² sulla Hatch; prima erano 3,5 m/s², tarate sulla vecchia fisica)
   const on=g>0.5;if(on&&!GUST.on&&audioCtx&&sfxBus&&sfxAudible()) burst({type:'bandpass',f0:380,q:0.6,dur:1.6,gain:0.16,att:0.4});GUST.on=on;
 }
 // sole basso in faccia: nelle curve che puntano verso il tramonto un bagliore caldo copre la scena attorno al sole
@@ -21874,19 +21887,22 @@ function segSeg(A,B){
   p=closestOnSeg(A.ax,A.ay,A.bx,A.by,q[0],q[1]);
   return [p,q];
 }
-// contatto fra capsula dell'auto e un ostacolo: spinge fuori, toglie la velocità verso l'ostacolo e,
-// se si colpisce con un angolo della carrozzeria, fa ruotare l'auto (il muso che tocca gira la macchina)
+// contatto fra capsula dell'auto e un ostacolo: spinge fuori e dà l'urto. Con la fisica 3D è un impulso sulla scocca nel punto
+// di contatto (urto3): la rotazione (di striscio si allinea, d'angolo gira) la decidono massa e inerzia. bounce = rimbalzo,
+// keep = quanto si conserva strisciando (0,93 guard-rail liscio … 0,5 roccia che trattiene: attrito (1-keep)·4).
+// L'auto volante (niente scocca 3D) ha ancora le regole di prima: allineamento lungo l'ostacolo e colpo di rotazione.
 function resolveHit(cp,obst,rad,bounce,keep){
   const dx=cp[0]-obst[0],dy=cp[1]-obst[1],d=Math.hypot(dx,dy);
   const cap=carCapsule(),minD=cap.r+rad;
   if(d>=minD) return -1;
   const nx=d>1e-6?dx/d:Math.cos(car.angle+Math.PI/2),ny=d>1e-6?dy/d:Math.sin(car.angle+Math.PI/2),pen=minD-d;
   car.x+=nx*pen;car.y+=ny*pen;
-  const lx=cp[0]-car.x,ly=cp[1]-car.y,rbefore=car.r;
   // manovre a passo d'uomo (girarsi in una galleria stretta, uscire da un angolo): sotto i ~22 km/h l'urto non
   // rimbalza, l'auto si ferma contro l'ostacolo; il rimbalzo pieno torna dai ~22 km/h in su
-  const pk=Math.hypot(car.speed,car.vy)*KMH,slow=pk<22;
-  const vn=collide(nx,ny,slow?bounce*Math.max(0,(pk-10)/12):bounce,keep);
+  const pk=Math.hypot(car.speed,car.vy)*KMH,slow=pk<22,e=slow?bounce*Math.max(0,(pk-10)/12):bounce;
+  if(FIS3.auto&&!flying()) return urto3(obst[0]+nx*rad,obst[1]+ny*rad,nx,ny,e,Math.min(1.2,(1-keep)*4));
+  const lx=cp[0]-car.x,ly=cp[1]-car.y,rbefore=car.r;
+  const vn=collide(nx,ny,e,keep);
   if(vn<=0){car.r=rbefore;return vn;}
   const c=Math.cos(car.angle),s=Math.sin(car.angle);
   const wx=car.speed*c-car.vy*s,wy=car.speed*s+car.vy*c;
@@ -21907,7 +21923,7 @@ function resolveHit(cp,obst,rad,bounce,keep){
     car.angle+=err*0.5*(1-Math.abs(err)/1.6)*sev;
     const c2=Math.cos(car.angle),s2=Math.sin(car.angle);
     car.speed=wx*c2+wy*s2;car.vy=(-wx*s2+wy*c2)*(1-0.45*sev);
-    car.r=rbefore*(1-0.65*sev);phys.laF*=1-0.6*sev;phys.laR*=1-0.6*sev;
+    car.r=rbefore*(1-0.65*sev);
   }else if(slow||Math.hypot(wx,wy)<=8){
     // quasi fermi e premuti contro l'ostacolo: niente colpi d'imbardata, la carrozzeria scivola e gira
     car.r=rbefore;wallNudge(nx,ny,1/60);
@@ -21918,11 +21934,9 @@ function resolveHit(cp,obst,rad,bounce,keep){
     car.r=rbefore*0.5+kick;
     if(kick) hitKickT=0.15;
   }
-  // dopo un urto vero l'auto si ricompone in fretta (gomme e sospensioni assorbono): niente pendolo
-  if(vn>6) postHitT=Math.max(postHitT,0.25+Math.min(0.45,vn/300));
   return vn;
 }
-let hitKickT=0,postHitT=0;
+let hitKickT=0;   // (auto volante: un solo colpo di rotazione per urto)
 // ---- rimessa in strada: mai più bloccati ----
 // Se si dà gas o freno ma l'auto non si sposta per 2,5 s (incastrata tra ostacoli), oppure è finita in
 // basso fuori strada (gola sotto un ponte, strapiombo) da cui non si risale, la si rimette sulla strada nel
@@ -21950,7 +21964,7 @@ function recoverCar(){
   let i=Math.max(0,Math.min(finishIdx-2,lastIdx));
   const w=wps[i];
   car.x=w.x;car.y=w.y;car.angle=w.heading;car.speed=0;car.vy=0;car.r=0;
-  phys.laF=phys.laR=phys.spin=phys.lock=0;steerAng=0;
+  phys.spin=phys.lock=0;steerAng=0;
   carAirY=0;carVelY=0;carVisElev=w.elev;VB.init=false;
   crashReset();
   recoveryReset();
@@ -21960,6 +21974,9 @@ function recoverCar(){
 // l'auto si gira gradualmente lungo di esso (dalla parte verso cui è già più rivolta), così accelerando o
 // sterzando si riesce sempre a ripartire invece di restare piantati. (nx,ny) = normale verso l'esterno.
 function wallNudge(nx,ny,dt){
+  // (solo per l'auto volante: con la fisica 3D si esce sterzando e in retromarcia, come con un'auto vera, niente rotazioni
+  //  date a mano)
+  if(FIS3.auto&&!flying()) return;
   const v=Math.hypot(car.speed,car.vy);
   // dando gas il muso, in retromarcia la coda: quella che spinge contro l'ostacolo si gira lungo di esso
   // (prima in retromarcia non succedeva niente: con la coda contro il guard-rail l'auto restava incollata)
@@ -22101,7 +22118,7 @@ let START_I=0;
 const MONTE_START_I=2;const MONTE_BACK_L=55;   // (chiusura dietro la partenza: unità dietro il primo punto del giro)   // (Costa Azzurra: partenza all'inizio del rettilineo dei box, prima della passerella ai punti 6-7)
 let propsList=[],bushesList=[],wps=[],puddles=[],treesList=[],railsList=[],surface=SURFACES[0],lastIdx=0,offTrack=false,onPuddle=false;
 let running=false,elapsed=0,carVisElev=0,carAirY=0,carVelY=0,camShake=0,jumpAnticipation=0,hitCd=0;
-const GRAV_Y=13; // gravità verticale (unità mondo/s²)
+const GRAV_Y=13; // gravità dell'auto volante (unità mondo/s²; l'auto su ruote ha quella vera della fisica 3D)
 // Ogni percorso ("course") ha un numero fisso: tracciato, fondo e ora del giorno non cambiano mai.
 // La carriera li affronta nell'ordine di COURSE_ORDER; il Time Attack ne sceglie uno qualsiasi.
 // Ordine: si parte facili e brevi, si alternano gli ambienti, gran finale sulla strada a strapiombo.
@@ -22407,8 +22424,7 @@ function realWxFrame(t){
     if(FOGB.pts){FOGB.mat.uniforms.uA.value=RX.fog*(1-tunnelT);FOGB.mat.uniforms.uCol.value.copy(scene.fog.color);FOGB.mat.uniforms.uPx.value=(renderH||720);}}
   if(RX.wind&&running&&!paused&&Math.abs(car.speed)>4&&carAirY<0.5){
     const g=Math.max(0,Math.sin(t*0.29)*0.6+Math.sin(t*0.83+1.1)*0.4+Math.sin(t*2.3)*0.15-0.2)*RX.wind*(1-tunnelT);
-    const a=course*1.7,wx=Math.cos(a)*g*5*dt,wy=Math.sin(a)*g*5*dt,c=Math.cos(car.angle),s=Math.sin(car.angle);
-    car.vy+=-wx*s+wy*c;camShake=Math.max(camShake,g*0.04);}
+    const a=course*1.7;raffica(Math.cos(a),Math.sin(a),20*g,dt);camShake=Math.max(camShake,g*0.04);}   // (folate fino a ~19 m/s)
 }
 function weatherFrame(t){
   for(const fx of [rainFx,snowFx]){
@@ -22948,8 +22964,8 @@ function loadStage(n,c){
   keys={};
   car.x=wps[START_I].x;car.y=wps[START_I].y;car.angle=wps[START_I].heading;car.speed=0;
   car.vy=0;car.r=0;steerAng=0;wheelSpin=0;
-  if(typeof phys!=='undefined'){phys.ax=phys.ay=phys.spin=phys.lock=phys.alphaF=phys.alphaR=phys.laF=phys.laR=0;}
-  if(typeof sus!=='undefined') sus.init=false;
+  if(typeof phys!=='undefined'){phys.ax=phys.ay=phys.spin=phys.lock=phys.alphaF=phys.alphaR=0;}
+  VB.init=false;
   clearTyreFX();Object.assign(WET,{gF:1,gR:1,drag:0,yaw:0,n:0,side:0});
   GRIME.u.uDirt.value=0;GRIME.u.uSnow.value=0;GRIME.u.uDZ.value.set(0,0,0,0);   // (ogni stage si parte con l'auto pulita)
   GRIME.u.uGSeed.value.set(Math.random()*50,Math.random()*50);GRIME.bias=0.7+Math.random()*0.6;   // (e lo sporco viene ogni volta diverso)
@@ -23285,15 +23301,16 @@ function findNearest(){
 
 // ======================= AUTO: dati e fondi (la fisica è più avanti, «FISICA 3D») =======================
 // a,b = distanza baricentro-asse ant./post. (ripartizione dei pesi); rear = quota di coppia al posteriore (1 = trazione
-// posteriore); grip = aderenza delle gomme di quell'auto (1 = Hatch). track, hL, iz, stab (della vecchia fisica) restano per
-// le barre della scheda dell'auto nel garage.
+// posteriore); grip = aderenza delle gomme di quell'auto (1 = Hatch); drive = trazione scritta nel garage. Passo,
+// carreggiata e ruote vengono dal modello 3D, il peso da CAR_MASS, il baricentro da ROLLOVER.
 const CAR_PHYS={
-  hatch:  {a:6.0,b:6.0,track:7.8, hL:0.22,rollF:0.55,rear:0.62,grip:1.0, iz:1.0, stab:0.7,drive:'integrale'},
-  classic:{a:6.2,b:6.2,track:7.3, hL:0.24,rollF:0.42,rear:1.0, grip:0.95,iz:1.05,stab:0.5,drive:'posteriore'},
-  raid:   {a:6.5,b:6.5,track:8.3, hL:0.32,rollF:0.64,rear:0.5, grip:0.97,iz:1.25,stab:0.9,drive:'integrale'},
-  buggy:  {a:6.5,b:6.0,track:10.6,hL:0.2, rollF:0.38,rear:1.0, grip:1.03,iz:0.8, stab:0.45,drive:'posteriore'},
+  hatch:  {a:6.0,b:6.0,rear:0.62,grip:1.0, drive:'integrale'},
+  classic:{a:6.2,b:6.2,rear:1.0, grip:0.95,drive:'posteriore'},
+  raid:   {a:6.5,b:6.5,rear:0.5, grip:0.97,drive:'integrale'},
+  buggy:  {a:6.5,b:6.0,rear:1.0, grip:1.03,drive:'posteriore'},
 };
-const phys={ax:0,ay:0,alphaF:0,alphaR:0,spin:0,lock:0,laF:0,laR:0,muF:1,muR:1,exF:0,exR:0,rear:0.5};
+// stato della guida letto da suoni, effetti e HUD (lo scrive la fisica 3D, vedi scrivi3)
+const phys={ax:0,ay:0,alphaF:0,alphaR:0,spin:0,lock:0};
 // ---- pozzanghere, ruota per ruota ----
 // gF/gR: aderenza residua degli assi (l'acqua sotto entrambe le gomme di un asse, oltre ~100 km/h,
 // lascia meno di un quinto della tenuta: avantreno in acqua = sottosterzo, retrotreno = sovrasterzo).
@@ -23455,7 +23472,7 @@ function hoverStep(h,steer,thr,brk,ab){
   const c=Math.cos(car.angle),s=Math.sin(car.angle);
   car.x+=(vx*c-vy*s)*h;car.y+=(vx*s+vy*c)*h;
   phys.ax+=((vx-vx0)/h-phys.ax)*Math.min(1,h*10);phys.ay+=(r*vx-phys.ay)*Math.min(1,h*10);
-  phys.spin=0;phys.lock=0;phys.alphaF=phys.alphaR=0;phys.laF=phys.laR=0;
+  phys.spin=0;phys.lock=0;phys.alphaF=phys.alphaR=0;
   // ---- quota: cuscino antigravità sopra il suolo, planata oltre i dossi ----
   const g=groundAt(car.x,car.y);H.t+=h;
   // (il campo 'sente' il suolo un po' più avanti: in salita si alza in anticipo invece di strisciare)
@@ -23472,7 +23489,7 @@ function hoverStep(h,steer,thr,brk,ab){
   const a=VB.y>T+0.7?-GRAV_Y*(1-0.45*up+0.6*dn):(lift?Math.max(H.k,150):H.k)*(T-VB.y)-(lift?Math.max(H.c,18):H.c)*VB.vy;
   VB.vy+=a*h;VB.y+=VB.vy*h;
   if(VB.y<g+0.14*H.fold){if(VB.vy<-3&&hitCd<=0){sfxImpact(Math.min(1,-VB.vy/10)*0.5,'metal');hitCd=0.35;}VB.y=g+0.14*H.fold;VB.vy=Math.max(0,VB.vy);}
-  VB.ground=g;VB.groundV=0;VB.load=1;VB.contacts=VB.y-g<1.2?4:0;
+  VB.ground=g;VB.contacts=VB.y-g<1.2?4:0;
   // assetto: segue la pendenza del suolo sotto (muso/coda), s'inclina in curva verso l'interno, alza il muso in spinta
   const gF=groundAt(car.x+c*9,car.y+s*9),gR=groundAt(car.x-c*9,car.y-s*9);
   // beccheggio comandato: avanti (gas, tastiera o joypad) il muso si abbassa; indietro (freno, retromarcia) il muso si
@@ -23652,7 +23669,10 @@ function geometria3(){
   const id=curCarId,m=carModels[id],P=CAR_PHYS[id]||CAR_PHYS.hatch;
   const wb=m&&m.wb?m.wb*M_PER_W:2.5,tw=m&&m.tw?m.tw*M_PER_W:1.55,wr=m&&m.wheels&&m.wheels[0]&&m.wheels[0].r?m.wheels[0].r*M_PER_W:0.32;
   return {mass:CAR_MASS[id]||1230,wheelbase:wb,track:tw,wheelRadius:wr,cgHeight:((ROLLOVER[id]||ROLLOVER.hatch).h)*M_PER_W/GRIP3,
-    frontWeight:P.b/(P.a+P.b),driveRear:P.rear,gripScale:GRIP3,gravity:GRAV3};
+    frontWeight:P.b/(P.a+P.b),driveRear:P.rear,gripScale:GRIP3,gravity:GRAV3,
+    // tamponi di fine corsa poco prima che la ruota tocchi il passaruota disegnato (SUS.up): negli atterraggi forti la
+    // sospensione non va oltre e la ruota disegnata non entra nel terreno
+    bumpStop:SUS.up*M_PER_W-0.05,bumpStopRate:1e8*(CAR_MASS[id]||1230)/1230};   // (più rigidi sulle auto più pesanti)
 }
 const _f3g={y:0,mu:1,roll:0.015};   // (un solo oggetto: la fisica lo chiede ~100 volte per passo)
 const env3={ground:(x,z)=>{_f3g.y=groundAt(x/M_PER_W/S3,z/M_PER_W/S3)*M_PER_W;_f3g.mu=FIS3.mu;_f3g.roll=0.012+rollBase*0.002;return _f3g;},
@@ -23666,6 +23686,15 @@ function crea3(){
   if(!m.wb){const zs=m.wheels.map(w=>w.rest.z),xs=m.wheels.map(w=>w.rest.x);m.wb=Math.max(...zs)-Math.min(...zs);m.tw=Math.max(...xs)-Math.min(...xs);}
   const g=geometria3(),A=FIS3.auto=window.VFAuto.create(g);FIS3.geo=g;
   FIS3.mw=[];for(const w of m.wheels) FIS3.mw[(w.rest.z>0?0:2)+(w.rest.x>0?0:1)]=w;   // (fisica: FL FR RL RR; modello: avanti z>0, sinistra x>0)
+  // la carrozzeria che tocca il terreno (fondo, fianchi, tetto) è il guscio a sezione di ottagono di quell'auto (HULL): sulle
+  // gobbe, negli atterraggi e nei ribaltamenti rotola come l'auto vera, non come la scatola generica della guida
+  {const H=HULL[curCarId]||HULL.hatch,q=M_PER_W,zs=m.wheels.map(w=>w.rest.z),zc=(Math.max(...zs)+Math.min(...zs))/2;
+   const yb=H.b*q,yt=H.t*q,hy=yt-yb,hw=H.w*q,P=[];   // (fisica: x avanti, y su, z destra; modello: z avanti, x sinistra)
+   for(const z of [(H.f*0.95-zc)*q,(H.r*0.95-zc)*q]) for(const sx of [-1,1])
+     P.push(z,yb,-sx*hw*0.82, z,yb+0.3*hy,-sx*hw, z,yb+0.68*hy,-sx*hw, z,yt,-sx*hw*0.68);
+   for(const sx of [-1,1]) P.push(0,yt,-sx*hw*0.68, 0,yb+0.5*hy,-sx*hw);
+   for(const x of [0.3*m.wb*q,-0.3*m.wb*q]) for(const sx of [-1,1]) P.push(x,yb,-sx*hw*0.8);   // (il fondo fra le ruote)
+   A.bodyPoints=new Float64Array(P);}
   const k=S3*M_PER_W,c=Math.cos(car.angle),s=Math.sin(car.angle);
   A.reset({x:car.x*k,y:groundAt(car.x,car.y)*M_PER_W,z:car.y*k,yaw:-car.angle},env3);
   A.setPlanarVelocity((car.speed*c-car.vy*s)*k,(car.speed*s+car.vy*c)*k);A.setYawRate(-car.r);
@@ -23675,6 +23704,34 @@ function crea3(){
   FIS3.rest0=A.wheels.map(w=>w.compression);FIS3.acc=0;FIS3.scritto=null;FIS3.aria=false;FIS3.giu=0;FIS3.spPrev=null;
   return true;
 }
+// sposta la scocca in pianta (metri)
+function sposta3(dx,dz){const A=FIS3.auto;A.com.x+=dx;A.com.z+=dz;A.pos.x+=dx;A.pos.z+=dz;}
+// la velocità della scocca riletta nello stato del gioco, subito (gli altri ostacoli dello stesso fotogramma la vedono già)
+function leggi3v(){
+  const A=FIS3.auto,k=1/(S3*M_PER_W),c=Math.cos(car.angle),s=Math.sin(car.angle);
+  car.speed=(A.vel.x*c+A.vel.z*s)*k;car.vy=(-A.vel.x*s+A.vel.z*c)*k;car.r=-A.angVel.y;
+  const w=FIS3.scritto;if(w){w.speed=car.speed;w.vy=car.vy;w.r=car.r;}
+}
+// URTO contro un ostacolo fermo (guard-rail, muro, albero, masso, pendio a strapiombo): un impulso sulla scocca 3D nel punto di
+// contatto, all'altezza del baricentro. Massa e inerzia dell'auto decidono il resto: di striscio l'auto si raddrizza lungo
+// l'ostacolo e continua, d'angolo gira, di muso si ferma — nessuna rotazione decisa a mano.
+// (px,py) punto di contatto in unità pista, o null = nel baricentro; (nx,ny) normale in pianta verso l'auto; e = rimbalzo;
+// mu = attrito della carrozzeria contro l'ostacolo. Ritorna la velocità d'urto (unità pista/s), 0 se l'auto si allontana.
+function urto3(px,py,nx,ny,e,mu){
+  const A=FIS3.auto,k=S3*M_PER_W,v=A.vel,om=A.angVel;
+  const rx=px==null?0:px*k-A.com.x,rz=px==null?0:py*k-A.com.z;
+  let vx=v.x+om.y*rz,vy=v.y+om.z*rx-om.x*rz,vz=v.z-om.y*rx;   // (velocità del punto: v + ω × r, r = (rx,0,rz))
+  const vn=vx*nx+vz*ny;
+  if(vn>=0) return 0;
+  const j=-(1+e)*vn/A._effMass(nx,0,ny,rx,0,rz);
+  A._applyImpulse(nx*j,0,ny*j,rx,0,rz);
+  // attrito alla Coulomb lungo l'ostacolo: al massimo mu volte l'impulso dell'urto, mai oltre il fermarsi
+  vx=v.x+om.y*rz;vy=v.y+om.z*rx-om.x*rz;vz=v.z-om.y*rx;
+  const vn2=vx*nx+vz*ny;let tx=vx-nx*vn2,ty=vy,tz=vz-ny*vn2;const tl=Math.hypot(tx,ty,tz);
+  if(tl>1e-6&&mu>0){tx/=tl;ty/=tl;tz/=tl;const jt=Math.min(mu*j,tl/A._effMass(tx,ty,tz,rx,0,rz));A._applyImpulse(-tx*jt,-ty*jt,-tz*jt,rx,0,rz);}
+  leggi3v();
+  return -vn/k;
+}
 // dallo stato del gioco (urti, recuperi, nuova tappa) alla fisica: true = va ricreata lì
 function sincronizza3(){
   const w=FIS3.scritto,A=FIS3.auto;if(!w) return false;
@@ -23682,9 +23739,12 @@ function sincronizza3(){
   // (riposizionamento: nuova tappa, recupero in pista, ripartenza, fine del volo — o VB azzerato: si ricrea lì, ferma)
   let da=car.angle-w.a;da=Math.atan2(Math.sin(da),Math.cos(da));
   if(!VB.init||VB.model!==curCarId||Math.abs(da)>0.6||Math.hypot(car.x-w.x,car.y-w.y)>6) return true;
-  // urti del gioco: spostamenti, velocità e rotazioni piccole (gli urti di striscio girano un poco l'auto lungo la barriera)
+  // spostamenti e velocità decisi dal gioco: l'auto spinta fuori da un ostacolo, gli oggetti che si rompono, i cespugli,
+  // il vento… (gli urti veri danno già il loro impulso alla scocca, vedi urto3)
   if(Math.abs(da)>1e-6) A.quat.premultiply(_f3qy.setFromAxisAngle(_f3ay,-da));
-  if(Math.abs(car.x-w.x)>1e-6||Math.abs(car.y-w.y)>1e-6){A.pos.x+=(car.x-w.x)*k;A.pos.z+=(car.y-w.y)*k;}
+  // (si sposta il baricentro: è lui che la fisica integra, l'origine ne deriva a ogni passo; prima si spostava solo
+  //  l'origine e lo spostamento andava perso, l'auto restava un poco dentro guard-rail e ostacoli)
+  if(Math.abs(car.x-w.x)>1e-6||Math.abs(car.y-w.y)>1e-6) sposta3((car.x-w.x)*k,(car.y-w.y)*k);
   if(Math.abs(car.speed-w.speed)>1e-6||Math.abs(car.vy-w.vy)>1e-6){const s=Math.cos(car.angle),n=Math.sin(car.angle);
     A.setPlanarVelocity((car.speed*s-car.vy*n)*k,(car.speed*n+car.vy*s)*k);}
   if(Math.abs(car.r-w.r)>1e-6) A.setYawRate(-car.r);
@@ -23710,7 +23770,7 @@ function scrivi3(dt){
   // velocità di beccheggio e rollio nella terna della scocca (per il ribaltamento, startCrash)
   _f3v.copy(A.angVel).applyQuaternion(_f3qy.copy(_f3q).invert());
   VB.y=(A.pos.y-FIS3.cgRiposo)/M_PER_W;VB.p=-_f3e.x;VB.r=_f3e.z;VB.vy=vy;VB.vp=-_f3v.x;VB.vr=_f3v.z;
-  VB.contacts=cont;VB.load=1;VB.ground=gy/M_PER_W;VB.groundV=0;VB.init=true;VB.model=curCarId;
+  VB.contacts=cont;VB.ground=gy/M_PER_W;VB.init=true;VB.model=curCarId;
   const fw=A.wheels;
   phys.alphaF=(fw[0].slipAngle+fw[1].slipAngle)/2;phys.alphaR=(fw[2].slipAngle+fw[3].slipAngle)/2;
   {let sr=0,sl=0;for(const w of fw){const q=w.slipRatio||0;if(q>sr) sr=q;if(q<sl) sl=q;}
@@ -23730,15 +23790,18 @@ function fisica3(dt,mu,steer,thr,brk,hb){
   //  il traguardo l'auto si tiene con il freno a mano, se no partirebbe all'indietro)
   if(countdownT>0){inp.throttle=0;inp.brake=0;inp.handbrake=true;}
   else if(finishing&&Math.abs(car.speed)<12){inp.brake=0;inp.handbrake=true;}
-  const fdt=A.fixedDt||1/240;FIS3.acc=Math.min(FIS3.acc+dt,0.1);
-  while(FIS3.acc>=fdt){A.step(fdt,inp,env3);FIS3.acc-=fdt;}
+  passo3(dt,inp);
   FIS3.dtUlt=dt;scrivi3(dt);
-  // ribaltamento: oltre ~75° di rollio o beccheggio per un attimo parte l'incidente del gioco (rotolamento, recupero dei
-  // commissari), con la posa e le velocità che ha la scocca
+  // ribaltamento: oltre ~75° di rollio o beccheggio per un attimo parte l'incidente del gioco (niente comandi, suoni,
+  // recupero dei commissari); la scocca continua a rotolare nella stessa fisica 3D (vedi crash3)
   _f3v.set(0,1,0).applyQuaternion(A.quat);
   FIS3.giu=_f3v.y<0.26?FIS3.giu+dt:0;
-  if(FIS3.giu>0.12){startCrash(VB.contacts?'roll':'land');
-    if(CRASH.on){CRASH.v.set(A.vel.x,A.vel.y,A.vel.z).multiplyScalar(1/M_PER_W);CRASH.w.copy(A.angVel);FIS3.auto=null;}}
+  if(FIS3.giu>0.12) startCrash(VB.contacts?'roll':'land');
+}
+// passi fissi della fisica per un fotogramma
+function passo3(dt,inp){
+  const A=FIS3.auto,fdt=A.fixedDt||1/240;FIS3.acc=Math.min(FIS3.acc+dt,0.1);
+  while(FIS3.acc>=fdt){A.step(fdt,inp,env3);FIS3.acc-=fdt;}
 }
 // ---- volo: gli ostacoli bassi si scavalcano ----
 // In volo un elemento di contorno basso (fino a FLY_STEP m sopra il suolo: massi, tronchi, balle, gomme, panchine,
@@ -23767,6 +23830,7 @@ function flyLedge(ux,uy){if(HOVER.fold<0.5||!flying()) return false;const g=grou
 // Se l'auto si sta già allontanando non succede niente (niente frenate "fantasma" a ogni fotogramma).
 let collideT=-1e9,collidePrevT=-1e9;   // (fotogramma dell'ultimo contatto e di quello prima)
 function collide(nx,ny,bounce,keep){
+  if(FIS3.auto&&!flying()) return urto3(null,null,nx,ny,bounce,Math.min(1.2,(1-keep)*4));   // (fisica 3D: impulso nel baricentro)
   const c=Math.cos(car.angle),s=Math.sin(car.angle);
   let wx=car.speed*c-car.vy*s,wy=car.speed*s+car.vy*c;
   const vn=wx*nx+wy*ny;
@@ -23880,7 +23944,7 @@ function debrisHits(cap){
 }
 
 function update(dt){
-  hitCd-=dt;hitKickT-=dt;postHitT=Math.max(0,postHitT-dt);
+  hitCd-=dt;hitKickT-=dt;
   // tratti nei campi: lì si guida sulla strada bianca (aderenza, frenata, gomme, polvere e suono dello sterrato)
   // (nel raccordo fra due fondi i valori numerici, aderenza, attrito e il resto, passano gradualmente dall'uno
   // all'altro; il resto, polvere, suoni e segni, è quello del fondo che prevale)
@@ -23929,8 +23993,7 @@ function update(dt){
   // la strisciata della carrozzeria tace quando l'auto è ferma, sollevata dal pubblico o di nuovo in strada
   if(rollScrape.src&&(!CRASH.on||CRASH.right||RESCUE.phase==='come')) rollScrapeSet(0);
   if(CRASH.on){
-    FIS3.auto=null;   // (dopo il recupero la fisica 3D si ricrea dove i commissari rimettono l'auto)
-    crashUpdate(dt);
+    crashUpdate(dt);   // (la scocca 3D continua a rotolare, senza comandi)
     const n=findNearest();lastIdx=n.idx;offTrack=n.dist>wps[lastIdx].half;edgeDist=n.dist-wps[lastIdx].half;if(offTrack&&PADS.length){if(carOnPad(n)>0.5){offTrack=false;edgeDist=-1;}else edgeDist=padEdgeDist(wps[lastIdx].dist,edgeDist);}
     tunnelT+=((wps[lastIdx].tunnel?(wps[lastIdx].tunLight||1):0)-tunnelT)*Math.min(1,dt*3);
     progEl.textContent=Math.max(0,Math.min(100,Math.floor((lastIdx-START_I)/(finishIdx-START_I)*100)))+'%';
@@ -23969,7 +24032,9 @@ function update(dt){
     if(t.hide||Math.abs(car.x-t.x)>20||Math.abs(car.y-t.y)>20) continue;
     plantThrough(t,cap,2.5+2*(t.sz||1),dt);
   }}
-  // pareti di roccia e scarpate troppo ripide fuori pista: fanno da muro invece che da trampolino
+  // pareti di roccia e scarpate troppo ripide fuori pista (oltre ~48°): fanno da muro invece che da trampolino. (Il terreno
+  // è una griglia senza strapiombi: con l'aderenza ×2,5 le gomme salirebbero su pendii che a vista sono pareti.) Con la
+  // fisica 3D è un urto nel baricentro; le rotazioni lungo il pendio (wallNudge) restano solo all'auto volante
   if(offTrack&&VB.contacts>0){
     const E=5,gx=(groundAt(car.x+E,car.y)-groundAt(car.x-E,car.y))/(2*E*S3),gy=(groundAt(car.x,car.y+E)-groundAt(car.x,car.y-E))/(2*E*S3);
     const gm=Math.hypot(gx,gy);
@@ -23994,6 +24059,7 @@ function update(dt){
   for(const p of propsList){
     if(p.broken||Math.abs(car.x-p.x)>p.r+reach||Math.abs(car.y-p.y)>p.r+reach) continue;
     if(p.topY!==undefined&&flyOver(p,cap)) continue;   // (in volo, più alti di un ostacolo basso: ci si passa sopra)
+    if(p.topY!==undefined&&VB.contacts===0&&!flying()&&VB.y>p.topY) continue;   // (in un salto, sopra l'oggetto: non lo si tocca)
     const cp=closestOnSeg(cap.ax,cap.ay,cap.bx,cap.by,p.x,p.y);
     // cartelli, paline, staccionate…: se l'urto è abbastanza forte per il peso dell'auto si spezzano e volano
     // via (l'auto perde la velocità che cede all'oggetto), altrimenti fermano l'auto come un ostacolo fisso
@@ -24246,16 +24312,13 @@ function roadSU(x,y){
   if(Math.abs(lat)>hw) return null;
   return [a.dist+(b.dist-a.dist)*bt,0.5+lat/(2*hw)];
 }
-// ---------- dinamica verticale: scocca rigida su quattro sospensioni ----------
-// Stato: quota y della scocca (piano delle ruote a riposo), velocità vy, beccheggio p (muso su +),
-// rollio r (sinistra su +) e loro velocità. Ogni ruota è una molla-smorzatore con tampone di fine corsa
-// che spinge solo se la ruota tocca il suolo. Quando nessuna tocca l'auto è in volo: segue una parabola,
-// ruota per inerzia e atterra sulle molle. Nessuna regola speciale per i salti.
-// Unità per unità di massa: forze = accelerazioni (mondo/s²).
-// k: rigidezza per ruota (≈2 Hz di rimbalzo), c: smorzatore per ruota (≈0,6 del critico, da rally)
-const SUS={k:40,c:3.8,kStop:900,up:0.12,down:0.16,hcg:0.2,Ip:0.3,Ir:0.1};
-const VB={y:0,vy:0,p:0,vp:0,r:0,vr:0,init:false,contacts:4,load:1,ground:0,groundV:0,land:0};
-const sus=VB; // compatibilità con il resto del codice (sus.init)
+// ---------- assetto della scocca letto dal resto del gioco ----------
+// VB: quota y della base dell'auto (mondo), velocità vy, beccheggio p (muso su +), rollio r (sinistra su +) e loro velocità,
+// ruote a terra, quota del suolo, atterraggio (land, per telecamera e suoni). Lo scrive la fisica 3D (scrivi3), l'auto volante
+// (hoverStep) e, ferma nei menu, verticalInit; il replay lo rilegge dalla registrazione.
+// SUS: quanto le ruote disegnate salgono (up) e scendono (down) rispetto al riposo (mondo; up = spazio nel passaruota)
+const SUS={up:0.12,down:0.16};
+const VB={y:0,vy:0,p:0,vp:0,r:0,vr:0,init:false,contacts:4,ground:0,land:0};
 function wheelGround(w,c,s){
   // posizione della ruota: avanti lungo il muso (c,s), a sinistra lungo (s,-c)
   const fz=w.rest.z/S3,lx=w.rest.x/S3;
@@ -24282,40 +24345,40 @@ function verticalInit(){
     if(w.rest.x>0) hL+=w.gh/2; else hRt+=w.gh/2;
   }
   VB.y=sum/m.wheels.length;VB.p=Math.atan2(hF-hR,m.wb);VB.r=Math.atan2(hL-hRt,m.tw);
-  VB.vy=VB.vp=VB.vr=0;VB.contacts=4;VB.load=1;VB.ground=VB.y;VB.groundV=0;VB.init=true;
+  VB.vy=VB.vp=VB.vr=0;VB.contacts=4;VB.ground=VB.y;VB.init=true;
 }
 // ruote: seguono il suolo entro la corsa della sospensione, in volo scendono a fine corsa
 function placeWheels(){
   const m=carModels[curCarId];
   if(!m||flying()||HOVER.fold>0.001) return;   // (in volo le muove hoverVisual)
-  const ta=replayMode?CARVIS.tip:TIP.a*TIP.s,crash=CRASH.on||!!CARVIS.q;
+  const ta=replayMode?CARVIS.tip:0,crash=CRASH.on||!!CARVIS.q;   // (ta: auto su due ruote, solo nei replay registrati prima della 0.390)
   for(const w of m.wheels){
     if(w.susX===undefined) continue;
     let x=w.susX;
     // ruote sollevate (lato alto su due ruote, o auto che rotola): sospensione a fine corsa
     if(crash||(Math.abs(ta)>0.03&&Math.sign(w.rest.x)===Math.sign(ta))) x=-SUS.down;
-    const yT=w.r+Math.max(-SUS.down,Math.min(SUS.up,x));
+    // (fino a 3 cm mondo oltre SUS.up: dove i tamponi della fisica 3D fermano gli atterraggi più forti della Rally Raid e del
+    //  buggy; nel passaruota c'è spazio, misurato a vista sulla Rally Raid a 23 cm)
+    const yT=w.r+Math.max(-SUS.down,Math.min(SUS.up+0.03,x));
     w.pivot.position.y+=(yT-w.pivot.position.y)*0.6;
   }
 }
 
-// ================= BARICENTRO E DUE RUOTE =================
-// h: altezza del baricentro (mondo) di ogni auto: la usano la fisica 3D (abbassata con l'aderenza, vedi geometria3) e
-// l'incidente. TIP (auto su due ruote, angolo sul perno delle ruote esterne) era della vecchia fisica: ora il rollio è
-// tutto nella scocca 3D e TIP resta a zero (lo leggono ancora la posa dell'auto, il replay e l'incidente).
+// ================= BARICENTRO =================
+// h: altezza del baricentro (mondo) di ogni auto: la usano la fisica 3D (abbassata con l'aderenza, vedi geometria3) e le
+// barre del garage. (tipOffset: l'auto su due ruote della vecchia fisica, solo per i replay registrati prima della 0.390)
 const ROLLOVER={hatch:{h:0.34},classic:{h:0.34},raid:{h:0.45},buggy:{h:0.3}};
-const TIP={a:0,w:0,s:1,g:0};
-function tipReset(){TIP.a=TIP.w=TIP.g=0;}
 function tipOffset(a,s,d){
   const cb=CAR_BASE_Y;
   return {dx:-s*d*(1-Math.cos(a))-cb*s*Math.sin(a),dy:d*Math.sin(a)-cb*(1-Math.cos(a))};
 }
 
-// ---------- ribaltamento: la scocca diventa un corpo rigido che rotola e rimbalza sul terreno ----------
-// Punti di contatto: le quattro ruote (scorrono in avanti, trattengono di lato) e un guscio arrotondato della
-// carrozzeria (sezione a ottagono: rotola come un'auto vera, non come una scatola). Molla-smorzatore sul suolo,
-// attrito di strisciamento, gravità e inerzia della scocca. Quando si ferma: sulle ruote si riparte, sul
-// tetto o su un fianco gli spettatori la rimettono in strada (il cronometro intanto corre).
+// ---------- ribaltamento: la scocca continua a rotolare nella fisica 3D ----------
+// Dalla 0.392 l'incidente non ha più una sua fisica (prima: un corpo rigido a parte, con la gravità doppia della vecchia
+// guida, colpi di rotazione a caso negli urti e una spinta in più per farla ricadere). La scocca resta quella della fisica 3D:
+// gravità vera, ruote e guscio della carrozzeria (sezione a ottagono di ogni auto, HULL: vedi crea3) contro il terreno, urti
+// contro gli ostacoli come impulsi (urto3). L'incidente toglie solo i comandi e decide come finisce: sulle ruote si riparte,
+// sul tetto o su un fianco gli spettatori la rimettono in strada (il cronometro intanto corre).
 // posa da disegnare nel replay: angolo su due ruote (con segno) e, durante un ribaltamento, posizione e rotazione
 const CARVIS={tip:0,q:null,p:new THREE.Vector3()};
 const HULL={ // mezza larghezza, muso, coda, fondo e tetto (coordinate del modello, suolo y=0)
@@ -24323,8 +24386,8 @@ const HULL={ // mezza larghezza, muso, coda, fondo e tetto (coordinate del model
   raid:{w:0.6,f:1.3,r:-1.34,b:0.26,t:1.2},buggy:{w:0.72,f:1.16,r:-1.38,b:0.2,t:1.24},
 };
 const CRASH={on:false,t:0,okT:0,restT:0,hitCd:0,p:new THREE.Vector3(),v:new THREE.Vector3(),q:new THREE.Quaternion(),w:new THREE.Vector3()};
-const _cR=new THREE.Matrix4(),_cr=new THREE.Vector3(),_cpv=new THREE.Vector3(),_cF=new THREE.Vector3(),_cT=new THREE.Vector3(),
-  _cf=new THREE.Vector3(),_cs=new THREE.Vector3(),_cqi=new THREE.Quaternion(),_cdq=new THREE.Quaternion(),_ce=new THREE.Euler(0,0,0,'YXZ');
+const _cf=new THREE.Vector3(),_cs=new THREE.Vector3(),_f3o=new THREE.Vector3(),_cqi=new THREE.Quaternion();   // (_cqi: anche per il replay)
+// guscio e ruote nelle coordinate del modello (per il pubblico che la raddrizza: niente spigoli nel terreno)
 function crashShape(id){
   const m=carModels[id];if(m.crash) return m.crash;
   const H=HULL[id]||HULL.hatch,my=-CAR_BASE_Y+0.02,pts=[];
@@ -24334,129 +24397,58 @@ function crashShape(id){
   }
   for(const sx of [-1,1]) pts.push([sx*H.w*0.68,yt,0],[sx*H.w,yb+0.5*hy,0]);
   const wheels=m.wheels.map(w=>[w.rest.x,my,w.rest.z]);
-  const L=H.f-H.r,W=2*H.w,Hh=H.t-H.b;
-  // inerzia di una scatola piena, un po' ridotta (massa concentrata in basso e al centro)
-  const I=[(Hh*Hh+L*L)/12*0.85,(W*W+L*L)/12*0.85,(W*W+Hh*Hh)/12*0.9];
-  return m.crash={pts:pts.map(p=>new THREE.Vector3(...p)),wheels:wheels.map(p=>new THREE.Vector3(...p)),I};
+  return m.crash={pts:pts.map(p=>new THREE.Vector3(...p)),wheels:wheels.map(p=>new THREE.Vector3(...p))};
+}
+// dalla scocca 3D alla posa del modello (unità mondo: l'origine del modello sta CAR_BASE_Y sopra il suo suolo)
+function posa3Crash(){
+  const A=FIS3.auto;
+  CRASH.q.copy(A.quat).multiply(_f3qm);
+  _f3o.set(0,CAR_BASE_Y*M_PER_W-FIS3.cgRiposo,0).applyQuaternion(A.quat);
+  CRASH.p.copy(A.pos).add(_f3o).multiplyScalar(1/M_PER_W);
+  CRASH.v.copy(A.vel).multiplyScalar(1/M_PER_W);CRASH.w.copy(A.angVel);
 }
 function startCrash(kind){
-  if(CRASH.on||!running||countdownT>0||finishing||flying()) return;   // (l'auto volante non si ribalta)
-  const m=carModels[curCarId];if(!m) return;
-  crashShape(curCarId);
-  const c=Math.cos(car.angle),s=Math.sin(car.angle),dirX=c,dirZ=s;
-  // posa attuale (comprese le due ruote, se c'erano)
-  const d=(m.tw||1)/2,off=tipOffset(TIP.a,TIP.s,d);
-  _ce.set(-VB.p,Math.atan2(dirX,dirZ),VB.r+TIP.s*TIP.a,'YXZ');
-  CRASH.q.setFromEuler(_ce);
-  const lx=dirZ,lz=-dirX;     // asse x della scocca (sinistra) nel mondo
-  CRASH.p.set(car.x*S3+lx*off.dx,CAR_BASE_Y+VB.y+off.dy,car.y*S3+lz*off.dx);
-  CRASH.v.set((car.speed*c-car.vy*s)*S3,VB.contacts===0?VB.vy:Math.max(0,VB.vy)+TIP.w*d*0.5,(car.speed*s+car.vy*c)*S3);
-  // velocità angolare: beccheggio e rollio della scocca (più la rotazione sul perno) + imbardata
-  CRASH.w.set(-VB.vp,0,VB.vr+TIP.s*TIP.w).applyQuaternion(CRASH.q);
-  CRASH.w.y+=-car.r;
-  CRASH.on=true;CRASH.t=0;CRASH.okT=0;CRASH.restT=0;CRASH.hitCd=0;CRASH.kind=kind;
-  // attrito della carrozzeria sul fondo: lamiera su asfalto scivola, su terra e erba scava; più forte in velocità
-  {const kindS=offTrack?'soft':surface.fx,hard=kindS==='asphalt'||kindS==='wet';
-   const vh=Math.hypot(CRASH.v.x,CRASH.v.z);
-   CRASH.mu=(hard?0.8:1.1)+0.55*Math.max(0,Math.min(1,(vh-14)/12));}
-  tipReset();
+  if(CRASH.on||!running||countdownT>0||finishing||flying()||!FIS3.auto) return;   // (l'auto volante non si ribalta)
+  if(!carModels[curCarId]) return;
+  crashShape(curCarId);posa3Crash();
+  CRASH.on=true;CRASH.t=0;CRASH.okT=0;CRASH.restT=0;CRASH.hitCd=0;CRASH.kind=kind;CRASH.wheelsDown=0;
+  // attrito della carrozzeria sul fondo: lamiera su asfalto scivola, su terra, erba e sabbia scava
+  {const kindS=offTrack?'soft':surface.fx;FIS3.auto.s.bodyFriction=kindS==='asphalt'||kindS==='wet'?0.6:0.85;}
   const sp=Math.min(1,Math.hypot(car.speed,car.vy)/160);
   sfxRoll(0.55+0.45*sp,offTrack||!(surface.fx==='asphalt'||surface.fx==='wet'));if(sp>0.45) sfxGlass(sp);
   rumble(0.8,0.8,400);camShake=Math.max(camShake,0.7);
 }
-function crashReset(){CRASH.on=false;CRASH.right=null;tipReset();if(typeof rescueClear==='function') rescueClear();}
-function crashStep(h){
-  const sh=carModels[curCarId].crash;
-  _cR.makeRotationFromQuaternion(CRASH.q);
-  _cF.set(0,-GRAV_Y,0);_cT.set(0,0,0);
-  _cf.set(0,0,1).applyQuaternion(CRASH.q);_cs.set(1,0,0).applyQuaternion(CRASH.q);   // muso e fianco nel mondo
-  let wheelsDown=0,hit=0;
-  const contact=(l,isWheel)=>{
-    _cr.copy(l).applyMatrix4(_cR);
-    const px=CRASH.p.x+_cr.x,py=CRASH.p.y+_cr.y,pz=CRASH.p.z+_cr.z;
-    const pen=groundAt(px/S3,pz/S3)-py;
-    if(isWheel&&pen>-0.04) wheelsDown++;
-    if(pen<=0) return;
-    // velocità del punto = v + w × r
-    _cpv.copy(CRASH.w).cross(_cr).add(CRASH.v);
-    let fn=900*Math.min(pen,0.25)-30*_cpv.y;
-    if(fn<=0) return;
-    fn=Math.min(fn,600);
-    if(_cpv.y<-3) hit=Math.max(hit,-_cpv.y);
-    // attrito: le ruote rotolano in avanti e trattengono di lato; la carrozzeria striscia in ogni direzione
-    let fx,fz;
-    if(isWheel){
-      const vf=_cpv.x*_cf.x+_cpv.z*_cf.z,vs=_cpv.x*_cs.x+_cpv.z*_cs.z;
-      const ff=-Math.sign(vf)*Math.min(0.06*fn,Math.abs(vf)*40),fs=-Math.sign(vs)*Math.min(1.15*fn,Math.abs(vs)*60);
-      fx=_cf.x*ff+_cs.x*fs;fz=_cf.z*ff+_cs.z*fs;
-    }else{
-      // la carrozzeria che arriva veloce si pianta nel terreno (di più su terra, erba, sabbia e neve)
-      const vt=Math.hypot(_cpv.x,_cpv.z);
-      if(vt>CRASH.scr) CRASH.scr=vt;            // (per il suono della strisciata)
-      const k=vt>1e-4?Math.min(CRASH.mu*fn/vt,90):0;
-      fx=-_cpv.x*k;fz=-_cpv.z*k;
-    }
-    _cF.x+=fx;_cF.y+=fn;_cF.z+=fz;
-    // momento r × F
-    _cT.x+=_cr.y*fz-_cr.z*fn;_cT.y+=_cr.z*fx-_cr.x*fz;_cT.z+=_cr.x*fn-_cr.y*fx;
-  };
-  for(const l of sh.pts) contact(l,false);
-  for(const l of sh.wheels) contact(l,true);
-  crashSettle(h,sh);
-  CRASH.v.addScaledVector(_cF,h);
-  // rotazione: momento e velocità angolare nel sistema della scocca (inerzia diagonale), poi di nuovo nel mondo
-  _cqi.copy(CRASH.q).invert();
-  _cT.applyQuaternion(_cqi);CRASH.w.applyQuaternion(_cqi);
-  CRASH.w.x+=_cT.x/sh.I[0]*h;CRASH.w.y+=_cT.y/sh.I[1]*h;CRASH.w.z+=_cT.z/sh.I[2]*h;
-  CRASH.w.applyQuaternion(CRASH.q);
-  CRASH.w.multiplyScalar(1-0.12*h);
-  if(CRASH.w.length()>14) CRASH.w.setLength(14);
-  CRASH.p.addScaledVector(CRASH.v,h);
-  // orientamento: q += ½·(0,w)·q
-  _cdq.set(CRASH.w.x*h*0.5,CRASH.w.y*h*0.5,CRASH.w.z*h*0.5,0).multiply(CRASH.q);
-  CRASH.q.set(CRASH.q.x+_cdq.x,CRASH.q.y+_cdq.y,CRASH.q.z+_cdq.z,CRASH.q.w+_cdq.w).normalize();
-  CRASH.wheelsDown=wheelsDown;CRASH.hit=Math.max(CRASH.hit||0,hit);
+function crashReset(){CRASH.on=false;CRASH.right=null;if(typeof rescueClear==='function') rescueClear();}
+// un fotogramma di fisica senza comandi; per i suoni il colpo più forte (salto di velocità in un passo, unità mondo/s) e
+// la velocità con cui la carrozzeria striscia sul fondo
+const CRASH_INP={steer:0,throttle:0,brake:0,handbrake:false};
+function crash3(dt){
+  const A=FIS3.auto,fdt=A.fixedDt||1/240;FIS3.acc=Math.min(FIS3.acc+dt,0.1);
+  while(FIS3.acc>=fdt){
+    const vx=A.vel.x,vy=A.vel.y,vz=A.vel.z;
+    A.step(fdt,CRASH_INP,env3);FIS3.acc-=fdt;
+    CRASH.hit=Math.max(CRASH.hit,Math.hypot(A.vel.x-vx,A.vel.y-vy,A.vel.z-vz)/M_PER_W);
+  }
+  let wd=0;for(const w of A.wheels) if(w.contact) wd++;CRASH.wheelsDown=wd;
+  // carrozzeria a terra: il punto del guscio più basso rispetto al suolo
+  const M=A._m,P=A.bodyPoints;let gap=1e9;
+  for(let i=0;i<P.length;i+=3){
+    const x=A.pos.x+M[0]*P[i]+M[1]*P[i+1]+M[2]*P[i+2],y=A.pos.y+M[3]*P[i]+M[4]*P[i+1]+M[5]*P[i+2],z=A.pos.z+M[6]*P[i]+M[7]*P[i+1]+M[8]*P[i+2];
+    gap=Math.min(gap,y-env3.ground(x,z).y);
+  }
+  if(gap<0.05) CRASH.scr=Math.hypot(A.vel.x,A.vel.z)/M_PER_W;
 }
-// Quasi ferma e inclinata su un lato (fra ~15° e ~80°): un'auto vera non resta in bilico. Decide il peso: il momento
-// della gravità attorno alla linea d'appoggio delle ruote del lato basso. Se il baricentro sta ancora all'interno
-// (inclinazione sotto l'angolo di ribaltamento di QUELL'auto, atan(mezza carreggiata / altezza del baricentro)) ricade
-// sulle ruote; se è oltre, cade sul fianco. Le auto alte (Rally Raid) cadono sul fianco prima delle basse. Agisce
-// solo quando l'auto è quasi ferma (prima dovevano essere gli attriti e gli spigoli a tenerla lì, a 45°, finché non
-// arrivava il pubblico) e cresce in un attimo, senza scatti
-const _csU=new THREE.Vector3(),_csP=new THREE.Vector3(),_csG=new THREE.Vector3(),_csQ=new THREE.Quaternion();
-function crashSettle(h,sh){
-  const vl=CRASH.v.length(),wl=CRASH.w.length();
-  _csQ.copy(CRASH.q).invert();_csU.set(0,1,0).applyQuaternion(_csQ);   // l'alto del mondo visto dalla scocca
-  const roll=Math.atan2(Math.abs(_csU.x),_csU.y);                     // inclinazione sul fianco (0 = dritta)
-  // (fino a ~68°: oltre, l'auto è già appoggiata sul fianco e lì la tengono i contatti; spingerla ancora la faceva tremare)
-  const quiet=vl<1.8&&wl<1.8&&Math.abs(_csU.z)<0.6&&roll>0.26&&roll<1.18;
-  CRASH.settleT=quiet?Math.min(1,(CRASH.settleT||0)+h*5):0;
-  if(!CRASH.settleT) return;
-  const m=carModels[curCarId],R=ROLLOVER[curCarId]||ROLLOVER.hatch,d=((m&&m.tw)||1.5)/2,my=-CAR_BASE_Y+0.02;
-  const down=_csU.x>0?-1:1;                                            // il lato che sta in basso
-  _csP.set(down*d,my,0).applyMatrix4(_cR);                             // perno: ruote del lato basso
-  _csG.set(0,my+R.h,0).applyMatrix4(_cR);                              // baricentro
-  const rx=_csG.x-_csP.x,rz=_csG.z-_csP.z,g=GRAV_Y*CRASH.settleT*1.4;
-  // momento del peso attorno al perno: (G - P) × (0,-g,0)
-  _cT.x+=g*rz;_cT.z+=-g*rx;
-}
-// urti della scocca che rotola contro guard-rail, pareti e imbocchi delle gallerie, alberi, massi ed edifici
-// (come per la guida: niente compenetrazioni; la lamiera rimbalza poco e striscia lungo l'ostacolo)
+// urti della scocca che rotola contro guard-rail, pareti e imbocchi delle gallerie, alberi, massi ed edifici: impulsi sulla
+// scocca 3D come nella guida (niente compenetrazioni; la lamiera rimbalza poco e striscia lungo l'ostacolo)
 function crashCollide(h){
-  const R=7.5;   // raggio della scocca in pianta (unità pista, ~0,9 m mondo)
-  let px=CRASH.p.x/S3,py=CRASH.p.z/S3,hitV=0,kind='metal';
-  const push=(cx,cy,rad,bounce,keep,k)=>{
+  const A=FIS3.auto,k=S3*M_PER_W,R=7.5;   // (R: raggio della scocca in pianta, unità pista, ~0,9 m mondo)
+  let px=A.com.x/k,py=A.com.z/k,hitV=0,kind='metal';
+  const push=(cx,cy,rad,bounce,keep,kk)=>{
     const dx=px-cx,dy=py-cy,d=Math.hypot(dx,dy),min=R+rad;
     if(d>=min||d<1e-6) return;
-    const nx=dx/d,ny=dy/d;px+=nx*(min-d);py+=ny*(min-d);
-    const vn=CRASH.v.x*nx+CRASH.v.z*ny;
-    if(vn>=0) return;
-    const tx=-ny,ty=nx,vt=CRASH.v.x*tx+CRASH.v.z*ty;
-    const vn2=-bounce*vn,vt2=vt*keep;
-    CRASH.v.x=nx*vn2+tx*vt2;CRASH.v.z=ny*vn2+ty*vt2;
-    CRASH.w.y+=(Math.random()-0.5)*Math.min(4,-vn*0.4);          // il colpo fa girare la scocca
-    CRASH.w.multiplyScalar(0.85);
-    if(-vn>hitV){hitV=-vn;kind=k;}
+    const nx=dx/d,ny=dy/d;sposta3(nx*(min-d)*k,ny*(min-d)*k);px+=nx*(min-d);py+=ny*(min-d);
+    const vn=urto3(cx+nx*rad,cy+ny*rad,nx,ny,bounce,Math.min(1.2,(1-keep)*4))*S3;
+    if(vn>hitV){hitV=vn;kind=kk;}
   };
   const gx=Math.floor(px/RG),gy=Math.floor(py/RG),seen=new Set();
   for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++){
@@ -24466,7 +24458,7 @@ function crashCollide(h){
       const q=closestOnSeg(sg.ax,sg.ay,sg.bx,sg.by,px,py);push(q[0],q[1],RAIL_HALF,0.2,0.8,sg.k);}
   }
   // (le piante basse non respingono la scocca che rotola: la frenano)
-  const brush=(cx,cy,rad,o)=>{if(Math.hypot(px-cx,py-cy)>=R+rad) return;const P=PLANT[o.shrub]||PLANT.leafy,k=Math.exp(-P[0]*Math.max(0.5,Math.min(1.8,(o.shH||1.5)/1.5))*0.5*h);CRASH.v.x*=k;CRASH.v.z*=k;};
+  const brush=(cx,cy,rad,o)=>{if(Math.hypot(px-cx,py-cy)>=R+rad) return;const P=PLANT[o.shrub]||PLANT.leafy,kb=Math.exp(-P[0]*Math.max(0.5,Math.min(1.8,(o.shH||1.5)/1.5))*0.5*h);A.vel.x*=kb;A.vel.z*=kb;};
   for(const t of treesList){if(t.hide||Math.abs(px-t.x)>20||Math.abs(py-t.y)>20) continue;if(t.low){brush(t.x,t.y,2.5+2.5*(t.sz||1),t);continue;}push(t.x,t.y,TRUNK_R,0.2,0.55,'wood');}
   for(const t of bushesList){if(t.hide||Math.abs(px-t.x)>20||Math.abs(py-t.y)>20) continue;brush(t.x,t.y,2.5+2*(t.sz||1),t);}
   for(const p of propsList){
@@ -24475,10 +24467,10 @@ function crashCollide(h){
     if(p.cols){for(const c of p.cols) push(c[0],c[1],c[2],0.15,0.55,PROP_HIT[p.type]||'stone');continue;}
     const soft=SOFT_PROP[p.type];push(p.x,p.y,p.r*0.8,soft?0.3:0.15,soft?0.75:0.55,PROP_HIT[p.type]||'stone');
   }
-  CRASH.p.x=px*S3;CRASH.p.z=py*S3;
+  posa3Crash();
   // in galleria la volta fa da tetto
-  const w=wps[lastIdx];
-  if(w&&w.tunnel&&CRASH.p.y>w.elev+TUN_CROWN-0.55){CRASH.p.y=w.elev+TUN_CROWN-0.55;if(CRASH.v.y>0) CRASH.v.y*=-0.2;}
+  const w=wps[lastIdx],top=w&&w.tunnel?w.elev+TUN_CROWN-0.55:Infinity;
+  if(CRASH.p.y>top){const d=(CRASH.p.y-top)*M_PER_W;A.com.y-=d;A.pos.y-=d;if(A.vel.y>0) A.vel.y*=-0.2;posa3Crash();}
   if(hitV>2&&CRASH.hitCd<=0){const s=Math.min(1,hitV/12);sfxImpact(0.3+0.7*s,kind);rumble(0.4+0.6*s,0.6,200);camShake=Math.max(camShake,0.3+0.4*s);CRASH.hitCd=0.12;}
 }
 // acqua sotto i ponti: quota del fiume se l'auto è sopra la gola di un ponte (altrimenti null)
@@ -24963,14 +24955,14 @@ function crashUpdate(dt){
     CRASH.q.slerpQuaternions(R.q0,R.q1,e);
     CRASH.p.lerpVectors(R.p0,R.p1,e);CRASH.p.y+=Math.sin(Math.PI*e)*0.5;rightingClear();
     car.x=CRASH.p.x/S3;car.y=CRASH.p.z/S3;car.speed=0;car.vy=0;carVisElev=CRASH.p.y-CAR_BASE_Y;VB.contacts=0;slipAmt=0;
-    if(R.t>=0.92){CRASH.right=null;CRASH.v.set(0,0,0);CRASH.w.set(0,0,0);exitCrash();}
+    if(R.t>=0.92){CRASH.right=null;CRASH.v.set(0,0,0);CRASH.w.set(0,0,0);exitCrash(false);}
     return;
   }
   // il pubblico sta arrivando: l'auto resta ferma dov'è
   if(RESCUE.phase==='come'){CRASH.v.set(0,0,0);CRASH.w.set(0,0,0);car.speed=0;car.vy=0;VB.contacts=0;slipAmt=0;return;}
-  const steps=Math.max(1,Math.ceil(dt/0.004)),h=dt/steps;
+  if(!FIS3.auto){penaltyRecover('💥 Ribaltato! Auto rimessa in strada');return;}
   CRASH.hit=0;CRASH.scr=0;
-  for(let i=0;i<steps;i++) crashStep(h);
+  crash3(dt);
   crashCollide(dt);
   {const soft=offTrack||!(surface.fx==='asphalt'||surface.fx==='wet');rollScrapeSet(Math.min(1,CRASH.scr/9),soft);}
   CRASH.t+=dt;CRASH.hitCd-=dt;
@@ -24994,11 +24986,11 @@ function crashUpdate(dt){
   // (anche ricaduta dritta ma quasi ferma con una ruota che non risulta a terra — in pendio, su un dosso, sul
   // bordo strada: prima restava lì ad aspettare il pubblico anche se poteva ripartire)
   if(up>0.85&&wl<2.2&&(CRASH.wheelsDown>=3||(CRASH.wheelsDown>=2&&vl<2.5))) CRASH.okT+=dt;else CRASH.okT=0;
-  if(CRASH.okT>0.25){exitCrash();return;}
+  if(CRASH.okT>0.25){exitCrash(true);return;}
   // fermo sul tetto o su un fianco (o rotolamento infinito): si rimette in strada
   if(vl<0.7&&wl<0.7) CRASH.restT+=dt;else CRASH.restT=0;
   // ferma e dritta (sulle ruote, anche se il contatto non risulta): si riparte, niente soccorso
-  if(CRASH.restT>0.3&&up>0.8){exitCrash();return;}
+  if(CRASH.restT>0.3&&up>0.8){exitCrash(true);return;}
   // ferma sul tetto o su un fianco: la raddrizza il pubblico se può arrivarci, altrimenti si torna in strada
   // con la penalità (anche se continua a rotolare troppo a lungo, o finisce fuori dal mondo)
   if(CRASH.restT>0.8||CRASH.t>9){
@@ -25006,16 +24998,19 @@ function crashUpdate(dt){
     else penaltyRecover('💥 Ribaltato! Auto rimessa in strada');
   }
 }
-function exitCrash(){
+// fine dell'incidente. keep: di nuovo sulle ruote da sola, si continua con la stessa scocca 3D (velocità comprese);
+// altrimenti (raddrizzata dal pubblico) la fisica si ricrea lì, ferma
+function exitCrash(keep){
   CRASH.on=false;
-  const f=_cf.set(0,0,1).applyQuaternion(CRASH.q);
-  car.angle=Math.atan2(f.z,f.x);
-  const c=Math.cos(car.angle),s=Math.sin(car.angle);
-  car.x=CRASH.p.x/S3;car.y=CRASH.p.z/S3;
-  car.speed=(CRASH.v.x*c+CRASH.v.z*s)/S3;car.vy=(-CRASH.v.x*s+CRASH.v.z*c)/S3;
-  car.r=-CRASH.w.y;
-  phys.laF=phys.laR=phys.spin=phys.lock=0;
-  VB.init=false;tipReset();recoveryReset();
+  if(keep&&FIS3.auto){FIS3.auto.s.bodyFriction=0.6;FIS3.giu=0;scrivi3(FIS3.dtUlt);}
+  else{
+    const f=_cf.set(0,0,1).applyQuaternion(CRASH.q);
+    car.angle=Math.atan2(f.z,f.x);
+    car.x=CRASH.p.x/S3;car.y=CRASH.p.z/S3;car.speed=0;car.vy=0;car.r=0;
+    FIS3.auto=null;VB.init=false;
+  }
+  phys.spin=phys.lock=0;
+  recoveryReset();
 }
 
 // ================= EFFETTI DELLE GOMME: segni sul fondo e scia =================
@@ -27544,7 +27539,7 @@ function updateScene(){
     // (auto volante nello showroom: parallela alla strada sotto di lei, non con l'assetto rimasto dall'ultima corsa)
     if(hoverDemo){const w=wps[lastIdx];if(w){const d=w.dist;carGroup.rotation.x=-Math.atan2(elevAt(d+9)-elevAt(d-9),18*S3);}carGroup.rotation.z=0;}
     // su due ruote: la scocca ruota sul perno delle ruote esterne
-    const ta=replayMode?CARVIS.tip:TIP.a*TIP.s;
+    const ta=replayMode?CARVIS.tip:0;
     if(Math.abs(ta)>0.0005){
       const m=carModels[curCarId],s=Math.sign(ta),o=tipOffset(Math.abs(ta),s,((m&&m.tw)||1)/2);
       carGroup.rotation.z+=ta;
@@ -28034,7 +28029,7 @@ function demoUpdate(dt){
   car.angle=a.heading+(b.heading-a.heading)*t;car.speed=parked?0:DEMO_SPEED;
   carVisElev=elevAt(a.dist+(b.dist-a.dist)*t);carAirY=0;carVelY=0;
   lastIdx=i;offTrack=false;camShake=0;jumpAnticipation=0;
-  car.vy=0;car.r=0;phys.laF=phys.laR=0;
+  car.vy=0;car.r=0;
   // angolo di sterzo che servirebbe per seguire la curva (passo × curvatura)
   const L=(CAR_PHYS[curCarId]||CAR_PHYS.hatch);
   steerAng=parked?0:Math.max(-0.5,Math.min(0.5,(b.heading-a.heading)/STEP*(L.a+L.b)));
@@ -28173,7 +28168,7 @@ function recFrame(dt){
   rec.push([recT,car.x,car.y,car.angle,car.speed,VB.y,VB.p,VB.r,steerAng,rpm,throttleS,slipAmt,carAirY,
     m?m.wheels.map(w=>w.susX||0):[0,0,0,0],carVisElev,car.vy,
     HUD.tyres.slice(),ctl.brk,ctl.hb?1:0,HUD.air.slice(),   // (HUD: gomme, freno, freno a mano, ruote sollevate)
-    TIP.a*TIP.s,CRASH.on?[CRASH.q.x,CRASH.q.y,CRASH.q.z,CRASH.q.w,CRASH.p.x,CRASH.p.y,CRASH.p.z]:0,   // due ruote, ribaltamento
+    0,CRASH.on?[CRASH.q.x,CRASH.q.y,CRASH.q.z,CRASH.q.w,CRASH.p.x,CRASH.p.y,CRASH.p.z]:0,   // due ruote, ribaltamento
     // auto volante: ruote ripiegate e posa vera dell'auto (nel tubo e nelle conche non si ricava dagli altri dati)
     flying()?[HOVER.fold,carGroup.position.x,carGroup.position.y,carGroup.position.z,carGroup.quaternion.x,carGroup.quaternion.y,carGroup.quaternion.z,carGroup.quaternion.w]:0,
     // segni delle gomme fatti finora e sporco della carrozzeria: nel replay ricompaiono man mano, come in gara
@@ -29249,22 +29244,34 @@ const CAR_INFO={
   raid:   {desc:'Fuoristrada da raid: alta e robusta, digerisce salti e buche ma è più pigra nei cambi di direzione.'},
   buggy:  {desc:'Buggy leggero con carreggiata larghissima: agilissimo e reattivo, nervoso sullo sterrato veloce.'},
 };
-// valori da 1 a 10 ricavati dalla fisica vera di ogni auto (confronto tra le quattro)
-const CAR_STATS=(()=>{
-  const ids=CARS.map(c=>c.id),P=id=>CAR_PHYS[id];
-  const defs=[['Tenuta',id=>P(id).grip],['Agilità',id=>1/P(id).iz],['Stabilità',id=>P(id).stab],['Baricentro basso',id=>-P(id).hL],['Carreggiata',id=>P(id).track]];
+// valori da 4 a 10 ricavati dai dati che la fisica 3D usa davvero per ogni auto (confronto tra le quattro), dalla 0.392:
+// prima venivano da numeri della vecchia fisica che nessuno usava più. Misure dal modello 3D (passo, carreggiata).
+//  Tenuta = aderenza delle gomme (CAR_PHYS.grip) · Agilità = quanto in fretta le gomme fanno girare la scocca: aderenza ×
+//  passo / inerzia d'imbardata (la massa si semplifica) · Stabilità = soglia di ribaltamento, mezza carreggiata / altezza del
+//  baricentro · Leggerezza = massa (CAR_MASS) · Carreggiata
+let CAR_STATS=null;
+function carStats(){
+  if(CAR_STATS) return CAR_STATS;
+  const ids=CARS.map(c=>c.id),geo=id=>{const m=carModels[id];if(!m||!m.wheels) return null;
+    const zs=m.wheels.map(w=>w.rest.z),xs=m.wheels.map(w=>w.rest.x);
+    return {wb:(Math.max(...zs)-Math.min(...zs))*M_PER_W,tw:(Math.max(...xs)-Math.min(...xs))*M_PER_W};};
+  if(ids.some(id=>!geo(id))) return {};   // (modelli non ancora pronti: niente barre per ora)
+  const G={};ids.forEach(id=>G[id]=geo(id));
+  const h=id=>(ROLLOVER[id]||ROLLOVER.hatch).h*M_PER_W/GRIP3,grip=id=>(CAR_PHYS[id]||CAR_PHYS.hatch).grip;
+  const defs=[['Tenuta',grip],['Agilità',id=>grip(id)*G[id].wb/((G[id].wb+1.45)**2+(G[id].tw+0.3)**2)],
+    ['Stabilità',id=>G[id].tw/2/h(id)],['Leggerezza',id=>-(CAR_MASS[id]||1230)],['Carreggiata',id=>G[id].tw]];
   const out={};ids.forEach(id=>out[id]=[]);
   for(const [name,f] of defs){
     const vals=ids.map(f),mn=Math.min(...vals),mx=Math.max(...vals);
     ids.forEach((id,i)=>out[id].push([name,Math.round(4+6*(mx>mn?(vals[i]-mn)/(mx-mn):0.5))]));
   }
-  return out;
-})();
+  return CAR_STATS=out;
+}
 const FLY_DESC={hatch:'In volo è la più precisa: scivola poco e va dove la si punta.',classic:'In volo scivola a lungo: si guida di traverso, il cuscino ondeggia.',raid:'In volo è alta e morbida: pesante, lenta a cambiare direzione, stabile.',buggy:'In volo scatta e gira stretto: rasoterra, leggero e nervoso.'};
 const FLY_STATS={hatch:[['Velocità',9],['Spinta',7],['Agilità',7],['Precisione',9],['Quota',5]],classic:[['Velocità',9],['Spinta',6],['Agilità',7],['Precisione',4],['Quota',4]],raid:[['Velocità',6],['Spinta',4],['Agilità',3],['Precisione',7],['Quota',9]],buggy:[['Velocità',7],['Spinta',10],['Agilità',10],['Precisione',6],['Quota',3]]};
 function renderCarCard(id){
   const c=CARS.find(x=>x.id===id),ph=CAR_PHYS[id],eng=ENGINE_SND[id],inFly=flyMode();
-  const bars=((inFly?FLY_STATS[id]:CAR_STATS[id])||[]).map(([n,v])=>'<div class="ccRow"><span>'+n+'</span><span class="ccBar">'+'<i class="on"></i>'.repeat(v)+'<i></i>'.repeat(10-v)+'</span></div>').join('');
+  const bars=((inFly?FLY_STATS[id]:carStats()[id])||[]).map(([n,v])=>'<div class="ccRow"><span>'+n+'</span><span class="ccBar">'+'<i class="on"></i>'.repeat(v)+'<i></i>'.repeat(10-v)+'</span></div>').join('');
   // colori: quattro campioni metallizzati (clic, oppure ◀ ▶ sul pulsante dell'auto)
   const V=carVariant(id),sw=CAR_VARIANTS[id].map((v,i)=>'<button class="ccSw'+(i===(carVar[id]|0)?' on':'')+'" data-col="'+i+'" title="'+v.name+'" style="background:linear-gradient(135deg,'+v.base+' 0%,'+v.base+' 55%,'+v.c1+' 56%,'+v.c1+' 70%,'+v.c2+' 71%)"></button>').join('');
   carCard.innerHTML='<div class="ccName">'+c.name+'</div><div class="ccDesc">'+(inFly?FLY_DESC[id]:CAR_INFO[id].desc)+'</div>'+
@@ -30709,7 +30716,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.391');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.392');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}

@@ -136,6 +136,9 @@
     normalSpan: 0.25,           // m, half-baseline of the ground normal under a wheel (filters micro-roughness)
     sinkFilterTime: 0.03,       // s, tyre filter on env.surface sink (0 = none)
     sinkRateMax: 1.5,           // m/s, cap on the sink rate seen by the damper
+    // Bump stop (module-own): beyond bumpStop metres of compression above the static ride height a progressive rubber /
+    // hydraulic stop takes over (bumpStopRate N/m², extra damping bumpStopDamp × the damper while compressing). 0 = none.
+    bumpStop: 0, bumpStopRate: 3.5e7, bumpStopDamp: 3,
   };
 
   function merge(base, over) {
@@ -185,6 +188,9 @@
       this._makeAxle(THREE, true, xr, s.track, r + travel - loadR / kR, kR, cR, s.antiRollRear, driveRear,
         s.limitedSlipRear, s.brakeShareRear, s.handbrakeShareRear),
     ];
+    // bump stop: from the static compression (load / spring rate) plus the free travel above it
+    this.axles[0].bumpStart = s.bumpStop > 0 ? loadF / kF + s.bumpStop : 0;
+    this.axles[1].bumpStart = s.bumpStop > 0 ? loadR / kR + s.bumpStop : 0;
     this.driveShareTotal = this.axles[0].driveShare + this.axles[1].driveShare;
     this.wheels = [this.axles[0].left, this.axles[0].right, this.axles[1].left, this.axles[1].right];
     for (var wi = 0; wi < 4; wi++) this.wheels[wi].index = wi;
@@ -496,7 +502,11 @@
     }
     var compression = travel - w.springLength;
     w.compression = compression;
-    w.suspensionForce = Math.max(0, w.axle.springRate * compression + w.axle.damperRate * compressionSpeed);
+    var susF = w.axle.springRate * compression + w.axle.damperRate * compressionSpeed;
+    var xb = w.axle.bumpStart > 0 ? compression - w.axle.bumpStart : 0;
+    // (hydraulic / rubber stop: it absorbs the landing instead of giving it back — while extending only a fifth of its force)
+    if (xb > 0) susF += s.bumpStopRate * xb * xb * (compressionSpeed > 0 ? 1 : 0.2) + s.bumpStopDamp * w.axle.damperRate * Math.max(0, compressionSpeed) * Math.min(1, xb / 0.02);
+    w.suspensionForce = Math.max(0, susF);
 
     // Wheel frame in the ground plane: heading = body forward turned by the steer angle about body up (+ = right)
     var sa = w.steerAngle * DEG_TO_RAD, cs = Math.cos(sa), sn = Math.sin(sa);
