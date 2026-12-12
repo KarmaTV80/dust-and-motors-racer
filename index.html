@@ -1204,7 +1204,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.392 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.393 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -23761,7 +23761,14 @@ function scrivi3(dt){
   _f3q.copy(A.quat).multiply(_f3qm);_f3e.setFromQuaternion(_f3q,'YXZ');
   let cont=0;for(const w of A.wheels) if(w.contact) cont++;
   const m=carModels[curCarId];
-  if(m) for(const w of m.wheels){const i=(w.rest.z>0?0:2)+(w.rest.x>0?0:1),vw=A.wheels[i];if(vw) w.susX=((vw.compression||0)-(FIS3.rest0[i]||0))/M_PER_W;}
+  // ruote: corsa della sospensione per il disegno e punto sotto la gomma (gx, gy in unità pista, gh quota mondo) per segni,
+  // polvere, spruzzi, acqua e neve; dalla posa di adesso (dal supporto giù lungo la sospensione fino al suolo).
+  // (prima del 0.392 gh restava quello calcolato nei menu: segni e polvere comparivano a un'altra quota)
+  if(m){const M=A._m;
+    for(const w of m.wheels){const i=(w.rest.z>0?0:2)+(w.rest.x>0?0:1),vw=A.wheels[i];if(!vw) continue;
+      w.susX=((vw.compression||0)-(FIS3.rest0[i]||0))/M_PER_W;
+      const ml=vw.mountLocal,ly=ml.y-vw.springLength-vw.radius;
+      w.gx=(A.pos.x+M[0]*ml.x+M[1]*ly+M[2]*ml.z)*k;w.gy=(A.pos.z+M[6]*ml.x+M[7]*ly+M[8]*ml.z)*k;w.gh=groundAt(w.gx,w.gy);}}
   const gy=env3.ground(A.pos.x,A.pos.z).y,vy=A.vel.y/M_PER_W;
   // atterraggio: la velocità verticale più forte del volo arriva a VB.land (colpo di telecamera, suono, vibrazione)
   if(cont===0){FIS3.aria=true;FIS3.vyMin=Math.min(FIS3.vyMin,vy);}
@@ -24340,7 +24347,7 @@ function verticalInit(){
   const c=Math.cos(car.angle),s=Math.sin(car.angle);
   let hF=0,hR=0,hL=0,hRt=0,sum=0;
   for(const w of m.wheels){
-    w.gh=wheelGround(w,c,s);w.ghPrev=w.gh;sum+=w.gh;
+    w.gh=wheelGround(w,c,s);sum+=w.gh;
     if(w.rest.z>0) hF+=w.gh/2; else hR+=w.gh/2;
     if(w.rest.x>0) hL+=w.gh/2; else hRt+=w.gh/2;
   }
@@ -30716,7 +30723,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.392');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.393');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
