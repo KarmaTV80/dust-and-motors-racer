@@ -1204,7 +1204,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.394 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.395 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -23225,8 +23225,26 @@ function finishAutopilot(){
   let hdErr=w.heading+Math.atan((target-e)*0.035)-car.angle;
   hdErr=Math.atan2(Math.sin(hdErr),Math.cos(hdErr));
   const v=Math.abs(car.speed);
-  return {steer:Math.max(-1,Math.min(1,hdErr*3)),brk:v>140?0.55:v>60?0.4:v>4?0.3:0.8};
+  // ARRIVO VELOCE (0.395): dopo il traguardo ci sono ~49 m prima del muro in fondo. Se frenando piano (circa 0,38 della tenuta
+  // del fondo: ~9 m/s² sull'asfalto) l'auto non si fermerebbe in tempo, il pilota la gira di traverso col freno a mano, sterzando
+  // verso il centro della strada, e poi frena a fondo: si ferma di traverso, come nei rally. Se ce la fa frenando piano, niente.
+  // (si gira subito, con i freni a fondo anche mentre ruota: provato contro "prima dritta a fondo, poi di traverso" e contro i
+  //  freni al 70%, che arrivavano al muro più veloci. Prove: asfalto 120 e 140 km/h ferma a 23 e 13 m dal fondo; ghiaia 130–140
+  //  km/h ferma o lo sfiora piano. Oltre ~150 km/h 49 m non bastano per fermarsi: l'urto arriva, ma molto più piano, 160 → 60)
+  if(finishT<0.05){FIN3.spin=false;FIN3.lato=0;}
+  if(FIS3.auto&&!flying()){
+    const k=S3*M_PER_W,D=(wps[wps.length-1].dist-w.dist)*k-6,vm=Math.hypot(car.speed,car.vy)*k;   // (6 m: mezza auto e margine)
+    const gA=Math.max(0.2,FIS3.mu)*GRIP3*GRAV3;
+    if(!FIN3.spin&&vm>12&&vm*vm/(2*0.38*gA)>Math.max(1,D)){FIN3.spin=true;FIN3.lato=e>0?-1:1;}
+    if(FIN3.spin){
+      let rel=car.angle-w.heading;rel=Math.atan2(Math.sin(rel),Math.cos(rel));
+      if(Math.abs(rel)<1.2&&vm>6) return {steer:FIN3.lato,brk:1,hb:true};   // si gira: sterzo pieno, freno a mano e freni a fondo
+      return {steer:0,brk:1,hb:true};                                           // di traverso: freni a fondo
+    }
+  }
+  return {steer:Math.max(-1,Math.min(1,hdErr*3)),brk:v>140?0.55:v>60?0.4:v>4?0.3:0.8,hb:false};
 }
+const FIN3={spin:false,lato:0};
 function endFinish(){
   finishing=false;seqSkipHint(false);
   finishEl.classList.remove('show');
@@ -23621,7 +23639,10 @@ function hoverWash(hv,dt){
 const M_PER_W=1/0.64;   // metri per unità mondo (1 m = 0,64 unità mondo; 1 unità pista = 0,12 mondo ≈ 0,19 m)
 const GRIP3=2.5,GRAV3=9.81;
 const ENG3={idle:750,max:6700};   // (giri del motore di fisica3d.js: il suono li porta su IDLE_RPM…RED_RPM)
-const FIS3={auto:null,acc:0,scritto:null,cgRiposo:0,rest0:[],mw:null,geo:null,mu:1,dtUlt:1/60,spPrev:null,aria:false,vyMin:0,giu:0};
+// freno a mano: salita e discesa della forza (s), coppia per ruota posteriore (Nm, Hatch). Prova sulla ghiaia a 55 km/h in curva,
+// rotazione in più dopo 1 s: tocco di 0,2 s +4°, 0,35 s +26°, 0,6 s +33° (prima, tutto o niente a 8000 Nm: +21°, +35°, +40°)
+const HB3={sale:0.15,cala:0.08,coppia:4500};
+const FIS3={auto:null,acc:0,scritto:null,cgRiposo:0,rest0:[],mw:null,geo:null,mu:1,dtUlt:1/60,spPrev:null,aria:false,vyMin:0,giu:0,hb:0};
 const _f3q=new THREE.Quaternion(),_f3qm=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2),
   _f3e=new THREE.Euler(0,0,0,'YXZ'),_f3v=new THREE.Vector3(),_f3qy=new THREE.Quaternion(),_f3ay=new THREE.Vector3(0,1,0);
 
@@ -23664,7 +23685,10 @@ function geometria3(){
     frontWeight:P.b/(P.a+P.b),driveRear:P.rear,gripScale:GRIP3,gravity:GRAV3,
     // tamponi di fine corsa poco prima che la ruota tocchi il passaruota disegnato (SUS.up): negli atterraggi forti la
     // sospensione non va oltre e la ruota disegnata non entra nel terreno
-    bumpStop:SUS.up*M_PER_W-0.05,bumpStopRate:1e8*(CAR_MASS[id]||1230)/1230};   // (più rigidi sulle auto più pesanti)
+    bumpStop:SUS.up*M_PER_W-0.05,bumpStopRate:1e8*(CAR_MASS[id]||1230)/1230,   // (più rigidi sulle auto più pesanti)
+    // freno a mano per ruota posteriore: tirato del tutto blocca anche sull'asfalto asciutto (aderenza ×2,5), a metà corsa solo
+    // sui fondi smossi; cresce con il peso dell'auto e il raggio della ruota (la coppia che serve a bloccarla)
+    maxHandbrakeTorque:HB3.coppia*(CAR_MASS[id]||1230)/1230*wr/0.35};
 }
 const _f3g={y:0,mu:1,roll:0.015};   // (un solo oggetto: la fisica lo chiede ~100 volte per passo)
 const env3={ground:(x,z)=>{_f3g.y=groundAt(x/M_PER_W/S3,z/M_PER_W/S3)*M_PER_W;_f3g.mu=FIS3.mu;_f3g.roll=0.012+rollBase*0.002;return _f3g;},
@@ -23693,7 +23717,7 @@ function crea3(){
   for(let i=0;i<30;i++) A.step(A.fixedDt||1/240,{steer:0,throttle:0,brake:0,handbrake:false},env3);   // si assesta
   A.setPlanarVelocity((car.speed*c-car.vy*s)*k,(car.speed*s+car.vy*c)*k);
   FIS3.cgRiposo=A.pos.y-env3.ground(A.pos.x,A.pos.z).y;
-  FIS3.rest0=A.wheels.map(w=>w.compression);FIS3.acc=0;FIS3.scritto=null;FIS3.aria=false;FIS3.giu=0;FIS3.spPrev=null;
+  FIS3.rest0=A.wheels.map(w=>w.compression);FIS3.acc=0;FIS3.scritto=null;FIS3.aria=false;FIS3.giu=0;FIS3.spPrev=null;FIS3.hb=0;
   return true;
 }
 // sposta la scocca in pianta (metri)
@@ -23784,11 +23808,15 @@ function fisica3(dt,mu,steer,thr,brk,hb){
   if(FIS3.auto&&sincronizza3()) FIS3.auto=null;
   if(!FIS3.auto&&!crea3()) return;
   const A=FIS3.auto;FIS3.mu=mu;
-  const inp={steer:Math.max(-1,Math.min(1,+steer||0)),throttle:Math.max(0,Math.min(1,+thr||0)),brake:Math.max(0,Math.min(1,+brk||0)),handbrake:!!hb};
+  // freno a mano graduale (0.395): tasto e pulsante sono tutto o niente, la leva vera la si tira più o meno forte. Premendo la
+  // forza sale in HB3.sale secondi (un tocco breve fa solo scodare il retro, tenendolo le ruote dietro si bloccano), lasciando
+  // cala in HB3.cala secondi
+  FIS3.hb=hb?Math.min(1,FIS3.hb+dt/HB3.sale):Math.max(0,FIS3.hb-dt/HB3.cala);
+  const inp={steer:Math.max(-1,Math.min(1,+steer||0)),throttle:Math.max(0,Math.min(1,+thr||0)),brake:Math.max(0,Math.min(1,+brk||0)),handbrake:FIS3.hb};
   // (nella fisica, come nella guida, il freno ad auto ferma inserisce la retromarcia: in partenza e, quasi ferma, dopo
   //  il traguardo l'auto si tiene con il freno a mano, se no partirebbe all'indietro)
-  if(countdownT>0){inp.throttle=0;inp.brake=0;inp.handbrake=true;}
-  else if(finishing&&Math.abs(car.speed)<12){inp.brake=0;inp.handbrake=true;}
+  if(countdownT>0){inp.throttle=0;inp.brake=0;inp.handbrake=1;}
+  else if(finishing&&Math.hypot(car.speed,car.vy)<12){inp.brake=0;inp.handbrake=1;}   // (velocità vera: di traverso quella in avanti è quasi zero)
   passo3(dt,inp);
   FIS3.dtUlt=dt;scrivi3(dt);
   // ribaltamento: oltre ~75° di rollio o beccheggio per un attimo parte l'incidente del gioco (niente comandi, suoni,
@@ -23973,10 +24001,10 @@ function update(dt){
   }else if(finishing){
     finishT+=dt;
     const ap=finishAutopilot();
-    inSteer=ap.steer;inThr=0;inBrk=ap.brk;inHb=false;engThr=0;
+    inSteer=ap.steer;inThr=0;inBrk=ap.brk;inHb=!!ap.hb;engThr=0;
     // auto ferma: parte la festa del pubblico, e dopo qualche istante compare il risultato
     // (fine della run: l'auto si ferma e si resta un attimo sull'auto ferma, 2,4 s, poi lo stacco sui piloti che scendono)
-    if(!partyOn&&finishT>1.2&&Math.abs(car.speed)<3){startParty();partyT0=finishT;if(finRun()&&!demoMode&&!replayMode) SEQ.finWait=2.4;else seqFinish();}
+    if(!partyOn&&finishT>1.2&&Math.hypot(car.speed,car.vy)<3){startParty();partyT0=finishT;if(finRun()&&!demoMode&&!replayMode) SEQ.finWait=2.4;else seqFinish();}
     if(SEQ.finWait>0&&!paused){SEQ.finWait-=dt;if(SEQ.finWait<=0){SEQ.finWait=0;seqFinish();}}
     // (il risultato arriva quando buona parte del pubblico, entrato dal varco, ha raggiunto l'auto)
     // con la sequenza dei piloti: quando è finita (o saltata), al massimo dopo 40 s; senza, quando il pubblico è arrivato
@@ -24201,7 +24229,7 @@ function update(dt){
     jumpAnticipation=Math.max(0,jumpAnticipation-dt*2);
   }
   // (dopo l'arrivo, sotto i 12 km/h: si ferma del tutto in 0,4 s anche in discesa, poi resta lì)
-  if(finishing&&!carParked&&!CRASH.on&&finishT>0.6&&Math.abs(car.speed)*KMH<12){carStopT+=dt;car.speed*=Math.max(0,1-carStopT/0.4);car.vy*=0.8;car.r*=0.8;
+  if(finishing&&!carParked&&!CRASH.on&&finishT>0.6&&Math.hypot(car.speed,car.vy)*KMH<12){carStopT+=dt;car.speed*=Math.max(0,1-carStopT/0.4);car.vy*=0.8;car.r*=0.8;
     if(carStopT>=0.4||Math.abs(car.speed)*KMH<1) carParked={x:car.x,y:car.y,a:car.angle};}
   if(carParked&&(finishing||stageDone)){car.x=carParked.x;car.y=carParked.y;car.angle=carParked.a;car.speed=0;car.vy=0;car.r=0;}
   camShake*=0.85;
@@ -30716,7 +30744,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.394');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.395');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
