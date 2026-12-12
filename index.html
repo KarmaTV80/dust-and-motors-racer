@@ -1204,7 +1204,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.395 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.396 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -3345,14 +3345,15 @@ function buildProps(wps,stage,theme,trees,nearStruct,railPoints){
     }
   }
   // --- tratti con recinzione, lampioni, cumuli e paline ---
-  const runs=(count,len,fn)=>{for(let c=0;c<count;c++){const s=15+Math.floor(rng()*(N-60)),e=Math.min(N-15,s+len[0]+Math.floor(rng()*len[1]));
+  const NCp=N-FUGA_N;   // (senza la via di fuga aggiunta nella 0.396: stesse posizioni di prima)
+  const runs=(count,len,fn)=>{for(let c=0;c<count;c++){const s=15+Math.floor(rng()*(NCp-60)),e=Math.min(NCp-15,s+len[0]+Math.floor(rng()*len[1]));
     const side=rng()<0.5?-1:1;for(let i=s;i<=e;i++) if(!skip(i)) fn(i,side,i-s);}};
   if(theme==='city'){
-    runs(Math.round(N/160),[30,40],(i,side,k)=>{if(k%4===0){const [x,y]=at(i,side,7);add({type:'lamp',x,y,rot:wps[i].heading,side,r:2.5},3);}});
-    runs(Math.round(N/200),[20,30],(i,side,k)=>{const [x,y]=at(i,side,20);add({type:'fence',x,y,rot:wps[i].heading,white:true,r:1.2,fp:1},10);});
+    runs(Math.round(NCp/160),[30,40],(i,side,k)=>{if(k%4===0){const [x,y]=at(i,side,7);add({type:'lamp',x,y,rot:wps[i].heading,side,r:2.5},3);}});
+    runs(Math.round(NCp/200),[20,30],(i,side,k)=>{const [x,y]=at(i,side,20);add({type:'fence',x,y,rot:wps[i].heading,white:true,r:1.2,fp:1},10);});
   }
   if(theme==='mountain'||theme==='snow'){
-    runs(Math.round(N/170),[16,30],(i,side,k)=>{const [x,y]=at(i,side,18);add({type:'fence',x,y,rot:wps[i].heading,r:1.2,fp:1},10);});
+    runs(Math.round(NCp/170),[16,30],(i,side,k)=>{const [x,y]=at(i,side,18);add({type:'fence',x,y,rot:wps[i].heading,r:1.2,fp:1},10);});
   }
   if(theme==='snow'){
     for(let i=4;i<N-4;i+=2){
@@ -3914,17 +3915,28 @@ function buildTrack(stage){
     if(stage===MONTE||!tracksOverlap(w,surf.ovw||widthMul*2)){wps=w;break;}   // (il giro vero passa vicino a sé stesso: è voluto)
     wps=w;
   }
+  // VIA DI FUGA (0.396): dopo il traguardo il rettilineo continua con FUGA_EXTRA punti in più (~50 m, ~100 m in tutto), così
+  // anche arrivando a 150–170 km/h l'auto si ferma prima delle barriere in fondo. Strada nuova, dritta, aggiunta oltre la fine:
+  // il tracciato fino al traguardo resta identico (salti, ponti e gallerie si piazzano sulla lunghezza di prima, NC). Se il
+  // prolungamento andrebbe troppo vicino a un altro tratto della strada si ferma prima.
+  FUGA_N=0;
+  {const L=wps[wps.length-1],m=BASE_HALF*(surf.ovw||widthMul*2)*2+40,P=[];
+   for(let k=1;k<=FUGA_EXTRA;k++){const x=L.x+Math.cos(L.heading)*STEP*k,y=L.y+Math.sin(L.heading)*STEP*k;
+     let ok=true;for(let i=0;i<wps.length-60;i+=2){const dx=wps[i].x-x,dy=wps[i].y-y;if(dx*dx+dy*dy<m*m){ok=false;break;}}
+     if(!ok) break;P.push({x,y,heading:L.heading,dist:L.dist+STEP*k,hp:false,loop:0,overSeg:false,sec:L.sec,tun:0,fuga:true});}
+   for(const q of P) wps.push(q);FUGA_N=P.length;}
+  FINISH_RUNOFF=26+FUGA_N;
   for(const w of wps){w.halfMul=1;w.elev=0;w.bridgeF=0;w.tunnel=false;w.struct=false;w.noTree=false;w.over=false;w.tunNear=false;}
   // (Costa Azzurra: le vie del Gran Premio larghe come quelle vere, ~8,5 m; si stringono piano nella via della deviazione)
   // (Costa Azzurra: la larghezza vera della pista punto per punto, MONTE_GP.hw; nella via della deviazione si torna piano a 1)
   if(stage===MONTE){const n=MONTE_GP.dl.split(',').length,HW=MONTE_GP.hw.split(',').map(Number),hm=i=>{const f=i/4,a=Math.min(HW.length-1,Math.floor(f)),b=Math.min(HW.length-1,a+1);return (HW[a]+(HW[b]-HW[a])*(f-a))/(BASE_HALF*widthMul);};
     for(let i=0;i<Math.min(wps.length,n+24);i++){const t=Math.max(0,Math.min(1,(i-n)/24));wps[i].halfMul=hm(Math.min(i,n))*(1-t)+t;}}
   const rng=mulberry32(9000+stage*57);
-  const N=wps.length,dif=courseDiff(stage);
+  const N=wps.length,NC=N-FUGA_N,dif=courseDiff(stage);   // (NC: senza la via di fuga aggiunta)
   const nearHp=(from,to,m)=>{for(let k=Math.max(0,from-m);k<=Math.min(N-1,to+m);k++) if(wps[k].hp) return true;return false;};
   // saliscendi lunghi: le dune di Wadi Rum (vedi rollAt); numeri casuali a parte, così il resto non cambia
   {const RL={19:{a:3.2,l1:1100,l2:600}}[stage],rr=mulberry32(5100+stage*7);
-   ROLL=RL?{a:RL.a,l1:RL.l1/6.283,l2:RL.l2/6.283,p1:rr()*6.28,p2:rr()*6.28,d0:wps[30].dist,d1:wps[N-60].dist,ramp:320}:null;}
+   ROLL=RL?{a:RL.a,l1:RL.l1/6.283,l2:RL.l2/6.283,p1:rr()*6.28,p2:rr()*6.28,d0:wps[30].dist,d1:wps[NC-60].dist,ramp:320}:null;}
   // Big Sur: quote per tratto (mondo, sopra il livello del mare), dalla tavola di progetto: lungomare basso, spiaggia
   // appena sopra l'acqua, tornanti fino al ciglio a ~46, canyon fino a ~68, discesa al mare, spiaggia, valle delle
   // sequoie, ponte a ~33, arrivo. Raccordate (media mobile ±12 punti); stessa tabella del Sentiero nel bosco (CLIMB),
@@ -3935,7 +3947,7 @@ function buildTrack(stage){
     const P={1:u=>u<0.2?8.4-5.4*(u/0.2)*(u/0.2)*(3-2*u/0.2):3-0.6*(u-0.2)/0.8,2:u=>1.3+0.2*Math.sin(u*9),3:u=>1.3+44.7*u,4:u=>u<0.5?46+22*(u/0.5)*(u/0.5)*(3-2*u/0.5):68-18*((u-0.5)/0.5),
       5:u=>50-48.4*u,6:u=>1.3+0.2*Math.sin(u*11),7:u=>1.6+28.4*u*u,8:u=>Math.min(33,30+u*40),9:u=>33-13*u};
     const g=new Float32Array(N);
-    for(let i=0;i<N;i++){const s=wps[i].sec||9;let a=i,b=i;while(a>0&&wps[a-1].sec===s) a--;while(b<N-1&&wps[b+1].sec===s) b++;g[i]=P[s]((i-a)/Math.max(1,b-a));}
+    for(let i=0;i<N;i++){if(wps[i].fuga){g[i]=g[i-1];continue;}const s=wps[i].sec||9;let a=i,b=i;while(a>0&&wps[a-1].sec===s) a--;while(b<N-1&&wps[b+1].sec===s&&!wps[b+1].fuga) b++;g[i]=P[s]((i-a)/Math.max(1,b-a));}
     const h=new Float32Array(N);for(let i=0;i<N;i++){let a=0,c=0;for(let k=-12;k<=12;k++){a+=g[Math.max(0,Math.min(N-1,i+k))];c++;}h[i]=a/c;}
     CLIMB={d0:wps[0].dist,h};
   }
@@ -3944,7 +3956,7 @@ function buildTrack(stage){
   if(REAL[stage]){
     const R=REAL[stage],L=R.legs;let lo=1e9,hi=-1e9;for(const l of L){lo=Math.min(lo,l[2],l[3]);hi=Math.max(hi,l[2],l[3]);}
     const k=R.k||Math.min(0.1,110/Math.max(1,hi-lo)),g=new Float32Array(N);
-    for(let i=0;i<N;i++){const s=wps[i].sec||L.length;let a=i,b=i;while(a>0&&wps[a-1].sec===s) a--;while(b<N-1&&wps[b+1].sec===s) b++;
+    for(let i=0;i<N;i++){if(wps[i].fuga){g[i]=g[i-1];continue;}const s=wps[i].sec||L.length;let a=i,b=i;while(a>0&&wps[a-1].sec===s) a--;while(b<N-1&&wps[b+1].sec===s&&!wps[b+1].fuga) b++;
       const l=L[s-1],u=(i-a)/Math.max(1,b-a);g[i]=2+(l[2]+(l[3]-l[2])*u-lo)*k;}
     const h=new Float32Array(N);for(let i=0;i<N;i++){let a=0,c=0;for(let q=-12;q<=12;q++){a+=g[Math.max(0,Math.min(N-1,i+q))];c++;}h[i]=a/c;}
     CLIMB={d0:wps[0].dist,h};
@@ -3956,7 +3968,7 @@ function buildTrack(stage){
     const E=MONTE_GP.el.concat(MONTE_GP.dev.el),e5=E[E.length-1][1],eAt=i=>{for(let k=0;k<E.length-1;k++) if(i<=E[k+1][0]){const u=(i-E[k][0])/Math.max(1,E[k+1][0]-E[k][0]);return E[k][1]+(E[k+1][1]-E[k][1])*u*u*(3-2*u);}return E[E.length-1][1];};
     const P={5:u=>e5+(36-e5)*u,6:u=>36+26*u,7:u=>u<0.9?62+38*u/0.9:100};
     const g=new Float32Array(N);
-    for(let i=0;i<N;i++){const s=wps[i].sec||7;if(s<=4){g[i]=eAt(i);continue;}let a=i,b=i;while(a>0&&wps[a-1].sec===s) a--;while(b<N-1&&wps[b+1].sec===s) b++;g[i]=P[s]((i-a)/Math.max(1,b-a));}
+    for(let i=0;i<N;i++){if(wps[i].fuga){g[i]=g[i-1];continue;}const s=wps[i].sec||7;if(s<=4){g[i]=eAt(i);continue;}let a=i,b=i;while(a>0&&wps[a-1].sec===s) a--;while(b<N-1&&wps[b+1].sec===s&&!wps[b+1].fuga) b++;g[i]=P[s]((i-a)/Math.max(1,b-a));}
     const h=new Float32Array(N);for(let i=0;i<N;i++){let a=0,c=0;for(let k=-12;k<=12;k++){a+=g[Math.max(0,Math.min(N-1,i+k))];c++;}h[i]=a/c;}
     CLIMB={d0:wps[0].dist,h};
   }
@@ -3982,10 +3994,10 @@ function buildTrack(stage){
   const nearCross=(from,to,m)=>crossings.some(c=>(to+m>=c.lo-18&&from-m<=c.lo+18)||(to+m>=c.up-50&&from-m<=c.up+50));
   const specs=[];
   // (in città niente ponti né gallerie) — quanti dipende dalla lunghezza del tracciato
-  if(!surf.coast&&!surf.monte&&!surf.real) for(let c=0;c<Math.max(1,Math.round(N/650+dif));c++) specs.push({type:'bridge',len:18+Math.floor(rng()*16)});
+  if(!surf.coast&&!surf.monte&&!surf.real) for(let c=0;c<Math.max(1,Math.round(NC/650+dif));c++) specs.push({type:'bridge',len:18+Math.floor(rng()*16)});
   // (nel deserto al posto delle gallerie: passaggi lunghi scavati tra le dune, sotto il livello del suolo)
   const desert=surf.scene==='desert';
-  if(!surf.coast&&!surf.monte&&!surf.real) for(let c=0;c<Math.max(1,Math.round(N/700+dif*0.8));c++){const L=24+Math.floor(rng()*30);specs.push(desert?{type:'cut',len:L+60}:{type:'tunnel',len:L});}
+  if(!surf.coast&&!surf.monte&&!surf.real) for(let c=0;c<Math.max(1,Math.round(NC/700+dif*0.8));c++){const L=24+Math.floor(rng()*30);specs.push(desert?{type:'cut',len:L+60}:{type:'tunnel',len:L});}
   // Big Sur: niente gallerie; il ponte di Bixby Creek (ad arco, sull'insenatura) sul rettilineo del tratto 8 e il
   // ponticello di legno sul fiume Big Sur nel tratto più dritto della valle delle sequoie
   if(surf.coast){
@@ -4021,7 +4033,7 @@ function buildTrack(stage){
     structs.push({type:'tunnel',start:MONTE_GP.dev.tun[0],end:MONTE_GP.dev.tun[1],style:'vault'});}
   for(const s of specs){
     for(let tries=0;tries<80;tries++){
-      const start=45+Math.floor(rng()*Math.max(1,N-100-s.len));
+      const start=45+Math.floor(rng()*Math.max(1,NC-100-s.len));
       const end=start+s.len;
       if(nearHp(start,end,12)||nearCross(start,end,20)) continue;
       if(structs.every(t=>end+35<t.start||start>t.end+35)){structs.push({type:s.type,start,end});break;}
@@ -4045,7 +4057,7 @@ function buildTrack(stage){
 
   // (le vecchie strettoie casuali non ci sono più; i numeri casuali si consumano lo stesso, così dossi,
   //  salti e il resto del tracciato restano identici a prima)
-  const nNarrow=Math.round(N/140*(0.7+stage*0.08));
+  const nNarrow=Math.round(NC/140*(0.7+stage*0.08));
   for(let c=0;c<nNarrow;c++){rng();rng();rng();}
   // Strettoie solo dove hanno senso, con restringimento graduale e tratto costante:
   //  • ponti a una corsia (parapetti vicini), • imbocchi e interno delle gallerie, • tornanti
@@ -4092,7 +4104,7 @@ function buildTrack(stage){
     used.push({from:c.start,to:Math.min(N-1,c.start+Math.ceil(b.len/S3/STEP)+1)});
   }
   // (in città niente dossi: tutte le vie stanno sullo stesso piano, quelle del percorso e quelle laterali)
-  const nBumps=Math.round(N/110*(0.7+(surf.real?8:stage)*0.1));
+  const nBumps=Math.round(NC/110*(0.7+(surf.real?8:stage)*0.1));
   const nJumps=Math.max(2,Math.round(nBumps*0.4)),jcount={};
   for(let c=0;c<nBumps;c++){
     // prima i salti (cercati con più tentativi, servono tratti quasi dritti), poi le ondulazioni
@@ -4113,7 +4125,7 @@ function buildTrack(stage){
       // conca alla base ampia sulle ondulazioni: niente compressione brusca e rimbalzo delle molle
       const b=bumpShape(height,S,Sd,crest,jump?6:Math.max(12,crest*0.7));
       const lenWp=Math.ceil(b.len/S3/STEP)+1;
-      const from=25+Math.floor(rng()*(N-70-lenWp)),to=from+lenWp;
+      const from=25+Math.floor(rng()*(NC-70-lenWp)),to=from+lenWp;
       if(nearStruct(from,to,14)) continue;
       if(nearHp(from,to,8)) continue;
       if(nearCross(from,to,10)) continue;
@@ -4178,7 +4190,7 @@ function buildTrack(stage){
   LEVELS=[];JUNCS=planJunctions(wps,surf,stage);   // (incroci a raso: prima di case, alberi e oggetti)
   MC_PORT=null;MONTE_CITY=surf.monte?monteCityPlan(wps,structs):surf.real?realTownPlan(wps,structs,stage):null;MT_H=null;   // (Costa Azzurra: i palazzi, prima di alberi e oggetti)
   // niente alberi dove sta il pubblico, in partenza e all'arrivo
-  const finIdx=N-1-26;
+  const finIdx=NC-1-26;
   for(let i=0;i<N;i++) if(i<=18||(i>=finIdx-16&&i<=finIdx+12)) wps[i].noTree=true;
 
   // ---- vegetazione: specie, altezze e densità secondo il paesaggio del percorso ----
@@ -4262,7 +4274,7 @@ function buildTrack(stage){
   // filari lungo i rettilinei (cipressi in campagna, pioppi in palude, tigli nei viali di periferia): alberi in fila
   // alla stessa distanza dal ciglio, uno ogni due waypoint
   const fl=fl0;
-  if(fl.rows) for(let i=24;i<wps.length-44;i+=36){
+  if(fl.rows) for(let i=24;i<NC-44;i+=36){
     if(rng()>fl.rows[1]) continue;
     const len=16+Math.floor(rng()*16),side=rng()<0.5?-1:1,off=30+rng()*16;
     if(Math.abs(wps[i+len].heading-wps[i].heading)>0.3) continue;
@@ -4305,7 +4317,7 @@ function buildTrack(stage){
       railPoints.push({x,y,k:k||'metal',e:w.elev,wi:i,h});px=x;py=y;pe=w.elev;
     }
   };
-  const nRails=surf.monte?0:Math.round(N/130*(0.6+Math.min(stage,10)*0.12));
+  const nRails=surf.monte?0:Math.round(NC/130*(0.6+Math.min(stage,10)*0.12));
   // un tratto di barriera nello stile scelto per lui (il materiale conta per il suono dell'urto)
   // (senza uno stile dato: nelle curve l'esterno è a settori rossi e bianchi e l'interno gialli e neri, così si capisce
   // il verso della curva; sui dritti lo stile del paesaggio, lo stesso per tutto il tratto)
@@ -4381,7 +4393,7 @@ function buildTrack(stage){
     runs((i,side)=>wps[i].sec>=5&&(wps[i].sec===5&&side<0||side===-Math.sign(cv(i))&&Math.abs(cv(i))>0.22),'wall');
   }
   for(let c=0;c<nRails;c++){
-    const startIdx=10+Math.floor(rng()*Math.max(10,wps.length-60));
+    const startIdx=10+Math.floor(rng()*Math.max(10,NC-60));
     const len=20+Math.floor(rng()*25);
     const end=Math.min(wps.length-2,startIdx+len);
     if(nearStruct(startIdx,end,4)) continue;
@@ -4452,7 +4464,7 @@ function buildTrack(stage){
   const fx=surface.fx,soak={dirt:1,hard:0.7,gravel:0.5,fine:0.5,mixed:0.8,mud:1.4,asphalt:0.25,wet:1}[fx]||0;
   const nPud=fx==='sand'||fx==='snow'?0:Math.round(rain>0?8+16*rain:soak*3);
   const inBump=i=>used.some(z=>i>=z.from-1&&i<=z.to+1);
-  const okPud=(i,gap)=>i>=30&&i<N-45&&!inBump(i)&&!nearStruct(i,i,8)&&puddles.every(p=>Math.abs(p.idx-i)>=gap);
+  const okPud=(i,gap)=>i>=30&&i<NC-45&&!inBump(i)&&!nearStruct(i,i,8)&&puddles.every(p=>Math.abs(p.idx-i)>=gap);
   // profondità dell'avvallamento: quanto il punto sta sotto i punti più alti prima e dopo
   const sag=i=>{let a=-1e9,b=-1e9;for(let k=1;k<=9;k++){a=Math.max(a,wps[Math.max(0,i-k)].elev);b=Math.max(b,wps[Math.min(N-1,i+k)].elev);}return Math.min(a,b)-wps[i].elev;};
   const addPud=(idx,o)=>{
@@ -4481,13 +4493,13 @@ function buildTrack(stage){
   if(nPud>0){
     // candidati: avvallamenti (più profondi prima), poi le zone più bagnate (con la pioggia)
     const cand=[];
-    for(let i=30;i<N-45;i++){const d=sag(i);if(d>0.06) cand.push({i,score:0.3+d*3+(rain?rainZone(wps[i].dist,0.5)*0.6:0)});}
+    for(let i=30;i<NC-45;i++){const d=sag(i);if(d>0.06) cand.push({i,score:0.3+d*3+(rain?rainZone(wps[i].dist,0.5)*0.6:0)});}
     // fondo di una discesa dove la strada torna piana: l'acqua che scende si ferma lì
-    for(let i=30;i<N-45;i++){
+    for(let i=30;i<NC-45;i++){
       const drop=wps[i-12].elev-wps[i].elev,flat=Math.abs(wps[i+5].elev-wps[i].elev);
       if(drop>0.6&&flat<0.12) cand.push({i,score:0.35+Math.min(0.4,drop*0.15)+(rain?rainZone(wps[i].dist,0.5)*0.4:0)});
     }
-    if(rain>0) for(let i=30;i<N-45;i+=3){const z=rainZone(wps[i].dist,0.5);if(z>0.6) cand.push({i,score:z*0.5+prng()*0.3});}
+    if(rain>0) for(let i=30;i<NC-45;i+=3){const z=rainZone(wps[i].dist,0.5);if(z>0.6) cand.push({i,score:z*0.5+prng()*0.3});}
     cand.sort((a,b)=>b.score-a.score);
     const gap=rain>0?14:40;
     for(const c of cand){if(puddles.length>=nPud) break;if(rain===0&&c.score<(fx==='asphalt'?0.9:0.45)) break;if(okPud(c.i,gap)) addGroup(c.i,sag(c.i)>0.3);}
@@ -4508,10 +4520,10 @@ function buildTrack(stage){
   const snowRoad=surface.fx==='snow';
   if(weatherOf(stage).snow||snowRoad){
     const dr=mulberry32(7300+stage*17),nDr=snowRoad?(weatherOf(stage).snow?60:46):22;
-    const centers=[];if(snowRoad) for(let c=0;c<9;c++) centers.push(30+Math.floor(dr()*(N-80)));
+    const NCd=N-FUGA_N,centers=[];if(snowRoad) for(let c=0;c<9;c++) centers.push(30+Math.floor(dr()*(NCd-80)));
     const okDr=(i,g)=>i>=25&&i<N-40&&!inBump(i)&&!nearStruct(i,i,6)&&drifts.every(d=>Math.abs(d.idx-i)>=g);
     for(let k=0;k<nDr*8&&drifts.length<nDr;k++){
-      const inCl=centers.length&&dr()<0.75,idx=inCl?centers[Math.floor(dr()*centers.length)]+Math.round((dr()-0.5)*44):25+Math.floor(dr()*(N-65));
+      const inCl=centers.length&&dr()<0.75,idx=inCl?centers[Math.floor(dr()*centers.length)]+Math.round((dr()-0.5)*44):25+Math.floor(dr()*(NCd-65));
       if(!okDr(idx,inCl?3:9)) continue;
       const w=wps[idx],n=w.heading+Math.PI/2,t=dr();
       let R,ax,h,off,hd=w.heading;
@@ -6599,10 +6611,10 @@ function planJunctions(wps,surf,stage){
       J.push({i:0,pit:1,legs:[{pts:Q,side:1,box:[a0,b0,a1,b1]}],hw,kind:'asph'});}
     return J;}
   if(N<220) return out;
-  const rng=mulberry32(6060+stage*17),count=Math.max(2,Math.min(7,Math.round(N/300)));
+  const rng=mulberry32(6060+stage*17),NCb=N-FUGA_N,count=Math.max(2,Math.min(7,Math.round(NCb/300)));
   const roadNear=(x,y,a,b)=>{let best=1e9;for(let k=0;k<N;k+=3){if(k>a&&k<b) continue;const w=wps[k],d=Math.hypot(w.x-x,w.y-y)-w.half;if(d<best) best=d;}return best;};
   for(let t=0;t<count*14&&out.length<count;t++){
-    const i=Math.floor(70+rng()*(N-150)),w=wps[i];
+    const i=Math.floor(70+rng()*(NCb-150)),w=wps[i];
     if(out.some(J=>Math.abs(J.i-i)<80)) continue;
     let bad=false;for(let k=i-14;k<=i+14;k++){const q=wps[k];if(!q||q.struct||q.over||q.bridgeF>0||q.tunnel) bad=true;}if(bad) continue;
     const real=surf.real&&REAL[stage],leg=real?realLeg(stage,w):null;
@@ -9344,7 +9356,10 @@ function buildGround(wps,surface){
   GROUND_ARGS=[wps,surface];
   disposeMesh(groundMesh);
   let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
-  for(const w of wps){if(w.x<minX)minX=w.x;if(w.x>maxX)maxX=w.x;if(w.y<minY)minY=w.y;if(w.y>maxY)maxY=w.y;}
+  // (il rettangolo della griglia è quello di prima della via di fuga aggiunta nella 0.396 — la strada fino alla vecchia fine e i
+  //  10 punti di disegno dopo —: stessa griglia, così i tagli del terreno calcolati prima valgono ancora; il margine di 320
+  //  unità copre i ~50 m in più)
+  {let nf=0;for(const w of wps){if(w.fuga&&++nf>10) continue;if(w.x<minX)minX=w.x;if(w.x>maxX)maxX=w.x;if(w.y<minY)minY=w.y;if(w.y>maxY)maxY=w.y;}}
   {const GM=course===MONTE?560:320;minX-=GM;maxX+=GM;minY-=GM;maxY+=GM;}   // (Costa Azzurra: più largo, per i palazzi veri sulla collina)
   // celle di ~20 unità pista (2.4 mondo), con un tetto di vertici per le piste molto lunghe
   const cell=Math.max(20,Math.sqrt((maxX-minX)*(maxY-minY)/170000));
@@ -9493,8 +9508,13 @@ function buildGround(wps,surface){
   // con 40×40 sono una ventina, e la scheda grafica disegna lo stesso numero di triangoli)
   const TL=40;
   // (tagli chiesti dall'utente: vedi GROUND_TAGLI; solo se la griglia è quella su cui sono stati calcolati)
-  const TG=GROUND_TAGLI[course],TGM=GROUND_PREV&&GROUND_PREV.course===course?GROUND_PREV.m:
+  const TG=GROUND_TAGLI[course];let TGM=GROUND_PREV&&GROUND_PREV.course===course?GROUND_PREV.m:
     TG&&TG.nx===segX&&TG.nz===segZ&&Math.abs(TG.x0-minX)<0.5&&Math.abs(TG.y0-minY)<0.5?groundTaglioMask(TG):null;
+  // (via di fuga aggiunta nella 0.396, dopo che i tagli erano stati calcolati: entro 160 unità da lei il terreno resta intero)
+  if(TGM){const F=wps.filter(w=>w.fuga),R=160;if(F.length){TGM=TGM.slice();const G=GROUND_GRID;
+    for(const w of F){const i0=Math.max(0,Math.floor((w.x-R-G.minX)/G.dx)),i1=Math.min(segX-1,Math.ceil((w.x+R-G.minX)/G.dx)),
+      j0=Math.max(0,Math.floor((w.y-R-G.minY)/G.dz)),j1=Math.min(segZ-1,Math.ceil((w.y+R-G.minY)/G.dz));
+      for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++) TGM[j*segX+i]=0;}}}
   fogSkirt.visible=!!TGM||!!OFF;GROUND_GRID.cut=TGM;   // (oltre il bordo, nella nebbia piena, il colore della nebbia e non il cielo)
   for(let J=0;J<segZ;J+=TL) for(let I=0;I<segX;I+=TL)
     for(let j=J;j<Math.min(segZ,J+TL);j++){
@@ -22799,7 +22819,7 @@ function buildBoats(){
   const pick=a=>a[Math.floor(rng()*a.length)];
   if(RW){for(const L of RW.lakes){const n=1+Math.floor(rng()*2);for(let k=0;k<n;k++){const a=rng()*6.283,r=L.r*(0.15+rng()*0.4);put(pick(['boat','boat','lifeboat','sailboat']),L.x+Math.cos(a)*r,L.y+Math.sin(a)*r,L.level);}}
     for(const V of RW.rivers) for(let k=0;k<4;k++){const l=(rng()<0.5?-1:1)*(160+rng()*900),t=(rng()-0.5)*V.half;put(pick(['boat','sailboat','sailboat','lifeboat']),V.x+V.dx*t-V.dy*l,V.y+V.dy*t+V.dx*l,V.level);}}
-  if(COAST){let n=0;for(let k=0;k<200&&n<9;k++){const w=wps[Math.floor(rng()*wps.length)],a=rng()*6.283,r=200+rng()*900,x=w.x+Math.cos(a)*r,y=w.y+Math.sin(a)*r,d=coastDc(x,y);
+  if(COAST){let n=0;for(let k=0;k<200&&n<9;k++){const w=wps[Math.floor(rng()*(wps.length-FUGA_N))],a=rng()*6.283,r=200+rng()*900,x=w.x+Math.cos(a)*r,y=w.y+Math.sin(a)*r,d=coastDc(x,y);
     if(d<-90&&d>-700){put(rng()<0.7?'sailboat':'boat',x,y,SEA_Y);n++;}}}
   if(BOATS.list.length){scene.add(grp);BOATS.grp=grp;}else disposeObject(grp);}
 function boatsFrame(dt){if(!BOATS.grp) return;const t=performance.now()/1000;
@@ -22881,7 +22901,7 @@ function loadStage(n,c){
   const first=wps[0],last=wps[wps.length-1];
   for(let i=pre;i>=1;i--) visWps.push({x:first.x-Math.cos(first.heading)*STEP*i,y:first.y-Math.sin(first.heading)*STEP*i,heading:first.heading,dist:first.dist-STEP*i,half:first.half,elev:first.elev});
   for(const w of wps) visWps.push(w);
-  for(let i=1;i<=post;i++) visWps.push({x:last.x+Math.cos(last.heading)*STEP*i,y:last.y+Math.sin(last.heading)*STEP*i,heading:last.heading,dist:last.dist+STEP*i,half:last.half,elev:last.elev});
+  for(let i=1;i<=post;i++) visWps.push({x:last.x+Math.cos(last.heading)*STEP*i,y:last.y+Math.sin(last.heading)*STEP*i,heading:last.heading,dist:last.dist+STEP*i,half:last.half,elev:last.elev,fuga:last.fuga});
   buildTrackMesh(visWps,surface,pre);
   buildGround(visWps,surface);
   buildShoulders(visWps);
@@ -23142,7 +23162,8 @@ function nextStage(){if(overlay.classList.contains('hide'))return;if(VK.open) vk
 function sumTimes(){return stageTimes.reduce((a,b)=>a+b,0);}
 
 // ================= SEQUENZE DI PARTENZA E ARRIVO =================
-const FINISH_RUNOFF=26;          // waypoint di rettilineo dopo il traguardo
+let FINISH_RUNOFF=26;            // waypoint di rettilineo dopo il traguardo (26 + la via di fuga aggiunta, vedi buildTrack)
+const FUGA_EXTRA=27;let FUGA_N=0;   // via di fuga: punti aggiunti dopo la fine del tracciato (massimo, e quanti in questo stage)
 const FIN_GAP=16;                // varco nelle barriere dopo il traguardo (waypoint dopo la linea): da lì il pubblico entra a far festa
 const COUNT_TOTAL=4.2;           // secondi della sequenza di partenza (fino al VIA)
 let finishIdx=0,countdownT=0,finishing=false,finishT=0,engineFree=false,lastCountShown='',stageDone=false,partyT0=0;
@@ -30744,7 +30765,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.395');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.396');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
