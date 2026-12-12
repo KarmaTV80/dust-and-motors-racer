@@ -1204,7 +1204,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.386 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.387 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -17720,9 +17720,10 @@ function humColors(p){
 }
 function humFlushColors(b){for(const k in b.m) if(b.m[k].instanceColor) b.m[k].instanceColor.needsUpdate=true;}
 function humFlush(){
-  for(const b of HUM.banks){if(!b.dirty) continue;b.dirty=false;for(const k in b.m) b.m[k].instanceMatrix.needsUpdate=true;for(const c of b.cloth) c.instanceMatrix.needsUpdate=true;}
+  for(const b of HUM.banks){if(!b.dirty) continue;b.dirty=false;for(const k in b.m) b.m[k].instanceMatrix.needsUpdate=true;for(const c of b.cloth) c.instanceMatrix.needsUpdate=true;
+    if(b.tm) for(const t in b.tm){const tm=b.tm[t];for(const im of tm.n) im.count=tm.cn;for(const im of tm.f) im.count=tm.cf;tm.cn=tm.cf=0;}}   // (persone nuove: quante in ogni versione, vedi follaFrame)
 }
-function humHide(b,i){if(b.posti){const p=b.posti[i];for(const im of p.fm) im.setMatrixAt(p.fs,H_ZERO);}else for(const k in b.m) b.m[k].setMatrixAt(i,H_ZERO);if(b.folla){b.m.pole.setMatrixAt(i,H_ZERO);b.m.clip.setMatrixAt(i,H_ZERO);}for(const c of b.cloth) c.setMatrixAt(i,H_ZERO);b.dirty=true;}
+function humHide(b,i){if(!b.posti) for(const k in b.m) b.m[k].setMatrixAt(i,H_ZERO);if(b.folla){b.m.pole.setMatrixAt(i,H_ZERO);b.m.clip.setMatrixAt(i,H_ZERO);}for(const c of b.cloth) c.setMatrixAt(i,H_ZERO);b.dirty=true;}
 // ---- pose: braccio = [alzata in avanti, apertura laterale, piega del gomito, chiusura verso il petto] ----
 const J={la:[0,0,0,0],ra:[0,0,0,0],legL:0,legR:0,kneeL:0,kneeR:0,lean:0,jump:0,head:0,item:null,grip:Math.PI,wave:0,flagD:0,ps:1,fs:1};
 const armSet=(a,pitch,abd,elbow,h)=>{a[0]=pitch;a[1]=abd;a[2]=elbow;a[3]=h||0;};
@@ -17923,6 +17924,78 @@ function standY(x,y){
   for(let k=0;k<6;k++){const a=k/6*Math.PI*2;h=Math.max(h,terrainAt(x+Math.cos(a)*6,y+Math.sin(a)*6));}
   return h+0.01;
 }
+// (11-12-2026, «il pubblico compenetra nel terreno»): sopra il terreno ci sono altri strati (prato o neve a ciuffi, bordi, spiazzi,
+// frange trasparenti) fino a ~20 cm più in alto, e coprivano i piedi. A stage pronto ogni persona sale sulla superficie più alta sotto
+// i piedi (7 punti, raggio 0,13), fra la sua quota e 35 cm sopra (più su sono oggetti: barriere, tavoli…). I triangoli (non le pareti)
+// si prendono una volta sola, solo nelle zone del pubblico, in una griglia di celle da 1; p.sopra resta per chi si sposta (standY).
+// Prima, con le pareti dello stesso giro (triangoli verticali di oggetti opachi: guard-rail, barriere, muri, pali), chi sta a meno
+// di 0,26 (~40 cm) da una parete all'altezza del corpo si sposta quel tanto che basta, dal lato dove già sta («il pubblico attraversa
+// il guard-rail», Costa Azzurra): un braccio o mezzo corpo dentro la lamiera.
+function crowdAppoggio(){
+  const L=HUM.list.filter(p=>!p.world);if(!L.length) return;
+  const box=new THREE.Box3();for(const p of L) box.expandByPoint(_hv.set(p.wx,p.wy,p.wz));box.expandByScalar(1);
+  const salta=new Set();for(const b of HUM.banks) b.group.traverse(q=>salta.add(q));if(carGroup) carGroup.traverse(q=>salta.add(q));
+  const G=new Map(),W=new Map(),key=(i,j)=>i*100003+j,bb=new THREE.Box3(),A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3(),M=new THREE.Matrix4(),IM=new THREE.Matrix4();
+  let solido=true;
+  const metti=()=>{const ux=B.x-A.x,uy=B.y-A.y,uz=B.z-A.z,vx=C.x-A.x,vy=C.y-A.y,vz=C.z-A.z,ny=uz*vx-ux*vz,l=Math.hypot(uy*vz-uz*vy,ny,ux*vy-uy*vx);
+    if(l<1e-9) return;
+    const x0=Math.min(A.x,B.x,C.x),x1=Math.max(A.x,B.x,C.x),z0=Math.min(A.z,B.z,C.z),z1=Math.max(A.z,B.z,C.z);
+    if(x1<box.min.x||x0>box.max.x||z1<box.min.z||z0>box.max.z) return;
+    const par=Math.abs(ny)/l<0.5;if(par&&!solido) return;   // (pareti: solo di oggetti opachi, non fogliame o vetri)
+    const t=[A.x,A.y,A.z,B.x,B.y,B.z,C.x,C.y,C.z,Math.min(A.y,B.y,C.y),Math.max(A.y,B.y,C.y)],D=par?W:G,m=par?1:0;
+    for(let i=Math.floor(x0-m);i<=Math.floor(x1+m);i++) for(let j=Math.floor(z0-m);j<=Math.floor(z1+m);j++){const k=key(i,j);(D.get(k)||D.set(k,[]).get(k)).push(t);}};
+  scene.updateMatrixWorld(true);
+  scene.traverse(o=>{
+    if(!o.isMesh||o.isSprite||salta.has(o)||!o.geometry||!o.geometry.attributes.position) return;
+    if(o.isInstancedMesh&&o.material&&o.material.depthWrite===false) return;   // (ombre a disco del pubblico, macchie del meteo: non ci si sale sopra)
+    const g=o.geometry,P=g.attributes.position,I=g.index,n=I?I.count:P.count,t0=Math.max(0,g.drawRange.start),t1=Math.min(n,t0+g.drawRange.count);
+    if(!g.boundingBox) g.computeBoundingBox();
+    solido=![].concat(o.material).some(m=>m&&(m.transparent||m.alphaTest>0||m.opacity<1));
+    for(let k=0;k<(o.isInstancedMesh?o.count:1);k++){
+      if(o.isInstancedMesh){o.getMatrixAt(k,IM);M.multiplyMatrices(o.matrixWorld,IM);}else M.copy(o.matrixWorld);
+      if(!bb.copy(g.boundingBox).applyMatrix4(M).intersectsBox(box)) continue;
+      for(let t=t0;t+2<t1;t+=3){
+        A.fromBufferAttribute(P,I?I.getX(t):t).applyMatrix4(M);
+        if(A.x<box.min.x-6||A.x>box.max.x+6||A.z<box.min.z-6||A.z>box.max.z+6) continue;
+        B.fromBufferAttribute(P,I?I.getX(t+1):t+1).applyMatrix4(M);C.fromBufferAttribute(P,I?I.getX(t+2):t+2).applyMatrix4(M);metti();}
+    }
+  });
+  const quota=(t,x,z)=>{const d=(t[5]-t[8])*(t[0]-t[6])+(t[6]-t[3])*(t[2]-t[8]);if(Math.abs(d)<1e-12) return null;
+    const l1=((t[5]-t[8])*(x-t[6])+(t[6]-t[3])*(z-t[8]))/d,l2=((t[8]-t[2])*(x-t[6])+(t[0]-t[6])*(z-t[8]))/d,l3=1-l1-l2;
+    return l1<-1e-4||l2<-1e-4||l3<-1e-4?null:l1*t[1]+l2*t[4]+l3*t[7];};
+  // (punto del triangolo, visto dall'alto, più vicino a x,z: [x,z,distanza])
+  const seg=(ax,az,bx,bz,x,z)=>{const ex=bx-ax,ez=bz-az,l2=ex*ex+ez*ez,u=l2>1e-12?Math.max(0,Math.min(1,((x-ax)*ex+(z-az)*ez)/l2)):0,qx=ax+ex*u,qz=az+ez*u;return [qx,qz,Math.hypot(x-qx,z-qz)];};
+  const vicino=(t,x,z)=>{let b=seg(t[0],t[2],t[3],t[5],x,z);for(const c of [seg(t[3],t[5],t[6],t[8],x,z),seg(t[6],t[8],t[0],t[2],x,z)]) if(c[2]<b[2]) b=c;return b;};
+  const RP=0.26;
+  const parete=(x,z,y0,y1)=>{let best=null;
+    for(let i=Math.floor(x-RP);i<=Math.floor(x+RP);i++) for(let j=Math.floor(z-RP);j<=Math.floor(z+RP);j++){const T=W.get(key(i,j));if(!T) continue;
+      for(const t of T){if(t[10]<y0||t[9]>y1) continue;const q=vicino(t,x,z);if(q[2]<RP&&(!best||q[2]<best[2])) best=q;}}
+    return best;};
+  const suolo=(x,z,base)=>{let top=base;   // (pavimento più alto sotto i piedi, fino a 35 cm sopra base)
+    for(let k=0;k<7;k++){const px=x+(k?Math.cos(k*1.0472)*0.13:0),pz=z+(k?Math.sin(k*1.0472)*0.13:0),T=G.get(key(Math.floor(px),Math.floor(pz)));if(!T) continue;
+      for(const t of T){const y=quota(t,px,pz);if(y!==null&&y>top&&y<base+0.35) top=y;}}
+    return top;};
+  let spostati=0,alzati=0,nascosti=0,maxS=0,max=0;
+  for(const p of L){
+    let x=p.wx,z=p.wz,y=p.wy,ok=false;
+    for(let it=0;it<6&&!ok;it++){const yb=suolo(x,z,y),b=parete(x,z,yb+0.08,yb+1.0);
+      if(!b){y=yb;ok=true;break;}
+      let dx=x-b[0],dz=z-b[1],d=b[2];
+      if(d<1e-4){const w=wps[p.wi||0],nn=w.heading+Math.PI/2;dx=Math.cos(nn)*(p.side||1);dz=Math.sin(nn)*(p.side||1);d=1;}   // (proprio sulla parete: via dalla strada)
+      const k=(RP-b[2]+0.02)/d;x+=dx*k;z+=dz*k;y=standY(x/S3,z/S3);}
+    // (stretto fra più pareti: un posto libero attorno, sempre più lontano; se non c'è, la persona non si mostra)
+    for(let r=0.35;r<=1.41&&!ok;r+=0.15) for(let a=0;a<12&&!ok;a++){const cx=p.wx+Math.cos(a*0.5236)*r,cz=p.wz+Math.sin(a*0.5236)*r,yb=suolo(cx,cz,standY(cx/S3,cz/S3));
+      if(!parete(cx,cz,yb+0.08,yb+1.0)){x=cx;z=cz;y=yb;ok=true;}}
+    if(!ok){p.nascosto=true;nascosti++;if(crowdShadow&&p.sh!=null) crowdShadow.setMatrixAt(p.sh,H_ZERO);continue;}
+    const sp=Math.hypot(x-p.wx,z-p.wz);
+    if(sp>0.005){spostati++;maxS=Math.max(maxS,sp);p.wx=x;p.wz=z;p.x=p.hx=x/S3;p.yy=p.hy=z/S3;}
+    if(sp>0.005||y>p.wy+0.002){if(y>p.wy+0.002){alzati++;max=Math.max(max,y-p.wy);}
+      p.y=p.wy=y+0.004;p.sopra=p.wy-standY(p.x,p.yy);p.drawn=false;
+      if(crowdShadow&&p.sh!=null){_shM.makeTranslation(p.wx,p.wy+0.02,p.wz);crowdShadow.setMatrixAt(p.sh,_shM);}}
+  }
+  if(crowdShadow) crowdShadow.instanceMatrix.needsUpdate=true;
+  return spostati+' persone spostate dalle pareti (al massimo '+maxS.toFixed(2)+'), '+alzati+' alzate (al massimo '+max.toFixed(3)+'), '+nascosti+' senza posto';
+}
 // a ogni fotogramma: chi si muove o fa il tifo viene ricalcolato (i lontani di rado), chi è fermo resta com'è
 const _hPM=new THREE.Matrix4(),_hF=new THREE.Frustum();
 function humUpdate(dt){
@@ -17966,6 +18039,7 @@ function humUpdate(dt){
   for(const b of HUM.banks){
     if(!b.group.visible||(fr%15!==0&&!b.force)) continue;
     for(const im of [...Object.values(b.m),...b.cloth]){
+      if(im.userData.folla) continue;   // (persone nuove: le accende e spegne count, vedi humFlush)
       const a=im.instanceMatrix.array;let used=false;
       for(let i=0;i<im.count;i++){const o=i*16;if(a[o]!==0||a[o+1]!==0||a[o+5]!==0){used=true;break;}}
       im.visible=used;
@@ -17982,7 +18056,7 @@ function humUpdate(dt){
 // matrice) e per istanza c'è solo quale fotogramma (aAnim: fotogramma, fotogramma della clip di prima, quanto ne resta: dissolvenza).
 // Giudici (giudice, giudice_b: pettorina arancione, clip dello starter, della bandiera a scacchi e della cartellina) e soccorritori
 // (clip «spinge») sono persone nuove anche loro. Se i file non si caricano (file://, errore) resta il pubblico di prima, coi manichini.
-const FOLLA={dir:'folla/',fps:24,cella:256,tipi:null,clima:null,prom:null,K:0.98/1.70};
+const FOLLA={dir:'folla/',fps:24,cella:256,tipi:null,clima:null,prom:null,K:0.98/1.78,KA:0.98/1.70,lod:14};   // (K: unità mondo per metro, la stessa dei piloti, SEQ_WU; KA: scala degli oggetti in mano)   // (lod: oltre ~22 m la copia leggera, vedi follaFrame)
 const FOLLA_CLIMA={snow:'_neve',rain:'_pioggia',hot:'_caldo',evening:'_sera',cool:'_fresco',mild:''};
 const FOLLA_NOMI=['uomo','uomo_b','uomo_c','uomo_d','uomo_e','uomo_f','donna','donna_b','donna_c','donna_d','donna_e','donna_f','giudice','giudice_b'];
 const FOLLA_GIUDICE={starter:12,checker:12,timer:13};   // (gli ultimi due tipi: i giudici)
@@ -18050,9 +18124,12 @@ function follaMat(map,ossa,peli){
 // una persona: geometrie, materiali, clip cotte nella texture delle ossa, mani (per bandiere e striscioni)
 function follaTipo(g,nome){
   const root=g.scene;root.updateMatrixWorld(true);const ms=[];root.traverse(q=>{if(q.isSkinnedMesh) ms.push(q);});
-  const sk=ms[0].skeleton,bones=sk.bones,nb=bones.length,parti=[[],[]];
-  for(const m of ms) parti[m.material.transparent||m.material.alphaTest>0?1:0].push(m);
-  const A=parti.map(follaAtlante),geo=parti.map((L,k)=>L.length?follaUnisci(L,A[k]):null);
+  // (pezzi «_lod»: le copie leggere fatte dal generatore, lod_copie, con le stesse immagini: stesso atlante)
+  const lod=m=>{for(let q=m;q;q=q.parent) if(/_lod(_\d+)?$/.test(q.name)) return true;return false;};
+  const sk=ms.find(m=>!lod(m)).skeleton,bones=sk.bones,nb=bones.length,parti=[[],[]],partiL=[[],[]];
+  const corpo=ms.find(m=>!lod(m)&&/^Human(male|female)\d+$/.test(m.name)),Hc=corpo?new THREE.Box3().setFromObject(corpo).max.y:1.7;   // (in posa di riposo: prima delle movenze)
+  for(const m of ms) (lod(m)?partiL:parti)[m.material.transparent||m.material.alphaTest>0?1:0].push(m);
+  const A=parti.map(follaAtlante),geo=parti.map((L,k)=>L.length?follaUnisci(L,A[k]):null),geoL=partiL.map((L,k)=>L.length&&A[k]?follaUnisci(L,A[k]):null);
   const CL={};let tot=0;for(const a of g.animations){const n=Math.max(1,Math.round(a.duration*FOLLA.fps));CL[a.name]={r:tot,n};tot+=n;}
   const W=nb*3,D=new Float32Array(W*tot*4),HL=new Float32Array(tot*16),HR=new Float32Array(tot*16),m4=new THREE.Matrix4(),mx=new THREE.AnimationMixer(root);
   const iL=bones.findIndex(b=>b.name==='hand_l'),iR=bones.findIndex(b=>b.name==='hand_r');
@@ -18063,11 +18140,14 @@ function follaTipo(g,nome){
       HL.set(bones[iL].matrixWorld.elements,row*16);HR.set(bones[iR].matrixWorld.elements,row*16);}}
   mx.stopAllAction();
   const ossa=new THREE.DataTexture(D,W,tot,THREE.RGBAFormat,THREE.FloatType);ossa.needsUpdate=true;
-  return {nome,geo,ossa,CL,HL,HR,tex:A.map(a=>a&&a.tex),mat:A.map((a,k)=>a?follaMat(a.tex,ossa,k===1):null),omb:!!root.getObjectByName('ombrello')};
+  // (altezza vera: le persone fatte con MakeHuman vanno da 1,43 a 1,97 m; qui si avvicinano a quella media di uomini e donne,
+  //  1,76 e 1,65, tenendo un terzo della differenza, cioè fra 1,69 e 1,84 e fra 1,58 e 1,72, come i piloti accanto all'auto)
+  const don=/^donna|_b$/.test(nome)&&nome!=='uomo_b',Hm=don?1.65:1.76,Hr=don?1.62:1.75;
+  return {nome,geo,geoL,ossa,CL,HL,HR,k:(Hm+(Hc-Hr)*0.35)/Hc,tex:A.map(a=>a&&a.tex),mat:A.map((a,k)=>a?follaMat(a.tex,ossa,k===1):null),omb:!!root.getObjectByName('ombrello')};
 }
 // chi è chi: uomo o donna come prima, la persona a caso (sempre la stessa per quel posto)
 function follaTipoDi(p){
-  const h=follaHash((Math.round(p.hx*7)*73856093)^(Math.round(p.hy*7)*19349663)^course);p.hh=h;p.ft=p.official?FOLLA_GIUDICE[p.official]||12:(p.look&&p.look.female?6:0)+h%6;
+  const h=follaHash((Math.round(p.hx*7)*73856093)^(Math.round(p.hy*7)*19349663)^course);p.hh=h;p.ft=p.official?FOLLA_GIUDICE[p.official]||12:(p.look&&p.look.female?6:0)+h%6;p.fj=0.975+((h>>>10)%1000)*0.00005;   // (fj: ±2,5% fra una persona e l'altra)
   if(FOLLA.tipi[p.ft].omb){p.item='umb';p.kind='watch';}else if(p.item==='umb') p.item=null;
   p.cA=p.cB=null;
 }
@@ -18075,12 +18155,15 @@ function follaTipoDi(p){
 function follaBanco(L,parent,sphere){
   const b={folla:true,m:{},cloth:[],group:new THREE.Group(),sphere,vis:true,force:false,dirty:false},per=new Map(),n=L.length;
   for(const p of L){if(!per.has(p.ft)) per.set(p.ft,[]);per.get(p.ft).push(p);}
-  for(const [t,P] of per){const T=FOLLA.tipi[t],fm=[];
-    T.geo.forEach((g,k)=>{if(!g) return;const g2=new THREE.BufferGeometry();for(const a in g.attributes) g2.setAttribute(a,g.attributes[a]);g2.setIndex(g.index);
+  // (per persona presente: versione piena n e leggera f, opaca e capelli; ogni fotogramma le persone si mettono in fila nella versione
+  // che serve e count dice quante: le istanze vuote non passano dalla scheda grafica — con la scala a zero i vertici si calcolerebbero)
+  b.tm={};
+  for(const [t,P] of per){const T=FOLLA.tipi[t],tm=b.tm[t]={n:[],f:[],cn:0,cf:0};
+    for(const [L,G] of [['n',T.geo],['f',T.geoL||[]]]) G.forEach((g,k)=>{if(!g) return;const g2=new THREE.BufferGeometry();for(const a in g.attributes) g2.setAttribute(a,g.attributes[a]);g2.setIndex(g.index);
       g2.setAttribute('aAnim',new THREE.InstancedBufferAttribute(new Float32Array(P.length*3),3));
-      const im=new THREE.InstancedMesh(g2,T.mat[k],P.length);for(let i=0;i<P.length;i++) im.setMatrixAt(i,H_ZERO);
-      im.frustumCulled=false;im.receiveShadow=true;b.group.add(im);b.m['t'+t+'_'+k]=im;fm.push(im);});
-    P.forEach((p,s)=>{p.bank=b;p.fs=s;p.fm=fm;});}
+      const im=new THREE.InstancedMesh(g2,T.mat[k],P.length);im.count=0;im.userData.folla=1;
+      im.frustumCulled=false;im.receiveShadow=true;b.group.add(im);b.m['t'+t+L+k]=im;tm[L].push(im);});
+    for(const p of P) p.bank=b;}
   for(const [k,col] of [['pole','#d6d6d6'],['clip','#8a6a3a']]){const im=new THREE.InstancedMesh(HG[k],humanMat,n);for(let i=0;i<n;i++){im.setMatrixAt(i,H_ZERO);im.setColorAt(i,_hc.set(col));}im.frustumCulled=false;b.group.add(im);b.m[k]=im;}   // (asta delle bandiere, cartellina dei cronometristi)
   {const g=HG.cloth.clone();g.setAttribute('aFlag',new THREE.InstancedBufferAttribute(new Float32Array(n),1));g.setAttribute('aFlow',new THREE.InstancedBufferAttribute(new Float32Array(n),1));for(const k of FLAG_ATT) g.setAttribute(k,new THREE.InstancedBufferAttribute(new Float32Array(n*4),4));
    const im=new THREE.InstancedMesh(g,flagMats[0],n);for(let i=0;i<n;i++) im.setMatrixAt(i,H_ZERO);im.frustumCulled=false;b.group.add(im);b.cloth.push(im);}
@@ -18103,12 +18186,15 @@ function follaClip(p,t){
 }
 const _fP=new THREE.Matrix4(),_fH=new THREE.Matrix4(),_fa=new THREE.Vector3(),_fb=new THREE.Vector3(),_fc=new THREE.Vector3();
 function follaFrame(p,t){
+  if(p.nascosto) return;   // (senza posto libero dalle pareti: vedi crowdAppoggio)
   const T=FOLLA.tipi[p.ft],c=follaClip(p,t);
   if(c!==p.cA){p.cB=p.cA;p.tc=t;p.cA=c;}
   const fr=nm=>{const C=T.CL[nm]||T.CL.fermo;return C.r+Math.floor(((t+p.phase)*FOLLA.fps)%C.n);};
-  const rA=fr(p.cA),k=p.cB?Math.max(0,1-(t-p.tc)/0.35):0,rB=k>0?fr(p.cB):rA,st=FOLLA.K*p.sc*(p.look.tall||1);
+  const rA=fr(p.cA),k=p.cB?Math.max(0,1-(t-p.tc)/0.35):0,rB=k>0?fr(p.cB):rA,st=FOLLA.K*T.k*(p.fj||1);
   _hv.set(p.wx,p.wy,p.wz);_hq.setFromAxisAngle(_hY,p.yaw);_hs.set(st,st,st);_hB.compose(_hv,_hq,_hs);
-  for(const im of p.fm){im.setMatrixAt(p.fs,_hB);const a=im.geometry.attributes.aAnim;a.setXYZ(p.fs,rA,rB,k);a.needsUpdate=true;}
+  {const dx=p.wx-camera.position.x,dz=p.wz-camera.position.z,d2=dx*dx+dz*dz,l=FOLLA.lod;p.far=p.far?d2>(l-1.5)*(l-1.5):d2>(l+1.5)*(l+1.5);   // (un margine: niente scambi avanti e indietro sul confine)
+   const tm=p.bank.tm[p.ft],L=p.far&&tm.f.length?'f':'n',sl=L==='f'?tm.cf++:tm.cn++;
+   for(const im of tm[L]){im.setMatrixAt(sl,_hB);const a=im.geometry.attributes.aAnim;a.setXYZ(sl,rA,rB,k);a.needsUpdate=true;}}
   p.bank.dirty=true;
   const of=p.official,fl=p.item==='flag'||of==='starter'||of==='checker',cart=!!of&&!fl,M=p.bank.m,CL=p.bank.cloth,i=p.i;
   const fD=of==='starter'?5:of==='checker'?1:(p.flagD||0),ps=of==='checker'?1.3:1,fs=of==='checker'?1.15:1;   // (bandiere dei giudici: verde, a scacchi più grande)
@@ -18119,7 +18205,7 @@ function follaFrame(p,t){
   if(fl){
     // (asta nel pugno destro: lungo l'asse x della mano, che nel pugno va dal mignolo al pollice; il pugno è 8 cm oltre il polso)
     _fP.extractBasis(_fa,_fb,_fc);_fa.normalize();_fb.normalize();
-    const so=p.sc*(p.look.tall||1),up=_fa,av=_fb.addScaledVector(up,-_fb.dot(up)).normalize(),z=_fc.crossVectors(av,up);
+    const so=st/FOLLA.KA,up=_fa,av=_fb.addScaledVector(up,-_fb.dot(up)).normalize(),z=_fc.crossVectors(av,up);
     _hv.set(0,0.08,0.015).applyMatrix4(_fP).addScaledVector(up,-0.06*so);
     _hW.makeBasis(av,up,z).setPosition(_hv);_hW.multiply(_hK.makeScale(so,so,so));
     M.pole.setMatrixAt(i,_hX.copy(_hW).multiply(_hK.makeScale(1,ps,1)));_hW.multiply(_hT.makeTranslation(0,0.88*ps,0)).multiply(_hK.makeScale(fs,fs,fs));CL[0].setMatrixAt(i,_hW);
@@ -18128,7 +18214,7 @@ function follaFrame(p,t){
   }else if(p.hadFlag!==false){M.pole.setMatrixAt(i,H_ZERO);CL[0].setMatrixAt(i,H_ZERO);}
   p.hadFlag=fl;
   // (cartellina fra le due mani, girata verso il viso)
-  if(cart){const so=p.sc*(p.look.tall||1);_hv.addVectors(p.hL,p.hR).multiplyScalar(0.5);_hs.set(so,so,so);_hX.compose(_hv,_hq.setFromAxisAngle(_hY,p.yaw),_hs).multiply(_hK.makeRotationX(-1.0)).multiply(_hT.makeTranslation(0,0.03,0.015));M.clip.setMatrixAt(i,_hX);}
+  if(cart){const so=st/FOLLA.KA;_hv.addVectors(p.hL,p.hR).multiplyScalar(0.5);_hs.set(so,so,so);_hX.compose(_hv,_hq.setFromAxisAngle(_hY,p.yaw),_hs).multiply(_hK.makeRotationX(-1.0)).multiply(_hT.makeTranslation(0,0.03,0.015));M.clip.setMatrixAt(i,_hX);}
   else if(p.hadCart){M.clip.setMatrixAt(i,H_ZERO);}
   p.hadCart=cart;
 }
@@ -18161,6 +18247,21 @@ function follaRimonta(gen){
   HUM.banks=HUM.rescue&&!sr?[HUM.rescue]:[];
   for(const p of HUM.list){p.drawn=false;p.sl=null;p.fN=null;p.hadFlag=undefined;p.hadCart=undefined;}
   humBanchi();if(sr) humRescueBank();humUpdate(0);
+}
+// (11-12-2026) humUpdate decide quali blocchi disegnare con la camera di prima che si muova in questo fotogramma: a uno stacco
+// (replay, cambio di camera) un blocco appena entrato in quadro mancava per un fotogramma e poi compariva. Qui, con la camera
+// definitiva e appena prima di disegnare, si riaccendono i blocchi entrati in quadro (e le loro persone si mettono in posa)
+function humVista(){
+  if(!HUM.banks.length) return;
+  camera.updateMatrixWorld();_hPM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_hF.setFromProjectionMatrix(_hPM);let nuovi=false;
+  for(const b of HUM.banks){
+    if(!b.sphere||b.group.visible) continue;
+    if(!_hF.intersectsSphere(b.sphere)||b.sphere.distanceToPoint(camera.position)>=Math.min(camera.far*0.9,scene.fog?scene.fog.far+4:1e9)) continue;
+    b.group.visible=b.vis=true;nuovi=true;
+    for(const p of HUM.list) if(p.bank===b){if(b.folla) follaFrame(p,crowdT);else{humPose(p,crowdT);humWrite(p);}p.drawn=true;}
+    for(const im of [...Object.values(b.m),...b.cloth]) im.visible=true;
+  }
+  if(nuovi) humFlush();
 }
 const blobShadowGeo=new THREE.CircleGeometry(0.26,12);blobShadowGeo.rotateX(-Math.PI/2);
 const blobShadowMat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.32,depthWrite:false});
@@ -19673,7 +19774,7 @@ function buildSpectators(){
   RESCUE.group=null;RESCUE.helpers=[];RESCUE.phase=null;
   crowdGroup=new THREE.Group();crowd=[];officials={};people=[];fences=[];SCREENS.length=0;
   HUM.list=[];HUM.banks=[];HUM.rescue=null;HUM.free=[];HUM.gen++;HUM.frame=0;
-  partyOn=false;partySel=[];partyProps.length=0;
+  partyOn=false;partySel=[];partyProps.length=0;crowdRep=null;
   CROWD_THEME=crowdTheme();   // guardaroba dello stage (neve, pioggia, caldo, sera in città, montagna, mezza stagione)
   const follaP=follaCarica(CROWD_THEME);   // (le persone nuove del clima: vedi FOLLA)
   const rng=mulberry32(4242+course*31);
@@ -19930,7 +20031,7 @@ function updateCrowdCollisions(dt){
       f.broken=true;f.tape.visible=false;
       car.speed*=0.86;car.vy*=0.86;
       const s=Math.min(1,spd/180);
-      sfxImpact(0.25+0.4*s,'light');rumble(0.2+0.4*s,0.4,160);
+      sfxImpact(0.25+0.4*s,'light');if(!replayMode) rumble(0.2+0.4*s,0.4,160);
       camShake=Math.max(camShake,0.25);
     }
   }
@@ -20006,7 +20107,7 @@ function updateCrowdCollisions(dt){
     }
     if(p.moved&&p.state!=='party'&&p.state!=='party_walk') keepOffRoad(p);   // (mai in carreggiata)
     if(p.moved){
-      p.y=standY(p.x,p.yy);
+      p.y=standY(p.x,p.yy)+(p.sopra||0);   // (p.sopra: gli strati sopra il terreno, vedi crowdAppoggio)
       if(crowdShadow){_shM.makeTranslation(p.x*S3,p.y+0.02,p.yy*S3);crowdShadow.setMatrixAt(p.sh,_shM);crowdShadow.instanceMatrix.needsUpdate=true;}
       if(p.state==='idle'||p.state==='wait'||p.state==='party') p.moved=false;
     }
@@ -20018,6 +20119,32 @@ function updateCrowdCollisions(dt){
 const PARTY_SPEED=15;   // ≈ 3 m/s: corsetta
 let partyOn=false,partySel=[];const partyProps=[];
 function partyArrived(){if(!partySel.length) return 1;let n=0;for(const p of partySel) if(p.state==='party') n++;return n/partySel.length;}
+// ---------- il pubblico nel replay ----------
+// (12-12-2026: «nel replay anche il pubblico è già in pista alla fine dello stage». All'avvio del replay si fotografa com'è il
+//  pubblico — festa, chi scappa, nastri strappati — e si rimettono tutti al loro posto; la festa riparte quando l'auto del
+//  replay si ferma dopo il traguardo. All'uscita si torna esattamente com'era prima del replay)
+const CROWD_REP_K=['x','yy','y','state','item','kind','flagD','banner','lookW','stageK','path','tx','ty','ring','ringIdx','partyDelay','fdx','fdy','fleeT','fleeDur','react','moved'];
+let crowdRep=null;
+function crowdReplayStart(){
+  if(!crowdRep) crowdRep={on:partyOn,sel:partySel,props:partyProps.slice(),fen:fences.map(f=>f.broken),pp:people.map(p=>{const o={};for(const k of CROWD_REP_K) o[k]=k==='path'&&p.path?p.path.slice():p[k];return o;})};
+  for(const pr of partyProps){if(crowdRep.props.includes(pr)) pr.m.visible=false;else crowdGroup.remove(pr.m);}partyProps.length=0;partyOn=false;partySel=[];
+  crowdRepHome();
+}
+function crowdRepHome(){
+  for(const f of fences){f.broken=false;f.tape.visible=true;}
+  for(const p of people){if(p.official) continue;if(p.pk0){p.item=p.pk0[0];p.kind=p.pk0[1];p.flagD=p.pk0[2];}
+    p.x=p.hx;p.yy=p.hy;p.state='idle';p.banner=false;p.lookW=p.stageK=p.path=null;p.moved=true;}
+}
+function crowdReplayFrame(){   // (da updateSpectators, nel replay: la festa come in gara, auto ferma dopo il traguardo)
+  if(!partyOn&&crowdRep&&crowdRep.on&&lastIdx>=finishIdx&&Math.abs(car.speed)<3) startParty();
+}
+function crowdReplayEnd(){
+  const R=crowdRep;crowdRep=null;if(!R) return;
+  for(const pr of partyProps) crowdGroup.remove(pr.m);partyProps.length=0;   // (gli striscioni della festa del replay)
+  partyOn=R.on;partySel=R.sel;partyProps.push(...R.props);
+  fences.forEach((f,i)=>{f.broken=R.fen[i];f.tape.visible=!f.broken;});
+  people.forEach((p,i)=>{const o=R.pp[i];if(!o) return;for(const k of CROWD_REP_K) p[k]=o[k];p.moved=true;});
+}
 let PARTY_MATS=null;
 const partyBannerGeo=new THREE.BoxGeometry(1,1,1);sharedRes.add(partyBannerGeo);
 function partyBannerMats(){
@@ -20062,6 +20189,7 @@ function startParty(){
     //  passa attraverso, keepOutOfCar con l'ingombro del palco)
     if(fin){const hx=Math.cos(car.angle),hy=Math.sin(car.angle),lx=-hy,ly=hx,o=fin.st,last=p.path[p.path.length-1],al=(last[0]-o[0])*hx+(last[1]-o[1])*hy,sg=((tx-o[0])*lx+(ty-o[1])*ly)>=0?1:-1;
       p.stageK=o;if(al>-12){if(al>2) p.path.push([o[0]+hx*2+lx*sg*31,o[1]+hy*2+ly*sg*31]);p.path.push([o[0]-hx*15+lx*sg*29,o[1]-hy*15+ly*sg*29]);}}
+    if(!p.pk0) p.pk0=[p.item,p.kind,p.flagD];   // (com'era prima della festa: vedi crowdRepHome)
     p.state='party_walk';p.partyDelay=0.1+Math.random()*0.4;
     // bandiere per circa metà del pubblico in festa
     if(!fin&&!p.item&&Math.random()<0.15){p.item='flag';p.flagD=Math.floor(Math.random()*5);}
@@ -20649,6 +20777,7 @@ function updateSpectators(dt){
   // (anche a tappa finita, così chi stava correndo completa la fuga e il ritorno invece di restare
   // bloccato a "correre sul posto"; nel replay il pubblico si sposta di nuovo)
   if(!demoMode) updateCrowdCollisions(dt);
+  if(replayMode) crowdReplayFrame();
   const near=z=>{const w=wps[z];return !!w&&Math.hypot(car.x-w.x,car.y-w.y)<700;};   // (a cambio stage l'indice può essere ancora del precedente)
   const excite={};
   excite[1]=near(1)&&(countdownT>0||elapsed<4);
@@ -22779,7 +22908,7 @@ function loadStage(n,c){
   finishGate=buildGate(fw.x,fw.y,fw.heading,fw.half,'FINISH',0xe8564f);
   finishGate.position.y=fw.elev;
   scene.add(finishGate);
-  countdownT=0;finishing=false;finishT=0;engineFree=false;stageDone=false;
+  countdownT=0;finishing=false;finishT=0;engineFree=false;stageDone=false;carParked=null;carStopT=0;
   countdownEl.className='countdown';finishEl.classList.remove('show');
   // portale di partenza un tratto più avanti: l'auto aspetta con il muso sulla linea
   disposeObject(startGate);
@@ -22803,6 +22932,7 @@ function loadStage(n,c){
     if(cut){p.brk=true;cut=false;}
     return true;});}
   buildRailSegs();   // (dopo le tribune e i cartelli degli intermedi, che aggiungono anch'essi punti di barriera)
+  crowdAppoggio();   // (piedi sopra gli strati del terreno: a scena fatta)
   // transenne davanti al pubblico: quella che attraverserebbe un guard-rail o un muro non si mette (mai incroci)
   // case e monumenti della Costa Azzurra e degli stage veri: muri solidi (chi esce di strada non ci passa attraverso; e le
   // transenne del pubblico che li attraverserebbero non si mettono)
@@ -23014,6 +23144,9 @@ const FINISH_RUNOFF=26;          // waypoint di rettilineo dopo il traguardo
 const FIN_GAP=16;                // varco nelle barriere dopo il traguardo (waypoint dopo la linea): da lì il pubblico entra a far festa
 const COUNT_TOTAL=4.2;           // secondi della sequenza di partenza (fino al VIA)
 let finishIdx=0,countdownT=0,finishing=false,finishT=0,engineFree=false,lastCountShown='',stageDone=false,partyT0=0;
+// (11-12-2026, «la macchina se si ferma in discesa la si vede muovere»: dopo l'arrivo, appena quasi ferma, l'auto resta dov'è — freno
+// di stazionamento — fino allo stage dopo; prima la pendenza, aggiunta dopo i freni, la faceva scivolare a ogni fotogramma)
+let carParked=null,carStopT=0;
 let engThr=0; // gas "effettivo" per motore e suono (include le sgasate automatiche della partenza)
 const countdownEl=document.getElementById('countdown'),finishEl=document.getElementById('finishBanner');
 const fmtTime=t=>{const m=Math.floor(t/60),s=t-m*60;return (m?m+':'+(s<10?'0':''):'')+s.toFixed(2)+(m?'':'s');};
@@ -24021,6 +24154,10 @@ function update(dt){
     const run=2*D*S3;
     car.speed-=G_SLOPE*rise/Math.hypot(run,rise)*dt;
   }
+  // (dopo l'arrivo, sotto i 12 km/h: si ferma del tutto in 0,4 s anche in discesa, poi resta lì)
+  if(finishing&&!carParked&&!CRASH.on&&finishT>0.6&&Math.abs(car.speed)*KMH<12){carStopT+=dt;car.speed*=Math.max(0,1-carStopT/0.4);car.vy*=0.8;car.r*=0.8;
+    if(carStopT>=0.4||Math.abs(car.speed)*KMH<1) carParked={x:car.x,y:car.y,a:car.angle};}
+  if(carParked&&(finishing||stageDone)){car.x=carParked.x;car.y=carParked.y;car.angle=carParked.a;car.speed=0;car.vy=0;car.r=0;}
   camShake*=0.85;
 
   // tempo di gioco accumulato: si ferma quando la scheda è in background
@@ -24893,7 +25030,7 @@ function startRescue(){
     const h={i:HUM.free.pop(),bank:HUM.rescue,gen:HUM.gen,look,sc:0.95+Math.random()*0.08,phase:Math.random()*6,kind:'watch',item:null,
       hL:new THREE.Vector3(),hR:new THREE.Vector3(),x:x0,y:y0,hx:x0,hy:y0,tx,ty,delay:Math.random()*0.12,arrived:false,
       speed:52+Math.random()*6,yaw:Math.atan2(tx-x0,ty-y0),wx:x0*S3,wy:0,wz:y0*S3,mv:null,rpose:null,state:'idle'};
-    if(HUM.rescue.posti){const P=HUM.rescue.posti[h.i];h.ft=P.ft;h.fm=P.fm;h.fs=P.fs;h.hh=P.hh;h.cA=h.cB=null;}else humColors(h);   // (persone nuove: il posto ha già la sua persona)
+    if(HUM.rescue.posti){const P=HUM.rescue.posti[h.i];h.ft=P.ft;h.hh=P.hh;h.cA=h.cB=null;}else humColors(h);   // (persone nuove: il posto ha già la sua persona)
     h.sh=new THREE.Mesh(blobShadowGeo,blobShadowMat);grp.add(h.sh);
     RESCUE.helpers.push(h);
   });
@@ -25135,7 +25272,7 @@ const markMesh=new THREE.Mesh(markGeo,new THREE.MeshLambertMaterial({vertexColor
   side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-10}));
 markMesh.frustumCulled=false;markMesh.receiveShadow=true;markMesh.renderOrder=1;
 scene.add(markMesh);
-let markHead=0,markDirty=false;
+let markHead=0,markDirty=false,markN=0,REPMK=null;   // (markN: segni fatti in tutto; REPMK: segni nascosti nel replay)
 // (v0,v1 = coordinata del battistrada lungo la striscia)
 // (pa = bordi di fine del tratto precedente [xs,zs,xd,zd]: la striscia resta continua anche in curva;
 // restituisce i bordi di fine di questo tratto)
@@ -25151,7 +25288,7 @@ function addMark(ax,ay,ah,bx,by,bh,w,col,a0,a1,v0,v1,pa){
     markCol.set([col[0]/255,col[1]/255,col[2]/255,A[k]],(o+k)*4);
   }
   markUv.set(UV,o*2);
-  markHead=(markHead+1)%MARK_MAX;markDirty=true;
+  markHead=(markHead+1)%MARK_MAX;markN++;markDirty=true;
   return [bx+nx,by+ny,bx-nx,by-ny];
 }
 // la strada non è mai pulita: prima di noi sono passate le altre auto. Sull'asfalto la traiettoria ideale gommata
@@ -25343,7 +25480,7 @@ function stepParticles(dt){
   pGeo.attributes.aColor.needsUpdate=true;
 }
 function clearTyreFX(){
-  markPos.fill(0);markCol.fill(0);markHead=0;markDirty=true;
+  markPos.fill(0);markCol.fill(0);markHead=0;markDirty=true;REPMK=null;
   pLife.fill(0);
   {const z=new THREE.Matrix4().makeScale(0,0,0);CK.life.fill(0);for(let i=0;i<CHUNK_N;i++) CK.im.setMatrixAt(i,z);CK.im.instanceMatrix.needsUpdate=true;CK.alive=0;}
   const m=carModels[curCarId];
@@ -27738,6 +27875,7 @@ function updateScene(){
   {const md=carModels[curCarId];if(md){md.root.updateMatrixWorld();GRIME.u.uCarInv.value.copy(md.root.matrixWorld).invert();}}   // (sporco: mondo → auto)
 
   carProbeFrame();
+  humVista();   // (pubblico entrato in quadro in questo fotogramma: vedi humVista)
   renderMain();
   renderFlare();
 }
@@ -28231,17 +28369,35 @@ function recFrame(dt){
     HUD.tyres.slice(),ctl.brk,ctl.hb?1:0,HUD.air.slice(),   // (HUD: gomme, freno, freno a mano, ruote sollevate)
     TIP.a*TIP.s,CRASH.on?[CRASH.q.x,CRASH.q.y,CRASH.q.z,CRASH.q.w,CRASH.p.x,CRASH.p.y,CRASH.p.z]:0,   // due ruote, ribaltamento
     // auto volante: ruote ripiegate e posa vera dell'auto (nel tubo e nelle conche non si ricava dagli altri dati)
-    flying()?[HOVER.fold,carGroup.position.x,carGroup.position.y,carGroup.position.z,carGroup.quaternion.x,carGroup.quaternion.y,carGroup.quaternion.z,carGroup.quaternion.w]:0]);
+    flying()?[HOVER.fold,carGroup.position.x,carGroup.position.y,carGroup.position.z,carGroup.quaternion.x,carGroup.quaternion.y,carGroup.quaternion.z,carGroup.quaternion.w]:0,
+    // segni delle gomme fatti finora e sporco della carrozzeria: nel replay ricompaiono man mano, come in gara
+    markN,(U=>[U.uDirt.value,U.uSnow.value,U.uDZ.value.x,U.uDZ.value.y,U.uDZ.value.z,U.uDZ.value.w,U.uDirtCol.value.r,U.uDirtCol.value.g,U.uDirtCol.value.b])(GRIME.u)]);
+}
+// segni delle gomme nel replay: quelli lasciati durante la prova si spengono (alfa 0, conservato a parte) e si
+// riaccendono quando il replay arriva al momento in cui sono stati fatti
+function repMarksHide(){
+  repMarksShow(Infinity);
+  const to=markN,from=Math.max(rec[0][23]??to,to-MARK_MAX);if(to<=from) return;
+  const al=new Float32Array((to-from)*6);
+  for(let n=from;n<to;n++){const o=(n%MARK_MAX)*6;for(let k=0;k<6;k++){al[(n-from)*6+k]=markCol[(o+k)*4+3];markCol[(o+k)*4+3]=0;}}
+  REPMK={from,to,vis:from,al};markDirty=true;
+}
+function repMarksShow(upTo){
+  const R=REPMK;if(!R) return;const n1=Math.min(R.to,upTo);
+  for(;R.vis<n1;R.vis++){const o=(R.vis%MARK_MAX)*6;for(let k=0;k<6;k++) markCol[(o+k)*4+3]=R.al[(R.vis-R.from)*6+k];markDirty=true;}
+  if(R.vis>=R.to) REPMK=null;
 }
 function startReplay(){seqStop();
   if(rec.length<10) return;
   overlay.classList.add('hide');warn.classList.remove('show');
   replayMode=true;replayT=0;replayShot=null;lastIdx=START_I;VB.init=true;carGroup.visible=true;
+  repMarksHide();crowdReplayStart();
   replayEl.style.display='';
 }
 function exitReplay(){
   if(!replayMode) return;
   replayMode=false;replayEl.style.display='none';
+  repMarksShow(Infinity);crowdReplayEnd();
   const f=rec[rec.length-1];if(f) applyRecFrame(f,f,0);
   CARVIS.q=null;CARVIS.tip=0;CARVIS.hv=null;
   slipAmt=0;throttleS=0;
@@ -28265,6 +28421,9 @@ function applyRecFrame(a,b,t){
     CARVIS.hv.fold=L2(0);CARVIS.hv.p.set(L2(1),L2(2),L2(3));CARVIS.hv.q.set(qa[4],qa[5],qa[6],qa[7]).slerp(_cqi.set(qb[4],qb[5],qb[6],qb[7]),t);}else CARVIS.hv=null;
   // pseudo derive per la scia e la polvere (derivate dallo slittamento registrato)
   phys.alphaF=phys.alphaR=0.1+0.25*slipAmt;phys.spin=0;phys.lock=0;
+  // sporco della carrozzeria com'era in quel momento
+  const g=a[24];if(g){const U=GRIME.u;U.uDirt.value=g[0];U.uSnow.value=g[1];U.uDZ.value.set(g[2],g[3],g[4],g[5]);U.uDirtCol.value.setRGB(g[6],g[7],g[8]);}
+  if(replayMode&&a[23]!==undefined) repMarksShow(a[23]);
 }
 function replayStep(dt){
   replayT+=dt;
@@ -28417,6 +28576,7 @@ function camOccSurf(x,z,yTop){const g=terrainAt(x/S3,z/S3),yb=Math.min(g,yTop-60
 // inseguimento. Ogni posizione passa dalla griglia della visibilità: se l'auto sparisce dietro un ostacolo si cambia.
 // In galleria (e finché la camera ne sta uscendo) solo inseguimento; appena fuori parte subito un'inquadratura nuova.
 const TV_SHOTS=['tv','chase','tv','dolly','tv','heli','front','tv','dolly'];
+const _rk=new THREE.Vector3();let replayCut=false;
 const _ra=new THREE.Vector3();
 // punto del tracciato in coordinate del mondo (con l'altezza dell'auto sopra la strada)
 function tvWp(k,h){const w=wps[Math.max(0,Math.min(wps.length-1,k))];return _ra.set(w.x*S3,w.elev+h,w.y*S3);}
@@ -28485,7 +28645,11 @@ function replayCamera(cx,cz,dirX,dirZ){
   // (ostacoli fra camera e auto: alternativa più vicina; se per mezzo secondo l'auto resta quasi coperta, si cambia)
   if(tunCamS<0.05){const pull=camOccSolve(A,camOffset,2.4,true);s.blk=pull>0.5?s.blk+dt:0;if(s.blk>0.5&&kind!=='chase') s.end=0;}
   camera.position.lerp(camOffset,replayT-s.start<0.05?1:0.08+0.2*tunCamS);gateCamSafe(camera.position);costaCamSafe(camera.position);
-  if(tunCamS<0.05) camOccKeep(A,camera.position,true);
+  // (11-12-2026, «nei replay la telecamera in molte inquadrature sfarfalla»: quando un ostacolo si metteva fra camera e auto,
+  // camOccKeep spostava la camera di colpo, fino a ~4 unità in un fotogramma, e poi riprendeva piano: a scatti. Nel replay
+  // invece si stacca subito su un'altra inquadratura, come in TV; la nuova parte già al suo posto)
+  if(tunCamS<0.05){_rk.copy(camera.position);camOccKeep(A,camera.position,true);
+    if(!s.forced&&!replayCut&&_rk.distanceTo(camera.position)>0.35){camera.position.copy(_rk);s.end=0;replayCut=true;replayCamera(cx,cz,dirX,dirZ);replayCut=false;return;}}
   // (il carrello inquadra l'auto al centro; le altre un po' davanti al muso)
   if(kind==='dolly') camTarget.set(cx,0.6+y,cz);else camTarget.set(cx+dirX*1.5,0.7+y,cz+dirZ*1.5);
   if(tunCamS>0) camTarget.lerp(_tt,tunCamS);
@@ -30737,7 +30901,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.386');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.387');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}

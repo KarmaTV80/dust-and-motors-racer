@@ -3,8 +3,8 @@
 // Ogni colpo si annuncia: la navicella carica (fulmini attorno, bagliore, fischio) e a terra compare l'ombra rossa del punto
 // dove cadrà; quando parte, l'ombra si ferma lì. Il colpo è mirato dove l'auto sarà: uscendo dall'ombra si schiva.
 // Barra della salute in basso; sotto il 50% l'auto fuma, sotto il 25% brucia; a zero esplode e lo stage riparte.
-// La madre ogni tanto spara anche allo scenario (alberi, paletti e recinzioni, case e rocce): rotture e piccoli incendi.
-// Gallerie: lì dentro non sparano (rifugio). Telecamere: solo «Inseguimento lontano» e «Inseguimento».
+// Parte dei colpi cade apposta accanto all'auto (sfiora, non tocca se si resta in traiettoria): tensione senza danno.
+// Gallerie: rifugio. Dentro l'auto non può essere colpita; le navi aspettano fuori e sparano sulla strada davanti agli imbocchi. Telecamere: solo «Inseguimento lontano» e «Inseguimento».
 // Il pilota della prova è «karmatest»: niente classifiche né record. Pannello: tasto H lo nasconde.
 (function(){
 // (dal 09-12-2026 il modulo è anche nel gioco vero: inseguimento della terza run e scena di fine seconda run. Il pannello di prova,
@@ -13,15 +13,45 @@ if(!window.__GAME) return;
 const TEST=/[?&]alieni\b/.test(location.search)&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const T=window.THREE,E=s=>window.__GAME.eval(s);
 let G=null,N=null;
-const CH={on:false,hp:100,dead:0,t:0,bolts:[],marks:[],fires:[],ships:[],portals:[],fx:[],startPortal:null,cam0:null,cp:0,grace:0,hitFx:0,lastCharge:-9,carArc:null,carArcT:0};
-// ---- parametri: il livello (1-12, come gli stage della terza run) li imposta, i cursori li ritoccano ----
-// (ribilanciati 08-12-2026, crescenti dal 1° al 15° stage della carriera: al livello 1 un colpo ogni ~5,5 s e ~16 colpi per
-//  distruggere l'auto; al 15 uno ogni ~2,5 s e ne bastano ~9. La carica, che con l'ombra a terra è il tempo per scansarsi,
-//  va da 1,1 a 0,75 s. Urti (pochi punti) e riparazione ai controlli accesi: richiesta dell'utente)
-const P={level:1,every:4,err:1.6,vb:43,charge:1,dmgS:7,dmgM:16,mother:true,scenery:true,crash:true,repair:true,god:false,course:16,fly:false};
-function levelSet(L){const t=(L-1)/14;P.level=L;P.every=+(5.5-3*t).toFixed(1);P.err=+(2-1.4*t).toFixed(1);P.vb=Math.round(36+26*t);
-  P.charge=+(1.1-0.35*t).toFixed(2);P.dmgS=Math.round(6+5*t);P.dmgM=Math.round(14+8*t);P.volley=+(0.14+0.2*t).toFixed(2);}
+const CH={on:false,hp:100,dead:0,t:0,bolts:[],marks:[],ships:[],portals:[],fx:[],startPortal:null,cam0:null,cp:0,grace:0,hitFx:0,lastCharge:-9,carArc:null,carArcT:0};
+// ================= DIFFICOLTÀ: TUTTI I VALORI QUI =================
+// (ribilanciata 11-12-2026, richiesta dell'utente: «dopo i primi stage diventa difficile arrivare alla fine, deve essere più
+//  progressiva; difficile verso la fine ma non impossibile», «più colpi verso l'auto ma che le vadano vicino», niente più
+//  colpi della madre allo scenario.) Ogni voce [primo stage, ultimo stage]; in mezzo si passa con t^CURVA (t = 0 al 1° stage,
+//  1 al 15°): con CURVA 1 la salita è regolare; con CURVA > 1 gli stage centrali restano vicini ai primi, < 1 salgono prima.
+// 12-12-2026: l'utente ha trovato troppo facile arrivare a Costa Azzurra senza dover schivare → più colpi mirati, più precisi,
+//  carica più corta, salita più rapida negli stage centrali, negli stage lunghi la cadenza cala poco (la riparazione già cresce).
+//  Partita vera dell'utente, stage 1→12 coi valori vecchi: 148 colpi in 712 s, metà «accanto», 22 colpi mirati andati a segno su 73
+//  (30%), 168 di danno contro 154 riparati, mai in pericolo. Il pilota automatico esagerava la difficoltà: tarare sul giocatore.
+// Misure del 11-12-2026 con un pilota automatico che schiva le ombre con 0,45 s di reazione: in PASSAGGIO-SESSIONE.md.
+// Lo stesso livello vale per la terza run (a terra), la quarta (in volo) e il Time Attack con gli alieni.
+const DIFF={
+  CURVA:0.85,
+  ogni:[5.0,2.4],        // secondi fra due colpi dell'esploratrice (a caso ±25%)
+  madre:[1.4,1.2],       // la madre spara ogni «ogni» × questo
+  accanto:[0.45,0.2],    // quota di colpi che cadono apposta accanto all'auto: si vedono e scuotono, toccano solo se ci si sposta sopra
+  accantoDist:[1.0,1.8], // quanto fuori dal cerchio cadono, oltre il raggio del colpo (min, max)
+  carica:[1.1,0.8],      // secondi di carica = tempo per vedere l'ombra rossa e scansarsi
+  errore:[1.4,0.8],      // errore di mira dei colpi veri (raggio massimo attorno al punto previsto)
+  velocita:[36,56],      // velocità del proiettile (la madre ×0,85)
+  dannoS:[6,8],          // danno di un colpo dell'esploratrice (% di salute)
+  dannoM:[10,13],        // danno di un colpo della madre
+  coppia:[0.12,0.35],    // probabilità che l'altra nave spari insieme (con l'ombra spostata di lato: resta sempre un'uscita)
+  riparazione:15,        // salute ridata a ogni controllo in uno stage di lunghezza normale…
+  stageRif:1900,         // …(punti del percorso); negli stage più lunghi (12° e 15°, quasi il doppio, sempre 4 controlli) di più, in proporzione
+  lunghi:0.75,           // negli stage lunghi (oltre 1,3 × stageRif: 12° e 15°) le navi sparano meno spesso: colpi al secondo × questo
+  urti:8,                // salute tolta da un urto: (forza − 0,3) × questo
+  assedio:0.5,           // auto al coperto in galleria (anche ferma): le navi restano fuori dall'imbocco più vicino e sparano
+                         // sulla strada appena fuori, ogni «ogni» × questo; quei colpi non toccano mai l'auto
+  assedioDist:[2.5,14]   // quanto fuori dall'imbocco cadono (min, max)
+};
+const P={level:1,every:4,err:1.6,vb:43,charge:1,dmgS:7,dmgM:16,mother:true,crash:true,repair:true,god:false,course:16,fly:false};
+function levelSet(L){const t=Math.pow((L-1)/14,DIFF.CURVA),f=k=>DIFF[k][0]+(DIFF[k][1]-DIFF[k][0])*t;P.level=L;
+  P.every=+f('ogni').toFixed(1);P.mother_k=+f('madre').toFixed(2);P.near=+f('accanto').toFixed(2);P.err=+f('errore').toFixed(1);P.vb=Math.round(f('velocita'));
+  P.charge=+f('carica').toFixed(2);P.dmgS=Math.round(f('dannoS'));P.dmgM=Math.round(f('dannoM'));P.volley=+f('coppia').toFixed(2);}
 levelSet(1);
+// (contatori per misurare la difficoltà: colpi tirati all'auto, a segno, danni, auto distrutte; __ALIENI.stats)
+const ST={t:0,shots:0,hits:0,near:0,nearHits:0,siege:0,dmg:0,bump:0,deaths:0,rep:0};
 
 // ---- avvio: aspetta il gioco, poi i modelli ----
 const boot=()=>{
@@ -32,15 +62,15 @@ const boot=()=>{
     get ENGINE_FAIL(){return ENGINE_FAIL},startTimeAttack,get camMode(){return camMode},set camMode(v){camMode=v},get CRASH(){return CRASH},get cpIdx(){return cpIdx},
     titleOpen,COURSES,COURSE_ORDER,get carModels(){return carModels},get HUM(){return HUM},get crowdShadow(){return crowdShadow},get crowdAud(){return crowdAud},
     get finishGate(){return finishGate},get stage(){return stage},get careerRun(){return careerRun},get finishIdx(){return finishIdx},get START_I(){return START_I},KMH,get elapsed(){return elapsed},fmtTime,carName,get curCarId(){return curCarId},engDuck,get rpm(){return rpm},set rpm(v){rpm=v},set throttleS(v){throttleS=v},IDLE_RPM,RED_RPM,crewMeshesOf,crewSeatsEmpty,crewAddMocap,crowdPass,get CROWD_BLOCK(){return CROWD_BLOCK},CREW_CLIPS,get people(){return people},finPC,FIN_PAL,finTitolo,SEQ_WU,get SEQ(){return SEQ},get TOTAL_STAGES(){return TOTAL_STAGES},renderer,sfxAudible,get rpm(){return rpm},set countdownT(v){countdownT=v},COUNT_TOTAL,get startGate(){return startGate},zoneK,get FIELD_ZONES(){return FIELD_ZONES},get stageSurface(){return stageSurface},SURFACES,groundPaveAt,get masterGain(){return masterGain},applyAudioMutes,get FAUNA(){return FAUNA},faunaHeliSound,setPilot(n){pilotName=n},get pilot(){return pilotName},set FLY(v){FLY_FORCE=v},set FIN_FLY(v){FIN_FLY=v},
-    get treesList(){return treesList},get propsList(){return propsList},get TREEX(){return TREEX},BREAKABLE,breakProp,get debrisGroup(){return debrisGroup},
-    get groundMesh(){return groundMesh},BIRD_TREE_H,dt:0})`);}
+    get treesList(){return treesList},get propsList(){return propsList},
+    get groundMesh(){return groundMesh},BIRD_TREE_H,TUN_CROWN,get rec(){return rec},get recT(){return recT},get replayMode(){return replayMode},get replayT(){return replayT},dt:0})`);}
   catch(e){setTimeout(boot,500);return;}
   if(!window.__dmBootDone){setTimeout(boot,500);return;}
   // (sfxImpact è chiamato a ogni urto: con «gli urti tolgono salute» acceso toglie salute in proporzione alla forza)
   E(`sfxImpact=(function(o){window.__ALIENI_IMPACT=o;return function(s,k){if(window.__ALIENI&&window.__ALIENI.on) window.__ALIENI.bumpHit(s,k);return o.apply(this,arguments);};})(sfxImpact)`);
   // (durante l'inseguimento il tasto telecamera alterna solo le due inquadrature da cui si vedono navicelle e colpi)
   // (negli stage con gli alieni niente pubblico né voci del pubblico: uccelli, elicottero e costa continuano)
-  E(`updateSpectators=(function(o){return function(dt){const A=window.__ALIENI;if(A&&A.on){faunaUpdate(dt);coastUpdate(dt);A.crowdOff();return;}return o(dt);};})(updateSpectators)`);
+  E(`updateSpectators=(function(o){return function(dt){const A=window.__ALIENI;if(A&&(A.on||A.rpOn)){faunaUpdate(dt);coastUpdate(dt);A.crowdOff();return;}return o(dt);};})(updateSpectators)`);
   // (al traguardo niente rallentamento né riquadro di fine tappa: si entra nel portale e si passa allo stage dopo)
   E(`beginFinish=(function(o){return function(){const A=window.__ALIENI;if(A&&A.on){if(A.isLast()&&careerRun===3&&gameMode==='career'){stageDone=true;stageTimes.push(elapsed);A.raggioStart();return;}if(A.isLast()){A.careerEnd();return o();}stageDone=true;stageTimes.push(elapsed);A.portalFinish();return;}return o();};})(beginFinish)`);
   // (inquadratura della partenza lanciata: dopo la camera del gioco, prima del disegno)
@@ -49,7 +79,7 @@ const boot=()=>{
   E(`finSeq=(function(o){return function(posti,sblocco){const s=o(posti,sblocco);const A=window.__ALIENI;if(sblocco===2&&A&&A.finScene) A.finScene(s);return s;};})(finSeq)`);
   E(`finAct=(function(o){return function(S,a){const A=window.__ALIENI;if(/^al_/.test(a)&&A){S.finFase='alieni';A.finAct(S,a);return;}const r=o(S,a);if(a==='salita'&&A&&A.finScale) A.finScale(S);return r;};})(finAct)`);
   // (dopo il boato della scena niente più applausi né cori: il pubblico è scappato; e nelle tappe con gli alieni il pubblico non c'è)
-  E(`crowdAudio=(function(o){return function(dt){const A=window.__ALIENI;if(A&&(A.crowdMute||A.on)){if(crowdAud&&audioCtx) for(const g of [crowdAud.cheer,crowdAud.applause]) if(g&&g.gain.value>0.001) g.gain.setTargetAtTime(0,audioCtx.currentTime,0.3);return;}return o(dt);};})(crowdAudio)`);
+  E(`crowdAudio=(function(o){return function(dt){const A=window.__ALIENI;if(A&&(A.crowdMute||A.on||A.rpOn)){if(crowdAud&&audioCtx) for(const g of [crowdAud.cheer,crowdAud.applause]) if(g&&g.gain.value>0.001) g.gain.setTargetAtTime(0,audioCtx.currentTime,0.3);return;}return o(dt);};})(crowdAudio)`);
   // (nella fuga della scena lo sterzo lo decide la traiettoria: ruote, volante e mani del pilota la seguono)
   E(`animateCar=(function(o){return function(dt){const A=window.__ALIENI;if(A&&A.steerOv!=null) steerAng=A.steerOv;return o(dt);};})(animateCar)`);
   E(`finFrame=(function(o){return function(S,dt){o(S,dt);const A=window.__ALIENI;if(A&&S.alT0!=null) A.finFrame(S,dt);};})(finFrame)`);
@@ -71,7 +101,7 @@ const boot=()=>{
 setTimeout(boot,800);
 
 // ---- pannello ----
-const SL=['level','every','charge','err','vb','dmgS','dmgM','volley'],CB=['mother','scenery','crash','repair','god'];
+const SL=['level','every','near','charge','err','vb','dmgS','dmgM','volley'],CB=['mother','crash','repair','god'];
 function panel(){
   const st=document.createElement('style');st.textContent=`#alP{position:fixed;left:12px;top:120px;width:270px;background:rgba(14,16,22,.9);color:#e8eaf2;font:13px "Saira Semi Condensed",sans-serif;
     border-radius:10px;padding:10px 12px;z-index:99999;box-sizing:border-box;border:1px solid #3c2a4a}
@@ -100,11 +130,11 @@ function panel(){
   const sl=(id,lbl,min,max,step)=>`<div class="sl"><span>${lbl}</span><input type="range" id="al_${id}" min="${min}" max="${max}" step="${step}"><span id="al_${id}v"></span></div>`;
   d.innerHTML=`<h3>🛸 Inseguimento · prova</h3><div class="info">Il gioco vero non cambia: pilota «karmatest», niente classifiche. H nasconde il pannello.</div>
     <select id="al_c">${opts}</select><br><button id="al_g" class="on">A terra</button><button id="al_f">In volo</button>
-    ${sl('level','Livello (stage)',1,15,1)}${sl('every','Un colpo ogni (s)',1,8,0.1)}${sl('charge','Carica (s)',0.4,2,0.05)}${sl('err','Errore di mira',0,5,0.1)}
+    ${sl('level','Livello (stage)',1,15,1)}${sl('every','Un colpo ogni (s)',1,8,0.1)}${sl('near','Colpi accanto',0,1,0.05)}${sl('charge','Carica (s)',0.4,2,0.05)}${sl('err','Errore di mira',0,5,0.1)}
     ${sl('vb','Velocità colpo',20,100,1)}${sl('dmgS','Danno esploratrice',1,40,1)}${sl('dmgM','Danno madre',2,60,1)}${sl('volley','Colpi in coppia',0,1,0.01)}
-    <label><input type="checkbox" id="al_mother"> Anche la nave madre</label><label><input type="checkbox" id="al_scenery"> La madre spara allo scenario</label>
+    <label><input type="checkbox" id="al_mother"> Anche la nave madre</label>
     <label><input type="checkbox" id="al_crash"> Gli urti tolgono salute</label>
-    <label><input type="checkbox" id="al_repair"> Riparazione ai controlli (+15)</label><label><input type="checkbox" id="al_god"> Invulnerabile (per guardare)</label>
+    <label><input type="checkbox" id="al_repair"> Riparazione ai controlli (+${DIFF.riparazione})</label><label><input type="checkbox" id="al_god"> Invulnerabile (per guardare)</label>
     <div>🔊 <button id="al_s0">carica esploratrice</button><button id="al_s1">carica madre</button><button id="al_s2">sparo</button><button id="al_s3">esplosione</button><button id="al_s4">auto colpita</button></div>
     <div><button id="al_cmp">🎧 Confronto suoni</button></div>
     <button id="al_go" class="go">▶ Avvia lo stage</button><button id="al_scene">🎬 Fine seconda run</button><button id="al_scene1">🎬 Fine prima run</button><div class="info" id="al_st"></div><div id="al_board"></div>`;
@@ -143,7 +173,8 @@ function boardDraw(me){const el=document.getElementById('al_board');if(!el) retu
   el.innerHTML='<b>🏆 Inseguimento alieno · '+G.COURSES[P.course].name+'</b>'+(L.length?'<table>'+L.map((x,i)=>'<tr'+(x.id===me?' class="me"':'')+'><td>'+(i+1)+'.</td><td>'+x.n.replace(/</g,'&lt;')+'</td><td>'+G.carName(x.car)+(x.fly?' ✈':'')+'</td><td>L'+x.lv+'</td><td>'+x.hp+'%</td><td class="t">'+G.fmtTime(x.t)+'</td></tr>').join('')+'</table>':'<div class="info">Ancora nessun tempo.</div>');}
 
 // ---- inizio e fine della prova ----
-function start(flying){if(CH.career){careerRestart();return;}if(CH.ta){CH.dead=0;G.startTimeAttack(G.course);return;}   // (Time Attack con gli alieni: lo stesso stage da capo)chaseReset(flying,G.wps);
+function start(flying){if(CH.career){careerRestart();return;}if(CH.ta){CH.dead=0;G.startTimeAttack(G.course);return;}   // (Time Attack con gli alieni: lo stesso stage da capo)
+  chaseReset(flying,G.wps);
   if(G.pilot.trim().toLowerCase()!=='karmatest'){CH.pilot0=G.pilot;G.setPilot('karmatest');}
   G.FLY=P.fly;G.startTimeAttack(P.course);
   const st=document.getElementById('al_st');if(st) st.textContent=G.COURSES[P.course].name+(P.fly?' · in volo':' · a terra')+' · livello '+P.level;}
@@ -151,7 +182,8 @@ function start(flying){if(CH.career){careerRestart();return;}if(CH.ta){CH.dead=0
 function chaseReset(flying,old){if(SC.on) sceneEnd();G.carGroup.visible=true;G.carGroup.scale.setScalar(1);CH.warmed=false;CH.oldWps=old;CH.flyStart=!!flying;CH.ready=false;CH.tele=0;CH.startPortal=null;CH.portC=null;CH.camHold=0;portalsClear();
   if(CH.cam0===null) CH.cam0=G.camMode;
   clearAll();CH.on=true;CH.rec=false;CH.hp=100;CH.dead=0;CH.t=0;CH.lastCharge=-9;CH.cp=0;CH.grace=4;G.camMode='far';alsLoad();
-  for(const s of CH.ships){engineKill(s);s.g.visible=false;s.arr=false;s.cd=2+Math.random()*2+(s.k==='mother'?2:0);s.ch=-1;s.amb=null;s.ambT=6+Math.random()*4;s.g.userData.charge=0;s.br=-1;s.mf=1;s.vol=-1;s.off=0;s.arc.mesh.visible=false;}
+  for(const s of CH.ships){engineKill(s);s.g.visible=false;s.arr=false;s.cd=2+Math.random()*2+(s.k==='mother'?2:0);s.ch=-1;s.g.userData.charge=0;s.br=-1;s.mf=1;s.vol=-1;s.off=0;s.nb=null;s.sg=null;s.arc.mesh.visible=false;}
+  CH.siege=null;
   document.getElementById('alHP').style.display='block';hpDraw();}
 // ---- terza run della Storia, nel gioco vero (09-12-2026): a ogni stage l'inseguimento a terra, con la difficoltà dello stage
 // (livello = numero dello stage). Come nella prova: al traguardo il portale e il tunnel, poi lo stage dopo parte lanciato dal
@@ -187,7 +219,7 @@ function raggioStart(){const cg=G.carGroup,ST=G.STEP*G.S3;
   Object.assign(RG,{on:true,t:0,tb,v0,smax,i0:G.lastIdx,dy:cg.position.y-G.groundAt(cg.position.x/G.S3,cg.position.z/G.S3),lift:0,boom0:false,cab:undefined,beamSnd:null,chg:false,end:0,menu:false,title:false,arcs:0,flash:0});
   for(const k in RGT) RG[k]=tb+RGT[k];
   CH.grace=1e9;carBox();
-  for(const s of CH.ships){s.ch=-1;s.amb=null;s.vol=-1;s.arc.mesh.visible=false;if(s.mk){markDrop(s.mk);s.mk=null;}if(s.snd) chargeSoundStop(s);s.cp=null;s.rp=s.pos.clone();s.g.visible=true;}
+  for(const s of CH.ships){s.ch=-1;s.vol=-1;s.arc.mesh.visible=false;if(s.mk){markDrop(s.mk);s.mk=null;}if(s.snd) chargeSoundStop(s);s.cp=null;s.rp=s.pos.clone();s.g.visible=true;}
   clearAll();
   SC.car=null;SC.port=null;SC.eng={rpm:G.rpm||G.IDLE_RPM,thr:0,gear:4,shift:0};
   E('document.body.classList.add("seqCine")');const hp=document.getElementById('alHP');if(hp) hp.style.display='none';
@@ -289,7 +321,7 @@ function stop(){if(RG.on) raggioEnd();CH.on=false;CH.career=false;CH.ta=false;CH
   if(CH.cam0!==null){G.camMode=CH.cam0;CH.cam0=null;}if(CH.pilot0!==undefined){G.setPilot(CH.pilot0);CH.pilot0=undefined;}}
 function clearAll(){for(const b of CH.bolts){boltSoundEnd(b);G.scene.remove(b.grp);b.core.geometry.dispose();if(b.mk) markDrop(b.mk);}CH.bolts=[];
   for(const s of CH.ships) if(s.mk){markDrop(s.mk);s.mk=null;}
-  for(const m of CH.marks){G.scene.remove(m.mk,m.fl);if(m.em){G.scene.remove(m.em);m.em.material.dispose();}if(!m.dec&&m.mk.geometry) m.mk.geometry.dispose();if(m.mk.material) m.mk.material.dispose();m.fl.material.dispose();}CH.marks=[];CH.fires=[];
+  for(const m of CH.marks){G.scene.remove(m.mk,m.fl);if(m.em){G.scene.remove(m.em);m.em.material.dispose();}if(!m.dec&&m.mk.geometry) m.mk.geometry.dispose();if(m.mk.material) m.mk.material.dispose();m.fl.material.dispose();}CH.marks=[];
   if(CH.carArc) CH.carArc.mesh.visible=false;CH.carArcT=0;}
 
 // ================= PUBBLICO SPENTO =================
@@ -793,7 +825,7 @@ function finFrameAlien(S,dt){if(!SC.on||SC.S!==S) return;if(!S.on){sceneEnd();re
       else G.emitParticle(x,y+0.15,z,vx+(Math.random()-0.5)*0.6,G.SMOKE_FX.kick*(0.5+Math.random()*0.5),vz+(Math.random()-0.5)*0.6,G.SMOKE_FX,[34,31,30],1.1,0.9);}}
   for(let i=CH.bolts.length-1;i>=0;i--) if(CH.bolts[i].dead&&CH.bolts[i].scene){const b=CH.bolts[i];boltSoundEnd(b);G.scene.remove(b.grp);b.core.geometry.dispose();CH.bolts.splice(i,1);}
   for(const m of CH.marks){m.t+=dt;const k=m.t/0.5;m.fl.scale.setScalar((m.big?9:6)*Math.min(1,k*3));m.fl.material.opacity=Math.max(0,1-k);if(m.em) m.em.material.opacity=Math.max(0,1-m.t/4);}
-  firesFrame(dt);fxFrame(dt);portalsFrame(dt);}
+  fxFrame(dt);portalsFrame(dt);}
 // l'auto colpita nella scena: scintille rosa, lampo, fulmini sulla carrozzeria, scossone, suono dell'urto; poi fuma
 function sceneCarHit(){const p=carC().clone();
   for(let i=0;i<50;i++){const a=Math.random()*6.28,sp=2+Math.random()*5;G.emitParticle(p.x,p.y+0.2,p.z,Math.cos(a)*sp,G.SPARK_FX.kick*(0.4+Math.random()),Math.sin(a)*sp,G.SPARK_FX,[255,150,200],1,1,1,false);}
@@ -1010,7 +1042,7 @@ function engineSamples(s,S){const E=s.eng;if(!E||E.smDone||!ALS.b.motore_ronzio|
   for(const [n,v,r] of big?[['motore_ronzio',0.5,0.8],['motore_nucleo',0.65,0.9]]:[['motore_ronzio',0.4,1.25],['motore_nucleo',0.3,1.35]]){
     const src=alsPlay(S,n,E.g,{loop:true,gain:v,rate:r,off:Math.random()*8});if(src){E.sm.push([src,r]);E.L.push(src);}}}
 function engineFrame(s,camV){const A=G.audioCtx;if(!A) return;if(!s.eng){if(s.g.visible) engineMake(s);return;}const E=s.eng,t=A.currentTime,cp=G.camera.position,big=s.k==='mother';
-  const d=s.pos.distanceTo(cp),near=1/(1+(d/(big?60:38))**2),on=s.g.visible&&(CH.on||SC.on)?1:0;
+  const d=s.pos.distanceTo(cp),near=1/(1+(d/(big?60:38))**2),on=s.g.visible&&(CH.on||SC.on||RP.play)?1:0;
   E.g.gain.setTargetAtTime(on*(big?1:0.8)*Math.max(near,0.03),t,0.1);E.lp.frequency.setTargetAtTime(500+7000*near,t,0.1);
   E.ng.gain.setTargetAtTime(Math.min(1,s.vel.length()/70)*0.6,t,0.15);
   _v.subVectors(cp,s.pos).normalize();const vr=s.vel.dot(_v)-(camV?camV.dot(_v):0),f=Math.max(0.75,Math.min(1.35,190/(190-vr))),c=1200*Math.log2(f);
@@ -1085,14 +1117,21 @@ function aimPoint(from,vb,out,off){const [vx,vz]=G.carWorldVel(),cvx=vx*G.S3,cvz
   for(let i=0;i<3;i++){const tf=from.distanceTo(out)/vb;out.copy(carC()).add(_v.set(cvx*tf,0,cvz*tf));}
   if(off){const sp=Math.hypot(cvx,cvz);let hx=cvx/sp,hz=cvz/sp;if(sp<2){const a=G.car.angle;hx=Math.cos(a);hz=Math.sin(a);}out.x+=-hz*off;out.z+=hx*off;}
   if(!air) out.y=G.groundAt(out.x/G.S3,out.z/G.S3)+0.1;return out;}
+// punto «accanto» (s.nb = {side, gap}): dove sarà l'auto SEGUENDO LA STRADA all'arrivo del colpo, alla stessa distanza dal
+// centro della carreggiata a cui sta ora, spostato di lato di gap. Chi tiene la sua traiettoria non viene toccato nemmeno nei
+// tornanti (prima lo spostamento era rispetto alla linea dritta della velocità e in curva cadeva sulla strada dell'auto)
+function nearPoint(from,vb,nb,out){const c=carC(),r0=roadAt(0),e=(c.x-r0.x)*-Math.sin(r0.hd)+(c.z-r0.z)*Math.cos(r0.hd),v=G.car.speed*G.S3,air=G.flying();
+  out.copy(c);for(let i=0;i<3;i++){const tf=from.distanceTo(out)/vb,r=roadAt(v*tf),nx=-Math.sin(r.hd),nz=Math.cos(r.hd),l=e+nb.side*nb.gap;
+    out.set(r.x+nx*l,air?c.y+(r.y-r0.y):0,r.z+nz*l);}
+  if(!air) out.y=G.groundAt(out.x/G.S3,out.z/G.S3)+0.1;return out;}
 function gunAt(s){s.g.updateMatrixWorld(true);return s.g.userData.gun.at.clone().applyMatrix4(s.g.matrixWorld);}
 function boltNew(from,to,vb,big){const core=new T.Mesh(new T.CapsuleGeometry(big?0.3:0.18,big?2.0:1.3,6,12),coreM);const halo=new T.Sprite(haloM);halo.scale.setScalar(big?3.6:2.4);
   const grp=new T.Group();grp.add(core,halo);grp.position.copy(from);G.scene.add(grp);const dir=to.clone().sub(from).normalize();core.quaternion.setFromUnitVectors(_v.set(0,1,0),dir);
   shotSound(from,big);
   const b={grp,core,dir,v:vb,big,d:0,len:from.distanceTo(to),to:to.clone()};CH.bolts.push(b);boltSound(b);return b;}
-function launch(s){const from=gunAt(s),big=s.k==='mother',vb=P.vb*(big?0.85:1),to=aimPoint(from,vb,new T.Vector3(),s.off);s.off=0;
-  const a=Math.random()*6.28,r=P.err*Math.sqrt(Math.random());to.x+=Math.cos(a)*r;to.z+=Math.sin(a)*r;if(!G.flying()) to.y=G.groundAt(to.x/G.S3,to.z/G.S3)+0.1;
-  const b=boltNew(from,to,vb,big);b.dmg=big?P.dmgM:P.dmgS;b.k=s.k;
+function launch(s){const from=gunAt(s),big=s.k==='mother',vb=P.vb*(big?0.85:1),to=s.nb?nearPoint(from,vb,s.nb,new T.Vector3()):aimPoint(from,vb,new T.Vector3(),s.off);s.off=0;s.nb=null;
+  const a=Math.random()*6.28,r=(s.near?0.2:P.err)*Math.sqrt(Math.random()),near=s.near;s.near=false;if(near) ST.near++;to.x+=Math.cos(a)*r;to.z+=Math.sin(a)*r;if(!G.flying()) to.y=G.groundAt(to.x/G.S3,to.z/G.S3)+0.1;
+  const b=boltNew(from,to,vb,big);b.dmg=big?P.dmgM:P.dmgS;b.k=s.k;b.near=near;ST.shots++;rpBolt(s,from,b,vb,false);
   // (l'ombra resta dove cade il colpo; in volo è l'ombra sul suolo sotto il punto mirato)
   if(s.mk){b.mk=s.mk;s.mk=null;markPut(b.mk,to.x,to.z,1);}}
 function flash(x,y,z,col,big){const fl=new T.Sprite(haloM.clone());fl.material.color.set(col);fl.position.set(x,y,z);G.scene.add(fl);return fl;}
@@ -1174,66 +1213,22 @@ function scorch(p,big){const y=G.groundAt(p.x/G.S3,p.z/G.S3);
   CH.marks.push({fl,mk,em,t:0,big,dec:true});
   for(let i=0;i<14;i++){const a=Math.random()*6.28,sp=1+Math.random()*3;G.emitParticle(p.x,y+0.2,p.z,Math.cos(a)*sp,2+Math.random()*3,Math.sin(a)*sp,G.CHUNK_FX,[70,58,48],1,1,0,false);}
   for(let i=0;i<5;i++) G.emitParticle(p.x,y+0.3,p.z,(Math.random()-0.5),1+Math.random(),(Math.random()-0.5),G.SMOKE_FX,[60,52,46],0.8,0.8);
-  const v=vol(fl.position);blastSound(fl.position,big?1:0.75);if(v>0) G.camShake=Math.max(G.camShake,0.35*v*v);}
-function hitCar(b){const p=carC();
+  const q=CH.siege?0.45:1,v=vol(fl.position);blastSound(fl.position,(big?1:0.75)*(CH.siege?0.6:1));if(v>0) G.camShake=Math.max(G.camShake,0.35*v*v*q);}   // (in galleria attutiti)
+function hitFx(b,rp){const p=carC();
   for(let i=0;i<40;i++){const a=Math.random()*6.28,sp=2+Math.random()*5;G.emitParticle(p.x,p.y+0.2,p.z,Math.cos(a)*sp,G.SPARK_FX.kick*(0.4+Math.random()),Math.sin(a)*sp,G.SPARK_FX,[255,150,200],1,1,1,false);}
   for(let i=0;i<8;i++) G.emitParticle(p.x,p.y+0.3,p.z,(Math.random()-0.5)*2,1.5+Math.random()*2,(Math.random()-0.5)*2,G.BLAST_FX,[255,90,150],0.5,0.8,1,true);
-  G.camShake=Math.max(G.camShake,b.big?0.9:0.6);G.rumble(b.big?1:0.7,b.big?1:0.6,b.big?450:300);
+  G.camShake=Math.max(G.camShake,b.big?0.9:0.6);if(!rp) G.rumble(b.big?1:0.7,b.big?1:0.6,b.big?450:300);
   if(window.__ALIENI_IMPACT) window.__ALIENI_IMPACT(b.big?1:0.7,'metal');carHitSound(b.big);
-  CH.carArcT=0.7;   // (fulmini attorno all'auto colpita)
+  CH.carArcT=0.7;}   // (fulmini attorno all'auto colpita)
+function hitCar(b){hitFx(b,false);if(b.rp) b.rp.h=G.recT;
   // (e rallenta un poco: -12% con l'esploratrice, -25% con la madre)
   if(!P.god){const k=b.big?0.75:0.88;G.car.speed*=k;G.car.vy*=k;}
-  CH.hitFx=1;damage(b.dmg);}
+  CH.hitFx=1;ST.hits++;if(b.near) ST.nearHits++;ST.dmg+=b.dmg;damage(b.dmg);}
 function damage(n){if(P.god||CH.dead) return;CH.hp=Math.max(0,CH.hp-n);hpDraw();
-  if(CH.hp<=0){CH.dead=0.001;G.startEngineFail('💥 Auto distrutta! Si riparte dall\'inizio','');}}
+  if(CH.hp<=0){CH.dead=0.001;ST.deaths++;G.startEngineFail('💥 Auto distrutta! Si riparte dall\'inizio','');}}
 function hpDraw(){const f=document.getElementById('alHPf');if(!f) return;f.style.width=CH.hp+'%';f.style.background=CH.hp>50?'#5cd65c':CH.hp>25?'#f2c23a':'#ff4a4a';
   document.getElementById('alHPv').textContent=Math.round(CH.hp)+'%';}
-// piccolo incendio: fiamme e fumo per qualche secondo (al massimo 8 insieme)
-function fire(x,y,z,life,size){CH.fires.push({x,y,z,t:0,life,size,acc:0});if(CH.fires.length>10) CH.fires.shift();}
-function firesFrame(dt){for(const f of CH.fires){f.t+=dt;const k=f.t<f.life*0.7?1:Math.max(0,1-(f.t-f.life*0.7)/(f.life*0.3));f.acc+=dt*(26*f.size)*k;
-  while(f.acc>=1){f.acc-=1;const ox=(Math.random()-0.5)*f.size,oz=(Math.random()-0.5)*f.size;
-    if(Math.random()<0.62) G.emitParticle(f.x+ox,f.y,f.z+oz,(Math.random()-0.5)*0.5,G.FIRE_FX.kick*(0.8+Math.random()*0.6),(Math.random()-0.5)*0.5,G.FIRE_FX,Math.random()<0.4?[255,222,128]:[255,122,32],1.3*f.size,1,1,true);
-    else G.emitParticle(f.x+ox,f.y+0.4,f.z+oz,(Math.random()-0.5)*0.6,G.SMOKE_FX.kick*(0.6+Math.random()*0.5),(Math.random()-0.5)*0.6,G.SMOKE_FX,[38,35,33],1.1*f.size,1);}}
-  CH.fires=CH.fires.filter(f=>f.t<f.life);}
-
-// ---- la madre spara allo scenario: solo di contorno, mai vicino all'auto né sulla sua strada ----
-// Bersagli fra 25 e 75 avanti lungo il percorso, di lato alla strada: alberi (si anneriscono, si piegano e bruciano), elementi
-// che si rompono (paletti, recinzioni, segnali: si spezzano e volano via) o il punto più alto di case e rocce (schegge e fuoco).
-const _M=new T.Matrix4(),_M2=new T.Matrix4(),_Q=new T.Quaternion();
-function treeItem(t){const X=G.TREEX;if(!X||!X.items) return null;const x=t.x*G.S3,z=t.y*G.S3;for(const it of X.items) if(Math.abs(it.x-x)<0.35&&Math.abs(it.z-z)<0.35) return it;return null;}
-function pickScenery(){const W=G.wps,c=carC(),[vx,vz]=G.carWorldVel(),px=c.x+vx*G.S3*1.2,pz=c.z+vz*G.S3*1.2,away=(x,z)=>Math.hypot(x-c.x,z-c.z)>9&&Math.hypot(x-px,z-pz)>8;
-  const m=25+Math.random()*50,r=roadAt(m),nx=-Math.sin(r.hd),nz=Math.cos(r.hd),cand=[];
-  // alberi vicini a quel punto, da 1 a 14 oltre il ciglio
-  for(const t of G.treesList){if(t.hide||t.bush||t.burnt) continue;const x=t.x*G.S3,z=t.y*G.S3,dx=x-r.x,dz=z-r.z;if(dx*dx+dz*dz>20*20) continue;
-    const lat=Math.abs(dx*nx+dz*nz);if(lat<r.half+1||lat>r.half+14||!away(x,z)) continue;cand.push({k:'tree',t,x,z});}
-  for(const p of G.propsList){if(p.broken||!p._inst||!G.BREAKABLE[p.type]) continue;const x=p.x*G.S3,z=p.y*G.S3,dx=x-r.x,dz=z-r.z;if(dx*dx+dz*dz>16*16||!away(x,z)) continue;cand.push({k:'prop',p,x,z});}
-  if(OB.top){const i=Math.max(0,Math.min(W.length-1,Math.round(G.lastIdx+m/(G.STEP*G.S3))))&~1,t=OB.top[i];
-    if(t) for(const j of [0,1,7,8]){if(t[j]>r.y+2.5){const x=r.x+nx*OB_LAT[j],z=r.z+nz*OB_LAT[j];if(away(x,z)) cand.push({k:'bld',x,y:t[j],z});}}}
-  // (solo bersagli nell'inquadratura, non troppo in alto né ai bordi: il colpo di contorno deve vedersi)
-  for(let i=cand.length-1;i>=0;i--){const q=cand[i],y=q.y!==undefined?q.y:G.groundAt(q.x/G.S3,q.z/G.S3)+3;_a.set(q.x,y,q.z).project(G.camera);
-    if(_a.z>1||Math.abs(_a.x)>0.8||_a.y>0.75||_a.y<-0.7) cand.splice(i,1);}
-  if(!cand.length) return null;
-  // (un po' di tutto: prima si sceglie il tipo, poi il bersaglio)
-  const kinds=[...new Set(cand.map(q=>q.k))],kk=P.forceKind&&kinds.includes(P.forceKind)?P.forceKind:kinds[Math.floor(Math.random()*kinds.length)],L=cand.filter(q=>q.k===kk),q=L[Math.floor(Math.random()*L.length)];
-  if(q.k==='tree'){q.it=treeItem(q.t);if(!q.it) return null;const h=(G.BIRD_TREE_H[q.t.sp]||7)*(q.t.sz||1);q.y=q.it.y+h*0.55;q.h=h;}
-  else if(q.k==='prop') q.y=(q.p.baseY!==undefined?q.p.baseY:G.groundAt(q.p.x,q.p.y))+0.6;
-  return q;}
-function sceneryHit(q,b){const v=vol(_v.set(q.x,q.y,q.z));
-  blastSound(_v.set(q.x,q.y,q.z).clone(),1.3);if(v>0) G.camShake=Math.max(G.camShake,0.3*v*v);
-  const fl=flash(q.x,q.y+0.3,q.z,0xff8a3d);CH.marks.push({fl,mk:new T.Object3D(),t:0,big:true,noMk:true});
-  const burst=(n,col,kick)=>{for(let i=0;i<n;i++){const a=Math.random()*6.28,sp=1+Math.random()*4;G.emitParticle(q.x,q.y,q.z,Math.cos(a)*sp,kick*(0.5+Math.random()),Math.sin(a)*sp,G.CHUNK_FX,col(),1,1,0,false);}};
-  for(let i=0;i<30;i++){const a=Math.random()*6.28,sp=2+Math.random()*4;G.emitParticle(q.x,q.y,q.z,Math.cos(a)*sp,G.SPARK_FX.kick*(0.4+Math.random()),Math.sin(a)*sp,G.SPARK_FX,[255,190,120],1,1,1,false);}
-  for(let i=0;i<6;i++) G.emitParticle(q.x,q.y,q.z,(Math.random()-0.5)*2,1+Math.random()*2,(Math.random()-0.5)*2,G.BLAST_FX,[255,120,60],0.6,0.9,1,true);
-  if(q.k==='tree'){const it=q.it;q.t.burnt=1;
-    // (si annerisce e si piega di ~14° dalla parte opposta alla strada, attorno al piede: resta a terra, niente compenetrazioni)
-    const r=roadAt(0),dx=it.x-r.x,dz=it.z-r.z,dl=Math.hypot(dx,dz)||1;_a.set(dz/dl,0,-dx/dl);
-    _Q.setFromAxisAngle(_a,0.24);_M.makeTranslation(it.x,it.y,it.z).multiply(_M2.makeRotationFromQuaternion(_Q)).multiply(new T.Matrix4().makeTranslation(-it.x,-it.y,-it.z));
-    it.m.premultiply(_M);if(it.mt) it.mt.premultiply(_M);if(it.mf) it.mf.premultiply(_M);it.c.multiplyScalar(0.22);
-    burst(26,()=>Math.random()<0.5?[52,70,34]:[70,52,36],5);
-    // (la chioma brucia in tre punti, il piede fuma)
-    const hh=q.h||8;fire(q.x,q.y,q.z,11,2.2);fire(it.x-_a.z*hh*0.19,it.y+hh*0.78,it.z+_a.x*hh*0.19,9,1.6);fire(it.x-_a.z*hh*0.08,it.y+hh*0.35,it.z+_a.x*hh*0.08,8,1.2);fire(it.x,it.y+0.4,it.z,7,0.7);}
-  else if(q.k==='prop'){const p=q.p,d=b.dir;try{G.breakProp(p,d.x*60/G.S3*G.S3,d.z*60/G.S3*G.S3,60);}catch(e){}fire(q.x,q.y-0.4,q.z,6,0.6);}
-  else{burst(40,()=>Math.random()<0.5?[150,72,50]:[120,116,108],6);fire(q.x,q.y,q.z,9,1.8);fire(q.x+(Math.random()-0.5)*2,q.y-0.6,q.z+(Math.random()-0.5)*2,7,1);}}
+const _Q=new T.Quaternion();
 
 // ---- regia delle navicelle: astronavi, non elicotteri ----
 // Il bersaglio è rispetto alla strada: m = distanza lungo il percorso dall'auto (negativa = dietro), lat = di lato, h = sopra
@@ -1298,7 +1293,27 @@ function ownFloor(s,x,z,kn){const sc=s.k==='scout',sp=kn?1.2:sc?4:11,rn=roadNear
 function follow(s,k,goal,w,dt){const pk=k+'g',vk=k+'v';if(s[k]===undefined||!dt){s[k]=goal;s[vk]=0;s[pk]=goal;return goal;}
   let gv=(goal-s[pk])/dt;if(Math.abs(goal-s[pk])>1.5||!isFinite(gv)) gv=0;gv=Math.max(-45,Math.min(45,gv));s[pk]=goal;
   s[vk]+=((goal-s[k])*w*w+2*w*(gv-s[vk]))*dt;s[k]+=s[vk]*dt;return s[k];}
-function barrel(s,p){if(s.k!=='scout'||s.br>=0||s.ch>=0||(s.knife||0)>0.1||s.amb) return;if(Math.random()<p){s.br=0;s.brd=Math.random()<0.5?-1:1;}}
+function barrel(s,p){if(s.k!=='scout'||s.br>=0||s.ch>=0||(s.knife||0)>0.1) return;if(Math.random()<p){s.br=0;s.brd=Math.random()<0.5?-1:1;}}
+// ---- assedio in galleria (richiesta dell'utente 11-12-2026: «se rimango in un tunnel, esempio mi fermo, gli alieni cercano con
+// insistenza comunque di spararti, colpendo vicino fuori, senza mai colpirti perché coperto dalle parti fisiche del tunnel»).
+// Con l'auto sotto la copertura (punto del percorso con tunnel) le navi vanno all'imbocco più vicino (a parità quello davanti, che
+// la telecamera vede), restano fuori e sparano sulla strada fra 2,5 e 14 fuori dall'imbocco. Colpi senza danno; scossoni e boati
+// attutiti. Avvicinandosi a una galleria, ancora fuori, resta la regola di prima: non sparano (si entra al riparo).
+function siegeFrame(live){const W=G.wps,li=G.lastIdx,w=W[li];
+  // (al coperto solo sotto la volta: in volo sopra la galleria l'auto non è riparata)
+  if(!live||!w||!w.tunnel||G.carGroup.position.y>w.elev+G.TUN_CROWN){CH.siege=null;return;}
+  if(CH.siege&&CH.siege.li===li) return;
+  let iE=li,iB=li;while(iE<W.length-1&&W[iE].tunnel) iE++;while(iB>0&&W[iB].tunnel) iB--;
+  const k=G.STEP*G.S3,mE=(iE-li)*k,mB=(li-iB)*k,fw=mE<=mB*1.5;
+  CH.siege={li,iM:fw?iE:iB,dir:fw?1:-1,m:fw?mE:-mB};}
+function siegePoint(){const S=CH.siege,W=G.wps,k=G.STEP*G.S3,c=carC();
+  for(let n=0;n<6;n++){const d=DIFF.assedioDist[0]+Math.random()*(DIFF.assedioDist[1]-DIFF.assedioDist[0]),i=Math.max(0,Math.min(W.length-1,S.iM+S.dir*Math.round(d/k))),w=W[i];
+    if(w.tunnel) continue;const nx=-Math.sin(w.heading),nz=Math.cos(w.heading),lat=(Math.random()*2-1)*Math.max(0,w.half*G.S3-0.8);
+    const x=w.x*G.S3+nx*lat,z=w.y*G.S3+nz*lat;if(Math.hypot(x-c.x,z-c.z)<4) continue;
+    return new T.Vector3(x,G.groundAt(x/G.S3,z/G.S3)+0.1,z);}
+  return null;}
+function launchSiege(s){const big=s.k==='mother',vb=P.vb*(big?0.85:1),from=gunAt(s),b=boltNew(from,s.sg,vb,big);b.dmg=0;b.k=s.k;b.siege=true;s.sg=null;ST.siege++;rpBolt(s,from,b,vb,true);
+  if(s.mk){b.mk=s.mk;s.mk=null;markPut(b.mk,b.to.x,b.to.z,1);}}
 function shipTarget(s,i,dt){const u=Math.max(0,Math.min(1,s.mt)),sc=s.k==='scout';
   // (ogni 1,5-3 s l'esploratrice sceglie un altro posto di lato e un'altra quota, la madre ogni 3-5 s; ci va con moto morbido)
   s.jt=(s.jt||0)-dt;if(s.jt<=0){s.jt=sc?1.5+Math.random()*1.5:3+Math.random()*2;const nl=Math.random()*2-1;if(Math.abs(nl-(s.lt||0))>0.9) barrel(s,0.45);s.lt=nl;s.ht=Math.random();}
@@ -1309,6 +1324,7 @@ function shipTarget(s,i,dt){const u=Math.max(0,Math.min(1,s.mt)),sc=s.k==='scout
   else if(s.mode==='pass'){m=-26+50*u;l=s.side*0.2;h=m<2?10.5:Math.max(4.5,10.5-(m-2)*0.45);}
   else if(s.mode==='over'){m=30-55*u;l=s.side;h=m<8?Math.min(9,3.5+(8-m)*0.5):3.5;}
   else if(s.mode==='rear'){m=-24+2*Math.sin(s.ph*0.7);l=s.side*0.6;h=9;}
+  else if(CH.siege){const S=CH.siege;m=S.m+S.dir*(sc?10+3*Math.sin(s.ph*0.5):26+4*Math.sin(s.ph*0.3));l=sc?0.6*s.ls:s.side*0.35+0.25*s.ls;h=sc?1.6+1.6*s.hs:3.6+1.6*s.hs;}   // (basse e vicine: si vedono dall'uscita della galleria)
   else if(sc){m=24+5*Math.sin(s.ph*0.5);l=s.ls;h=3.2+3*s.hs;}
   else{m=(48+6*Math.sin(s.ph*0.3))*(s.mf||1);l=s.side*0.5+0.5*s.ls;h=8+3*s.hs;}
   // (tutto passa da molle: nessun cambio di manovra o di lato produce un salto del punto voluto)
@@ -1319,7 +1335,7 @@ function shipTarget(s,i,dt){const u=Math.max(0,Math.min(1,s.mt)),sc=s.k==='scout
   // (in volo l'auto può stare alta sopra la strada: le navicelle prendono la sua quota)
   const base=G.flying()?Math.max(r.y,G.carGroup.position.y-1.5):r.y;
   let tx=r.x+nx*lat,tz=r.z+nz*lat,ty=base+h;
-  if(CH.tun&&s.arr) ty+=8;
+  if(CH.tun&&s.arr&&!CH.siege) ty+=8;
   const hx=Math.cos(r.hd),hz=Math.sin(r.hd),sp=sc?4:11,mg=sc?1.2:2.2;
   // (in piano: sopra terreno, chiome e ostacoli sotto tutta l'apertura alare. Se così dovrebbe salire di oltre 2 e la strada è
   //  stretta fra case o rocce, l'esploratrice passa di taglio, ali in verticale: le basta lo spazio sopra la strada)
@@ -1392,12 +1408,13 @@ function soundCompare(){let el=document.getElementById('alCmp');if(el){el.remove
     try{localStorage.setItem('dmSuoniScelte',JSON.stringify(SEL));}catch(e){}
     const n=Object.keys(SEL).filter(k=>!k.startsWith('nota:')).length;el.querySelector('#alCmpSum').textContent=n?('✓ '+n+' suoni spuntati, salvati'):'Nessun suono spuntato';};
   el.querySelectorAll('input[data-sel]').forEach(x=>x.onchange=()=>{save();x.blur();});el.querySelectorAll('input[data-note]').forEach(x=>{x.oninput=save;x.onkeydown=e=>e.stopPropagation();});save();}
-window.__ALIENI={careerStage,careerEnd,taStage,raggioStart,get raggio(){return RG},isLast:()=>!!((CH.career||CH.ta)&&CH.last),finScene,finScale,finAct:finActAlien,finFrame:finFrameAlien,get on(){return CH.on},get audioLog(){return AREC.ev},get audioWatchLog(){return AW.ev},get ALS(){return ALS},get dbg(){return CH},get SND(){return SND},P,crowdOff,portalFinish,camHook,startFly(){start(true);},chargeSound,shotSound,blastSound,carHitSound,setSNDX(v){SNDX=v;},
-  bumpHit(s){if(!P.crash||CH.dead) return;const n=Math.round(Math.max(0,s-0.3)*8);if(n>0) damage(n);},
+window.__ALIENI={get rpOn(){return RP.play},get stats(){return ST},statsReset(){for(const k in ST) ST[k]=0;},careerStage,careerEnd,taStage,raggioStart,get raggio(){return RG},isLast:()=>!!((CH.career||CH.ta)&&CH.last),finScene,finScale,finAct:finActAlien,finFrame:finFrameAlien,get on(){return CH.on},get audioLog(){return AREC.ev},get audioWatchLog(){return AW.ev},get ALS(){return ALS},get dbg(){return CH},get SND(){return SND},P,crowdOff,portalFinish,camHook,startFly(){start(true);},chargeSound,shotSound,blastSound,carHitSound,setSNDX(v){SNDX=v;},
+  bumpHit(s){if(!P.crash||CH.dead) return;const n=Math.round(Math.max(0,s-0.3)*DIFF.urti);if(n>0){ST.bump+=n;damage(n);}},
   frame(dt){
     if(CH.on||SC.on) alsLoad();
     // (auto in fuga nella scena: giri e gas al motore del gioco, subito prima che il gioco ne faccia il suono)
     if((SC.on&&SC.car||RG.on)&&SC.eng){G.rpm=SC.eng.rpm;G.throttleS=SC.eng.thr;}
+    if(N&&rpFrame(dt)) return;
     if(!CH.on||!N) return;
     // (uscito dalla prova: titolo o menu del risultato)
     if(G.titleOpen()){stop();return;}
@@ -1408,7 +1425,7 @@ window.__ALIENI={careerStage,careerEnd,taStage,raggioStart,get raggio(){return R
      if(F&&F.plan&&F.plan.some(e=>e.kind==='heli')) F.plan=F.plan.filter(e=>e.kind!=='heli');}
     if(G.paused) return;
     CH.t+=dt;
-    if(RG.on){raggioFrame(dt);portalsFrame(dt);fxFrame(dt);firesFrame(dt);
+    if(RG.on){raggioFrame(dt);portalsFrame(dt);fxFrame(dt);
       {const cp=G.camera.position;if(!CH.camP) CH.camP=cp.clone(),CH.camV=new T.Vector3();CH.camV.subVectors(cp,CH.camP).divideScalar(Math.max(dt,1e-3));CH.camP.copy(cp);}return;}
     teleFrame(dt);portalsFrame(dt);fxFrame(dt);
     // (stage nuovo caricato: misura dell'auto, portali; partenza lanciata: l'auto aspetta nascosta nel portale e al VIA ne esce)
@@ -1427,7 +1444,6 @@ window.__ALIENI={careerStage,careerEnd,taStage,raggioStart,get raggio(){return R
     if(CH.spT>0){CH.spT-=dt;if(CH.spT<=0&&CH.startPortal){CH.startPortal.want=0;CH.startPortal=null;}}
     // fulmini attorno all'auto colpita (si spengono in 0,7 s)
     if(CH.carArcT>0){CH.carArcT-=dt;if(CH.carPts) arcsDrawPts(CH.carArc,dt,CH.carPts,0.034,Math.max(0,CH.carArcT/0.7));else arcsDraw(CH.carArc,dt,CH.carExt,0.028,Math.max(0,CH.carArcT/0.7),CH.carCtr);}else if(CH.carArc) CH.carArc.mesh.visible=false;
-    firesFrame(dt);
     // (auto distrutta: 2,8 s di esplosione, poi lo stesso tunnel e lo stage riparte da capo come era partito)
     if(CH.dead){CH.dead+=dt;if(CH.dead>2.8){tunnelOn();teleSound();start(CH.flyStart);}return;}
     const W=G.wps,Nw=W.length,ahead=m=>W[Math.max(0,Math.min(Nw-1,G.lastIdx+Math.round(m/(G.STEP*G.S3))))];
@@ -1436,16 +1452,17 @@ window.__ALIENI={careerStage,careerEnd,taStage,raggioStart,get raggio(){return R
     const open=(m)=>{const a=ahead(20),b=ahead(m||150),c=ahead(80);if(a.tunnel||a.tunNear||c.tunnel||b.tunnel) return false;
       return Math.abs(Math.atan2(Math.sin(b.heading-a.heading),Math.cos(b.heading-a.heading)))<0.35&&G.heliFloor(c.x*G.S3,c.y*G.S3)-c.elev<12;};
     const live=run&&G.countdownT<=0&&!G.finishing&&!G.stageDone;
+    siegeFrame(live);
     // (arrivo: il tempo va nella classifica dell'inseguimento; con «invulnerabile» acceso no)
     if(G.stageDone&&!CH.rec&&!CH.dead){CH.rec=true;if(!P.god&&TEST) boardAdd();}   // (la classifica a parte della prova; nel gioco ci sono quelle vere)
-    if(live) CH.grace-=dt;
+    if(live){CH.grace-=dt;ST.t+=dt;}
     // salute: fumo e fuoco dal vano motore
     if(live&&CH.hp<50&&!G.ENGINE_FAIL.on){const [x,y,z]=G.engineBay(),r=CH.hp<25?40:16;CH.acc=(CH.acc||0)+dt*r;
       while(CH.acc>=1){CH.acc-=1;const ox=(Math.random()-0.5)*0.5,oz=(Math.random()-0.5)*0.5;
         if(CH.hp<25&&Math.random()<0.45) G.emitParticle(x+ox,y,z+oz,(Math.random()-0.5)*0.4,G.FIRE_FX.kick*(0.8+Math.random()*0.5),(Math.random()-0.5)*0.4,G.FIRE_FX,Math.random()<0.4?[255,222,128]:[255,122,32],1.4,1,1,true);
         else G.emitParticle(x+ox,y+0.1,z+oz,(Math.random()-0.5)*0.6,G.SMOKE_FX.kick*(0.5+Math.random()*0.5),(Math.random()-0.5)*0.6,G.SMOKE_FX,CH.hp<25?[28,26,25]:[90,88,86],1,0.9);}}
     // riparazione ai controlli
-    if(P.repair&&live){const cps=G.cpIdx||[];while(CH.cp<cps.length&&G.lastIdx>=cps[CH.cp]){CH.cp++;if(CH.hp<100){CH.hp=Math.min(100,CH.hp+15);hpDraw();G.fsMsg('🔧 Riparazione +15',1400);}}}
+    if(P.repair&&live){const cps=G.cpIdx||[];while(CH.cp<cps.length&&G.lastIdx>=cps[CH.cp]){CH.cp++;if(CH.hp<100){const r=Math.round(DIFF.riparazione*Math.max(1,G.wps.length/DIFF.stageRif));ST.rep+=Math.min(r,100-CH.hp);CH.hp=Math.min(100,CH.hp+r);hpDraw();G.fsMsg('🔧 Riparazione +'+r,1400);}}}
     obFrame();
     if((CH.sg=(CH.sg||0)+dt)>0.5){CH.sg=0;sndGuard();}
     // (velocità della camera, per il Doppler)
@@ -1466,7 +1483,8 @@ window.__ALIENI={careerStage,careerEnd,taStage,raggioStart,get raggio(){return R
       if(s.mode==='pass'&&s.mt>=1){s.mode='in';s.mt=0;}
       if(s.mode==='over'&&s.mt>=1){s.mode='rear';s.mt=0;s.rd=4+Math.random()*3;}
       if(s.mode==='rear'&&(s.mt>=1||CH.tun||!open(60))&&s.ch<0){s.mode='pass';s.mt=0;}
-      if(s.arr&&s.mode==='in'&&s.next<=0&&s.ch<0&&!s.amb){s.next=(sc?8:12)+Math.random()*5;s.side=-s.side;
+      if(CH.siege&&s.mode!=='in'&&s.ch<0){s.mode='in';s.mt=0;}
+      if(s.arr&&s.mode==='in'&&s.next<=0&&s.ch<0){s.next=(sc?8:12)+Math.random()*5;s.side=-s.side;
         const o=CH.ships[1-i],busy=o&&o.g.visible&&o.mode!=='in';
         if(!CH.tun&&!busy&&open()&&Math.random()<(sc?0.5:0.25)){s.mode='over';s.mt=0;}
         if(o&&o.mode==='in') o.side=-s.side;}
@@ -1489,8 +1507,8 @@ window.__ALIENI={careerStage,careerEnd,taStage,raggioStart,get raggio(){return R
         if(s.pos.y<hard){s.clN=(s.clN||0)+1;s.clM=Math.max(s.clM||0,hard-s.pos.y);s.pos.y=hard;if(s.vel.y<0) s.vel.y=0;}
         else if(s.pos.y<f){const want=(f-s.pos.y)*6;if(s.vel.y<want) s.vel.y=Math.min(want,s.vel.y+160*dt);}}
       g.position.copy(s.pos);g.position.y+=Math.sin(s.ph*1.3)*0.25;
-      // (il muso, lungo +x, guarda l'auto — o il bersaglio dello scenario —; si inclina in virata; avvitamento di 1,1 s)
-      const look=s.amb?_a.set(s.amb.x,s.amb.y,s.amb.z):cpos;
+      // (il muso, lungo +x, guarda l'auto; si inclina in virata; avvitamento di 1,1 s)
+      const look=cpos;
       // (prua: gira verso l'auto al massimo di 1,8 rad/s; quando le passa sopra, a meno di 9, tiene la prua che ha: prima girava
       //  su se stessa di colpo)
       const dh0=Math.hypot(look.x-s.pos.x,look.z-s.pos.z),yT=dh0<9?s.yaw:-Math.atan2(look.z-s.pos.z,look.x-s.pos.x),dY=Math.atan2(Math.sin(yT-s.yaw),Math.cos(yT-s.yaw));
@@ -1507,43 +1525,49 @@ window.__ALIENI={careerStage,careerEnd,taStage,raggioStart,get raggio(){return R
       // fuoco: da qualunque posizione (davanti, di lato, dietro: l'ombra a terra si vede sempre), se arrivata, fuori dalle
       // gallerie, non durante un avvitamento. Di norma almeno 0,9 s fra una carica e l'altra; ogni tanto però la seconda nave
       // spara in coppia (0-0,5 s dopo, più spesso nei livelli alti) usando il suo turno, quindi la cadenza media non cambia
-      _a.copy(s.pos).project(G.camera);const inView=_a.z<1&&Math.abs(_a.x)<0.92&&Math.abs(_a.y)<0.92;
-      const chT=s.amb?0.6:P.charge;
+      const chT=P.charge;
       if(s.ch>=0){s.ch+=dt;const k=Math.min(1,s.ch/chT);g.userData.charge=k;
         // fulmini attorno alla nave che carica, sempre più fitti; l'ombra rossa segue il punto dove cadrà
         arcsDraw(s.arc,dt,s.ext,sc?0.03:0.06,0.25+0.75*k,s.ctr);
-        if(!s.amb){if(!s.mk) s.mk=markNew(HIT_R[s.k]);const ap=aimPoint(gunAt(s),P.vb*(sc?1:0.85),_b,s.off);markPut(s.mk,ap.x,ap.z,Math.min(1,0.3+k),1+2.2*(1-k)*(1-k*0.3));}
+        if(!s.mk) s.mk=markNew(HIT_R[s.k]);const ap=s.sg||(s.nb?nearPoint(gunAt(s),P.vb*(sc?1:0.85),s.nb,_b):aimPoint(gunAt(s),P.vb*(sc?1:0.85),_b,s.off));s.mkp=[ap.x,ap.z,Math.min(1,0.3+k),1+2.2*(1-k)*(1-k*0.3)];markPut(s.mk,...s.mkp);
         if(s.ch>=chT){s.ch=-1;s.arc.mesh.visible=false;
-          if(s.amb){const q=s.amb;s.amb=null;const from=gunAt(s),b=boltNew(from,_a.set(q.x,q.y,q.z),P.vb*0.9,true);b.amb=q;}
-          else if(live&&!CH.tun){s.snd=null;launch(s);}else{chargeSoundStop(s);if(s.mk){markDrop(s.mk);s.mk=null;}}}}
+          if(live&&s.sg){s.snd=null;launchSiege(s);}else if(live&&!CH.tun){s.snd=null;launch(s);}else{chargeSoundStop(s);s.off=0;s.near=false;s.nb=null;s.sg=null;if(s.mk){markDrop(s.mk);s.mk=null;}}}}
       else{g.userData.charge=Math.max(0,(g.userData.charge||0)-dt*2);s.arc.mesh.visible=false;
-        const ok0=want&&s.arr&&live&&CH.grace<=0&&!CH.tun&&!G.CRASH.on&&s.br<0,ok=ok0&&CH.t-CH.lastCharge>0.9;
-        const charge=()=>{s.ch=0;CH.lastCharge=CH.t;s.cd=P.every*(sc?1:1.8)*(0.75+Math.random()*0.5);s.vol=-1;
-          chargeSound(s,P.charge,0.3*vol(s.pos)+0.05);};
-        if(s.vol>=0){s.vol-=dt;if(s.vol<0) s.vol=0;if(s.vol===0&&ok0&&!s.amb) charge();}
+        const ok0=want&&s.arr&&live&&CH.grace<=0&&(!CH.tun||CH.siege)&&!G.CRASH.on&&s.br<0,ok=ok0&&CH.t-CH.lastCharge>0.9;
+        const charge=()=>{s.sg=CH.siege?siegePoint():null;if(CH.siege&&!s.sg) return;s.ch=0;CH.lastCharge=CH.t;s.cd=P.every*(sc?1:P.mother_k)*(CH.siege?DIFF.assedio:G.wps.length>DIFF.stageRif*1.3?1/DIFF.lunghi:1)*(0.75+Math.random()*0.5);s.vol=-1;
+          // (una parte dei colpi cade apposta accanto all'auto: l'ombra si vede già di lato; il secondo di una coppia ha il suo spostamento)
+          if(s.sg) s.off=0;s.near=!s.sg&&!s.off&&Math.random()<P.near;s.nb=s.near?{side:Math.random()<0.5?-1:1,gap:HIT_R[s.k]+DIFF.accantoDist[0]+Math.random()*(DIFF.accantoDist[1]-DIFF.accantoDist[0])}:null;
+          chargeSound(s,P.charge,0.3*vol(s.pos)+0.05);rpEv({k:'c',i});};
+        if(s.vol>=0){s.vol-=dt;if(s.vol<0) s.vol=0;if(s.vol===0&&ok0) charge();}
         else if(ok){s.cd-=dt;
           if(s.cd<=0){charge();const o=CH.ships[1-i];
-            if(o&&o.g.visible&&o.arr&&o.ch<0&&!o.amb&&(o.k==='scout'||P.mother)&&Math.random()<P.volley){o.vol=Math.random()*0.5;o.off=(Math.random()<0.5?-1:1)*(2.6+Math.random());}}}
-        // la madre, fra un colpo e l'altro all'auto, ogni 4-7 s spara allo scenario (solo se si vede e non è appena toccato all'auto)
-        if(!sc&&P.scenery&&ok&&inView&&s.mode==='in'&&s.cd>1.2){s.ambT-=dt;if(s.ambT<=0){s.ambT=4+Math.random()*3;const q=pickScenery();
-          if(q){s.amb=q;s.ch=0;CH.lastCharge=CH.t;chargeSound(s,0.6,0.2*vol(s.pos)+0.03);}}}}
-      if(_a.copy(s.pos).project(G.camera).z>1&&s.ch>=0&&!s.amb) backWarn=Math.max(backWarn,g.userData.charge);
+            if(o&&o.g.visible&&o.arr&&o.ch<0&&(o.k==='scout'||P.mother)&&Math.random()<P.volley){o.vol=Math.random()*0.5;o.off=(Math.random()<0.5?-1:1)*(2.6+Math.random());}}}}
+      if(_a.copy(s.pos).project(G.camera).z>1&&s.ch>=0&&!s.sg) backWarn=Math.max(backWarn,g.userData.charge);
       N.update(g,dt,CH.t);engineFrame(s,CH.camV);
-      if(!want&&g.visible){engineKill(s);g.visible=false;if(s.ch>=0) chargeSoundStop(s);s.ch=-1;s.amb=null;s.vol=-1;s.off=0;s.arc.mesh.visible=false;if(s.mk){markDrop(s.mk);s.mk=null;}}}
+      if(!want&&g.visible){engineKill(s);g.visible=false;if(s.ch>=0) chargeSoundStop(s);s.ch=-1;s.vol=-1;s.off=0;s.nb=null;s.sg=null;s.arc.mesh.visible=false;if(s.mk){markDrop(s.mk);s.mk=null;}}}
     {const bw=document.getElementById('alBk');bw.style.opacity=backWarn>0?(0.5+0.5*Math.sin(CH.t*30)*backWarn).toFixed(2):'0';}
-    // proiettili: urto con l'auto (segmento contro sfera); a terra arrivano proprio sull'ombra; quelli allo scenario sul bersaglio
+    if(G.running&&!G.replayMode) rpSample();
+    boltsFrame(dt,false);
+  }};
+// proiettili: urto con l'auto (segmento contro sfera); a terra arrivano proprio sull'ombra. Nel replay (rp) niente danno: a
+// segno solo i colpi che lo erano in gara, quando lo erano
+function boltsFrame(dt,rp){
     for(const b of CH.bolts){const step=b.v*dt;_a.copy(b.grp.position);b.grp.position.addScaledVector(b.dir,step);b.d+=step;
       const p=b.grp.position,c=carC();
       if(b.mk&&!b.done) markPut(b.mk,b.to.x,b.to.z,0.85);
-      if(b.amb){if(b.d>=b.len){sceneryHit(b.amb,b);b.dead=true;}}
+      if(rp){if(b.rp&&b.rp.h!=null){if(G.replayT>=b.rp.h||b.d>=b.len){hitFx(b,true);b.dead=true;}}
+        else if(!b.done&&b.d>=b.len){b.done=true;if(!G.flying()){scorch(b.to,b.big);b.dead=true;}}
+        else if(b.done&&p.y<G.groundAt(p.x/G.S3,p.z/G.S3)+0.1){scorch(p,b.big);b.dead=true;}
+        else if(b.d>300) b.dead=true;}
       else{
-        // (in volo il proiettile tocca la carrozzeria: a segno. Si guarda a metà e alla fine del passo)
+        // (in volo il proiettile tocca la carrozzeria: a segno. Si guarda a metà e alla fine del passo. Non i colpi «accanto»: quelli
+        //  passano vicino e toccano solo se all'arrivo l'auto è entrata nel loro cerchio)
         _b.copy(_a).lerp(p,0.5);
-        if(!CH.dead&&!b.done&&(carDist(_b)<0.3||carDist(p)<0.3)){hitCar(b);b.dead=true;}
+        if(!CH.dead&&!b.done&&!b.near&&!b.siege&&(carDist(_b)<0.3||carDist(p)<0.3)){hitCar(b);b.dead=true;}
         // (arrivato al punto mirato: a segno se l'auto è nel cerchio, se no mancato)
         else if(!b.done&&b.d>=b.len){b.done=true;const dd=carDist(b.to);
-          if(!CH.dead&&dd<=HIT_R[b.k]){hitCar(b);b.dead=true;}
-          else{if(dd<HIT_R[b.k]+1.2){const v=vol(b.to);G.camShake=Math.max(G.camShake,0.25*v);}   // (mancato di poco: solo lo scossone)
+          if(!CH.dead&&!b.siege&&dd<=HIT_R[b.k]){hitCar(b);b.dead=true;}
+          else{if(dd<HIT_R[b.k]+1.2&&!b.siege){const v=vol(b.to);G.camShake=Math.max(G.camShake,0.25*v);}   // (mancato di poco: solo lo scossone)
             if(!G.flying()){scorch(b.to,b.big);b.dead=true;}}}
         else if(b.done&&p.y<G.groundAt(p.x/G.S3,p.z/G.S3)+0.1){scorch(p,b.big);b.dead=true;}
         else if(b.d>300) b.dead=true;}
@@ -1554,5 +1578,50 @@ window.__ALIENI={careerStage,careerEnd,taStage,raggioStart,get raggio(){return R
       if(!m.noMk&&m.t>10) m.mk.material.opacity=Math.max(0,1-(m.t-10)/4);
       if(m.t>(m.noMk?0.6:14)){G.scene.remove(m.fl,m.mk);if(m.em){G.scene.remove(m.em);m.em.material.dispose();}if(!m.noMk){if(!m.dec) m.mk.geometry.dispose();m.mk.material.dispose();}m.fl.material.dispose();m.dead=true;}}
     for(let i=CH.marks.length-1;i>=0;i--) if(CH.marks[i].dead) CH.marks.splice(i,1);
-  }};
+}
+// ================= REPLAY CON GLI ALIENI =================
+// (richiesta dell'utente 12-12-2026: «nei replay con gli alieni c'è di nuovo il pubblico e non ci sono gli alieni che ti sparano,
+//  sembra una normale run».) Mentre il gioco registra la prova (rec, 30 volte al secondo) qui si registrano le due navi (posa,
+//  carica, ombra rossa) e gli eventi: inizio carica, colpo partito (da dove, dove, velocità), colpo a segno (quando). Nel replay
+//  di quella stessa prova le navi rifanno i loro movimenti, i colpi ripartono e cadono come in gara (a segno solo quelli che lo
+//  erano, senza danno), e il pubblico resta spento come in gara.
+const RP={ref:null,n:0,fr:[],ev:[],play:false,i:0,ei:0,lt:0};
+function rpCheck(){if(G.rec!==RP.ref){RP.ref=G.rec;RP.n=0;RP.fr=[];RP.ev=[];}}
+function rpEv(e){if(!G.running||G.replayMode) return null;rpCheck();e.t=G.recT;RP.ev.push(e);return e;}
+function rpBolt(s,from,b,vb,sg){b.rp=rpEv({k:'b',i:CH.ships.indexOf(s),f:[from.x,from.y,from.z],to:[b.to.x,b.to.y,b.to.z],vb,big:b.big,near:!!b.near,sg,h:null});}
+function rpSample(){rpCheck();const L=G.rec.length;if(L<=RP.n) return;RP.n=L;
+  RP.fr.push({t:G.recT,s:CH.ships.map(s=>{const g=s.g;if(!g.visible) return 0;const m=s.ch>=0&&s.mk&&s.mkp?s.mkp:null;
+    return [g.position.x,g.position.y,g.position.z,g.rotation.x,g.rotation.y,g.rotation.z,g.userData.charge||0,m?m[0]:NaN,m?m[1]:NaN,m?m[2]:0,m?m[3]:1];})});}
+function rpShipOff(s){if(s.g.visible){engineKill(s);s.g.visible=false;}s.arc.mesh.visible=false;if(s.mk){markDrop(s.mk);s.mk=null;}}
+function rpEnd(){RP.play=false;for(const s of CH.ships) rpShipOff(s);clearAll();crowdOn();}
+const _la=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t;
+// (true = il replay è in corso e il fotogramma è suo)
+function rpFrame(dt){
+  const ok=G.replayMode&&RP.ref===G.rec&&RP.fr.length>1;
+  if(!ok){if(RP.play) rpEnd();return false;}
+  const tR=G.replayT;
+  if(!RP.play||tR<RP.lt-0.05){if(RP.play) rpEnd();RP.play=true;RP.i=0;RP.ei=0;clearAll();}   // (inizio, o il replay è ripartito)
+  RP.lt=tR;CH.t+=dt;
+  {const cp=G.camera.position;if(!CH.camP) CH.camP=cp.clone(),CH.camV=new T.Vector3();CH.camV.subVectors(cp,CH.camP).divideScalar(Math.max(dt,1e-3));CH.camP.copy(cp);}
+  // eventi fino a questo momento
+  for(;RP.ei<RP.ev.length&&RP.ev[RP.ei].t<=tR;RP.ei++){const e=RP.ev[RP.ei],s=CH.ships[e.i];if(!s) continue;
+    if(e.k==='c') chargeSound(s,P.charge,0.3*vol(s.pos)+0.05);
+    else if(e.k==='b'){const to=new T.Vector3(e.to[0],e.to[1],e.to[2]),b=boltNew(new T.Vector3(e.f[0],e.f[1],e.f[2]),to,e.vb,e.big);
+      b.dmg=0;b.k=s.k;b.near=e.near;b.siege=e.sg;b.rp=e;if(s.mk){b.mk=s.mk;s.mk=null;markPut(b.mk,to.x,to.z,1);}}}
+  // navi: posa interpolata fra i due campioni attorno a T; dopo l'ultimo campione (arrivo) spariscono come in gara
+  const F=RP.fr;while(RP.i<F.length-2&&F[RP.i+1].t<=tR) RP.i++;
+  const fa=F[RP.i],fb=F[RP.i+1],u=Math.max(0,Math.min(1,(tR-fa.t)/Math.max(1e-6,fb.t-fa.t))),end=tR>F[F.length-1].t+0.1;
+  for(let i=0;i<CH.ships.length;i++){const s=CH.ships[i],g=s.g,A=end?0:fa.s[i];if(!A){rpShipOff(s);continue;}
+    const B=fb.s[i]||A,L=k=>A[k]+(B[k]-A[k])*u;
+    if(!g.visible){g.visible=true;s.pos.set(L(0),L(1),L(2));}
+    g.position.set(L(0),L(1),L(2));g.rotation.set(_la(A[3],B[3],u),_la(A[4],B[4],u),_la(A[5],B[5],u),'YXZ');
+    s.vel.subVectors(g.position,s.pos).divideScalar(Math.max(dt,1e-3));s.pos.copy(g.position);
+    g.userData.charge=L(6);
+    if(!isNaN(A[7])){arcsDraw(s.arc,dt,s.ext,s.k==='scout'?0.03:0.06,0.25+0.75*A[9],s.ctr);if(!s.mk) s.mk=markNew(HIT_R[s.k]);markPut(s.mk,A[7],A[8],A[9],A[10]);}
+    else{s.arc.mesh.visible=false;if(s.mk){markDrop(s.mk);s.mk=null;}}
+    N.update(g,dt,CH.t);engineFrame(s,CH.camV);}
+  // fulmini attorno all'auto colpita
+  if(CH.carArcT>0){CH.carArcT-=dt;if(CH.carPts) arcsDrawPts(CH.carArc,dt,CH.carPts,0.034,Math.max(0,CH.carArcT/0.7));else arcsDraw(CH.carArc,dt,CH.carExt,0.028,Math.max(0,CH.carArcT/0.7),CH.carCtr);}else if(CH.carArc) CH.carArc.mesh.visible=false;
+  boltsFrame(dt,true);
+  return true;}
 })();
