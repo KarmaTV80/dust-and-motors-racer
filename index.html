@@ -1204,7 +1204,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.393 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.394 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -1832,17 +1832,20 @@ const TOTAL_STAGES=15, STEP=10, BASE_HALF=55, S3=0.12, SVC_Q=0.64;   // (SVC_Q: 
 const TRACK_WIDTH={asphalt:0.35,wet:0.36,snow:0.41,mud:0.42,sand:0.43};
 const MIN_HALF=9;   // semicarreggiata minima (unità pista): l'auto ci passa sempre con un po' di margine
 
+// grip = aderenza del fondo con la gomma da rally giusta, rispetto all'asfalto asciutto (dalla 0.394 ai valori veri: ghiaia
+// ~0,6, sterrato ~0,7, neve con chiodi ~0,4, ghiaccio con chiodi ~0,3; prima erano più generosi, 0,75 la ghiaia). La fisica 3D
+// la moltiplica per l'aderenza di base ×2,5 scelta dall'utente (GRIP3). friction = resistenza al rotolamento del fondo
 const SURFACES=[
  {name:'Asfalto',friction:1.0,grip:1.0,base:[62,62,68],spk:'40,40,47',scene:'city',fx:'asphalt'},
- {name:'Sterrato',friction:0.9,grip:0.85,base:[142,110,72],spk:'60,42,26',scene:'mountain',fx:'dirt'},
- {name:'Ghiaia',friction:0.8,grip:0.75,base:[150,145,130],spk:'95,88,76',scene:'mountain',fx:'gravel'},
- {name:'Sabbia',friction:0.62,grip:0.58,base:[150,116,76],spk:'108,80,50',scene:'desert',fx:'sand'},
- {name:'Fango',friction:0.5,grip:0.5,base:[86,66,42],spk:'48,34,20',scene:'mountain',fx:'mud'},
- {name:'Neve',friction:0.68,grip:0.48,base:[156,165,186],spk:'118,128,154',scene:'snow',fx:'snow'}, // neve battuta, più scura di quella fresca ai lati
- {name:'Asfalto bagnato',friction:0.8,grip:0.75,base:[48,48,56],spk:'28,28,36',scene:'city',fx:'wet'},
- {name:'Sterrato duro',friction:0.94,grip:0.9,base:[122,96,66],spk:'72,50,30',scene:'mountain',fx:'hard'},
- {name:'Ghiaia fine',friction:0.76,grip:0.7,base:[160,150,135],spk:'100,92,80',scene:'mountain',fx:'fine'},
- {name:'Misto',friction:0.72,grip:0.66,base:[130,114,94],spk:'80,65,50',scene:'mountain',fx:'mixed'},
+ {name:'Sterrato',friction:0.9,grip:0.68,base:[142,110,72],spk:'60,42,26',scene:'mountain',fx:'dirt'},
+ {name:'Ghiaia',friction:0.8,grip:0.6,base:[150,145,130],spk:'95,88,76',scene:'mountain',fx:'gravel'},
+ {name:'Sabbia',friction:0.62,grip:0.5,base:[150,116,76],spk:'108,80,50',scene:'desert',fx:'sand'},
+ {name:'Fango',friction:0.5,grip:0.4,base:[86,66,42],spk:'48,34,20',scene:'mountain',fx:'mud'},
+ {name:'Neve',friction:0.68,grip:0.42,base:[156,165,186],spk:'118,128,154',scene:'snow',fx:'snow'}, // neve battuta, più scura di quella fresca ai lati
+ {name:'Asfalto bagnato',friction:0.8,grip:0.72,base:[48,48,56],spk:'28,28,36',scene:'city',fx:'wet'},
+ {name:'Sterrato duro',friction:0.94,grip:0.78,base:[122,96,66],spk:'72,50,30',scene:'mountain',fx:'hard'},
+ {name:'Ghiaia fine',friction:0.76,grip:0.58,base:[160,150,135],spk:'100,92,80',scene:'mountain',fx:'fine'},
+ {name:'Misto',friction:0.72,grip:0.62,base:[130,114,94],spk:'80,65,50',scene:'mountain',fx:'mixed'},
  // (10, 11 e 13: posti degli stage di prima, liberi)
  null,
  null,
@@ -1855,10 +1858,10 @@ const SURFACES=[
 // (indice 27, dopo i posti degli stage: il pavé dei centri storici, a cubetti; tiene un po' meno dell'asfalto)
 // (dopo gli stage veri: SURFACES[c-1] è il fondo dello stage c, fino al Cairo, 28)
 const PAVE_SURF=28;
-SURFACES[PAVE_SURF]={name:'Pavé',friction:0.9,grip:0.84,base:[118,112,104],spk:'70,66,62',scene:'city',fx:'asphalt',cobble:true};
+SURFACES[PAVE_SURF]={name:'Pavé',friction:0.9,grip:0.8,base:[118,112,104],spk:'70,66,62',scene:'city',fx:'asphalt',cobble:true};
 // neve battuta diventata ghiaccio vivo (in cima allo Stelvio): più liscia, lucida e scivolosa
 const ICE_SURF=29;
-SURFACES[ICE_SURF]={name:'Ghiaccio',friction:0.6,grip:0.36,base:[168,182,204],spk:'130,146,176',scene:'snow',fx:'snow'};
+SURFACES[ICE_SURF]={name:'Ghiaccio',friction:0.6,grip:0.3,base:[168,182,204],spk:'130,146,176',scene:'snow',fx:'snow'};
 
 // meteo per percorso: rain = intensità della pioggia (0..1), snow = nevicata
 const WEATHER={5:{rain:0.55},7:{rain:1},10:{rain:0.75},6:{snow:1},4:{sand:1}};   // (sand: vento di sabbia, Dune rosse)
@@ -23396,32 +23399,25 @@ function updateWet(dt,airborne){
 const ICE={n:0,soft:0,brk:1};
 // terreno ai lati della pista per scenario: aderenza, resistenza al rotolamento, suono delle gomme
 const OFFROAD={
-  city:    {grip:0.58,roll:22,snd:'grass'},   // prato curato: scivoloso ma scorrevole
-  mountain:{grip:0.55,roll:26,snd:'grass'},   // prato alpino con sassi
-  desert:  {grip:0.5,roll:38,snd:'sand'},     // terra rossa e sabbia: si insabbia un po'
-  snow:    {grip:0.4,roll:30,snd:'snow'}      // neve fresca: poca tenuta
+  city:    {grip:0.5,roll:22,snd:'grass'},   // prato curato: scivoloso ma scorrevole
+  mountain:{grip:0.48,roll:26,snd:'grass'},   // prato alpino con sassi
+  desert:  {grip:0.45,roll:38,snd:'sand'},     // terra rossa e sabbia: si insabbia un po'
+  snow:    {grip:0.32,roll:30,snd:'snow'}      // neve fresca: poca tenuta
 };
 // (Big Sur: fuori strada sulla spiaggia si affonda nella sabbia, come nel deserto)
 const offroad=()=>COAST&&carVisElev<SEA_Y+2.4?OFFROAD.desert:OFFROAD[surface.scene]||OFFROAD.mountain;
 let rollBase=10; // resistenza al rotolamento del fondo attuale (calcolata in update)
 let steerAng=0,wheelSpin=0;
 car.vy=0;car.r=0;
-// Carattere della gomma su ogni fondo (curva tipo Pacejka): B = rigidezza (alta = risposta pronta e
-// precisa, bassa = serve più angolo di deriva, l'auto "galleggia"), C = forma dopo il picco (alta = la
-// tenuta crolla di colpo quando si supera il limite, bassa = scivolata lunga e controllabile).
-// rough = disturbi del fondo (sassi, solchi, buche) che scompongono l'auto in velocità.
-//  asfalto: preciso ma "tutto o niente"; bagnato: poca tenuta e perdita improvvisa;
-//  sterrati e ghiaia: si guida di traverso; sabbia: molle e lenta a rispondere; fango: si scivola ovunque;
-//  neve: poca tenuta, risposta lenta e cedimenti a metà curva.
-const TYRE={
-  asphalt:{B:15,C:1.6,rough:0},   wet:{B:12,C:1.68,rough:0.1},
-  dirt:{B:8,C:1.32,rough:0.55},   hard:{B:9.5,C:1.38,rough:0.4},
-  gravel:{B:6.8,C:1.24,rough:0.85},fine:{B:7.6,C:1.28,rough:0.6},
-  sand:{B:5.2,C:1.16,rough:0.5},  mud:{B:5,C:1.4,rough:0.9},
-  snow:{B:6.2,C:1.45,rough:0.35}, mixed:{B:7.8,C:1.36,rough:0.7},
-  grass:{B:5.2,C:1.4,rough:0.6},  redsand:{B:5.2,C:1.18,rough:0.6},powder:{B:4.8,C:1.3,rough:0.4}
-};
-let tyreK=TYRE.asphalt;
+// GOMME: carattere della gomma su ogni fondo per la fisica 3D (dalla 0.394), [picco, scivolata]. Sono gomme da rally vere,
+// quelle giuste per il fondo dello stage.
+//  picco = angolo di deriva (gradi) a cui la gomma tiene di più (la gomma della guida, sull'asfalto, a 6°);
+//  scivolata = come tiene oltre il picco: 1 = come sull'asfalto, oltre il limite molla (a 90° tiene il 70%); 2 = piatta.
+//  Asfalto: precisa, picco a ~6° e poi molla; bagnato: come l'asfalto ma molla prima; sterrati, ghiaia, neve e sabbia: la gomma
+//  scava e ara il fondo smosso, picco a 10–16° e quasi piatta dopo (a 90° ~90% sulla ghiaia): ci si guida di traverso.
+//  (prima i valori venivano dalle curve della vecchia fisica, con la caduta dopo il picco quasi uguale su tutti i fondi)
+const GOMMA={asphalt:[6,1],wet:[6.5,0.9],hard:[9,1.3],dirt:[11,1.45],gravel:[13,1.6],fine:[12,1.55],mixed:[11,1.45],
+  sand:[15,1.7],redsand:[15,1.7],mud:[14,1.5],snow:[12,1.6],powder:[16,1.7],grass:[11,1.4]};
 // ================= AUTO VOLANTE (antigravità, stile navicelle da corsa futuristiche) =================
 // Niente gomme: un cuscino antigravità la tiene sospesa sopra il suolo (molla morbida, ondeggia appena), la spinta
 // dei propulsori la porta molto in alto di velocità, in curva ruota sul proprio asse e la velocità segue la
@@ -23631,11 +23627,8 @@ const _f3q=new THREE.Quaternion(),_f3qm=new THREE.Quaternion().setFromAxisAngle(
 
 // ---- terreno fisico: il fondo sotto un punto (una ruota) ----
 // mu (aderenza, 1 = asfalto asciutto), roll (resistenza al rotolamento), carattere della gomma su quel fondo (picco e
-// scivolata rispetto all'asfalto, dalle curve TYRE), sink (m: quanto la gomma affonda; negativo = gobba). Strada o fuori
+// scivolata, dalla tabella GOMMA), sink (m: quanto la gomma affonda; negativo = gobba). Strada o fuori
 // strada, acqua, neve e ghiaccio si decidono per ruota (updateWet scrive w.wet, w.snowD, w.ice di ogni ruota del modello).
-const F3PK={},f3pk=fx=>{if(F3PK[fx]) return F3PK[fx];const T=TYRE[fx]||TYRE.dirt;let ba=0.1,bv=-1;
-  for(let a=0.003;a<0.8;a+=0.003){const x=T.B*a,v=Math.sin(T.C*Math.atan(x-0.6*(x-Math.atan(x))));if(v>bv){bv=v;ba=a;}}
-  return F3PK[fx]={a:ba,slide:Math.max(0.3,Math.sin(T.C*Math.PI/2))};};
 const F3SINK={sand:0.035,redsand:0.035,mud:0.03,powder:0.045,snow:0.015,grass:0.012,gravel:0.008,fine:0.006,dirt:0.006,mixed:0.008,hard:0.003};
 const F3BUMP={grass:0.02,redsand:0.018,sand:0.015,powder:0.012,mud:0.02};   // (gobbe fuori strada, m: la strada ha le sue in groundAt)
 function f3Strada(x,y){   // (come roadSU, ma dice anche dove si è fuori: lat, mezza larghezza, struttura)
@@ -23655,11 +23648,10 @@ function fondo3(x,y,w,out){   // x,y pista; w = ruota del modello (acqua, neve, 
     if(w.wet){mu*=1-Math.min(0.96,(0.5+0.42*aq)*(1+0.12*weather.rain));roll+=10+0.42*spd;}
     if(w.snowD>0){mu*=1-Math.min(0.6,0.3*w.snowD);roll+=w.snowD*(14+0.5*spd);}
     if(w.ice>0){mu*=1-0.64*w.ice;roll-=rollBase*0.45*w.ice;}}
-  const T=f3pk(fx),A=f3pk('asphalt');
+  const G=GOMMA[fx]||GOMMA.dirt;
   out.fx=fx;out.on=on;out.mu=Math.max(0.05,mu);out.roll=Math.max(0.004,roll/400);
-  out.latPeak=Math.max(0.8,Math.min(2.6,Math.sqrt(T.a/A.a)));   // (radice: le curve TYRE sull'asfalto hanno il picco a ~3°, la gomma della guida a 6°; la ghiaia vera arriva a ~2×)
-  out.latSlide=Math.max(0.7,Math.min(1.35,Math.pow(T.slide/A.slide,0.6)));
-  out.lonPeak=Math.pow(out.latPeak,0.8);out.lonSlide=out.latSlide;
+  out.latPeak=G[0]/6;out.latSlide=G[1];   // (gomma: vedi GOMMA; in frenata e in trazione il picco si sposta meno)
+  out.lonPeak=Math.pow(out.latPeak,0.8);out.lonSlide=G[1];
   const bump=on?0:(F3BUMP[fx]||0.015)*(0.6*(rNoise(x/8,y/8)-0.5)*2+0.4*(rNoise(x/3+9.3,y/3-4.1)-0.5)*2);
   out.sink=(F3SINK[fx]||0)*(w&&w.snowD>0?1.6:1)-bump;
   return out;}
@@ -23968,7 +23960,6 @@ function update(dt){
   let mu=(offTrack?OR.grip:surface.grip)*P.grip*rainGrip();
   // fuori strada il fondo è irregolare: chiazze più scivolose (erba bagnata, terra smossa) a caso
   if(offTrack) mu*=0.9+0.1*rNoise(car.x/60+3.1,car.y/60-7.7);
-  tyreK=TYRE[offTrack?OFFROAD_FX[surface.scene]:surface.fx]||TYRE.dirt;
   // (su strada si rallenta poco da soli: per fermarsi bisogna frenare; fuori strada erba e sabbia frenano)
   rollBase=offTrack?8+OR.roll:3+(1-surface.friction)*12;
   // sterzo progressivo verso l'angolo richiesto
@@ -28979,6 +28970,7 @@ const ACTIONS=[
   {id:'right',label:'Sterza a destra'},
   {id:'up',label:'Acceleratore'},
   {id:'down',label:'Freno / retromarcia'},
+  {id:'hb',label:'Freno a mano'},
   {id:'menu',label:'Conferma nei menu'},
   {id:'cam',label:'Cambia telecamera'},
   // (in volo: assetto del muso)
@@ -28988,8 +28980,8 @@ const ACTIONS=[
 const DRIVE_ACTIONS=['left','right','up','down'];
 // sorgenti joypad: {b:i} pulsante (analogico se lo è, es. grilletti) · {a:i,d:±1} semiasse di uno stick
 const DEFAULT_PROFILE={
-  kb:{left:['ArrowLeft','KeyA'],right:['ArrowRight','KeyD'],up:['ArrowUp','KeyW'],down:['ArrowDown','KeyS'],menu:['Enter','NumpadEnter'],cam:['KeyC',null],noseDn:['KeyQ','PageDown'],noseUp:['KeyE','PageUp']},
-  pad:{left:[{a:0,d:-1},{b:14}],right:[{a:0,d:1},{b:15}],up:[{b:7},{b:0}],down:[{b:6},{b:1}],menu:[{b:0},{b:9}],cam:[{b:3},{b:8}],noseDn:[{a:3,d:-1},{a:1,d:-1}],noseUp:[{a:3,d:1},{a:1,d:1}]},
+  kb:{left:['ArrowLeft','KeyA'],right:['ArrowRight','KeyD'],up:['ArrowUp','KeyW'],down:['ArrowDown','KeyS'],hb:['Space','ShiftRight'],menu:['Enter','NumpadEnter'],cam:['KeyC',null],noseDn:['KeyQ','PageDown'],noseUp:['KeyE','PageUp']},
+  pad:{left:[{a:0,d:-1},{b:14}],right:[{a:0,d:1},{b:15}],up:[{b:7},{b:0}],down:[{b:6},{b:1}],hb:[{b:2},{b:5}],menu:[{b:0},{b:9}],cam:[{b:3},{b:8}],noseDn:[{a:3,d:-1},{a:1,d:-1}],noseUp:[{a:3,d:1},{a:1,d:1}]},
   curve:1.5,dead:0.12,rumble:true
 };
 const CTRL_KEY='rallyDriftControls_v1';
@@ -30307,8 +30299,8 @@ function readInputInner(){
   if(gp&&ctrl.mode==='auto'&&!capture&&(padActive(gp)||actVal(gp,'up',0.2)>0.1||actVal(gp,'down',0.2)>0.1||actVal(gp,'left',0.25)>0.1||actVal(gp,'right',0.25)>0.1)){
     if(lastDev!=='pad'){keys={};lastDev='pad';}
   }
-  // (niente freno a mano: hb resta sempre spento)
-  if(useKb()&&!(ctrl.mode==='auto'&&lastDev==='pad')){steer=(keys.right?1:0)-(keys.left?1:0);thr=keys.up?1:0;brk=keys.down?1:0;pitch=(keys.noseUp?1:0)-(keys.noseDn?1:0);}
+  // freno a mano (dalla 0.394, con la fisica 3D): blocca le ruote posteriori, che scivolano e fanno girare l'auto nei tornanti
+  if(useKb()&&!(ctrl.mode==='auto'&&lastDev==='pad')){steer=(keys.right?1:0)-(keys.left?1:0);thr=keys.up?1:0;brk=keys.down?1:0;hb=!!keys.hb;pitch=(keys.noseUp?1:0)-(keys.noseDn?1:0);}
   if(touchOn){
     if(Math.abs(TOUCH.steer)>Math.abs(steer)) steer=TOUCH.steer;
     thr=Math.max(thr,TOUCH.thr);brk=Math.max(brk,TOUCH.brk);
@@ -30321,6 +30313,7 @@ function readInputInner(){
     if(Math.abs(s)>Math.abs(steer)) steer=s;
     thr=Math.max(thr,actVal(gp,'up',P.dead));
     brk=Math.max(brk,actVal(gp,'down',P.dead));
+    if(actVal(gp,'hb',P.dead)>0.5) hb=true;
   }
   // telecamera (Y / View) in gara; nel replay A, B o Start tornano al risultato
   if(gp&&usePad()){
@@ -30723,7 +30716,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.393');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.394');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
