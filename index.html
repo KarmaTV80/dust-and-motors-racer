@@ -1204,7 +1204,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.388 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.389 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -6119,7 +6119,8 @@ function coastH(px,py){
   const dc=wy-(C.y[i]+(C.y[i+1]-C.y[i])*t),k=C.k[i]+(C.k[i+1]-C.k[i])*t,dR=C.dR[i]+(C.dR[i+1]-C.dR[i])*t;
   if(dc<0) return SEA_Y-0.5-Math.min(14,-dc*0.035);
   // (sulle scogliere la parete ha speroni e terrazzini; dal ciglio in là la costa non limita più niente)
-  const rough=k>0.3?(valueNoise(wx/40+1.3,wy/40-4.2)-0.5)*0.35:0;
+  // (entra per gradi da k 0,3 a 0,45: prima a 0,3 di colpo, e la parete faceva un gradino nel terreno)
+  const kr=Math.max(0,Math.min(1,(k-0.3)/0.15)),rough=kr>0?kr*kr*(3-2*kr)*(valueNoise(wx/40+1.3,wy/40-4.2)-0.5)*0.35:0;
   return SEA_Y-0.5+Math.min(dc,dR)*k*(1+rough)+Math.max(0,dc-dR)*12;
 }
 // ---- Costa Azzurra: la pianta della città ----
@@ -6399,8 +6400,9 @@ function rwTerrain(h,wx,wy,near){
       const lv=near.elev-C.drop,f=sm((e-22)/10)*sm((24+C.w-e)/14)*sm(Math.min(i-C.i0+4,C.i1+4-i)/6);if(f>0) h=h+(Math.min(h,lv-1.8)-h)*f;}}
   // (fiume: le sponde scendono dolci fino al letto, sotto il pelo dell'acqua; non tocca gli altri tratti di strada)
   for(const V of RW.rivers){const t=(wx-V.x)*V.dx+(wy-V.y)*V.dy,l=(wx-V.x)*-V.dy+(wy-V.y)*V.dx;if(Math.abs(t)>V.half+60||Math.abs(l)>V.L) continue;
-    const Wp=RW.wps,i=Math.max(0,Math.min(Wp.length-1,Math.round((near.dist-Wp[0].dist)/STEP)));if(e<24&&(i<V.i0-3||i>V.i1+3)) continue;
-    const f=sm((V.half+60-Math.abs(t))/60)*sm((V.L-Math.abs(l))/200);if(f>0) h=h+(Math.min(h,V.level-2.2)-h)*f;}
+    // (fuori dal tratto del ponte la sponda vale da 24 unità oltre il ciglio, ma entra per gradi fino a 34: prima di colpo, gradino di ~30 cm)
+    const Wp=RW.wps,i=Math.max(0,Math.min(Wp.length-1,Math.round((near.dist-Wp[0].dist)/STEP))),fuori=i<V.i0-3||i>V.i1+3;if(e<24&&fuori) continue;
+    const f=sm((V.half+60-Math.abs(t))/60)*sm((V.L-Math.abs(l))/200)*(fuori?sm((e-24)/10):1);if(f>0) h=h+(Math.min(h,V.level-2.2)-h)*f;}
   if(RW.swamp&&e>16){const n=valueNoise(wx/90+4.4,wy/90-1.3)*0.7+valueNoise(wx/30,wy/30)*0.3,lv=RW.swamp.level+(n-0.55)*2.2;h=h+(Math.min(h,lv)-h)*sm((e-16)/26);}
   return h;
 }
@@ -9093,12 +9095,15 @@ function terrainAt0(wx,wy,near){
   if(tunHillOn){const tf=tunnelHillF(near.dist);if(tf>0){const lat=Math.max(0,Math.min(1,(760-near.d)/380));if(lat>0&&!CLIMB){const tk=Math.min(1,tf/0.3),L=lat*lat*(3-2*lat)*tk*tk*(3-2*tk);natural=Math.max(natural,natural+(road+TUN_HILL*tf-natural)*L);}   /* (raccordata: lontano dalla galleria resta il terreno naturale) */if(surface.scene==='mountain') tunCut=Math.min(1,tf/0.45);}}
   // passaggio tra le dune: ai lati il terreno resta al livello di prima (la strada è scesa), con pareti di
   // sabbia ripide quasi quanto l'angolo di riposo della sabbia
-  if(CUT_BUMPS.length){const cd=cutDepth(near.dist);if(cd>0.05){natural=Math.max(natural,road+cd*1.12+0.7+Math.max(0,hillHeight(wx,wy))*0.35);embK=9;}}
+  // (entra per gradi fra 5 e 35 cm di scavo: prima a 5 cm le pareti comparivano di colpo, un gradino vero fino a 3 m nel terreno)
+  let cutW=0;
+  if(CUT_BUMPS.length){const cd=cutDepth(near.dist),q=Math.max(0,Math.min(1,(cd-0.05)/0.3));cutW=q*q*(3-2*q);
+    if(cutW>0){const tg=road+cd*1.12+0.7+Math.max(0,hillHeight(wx,wy))*0.35;if(tg>natural) natural+=(tg-natural)*cutW;embK=14-5*cutW;}}
   // paravalanghe: dal lato del monte il terreno resta basso dietro il muro (lo copre il riempimento) e poi
   // sale appena sotto il pendio disegnato, fino a diventare la montagna
   let sf=0;
   if(shelterRanges.length&&near.side===shelterMt){sf=shelterF(near.dist);if(sf>0) natural=Math.max(natural,road+sf*(shelterCover(near.d+near.half+4.6)-0.4));}
-  let emb=(embK===9?8:12)+Math.abs(road-natural)*embK;            // lunghezza della scarpata (unità pista)
+  let emb=12-4*cutW+Math.abs(road-natural)*embK;            // lunghezza della scarpata (unità pista)
   if(CLIMB) emb=10+Math.abs(road-natural)*5;   // (strada di montagna: scarpate corte, come i tagli nel fianco del monte)
   if(COAST) emb=18+Math.abs(road-natural)*9;   // (Big Sur: scarpate più distese, che la griglia del terreno segue senza gradini)
   if(sf>0) emb+=(30-emb)*sf;
@@ -9124,7 +9129,9 @@ function terrainAt0(wx,wy,near){
     const u=Math.abs(dx*L.c+dy*L.s)-L.w/2,v=Math.abs(-dx*L.s+dy*L.c)-L.d/2,o=Math.max(u,v);if(o>L.m) continue;
     // (sulla strada e accanto, di qualunque tratto, lo spianamento si spegne: la strada ha la sua quota, mai terreno
     // sopra la pista; per gli altri tratti, come nei tornanti, con un margine più largo)
-    let t=o<=0?1:1-o/L.m;if(near){const m=Math.abs(near.dist-L.dist)>120?26:10,c=GROUND_GRID?GROUND_GRID.dx:20;t*=Math.max(0,Math.min(1,(near.d-near.half-3-(L.h>road?c:0))/m));}
+    // (margine senza scatti: prima 10 o 26 di colpo a 120 unità lungo la pista, e lì il terreno faceva un gradino vero, fino a
+    //  mezzo metro, che le ruote sentivano)
+    let t=o<=0?1:1-o/L.m;if(near){const g=Math.max(0,Math.min(1,(Math.abs(near.dist-L.dist)-100)/40)),m=10+16*g*g*(3-2*g),c=GROUND_GRID?GROUND_GRID.dx:20;t*=Math.max(0,Math.min(1,(near.d-near.half-3-(L.h>road?c:0))/m));}
     const k=t*t*(3-2*t);H+=(L.h-H)*k;}
   if(!PADS.length) return H;
   // spiazzo: alla quota della strada (appena sotto, come la banchina) con la conformazione propria di ogni
@@ -30905,12 +30912,13 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.388');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.389');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
   if(/[?&]sequenze\b/.test(location.search)){const sq=document.createElement('script');sq.src='sequenze.js?v='+Date.now();document.body.appendChild(sq);}
   if(/[?&]pubblico\b/.test(location.search)){const sp=document.createElement('script');sp.src='pubblico.js?v='+Date.now();document.body.appendChild(sp);}
+  if(/[?&]fisica\b/.test(location.search)){const sf=document.createElement('script');sf.src='fisica.js?v='+Date.now();document.body.appendChild(sf);}   // (prototipo delle tre fisiche, solo in locale)
 }
 updateScene();// app installata (PWA): il service worker conserva gioco e motore 3D per giocare anche offline (solo su https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
