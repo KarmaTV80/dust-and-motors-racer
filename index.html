@@ -1204,7 +1204,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.399 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.400 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -26504,12 +26504,55 @@ WS_BUILD.bivouac=function(K){
 // la barca a remi rovesciata, la doccia, l'ombrellone, le palme, la torretta del bagnino. La telecamera resta sotto la tettoia o sulla
 // terrazza davanti (limiti in wsFinish)
 WS_BUILD.beach=function(K){
-  const S=new THREE.Scene(),R=new THREE.Group(),r=K.rng(5511);S.background=new THREE.Color(0xa9d4f0);S.fog=new THREE.Fog(0xcfe6f2,45,130);
-  K.sky(S,'bcSky',[[0,'#2c78c8'],[.4,'#8cc4ee'],[.5,'#e8f4f8'],[1,'#e2d1a8']]);
+  const S=new THREE.Scene(),R=new THREE.Group(),r=K.rng(5511);S.background=new THREE.Color(0x9ccbec);S.fog=new THREE.Fog(0xbcd9ee,60,170);
+  // (cielo più profondo: l'azzurro scende più in basso e la fascia chiara all'orizzonte è sottile; sopra, cumuli sparsi)
+  K.sky(S,'bcSky2',[[0,'#1d5fae'],[.34,'#4f97da'],[.45,'#a9d3f0'],[.5,'#d8ecf6'],[1,'#d8c49a']]);
+  {const cT=K.tex('bcClouds',1024,1024,(g,w,h,r)=>{g.clearRect(0,0,w,h);for(let i=0;i<60;i++){const x=r()*w,y=r()*h,n=4+Math.floor(r()*6),R0=26+r()*56;
+      for(let k=0;k<n;k++){const px=x+(r()-.5)*R0*2.4,py=y+(r()-.5)*R0*.7,RR=R0*(.5+r()*.6),q=g.createRadialGradient(px,py,0,px,py,RR);
+        q.addColorStop(0,`rgba(255,255,255,${.4+r()*.3})`);q.addColorStop(.6,'rgba(255,255,255,.16)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.beginPath();g.arc(px,py,RR,0,7);g.fill();}}});
+    const cl=new THREE.Mesh(new THREE.PlaneGeometry(420,420),K.basic({map:cT,transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide}));cl.rotation.x=Math.PI/2;cl.position.y=34;cl.renderOrder=-1;S.add(cl);}
   // ---- sabbia, bagnasciuga, mare con la schiuma ----
-  const sand=K.std({color:0xffffff,roughness:.97,map:K.tex('bcSand',512,512,(g,w,h,r)=>{g.fillStyle='#c9ad7c';g.fillRect(0,0,w,h);K.grain(g,w,h,r,12000,.16);
-      K.blot(g,w,h,r,12,'190,160,110',.16,30,110);K.blot(g,w,h,r,8,'255,240,210',.14,30,100);for(let i=0;i<40;i++){g.fillStyle='rgba(150,120,80,.18)';g.beginPath();g.ellipse(r()*w,r()*h,4,7,r()*3,0,7);g.fill();}},16,16)});
-  K.plane(R,sand,0,0,-20,160,120,-Math.PI/2);
+  // (sabbia più calda e meno abbagliante, con le increspature del vento parallele alla riva, in rilievo (bumpMap); piana davanti
+  //  e attorno al capanno fino al mare; dietro (z < -13) e ai lati lontani (|x| > 24, lontano dalla riva) dune basse con l'erba.
+  //  Palme, barca, ombrellone, torretta e bandiera restano sul piano: lì la quota è zero)
+  const sandT=K.tex('bcSand2',512,512,(g,w,h,r)=>{g.fillStyle='#bc9e6c';g.fillRect(0,0,w,h);K.blot(g,w,h,r,14,'160,125,80',.2,40,130);K.blot(g,w,h,r,10,'235,215,175',.16,30,110);
+      for(let y=0;y<h;y+=9){g.strokeStyle=`rgba(${r()<.5?'120,85,48':'245,225,185'},.28)`;g.lineWidth=1.5+r()*2;g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=16)g.lineTo(x,y+Math.sin(x*.045+y*.27)*3.5+(r()-.5)*2);g.stroke();}
+      K.grain(g,w,h,r,14000,.17);for(let i=0;i<60;i++){g.fillStyle='rgba(130,100,65,.16)';g.beginPath();g.ellipse(r()*w,r()*h,3+r()*3,6+r()*4,r()*3,0,7);g.fill();}},16,16);
+  const sand=K.std({color:0xd2c3aa,roughness:.97,map:sandT,bumpMap:sandT,bumpScale:1.4});
+  const dune=(x,z)=>{const cl=v=>Math.min(1,Math.max(0,v)),back=cl((-z-13)/14),side=cl((Math.abs(x)-24)/14)*cl((6-z)/14),k=Math.max(back,side);if(k<=0) return 0;const sm=k*k*(3-2*k);
+    const t1=x*.09+z*.03+Math.sin(z*.05)*1.4,t2=x*.035-z*.06+Math.sin(x*.04)*1.8,far=cl((-z-22)/20+(Math.abs(x)-34)/20);
+    const h=1.1*Math.pow(.5+.5*Math.sin(t1+.7*Math.sin(t1)),2)+2.4*Math.pow(.5+.5*Math.sin(t2+.6*Math.sin(t2)),2.2)*far+.15*Math.sin(x*.3+z*.17)*Math.sin(z*.23);return Math.max(0,h*sm);};
+  {const geo=new THREE.PlaneGeometry(160,120,128,96);geo.rotateX(-Math.PI/2);geo.translate(0,0,-20);const P=geo.attributes.position;
+    for(let i=0;i<P.count;i++) P.setY(i,dune(P.getX(i),P.getZ(i)));geo.computeVertexNormals();const q=new THREE.Mesh(geo,sand);q.receiveShadow=true;q.userData.noAO=true;R.add(q);
+    // ciuffi d'erba sulle dune (fili sottili raggruppati, chiari e secchi in punta)
+    const blade=new THREE.ConeGeometry(.035,.55,4,1,true);blade.translate(0,.27,0);const parts=[];
+    for(let k=0;k<5;k++){const b=blade.clone();b.rotateZ((k-2)*.18);b.rotateY(k*1.3);b.scale(1,.7+k%3*.18,1);parts.push(b);}
+    const tuft=mergeGeos(parts);const N=260,im=new THREE.InstancedMesh(tuft,K.std({color:0x8f9a5a,roughness:.9}),N),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E3=new THREE.Euler();let n=0;
+    for(let i=0;i<N*6&&n<N;i++){const x=(r()-.5)*150,z=-78+r()*80,h=dune(x,z);if(h<.35) continue;E3.set((r()-.5)*.2,r()*6.28,(r()-.5)*.2);Q.setFromEuler(E3);const sc=.7+r()*.8;
+      M.compose(new THREE.Vector3(x,h-.03,z),Q,new THREE.Vector3(sc,sc,sc));im.setMatrixAt(n++,M);}
+    im.count=n;im.receiveShadow=true;R.add(im);}
+  // (la spiaggia davanti, quella che si vede dal capanno: le tracce delle gomme a pale del buggy dal capanno alla riva e lungo il
+  //  mare, impronte, chiazze più scure e umide verso l'acqua, la riga delle alghe portate dall'onda; conchiglie e sassolini)
+  {const t=K.tex('bcTrod',1024,1024,(g,w,h,r)=>{g.clearRect(0,0,w,h);const X=x=>(x+30)/60*w,Z=z=>(z+10)/32*h;   // (piano 60×32 m: x -30..30, z -10..22)
+      {const q=g.createLinearGradient(0,Z(6),0,Z(12.5));q.addColorStop(0,'rgba(120,90,55,0)');q.addColorStop(1,'rgba(120,90,55,.3)');g.fillStyle=q;g.fillRect(0,Z(6),w,Z(12.5)-Z(6));}
+      for(let i=0;i<16;i++){const x=r()*w,y=r()*h,R=40+r()*140,q=g.createRadialGradient(x,y,0,x,y,R);q.addColorStop(0,`rgba(${r()<.5?'125,95,60':'240,222,186'},.16)`);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-R,y-R,2*R,2*R);}
+      // tracce del buggy: due coppie di bande a pale, dal davanti del capanno alla riva, poi lungo l'acqua
+      const track=(pts,a)=>{for(const off of [-.62,.62]){g.beginPath();pts.forEach(([x,z],i)=>{const k=Math.min(i+1,pts.length-1),j=Math.max(i-1,0),dx=pts[k][0]-pts[j][0],dz=pts[k][1]-pts[j][1],l=Math.hypot(dx,dz)||1;
+          const px=X(x-dz/l*off),pz=Z(z+dx/l*off);i?g.lineTo(px,pz):g.moveTo(px,pz);});g.strokeStyle=`rgba(110,80,48,${a})`;g.lineWidth=w/60*.32;g.setLineDash([w/60*.12,w/60*.1]);g.stroke();g.setLineDash([]);}};
+      // (P1 passa dietro le sdraio e davanti alla tavola piantata; P2 scende a destra della barca e poi segue la riva)
+      const P1=[],P2=[];for(let k=0;k<=40;k++){const u=k/40;P1.push([1.2+u*u*14,4.4+u*8.6]);P2.push([-2-Math.sin(u*1.5)*1.6,4.4+u*7.8]);}
+      for(let k=0;k<=30;k++){const u=k/30;P1.push([15.2+u*12,13+Math.sin(u*4)*.4]);P2.push([-3.6-u*24,12.4+Math.sin(u*3)*.35]);}track(P1,.32);track(P2,.24);
+      // impronte (coppie alternate) e la riga delle alghe sulla linea dell'ultima onda
+      for(const [x0,z0,a] of [[-.8,4.3,.5],[3.2,4.4,-.4],[-4.6,10.2,1.6]]) for(let k=0;k<16;k++){const x=x0+Math.sin(a)*k*.75,z=z0+Math.cos(a)*k*.75,sd=(k%2?.14:-.14);
+        g.fillStyle='rgba(115,85,52,.3)';g.beginPath();g.ellipse(X(x+Math.cos(a)*sd),Z(z-Math.sin(a)*sd),w/60*.09,h/32*.16,-a,0,7);g.fill();}
+      g.strokeStyle='rgba(70,62,40,.55)';g.lineWidth=3;for(let pass=0;pass<3;pass++){g.beginPath();for(let x=0;x<=w;x+=8){const z=Z(13.1+pass*.12)+Math.sin(x*.02+pass)*6+(r()-.5)*5;x?g.lineTo(x,z):g.moveTo(x,z);}g.stroke();}
+      for(let i=0;i<220;i++){g.fillStyle=`rgba(${r()<.5?'60,58,36':'90,70,40'},.5)`;g.fillRect(r()*w,Z(12.8)+(r()-.5)*h/32*.9,2+r()*6,1+r()*2);}});
+    const q=K.plane(R,K.std({map:t,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1}),0,.005,6,60,32,-Math.PI/2);q.userData.noAO=true;}
+  {const geo=new THREE.SphereGeometry(1,7,5),N=170,im=new THREE.InstancedMesh(geo,K.std({color:0xffffff,roughness:.6}),N),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E3=new THREE.Euler(),col=new THREE.Color();let n=0;
+    const keep=[[-6.2,7.2,2.3],[5.8,6.4,2.0],[14,15,2.4],[3.6,9.5,.5],[-12,8,.4],[13,6,.4],[2.6,9,.6],[-3,8,.6]];   // (barca, ombrellone e sdraio, torretta, tavola, palme, impronte: niente sassi lì)
+    for(let i=0;i<N*3&&n<N;i++){const x=(r()-.5)*56,z=7.5+r()*7.5;if(keep.some(([a,b,c])=>Math.hypot(x-a,z-b)<c)) continue;E3.set(r()*3,r()*3,r()*3);Q.setFromEuler(E3);const sc=.02+r()*.035;
+      M.compose(new THREE.Vector3(x,sc*.25,z),Q,new THREE.Vector3(sc,sc*.45,sc*.8));im.setMatrixAt(n,M);im.setColorAt(n,col.setHex([0xf2e6dc,0xe8c8b8,0xd8d0c0,0x8a8070][n%4]));n++;}
+    im.count=n;im.receiveShadow=true;R.add(im);}
   K.plane(R,K.std({color:0xb59a6a,roughness:.4,transparent:true,opacity:.75}),0,.004,16,160,10,-Math.PI/2);
   const seaT=K.tex('bcSea',512,512,(g,w,h,r)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#1f86b8');q.addColorStop(1,'#2aa6b8');g.fillStyle=q;g.fillRect(0,0,w,h);
       for(let i=0;i<260;i++){g.strokeStyle=`rgba(255,255,255,${.08+r()*.18})`;g.lineWidth=1+r()*2;const x=r()*w,y=r()*h;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+10,y-3,x+22+r()*20,y);g.stroke();}},10,6);
@@ -26612,7 +26655,7 @@ WS_BUILD.beach=function(K){
   K.box(I,K.std({map:K.tex('bcCardOil',256,192,(g,w,h,r)=>{g.fillStyle='#b48a58';g.fillRect(0,0,w,h);K.grain(g,w,h,r,2000,.15);K.blot(g,w,h,r,5,'40,28,15',.45,20,60);g.strokeStyle='rgba(80,55,30,.5)';g.lineWidth=3;g.strokeRect(2,2,w-4,h-4);}),roughness:.95}),.05,.003,-1.75,.9,.006,.65,.12,false);
   {const fc=new THREE.Group();fc.position.set(-2.65,0,.3);fc.rotation.y=.35;I.add(fc);const wd=K.std({color:0xc9a87a,roughness:.9});for(const y of [.05,.17,.29])for(const s of [-1,1]){K.box(fc,wd,0,y,s*.19,.55,.07,.015);K.box(fc,wd,s*.27,y,0,.015,.07,.38);}
     for(const sx of [-.27,.27])for(const sz of [-.19,.19])K.box(fc,wd,sx,.17,sz,.03,.34,.03);for(const [x,c] of [[-.12,0xff7a1c],[.12,0xf4f0e6]]){const b=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),K.std({color:c,roughness:.4}));b.position.set(x,.3,0);b.castShadow=true;fc.add(b);}}
-  for(const [x,z,sx,sz] of [[-3.4,3.5,.9,.5],[2.9,3.6,1.1,.45],[-3.7,-1.2,.35,1.2]]){const q=new THREE.Mesh(new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2),K.std({color:0xc9ad7c,roughness:1}));q.scale.set(sx,.06,sz);q.position.set(x,0,z);q.receiveShadow=true;q.userData.noAO=true;I.add(q);}
+  for(const [x,z,sx,sz] of [[-3.4,3.5,.9,.5],[2.9,3.6,1.1,.45],[-3.7,-1.2,.35,1.2]]){const q=new THREE.Mesh(new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2),sand);q.scale.set(sx,.06,sz);q.position.set(x,0,z);q.receiveShadow=true;q.userData.noAO=true;I.add(q);}
   // ---- fuori: palme, la barca a remi rovesciata, la doccia, l'ombrellone a righe con le sdraio, la torretta, la bandiera, impronte ----
   const palm=(x,z,h,lean)=>{const p=new THREE.Group();p.position.set(x,0,z);R.add(p);const tr=K.std({color:0x8a6a44,roughness:1});let px=0,py=0;
     for(let k=0;k<8;k++){const t=k/8;const q=K.cyl(p,tr,px,py+h/16,0,.13-t*.05,.15-t*.05,h/8+.02,8);q.rotation.z=-lean*t;px+=Math.sin(lean*t)*h/8;py+=Math.cos(lean*t)*h/8;}
@@ -30894,7 +30937,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.399');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.400');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
