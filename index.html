@@ -29,6 +29,7 @@
     font-size:clamp(12px,1.25vw,16px);padding:10px max(16px,2vw) 22px;flex-wrap:wrap;gap:6px clamp(12px,2.2vw,34px);
     background:linear-gradient(180deg,rgba(8,12,6,.72) 0%,rgba(8,12,6,.45) 60%,rgba(8,12,6,0) 100%);text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none;}
   body.titleMode .hud{display:none;}
+#title{transition:opacity .8s;}body.cantoShow #title{opacity:0;pointer-events:none;}
   #padIcon{font-size:15px;margin-right:-4px;}
   .hud span b{color:var(--accent);}
   .tach{display:inline-block;width:56px;height:8px;margin-left:4px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;vertical-align:middle;}
@@ -1204,7 +1205,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.400 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.402 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -21889,7 +21890,7 @@ function musPlay(p){const pr=p.el.play();if(pr&&pr.catch) pr.catch(()=>{});}
 function musWake(){
   if(!audioCtx) return;
   if(audioCtx.state!=='running'){const r=audioCtx.resume();if(r&&r.catch) r.catch(()=>{});}
-  if(MUS.cur&&MUS.cur.urls.length&&MUS.cur.el.paused&&MUS.state!=='failed') musPlay(MUS.cur);
+  if(MUS.cur&&MUS.cur.urls.length&&MUS.cur.el.paused&&MUS.state!=='failed'&&!CANTO.pausa) musPlay(MUS.cur);
 }
 for(const ev of ['pointerdown','keydown','touchend']) window.addEventListener(ev,musWake,true);
 function musLevelSet(p,v,tc){if(p.g){p.g.gain.setTargetAtTime(v,audioCtx.currentTime,tc);return;}
@@ -21932,7 +21933,8 @@ function musicFrame(){
   // la si fa ripartire appena il gioco è di nuovo visibile, al massimo una volta al secondo
   if(document.hidden) return;
   const now=performance.now();
-  if(MUS.cur.urls.length&&MUS.cur.el.paused&&now>MUS.retryT&&!(JUKE.paused&&titleSub==='jukebox')){MUS.retryT=now+1000;musPlay(MUS.cur);}
+  if(MUS.cur.urls.length&&MUS.cur.el.paused&&now>MUS.retryT&&!(JUKE.paused&&titleSub==='jukebox')&&!CANTO.pausa){   // (CANTO.pausa: fermata dall'editor dello spettacolo)
+  MUS.retryT=now+1000;musPlay(MUS.cur);}
   if(MUS.cur.g&&audioCtx.state!=='running'&&now>MUS.ctxT){MUS.ctxT=now+1000;const r=audioCtx.resume();if(r&&r.catch) r.catch(()=>{});}
 }
 // volumi di musica ed effetti: 0 = muto … 1 = pieno, regolabili a barre (opzioni e pausa).
@@ -27034,6 +27036,131 @@ function makeFigure(def,size=512,o={}){
     dispose(){F.parent&&F.parent.remove(F);for(const m of meshes){const ms=Array.isArray(m.material)?m.material:[m.material];for(const q of ms){if(q.map&&q.map.isCanvasTexture) q.map.dispose();}}}};
   return fig;
 }
+// ---------- SCHELETRO COMPLETO dei piloti (spettacolo del menu, dalla 0.402) ----------
+// Ossa vere in gerarchia, come quelle del motion capture: bacino, schiena in due pezzi (lombi e petto), collo, testa, clavicole
+// (la spalla si alza e va avanti), braccio, avambraccio con l'osso che gira (pronazione: la pelle verso il polso segue la mano),
+// mano con le tre falangi di ogni dito e il pollice, coscia, stinco, piede, punta. A riposo ogni osso ha rotazione nulla nella
+// posa a T del modello (braccia aperte): una posa è la rotazione di ogni osso nello spazio della figura, come esce dal mocap
+// (strumenti/mocap/scheletro.py). Stessa pelle dei piloti (pilotGeo/pilotGeoF), con i pesi ridistribuiti sulle ossa nuove.
+const RIG_PAR={hips:null,spine:'hips',chest:'spine',neck:'chest',head:'neck',clavL:'chest',armL:'clavL',foreL:'armL',twistL:'foreL',handL:'foreL',
+  clavR:'chest',armR:'clavR',foreR:'armR',twistR:'foreR',handR:'foreR',thighL:'hips',shinL:'thighL',footL:'shinL',toeL:'footL',thighR:'hips',shinR:'thighR',footR:'shinR',toeR:'footR'};
+const RIG_BONES=Object.keys(RIG_PAR);
+// limiti delle articolazioni (gradi, rispetto all'osso padre): piega massima dall'asse a riposo e giro attorno all'asse dell'osso
+const RIG_LIM={spine:[40,35],chest:[35,30],neck:[45,55],head:[50,60],clavL:[30,15],clavR:[30,15],
+  toeL:[45,5],toeR:[45,5],footL:[55,25],footR:[55,25]};
+// gomito e ginocchio sono cerniere: la rotazione rispetto all'osso padre è solo attorno all'asse della cerniera (a riposo, posa a T:
+// il gomito piega l'avambraccio in avanti, il ginocchio porta lo stinco indietro), da qualche grado di distensione a 150° di piega
+// (braccio, mano e coscia senza limiti a cono: le movenze Mixamo sono riprese vere e già anatomiche, e vicino al giro di 180° la
+//  scomposizione piega/giro diventa instabile e faceva saltare la posa; restano le cerniere e i limiti di schiena, collo, piede)
+const RIG_HINGE={foreL:[[0,-1,0],-5,150],foreR:[[0,1,0],-5,150],shinL:[[1,0,0],-2,150],shinR:[[1,0,0],-2,150]};
+function rigRest(J){const m=(a,k)=>[a[0]*k,a[1],a[2]],mid=(a,b)=>a.map((v,i)=>(v+b[i])/2),r={hips:J.pelvis,spine:[0,.16,-.025],chest:[0,.36,-.035],neck:J.neck,head:[0,.67,-.04]};
+  for(const [s,k] of [['L',1],['R',-1]]){r['clav'+s]=[k*.035,.52,-.06];r['arm'+s]=m(J.sh,k);r['fore'+s]=m(J.el,k);r['twist'+s]=m(mid(J.el,J.wr),k);r['hand'+s]=m(J.wr,k);
+    r['thigh'+s]=m(J.hip,k);r['shin'+s]=m(J.knee,k);r['foot'+s]=m(J.ankle,k);r['toe'+s]=[k*.265,-.95,.06];}
+  return r;}
+// pesi della pelle sulle ossa nuove (dai pesi del vecchio scheletro: busto, testa, e per lato spalla½, braccio, gomito½,
+// avambraccio, anca½, coscia, ginocchio½, stinco, piede). Il busto si divide per quota fra bacino, lombi, petto e collo, e
+// vicino alle spalle va alla clavicola; l'avambraccio sfuma verso l'osso che gira andando al polso; la punta della scarpa alla punta
+function rigSkin(G,J,key){if(G[key]) return G[key];
+  const g0=G.torso,P=g0.attributes.position,I=g0.attributes.skinIndex,W=g0.attributes.skinWeight,n=P.count,ni=new Uint16Array(n*4),nw=new Float32Array(n*4);
+  const B={};RIG_BONES.forEach((b,i)=>B[b]=i);const ss=(a,b,x)=>{const u=Math.max(0,Math.min(1,(x-a)/(b-a)));return u*u*(3-2*u);},e0=J.el[0],w0=J.wr[0];
+  for(let v=0;v<n;v++){const x=P.getX(v),y=P.getY(v),z=P.getZ(v),acc=new Map(),add=(b,w)=>{if(w>1e-4) acc.set(b,(acc.get(b)||0)+w);},S=x>=0?'L':'R';
+    for(let j=0;j<4;j++){const w=W.getComponent(v,j);if(w<=0) continue;const b=I.getComponent(v,j),s=b>=11?'R':'L',o=b>=11?b-9:b;
+      if(b===0){const wh=1-ss(-.03,.1,y),wc=ss(.2,.4,y),wn=ss(.565,.635,y),cl=ss(.075,.165,Math.abs(x))*ss(.37,.47,y)*(1-wn),ws=Math.max(0,1-wh-wc);
+        add(B.hips,w*wh);add(B.spine,w*ws);add(B.chest,w*wc*(1-wn)*(1-cl));add(B['clav'+S],w*wc*(1-wn)*cl);add(B.neck,w*wc*wn);}
+      else if(b===1) add(B.head,w);
+      else if(o===2){add(B['clav'+s],w*.5);add(B['arm'+s],w*.5);}
+      else if(o===3) add(B['arm'+s],w);
+      else if(o===4){add(B['arm'+s],w*.5);add(B['fore'+s],w*.5);}
+      else if(o===5){const t=Math.max(0,Math.min(1,(Math.abs(x)-e0)/(w0-e0)));add(B['fore'+s],w*(1-t));add(B['twist'+s],w*t);}
+      else if(o===6){add(B.hips,w*.5);add(B['thigh'+s],w*.5);}
+      else if(o===7) add(B['thigh'+s],w);
+      else if(o===8){add(B['thigh'+s],w*.5);add(B['shin'+s],w*.5);}
+      else if(o===9) add(B['shin'+s],w);
+      else if(o===10){const t=ss(.0,.07,z);add(B['foot'+s],w*(1-t));add(B['toe'+s],w*t);}}
+    const e=[...acc.entries()].sort((a,b)=>b[1]-a[1]).slice(0,4),tot=e.reduce((q,a)=>q+a[1],0)||1;e.forEach(([b,w],j)=>{ni[v*4+j]=b;nw[v*4+j]=w/tot;});}
+  const si=new THREE.BufferAttribute(ni,4),sw=new THREE.BufferAttribute(nw,4),out={};
+  for(const k of ['torso','limbs','helm','visor']){const s=G[k],g=new THREE.BufferGeometry();for(const a of ['position','normal','uv']) g.setAttribute(a,s.attributes[a]);
+    g.setAttribute('skinIndex',si);g.setAttribute('skinWeight',sw);g.setIndex(s.index);out[k]=g;}
+  return G[key]=out;}
+// dita: curl per dito (indice, medio, anulare, mignolo; 0 dritto, 1 chiuso a pugno), pollice [apertura, piega], spread apertura
+// a ventaglio. wrap: raggio del tubo che la mano stringe (unità della mano): le falangi lo avvolgono come in poseHand
+function rigFingers(h,curl,th,spread=0,wrap=0){const u=h.userData,sd=u.side;
+  u.fingers.forEach((f,i)=>{const c=Math.max(0,Math.min(1.1,curl[i]));
+    if(wrap){const ph=f.L.map(l=>2*Math.asin(Math.min(1,l/(2*wrap)))),gb=Math.atan2(HAND_GRIP_D,HAND.root+Math.sqrt(Math.max(1e-6,wrap*wrap-HAND_GRIP_D*HAND_GRIP_D))-HAND.root);
+      f.segs[0].rotation.set((gb-ph[0]/2)*c,0,f.spread*(1-.5*c));f.segs[1].rotation.set(-(ph[0]+ph[1])/2*c,0,0);f.segs[2].rotation.set(-(ph[1]+ph[2])/2*c,0,0);}
+    else{f.segs[0].rotation.set(-1.45*c*.95,0,f.spread*(1+spread)*(1-.6*c));f.segs[1].rotation.set(-1.6*c,0,0);f.segs[2].rotation.set(-1.1*c,0,0);}});
+  const T=u.thumb;T[0].rotation.set(-.55*th[1],0,sd*(.95-1.15*th[0]));T[1].rotation.set(-.35*th[1],0,0);T[2].rotation.set(-.45*th[1],0,0);}
+function makeRig(def,size=512,o={}){
+  crewGeoFix();const fem=!!o.female,s=CREW_H/2,kS=fem?1.7/CREW_H:1,J=fem?Object.assign({},PJ,PILOT_F_PJ):PJ,R0=rigRest(J);
+  const F=new THREE.Group(),root=new THREE.Group();F.add(root);root.scale.setScalar(s);root.position.y=.995*s;F.scale.setScalar(kS);   // (origine di F: a terra sotto il bacino)
+  const bones={},inv=[],list=[];
+  for(const b of RIG_BONES){const bn=new THREE.Bone();bn.name=b;const p=R0[b],pp=RIG_PAR[b]?R0[RIG_PAR[b]]:[0,0,0];bn.position.set(p[0]-pp[0],p[1]-pp[1],p[2]-pp[2]);
+    (RIG_PAR[b]?bones[RIG_PAR[b]]:root).add(bn);bones[b]=bn;list.push(bn);inv.push(new THREE.Matrix4().makeTranslation(-p[0],-p[1],-p[2]));}
+  const skel=new THREE.Skeleton(list,inv),G0=crewNoBelts(fem?pilotGeoF():pilotGeo()),G=rigSkin(G0,J,'_rig'),col=Object.assign({},def,fem?CREW_FEM_COL:{});
+  const suit=stdMat({map:suitTex(col,def.logos,size),roughness:.82,metalness:.02}),hm=physMat({map:helmTex({base:col.helm,acc:col.acc,c2:col.c2},def.logos[2],LITE?512:1024),metalness:.35,roughness:.28,clearcoat:1,clearcoatRoughness:.05}),gl=stdMat({map:gloveTex(col),roughness:.85});
+  const skin=(geo,mat,sk)=>{const m=new THREE.SkinnedMesh(geo,mat);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;root.add(m);m.bind(sk,new THREE.Matrix4());return m;};
+  const visor=visorMat().clone(),meshes=[skin(G.torso,suit,skel),skin(G.limbs,suit,skel),skin(G.helm,hm,skel),skin(G.visor,visor,skel)];
+  // mani: le articolazioni di makeHand (bare) e il guanto pelle unica, come in makePilot; seguono l'osso della mano
+  const hS=2.05*(fem?.93:1),hands=[],wr=[];
+  for(const [i,k] of [[0,1],[1,-1]]){const h=makeHand(null,k,true);const u=h.userData,bs=[h];u.fingers.forEach(f=>f.segs.forEach(q=>bs.push(q)));u.thumb.forEach(q=>bs.push(q));
+    poseHand(h,new THREE.Vector3(),new THREE.Vector3(0,-1,0),new THREE.Vector3(0,0,1),0);h.updateMatrixWorld(true);const iv=bs.map(b=>b.matrixWorld.clone().invert());
+    root.add(h);h.scale.setScalar(hS);const wh=new THREE.Object3D(),wc=new THREE.Object3D();root.add(wh,wc);bs.push(wh,wc);iv.push(new THREE.Matrix4(),new THREE.Matrix4());
+    meshes.push(skin(i?G0.gloveR:G0.gloveL,gl,new THREE.Skeleton(bs,iv)));hands.push(h);wr.push({h,wh,wc});}
+  for(const m of meshes){m.castShadow=false;m.userData.crew=0;}
+  // (mano nello spazio dell'osso della mano: a riposo dita verso l'esterno, palmo in giù, indice in avanti)
+  const HOFF=[1,-1].map(k=>new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,k),new THREE.Vector3(-k,0,0),new THREE.Vector3(0,-1,0))));
+  const _m=new THREE.Matrix4(),_mi=new THREE.Matrix4(),_p=new THREE.Vector3(),_q=new THREE.Quaternion(),_s=new THREE.Vector3(),_a=new THREE.Vector3(),_b=new THREE.Vector3(),_q2=new THREE.Quaternion(),_q3=new THREE.Quaternion();
+  const restDir={};for(const b of RIG_BONES){const c=RIG_BONES.find(q=>RIG_PAR[q]===b&&!/twist/.test(q));const p=R0[b],e=c?R0[c]:(b.startsWith('hand')?[p[0]+(b.endsWith('L')?.1:-.1),p[1],p[2]]:b.startsWith('toe')?[p[0],p[1],p[2]+.1]:[p[0],p[1]+.1,p[2]]);
+    restDir[b]=new THREE.Vector3(e[0]-p[0],e[1]-p[1],e[2]-p[2]).normalize();}
+  // limite di un'articolazione: rotazione locale divisa in giro (attorno all'asse dell'osso) e piega, ognuno entro il suo massimo
+  const swTw=(q,ax,tw)=>{const d=q.x*ax.x+q.y*ax.y+q.z*ax.z;tw.set(ax.x*d,ax.y*d,ax.z*d,q.w);if(tw.lengthSq()<1e-9) tw.identity();else tw.normalize();return tw;};
+  const hgA=new THREE.Vector3();
+  const limit=(b,q)=>{const H=RIG_HINGE[b];if(H){if(q.w<0) q.set(-q.x,-q.y,-q.z,-q.w);hgA.fromArray(H[0]);   // (stessa rotazione col segno opposto: senza, l'angolo saltava da un estremo all'altro)
+      const d=q.x*hgA.x+q.y*hgA.y+q.z*hgA.z;let a=2*Math.atan2(d,q.w);if(a>Math.PI) a-=2*Math.PI;if(a<-Math.PI) a+=2*Math.PI;
+      a=Math.max(H[1]*Math.PI/180,Math.min(H[2]*Math.PI/180,a));q.setFromAxisAngle(hgA,a);return;}
+    const L=RIG_LIM[b];if(!L) return;const ax=restDir[b],tw=swTw(q,ax,_q2),sw=_q3.copy(q).multiply(_q.copy(tw).invert());
+    const ta=2*Math.acos(Math.min(1,Math.abs(tw.w))),sa=2*Math.acos(Math.min(1,Math.abs(sw.w))),TL=L[1]*Math.PI/180,SL=L[0]*Math.PI/180;
+    if(ta>TL) tw.slerp(_q.identity(),1-TL/ta);if(sa>SL) sw.slerp(_q.identity(),1-SL/sa);q.copy(sw).multiply(tw);};
+  const rig={group:F,root,bones,hands,meshes,visor,female:fem,k:kS,s,R0,restDir,props:[],
+    // posa: rotazioni nello spazio della figura per osso (mappa nome -> quaternione), bacino (unità del modello); le ossa mancanti
+    // restano come sono rispetto al padre. Poi l'osso che gira dell'avambraccio (0,85 del giro della mano) e mani e guanti
+    setPose(W,hp){if(hp) bones.hips.position.set(hp[0],hp[1],hp[2]);
+      const wq={};for(const b of RIG_BONES){if(/twist/.test(b)) continue;const pa=RIG_PAR[b];const pw=pa?wq[pa]:null;
+        if(W[b]){const q=bones[b].quaternion;if(pw) q.copy(pw).invert().multiply(W[b]);else q.copy(W[b]);limit(b,q);wq[b]=(pw?pw.clone():new THREE.Quaternion()).multiply(q);}
+        else wq[b]=(pw?pw.clone():new THREE.Quaternion()).multiply(bones[b].quaternion);}
+      for(const s2 of ['L','R']){const hq=bones['hand'+s2].quaternion,tw=swTw(hq,restDir['fore'+s2],_q2);bones['twist'+s2].quaternion.identity().slerp(tw,.85);}
+      rig.wq=wq;rig.sync();},
+    sync(){root.updateMatrixWorld(true);_mi.copy(root.matrixWorld).invert();
+      wr.forEach((w,i)=>{const k=i?-1:1,hb=bones[i?'handR':'handL'];_m.copy(_mi).multiply(hb.matrixWorld).decompose(_p,_q,_s);w.h.position.copy(_p);w.h.quaternion.copy(_q).multiply(HOFF[i]);
+        _m.copy(_mi).multiply(bones[i?'foreR':'foreL'].matrixWorld).decompose(_b,_q3,_s);_a.set(0,1,0).applyQuaternion(w.h.quaternion);_b.sub(_p).normalize();
+        w.wc.quaternion.setFromUnitVectors(_a,_b).multiply(w.h.quaternion);w.wh.quaternion.slerpQuaternions(w.h.quaternion,w.wc.quaternion,.5);
+        for(const q of [w.wh,w.wc]){q.position.copy(w.h.position);q.scale.copy(w.h.scale);}});},
+    // punto di un osso nello spazio della figura (unità del modello); per la mano anche il suo orientamento
+    where(b,out){root.updateMatrixWorld(true);_mi.copy(root.matrixWorld).invert();return out.setFromMatrixPosition(_m.copy(_mi).multiply(bones[b].matrixWorld));},
+    hold(i,obj){const hd=new THREE.Group();hd.scale.setScalar(1/(hS*s));hd.add(obj);hands[i].add(hd);rig.props.push(hd);obj.traverse(q=>{if(q.isMesh){q.castShadow=false;q.receiveShadow=true;}});return hd;},
+    dispose(){F.parent&&F.parent.remove(F);suit.map&&suit.map.dispose();hm.map&&hm.map.dispose();}};
+  rig.hS=hS;rig.HOFF=HOFF;rig.setPose({},null);
+  return rig;
+}
+// clip del mocap sullo scheletro completo (gioco/canto/mosse/<nome>.json, da strumenti/mocap/scheletro.py)
+function rigClip(d){const nb=d.ossa.length,n=d.n,Q=new Float32Array(d.q.length),Pp=new Float32Array(d.p.length),k=d.Q||1e4;for(let i=0;i<Q.length;i++) Q[i]=d.q[i]/k;for(let i=0;i<Pp.length;i++) Pp[i]=d.p[i]/k;
+  return {nome:d.nome,fps:d.fps,n,dur:d.dur,nb,ossa:d.ossa,Q,P:Pp,battito:d.battito||null,dita:d.dita||null};}
+// posa della clip all'istante t (in giro): rotazioni per osso in W (quaternioni nuovi o riusati), bacino in hp. Il giro è lungo
+// n−K fotogrammi e nei primi K (mezzo secondo) la coda della clip sfuma nell'inizio: dalla fine si torna all'inizio senza salti
+const _rcA=new THREE.Quaternion(),_rcB=new THREE.Quaternion(),_rcC=new THREE.Quaternion(),_rcH=[0,0,0];
+// sfumatura fra due pose (rotazioni nel mondo per osso): A = B→A di s, fatta sulle rotazioni di ogni osso rispetto al padre.
+// Sulle rotazioni nel mondo, due mani girate molto diversamente facevano mezzo giro in un istante quando la via più corta cambiava
+const _rbL=new THREE.Quaternion(),_rbM=new THREE.Quaternion(),_rbO={};
+function rigBlend(A,B,s){for(const b of RIG_BONES){if(!A[b]||!B[b]) continue;const p=RIG_PAR[b];
+    if(p&&A[p]&&B[p]){_rbL.copy(_rbO[p+'a']||A[p]).invert().multiply(A[b]);_rbM.copy(_rbO[p+'b']||B[p]).invert().multiply(B[b]);}else{_rbL.copy(A[b]);_rbM.copy(B[b]);}
+    (_rbO[b+'a']||(_rbO[b+'a']=new THREE.Quaternion())).copy(A[b]);(_rbO[b+'b']||(_rbO[b+'b']=new THREE.Quaternion())).copy(B[b]);
+    _rbM.slerp(_rbL,s);if(p&&A[p]) A[b].copy(A[p]).multiply(_rbM);else A[b].copy(_rbM);}}
+function rigSampleF(c,f,W,hp){const i0=Math.min(c.n-1,Math.floor(f)),i1=Math.min(c.n-1,i0+1),u=f-i0;
+  c.ossa.forEach((b,j)=>{const a=(i0*c.nb+j)*4,b2=(i1*c.nb+j)*4;_rcA.set(c.Q[a],c.Q[a+1],c.Q[a+2],c.Q[a+3]);_rcB.set(c.Q[b2],c.Q[b2+1],c.Q[b2+2],c.Q[b2+3]);(W[b]||(W[b]=new THREE.Quaternion())).slerpQuaternions(_rcA,_rcB,u);});
+  if(hp) for(let k=0;k<3;k++) hp[k]=c.P[i0*3+k]+(c.P[i1*3+k]-c.P[i0*3+k])*u;}
+function rigSample(c,t,W,hp){const K=c.K!=null?c.K:(c.K=Math.min(Math.round(.5*c.fps),Math.floor(c.n/4))),L=c.n-K,f=((t*c.fps)%L+L)%L;
+  rigSampleF(c,f,W,hp);if(f<K&&K>1){const w=f/K,s=w*w*(3-2*w),T=c._T||(c._T={});rigSampleF(c,f+L,T,_rcH);rigBlend(W,T,s);if(hp) for(let k=0;k<3;k++) hp[k]=_rcH[k]+(hp[k]-_rcH[k])*s;}
+  return W;}
 // movenza da motion capture (strumenti/mocap/converti.py -> gioco/movenze/<nome>.json): 50 numeri per fotogramma, in fila
 // bacino, busto, testa, poi per lato polso dalla spalla, gomito, dita, palmo, poi caviglie, punte e ginocchia (destra specchiata)
 function crewAddMocap(d){if(d.keys) return crewAddClip(d);const v=(f,i)=>[f[i],f[i+1],f[i+2]],arm=(f,i)=>({ws:v(f,i),e:v(f,i+3),fd:v(f,i+6),pn:v(f,i+9),c:.5,rel:0});
@@ -27063,13 +27190,305 @@ function crewCR(a,b,c,d,u){if(typeof b==='number'){const u2=u*u,u3=u2*u;return .
 // lunghezza dell'auto: l'auto è stilizzata e bassa, e a misura vera il tetto arrivava alla vita. SEQ_WU = unità mondo per metro
 // di sequenza: nell'editor è l'auto a essere ingrandita di 1/SEQ_WU.
 const SEQ={on:false,lib:{},got:{}},SEQ_WU=.98/CREW_H;
+// ---------- I PILOTI CANTANO IL TEMA DEL MENU (dalla 0.401; scheletro completo e regia dalla 0.402) ----------
+// Dati: canto/tema.json (strumenti/canto: analizza.py frasi e volume della voce, struttura.py/sezioni_mano.py sezioni, accenti ed
+// energia; le frasi si correggono nell'editor ?canto, canto.js) e canto/mosse/*.json (motion capture CMU sullo scheletro
+// completo, strumenti/mocap/scheletro.py). Ogni pilota ha un programma di movenze per battuta (cantoProgramma): chi canta, chi
+// ascolta, nelle parti senza voce ballano insieme lo stesso passo; le movenze si riportano al tempo del brano (battito proprio
+// della clip, moltiplicato per 1/2, 1, 2 o 4) e sfumano l'una nell'altra in mezzo secondo. Sopra il mocap: chi canta tiene il
+// microfono alla mentoniera (braccio calcolato all'indietro dal microfono: spalla, gomito a cerniera, polso; la mano lo stringe
+// con le dita avvolte), la testa si alza sulle note forti; chi ascolta si gira verso l'altro. La visiera di chi canta si accende.
+// Regia (cantoRegia, o d.regia scritta dall'editor): inquadrature per sezione, stacchi a inizio battuta e sugli attacchi delle voci,
+// spinta di zoom sugli accenti della batteria, camera a mano nei ritornelli.
+// Quando si vede: fermi sul titolo o sulla schermata d'avvio per CANTO_IDLE secondi (musica del menu): il menu sfuma e parte lo
+// spettacolo davanti all'auto. Un tasto, un tocco o il joypad riportano il menu (quel primo comando non sceglie niente).
+const CANTO_IDLE=15;
+// (editor: canto.js con ?canto mette editor=true: spettacolo sempre acceso, i tasti non lo chiudono, tempo dal lettore anche in
+//  pausa; shotForce = inquadratura scelta dall'editor invece di quella della regia)
+const CANTO={dati:null,load:null,an:null,rigs:null,car:null,root:null,clk:0,idle:0,show:false,shot:null,cam:null,pos:null,editor:false,shotForce:null,mosse:null,prog:null,regia:null,t:null,fov0:null};
+const CANTO_MOSSE=['x_arms_hiphop','x_cheering_fists','x_clapping','x_fist_pump','x_hiphop_arm_wave','x_hiphop_body_wave','x_hiphop_just_listening','x_hiphop_raise_the_roof','x_hiphop_shimmy','x_hiphop_side_to_side','x_hiphop_timid','x_house_dance','x_nod_yes','x_northern_soul','x_pointing_vegas','x_rallying_crowd','x_rapping','x_shuffling','x_silly_twist','x_singing','x_standing_happily','x_step_hiphop','x_swing_shim_sham','x_talking_conversation','x_talking_one_hand'];
+// (dopo una modifica dell'editor: programma delle movenze e regia rifatti dai dati)
+function cantoRebuild(){const C=CANTO;if(!C.dati) return;C.prog=cantoProgramma(C.dati);C.regia=C.dati.regia&&C.dati.regia.length?C.dati.regia:cantoRegia(C.dati);C.shot=null;}
+function cantoLoad(){if(!CANTO.load) CANTO.load=Promise.all([fetch('canto/tema.json').then(r=>r.ok?r.json():null),...CANTO_MOSSE.map(n=>fetch('canto/mosse/'+n+'.json').then(r=>r.ok?r.json():null).catch(()=>null))])
+  .then(([d,...ms])=>{if(!d) return null;const C=CANTO;C.mosse={};for(const m of ms) if(m) C.mosse[m.nome]=rigClip(m);C.dati=d;cantoRebuild();return d;}).catch(()=>null);return CANTO.load;}
+function cantoWho(d,t,V){for(const f of d.frasi) if(t>=f[0]-.18&&t<=f[1]+.25&&(f[2]===V||f[2]==='MF')) return true;return false;}
+// inizi di battuta (dal battito in battere d.battuta0), sezione a un istante
+function cantoBars(d){const B=d.beats,b0=d.battuta0||0,L=[0];for(let i=b0;i<B.length;i+=4) if(B[i]>.5) L.push(B[i]);L.push(d.dur);return L;}
+function cantoSez(d,t){return (d.sezioni||[]).find(s=>t>=s[0]&&t<s[1])||[0,d.dur,'strofa',.6];}
+// chi canta in un tratto: 'M', 'F', 'MF' o ''
+function cantoChi(d,t0,t1){let m=0,f=0,n=0;for(let t=t0;t<t1;t+=.1,n++){if(cantoWho(d,t,'M')) m++;if(cantoWho(d,t,'F')) f++;}n=Math.max(1,n);return (m/n>.25?'M':'')+(f/n>.25?'F':'');}
+const cantoHz=n=>{const x=Math.sin(n*91.7+13.1)*43758.5;return x-Math.floor(x);};
+// programma delle movenze: per pilota [t0, t1, movenza, stato, insieme]
+function cantoProgramma(d){const bars=cantoBars(d),pick=(L,n)=>L[Math.floor(cantoHz(n)*L.length)%L.length],P={M:[],F:[]};
+  // (solo animazioni Mixamo, x_*: cantanti, chi ascolta e si muove a ritmo, balli pop e hip hop leggeri; scelte per sezione)
+  const POOL={canta:{M:[['x_singing','x_rapping','x_talking_one_hand'],['x_singing','x_hiphop_just_listening','x_step_hiphop']],F:[['x_singing','x_hiphop_timid','x_talking_conversation'],['x_hiphop_body_wave','x_hiphop_side_to_side','x_singing']]},
+    ascolta:{M:[['x_hiphop_just_listening','x_nod_yes','x_standing_happily'],['x_clapping','x_hiphop_just_listening','x_rallying_crowd']],F:[['x_hiphop_timid','x_standing_happily','x_nod_yes'],['x_clapping','x_step_hiphop','x_hiphop_just_listening']]},
+    insieme:[['x_hiphop_side_to_side','x_hiphop_just_listening'],['x_hiphop_side_to_side','x_rallying_crowd']],
+    balla:{intro:['x_hiphop_timid','x_standing_happily'],strumentale:['x_hiphop_arm_wave','x_arms_hiphop','x_swing_shim_sham','x_northern_soul','x_house_dance','x_silly_twist'],pausa:['x_nod_yes'],
+      ritornello:['x_hiphop_raise_the_roof','x_hiphop_shimmy','x_hiphop_side_to_side'],finale:['x_shuffling','x_hiphop_raise_the_roof','x_cheering_fists','x_rallying_crowd'],coda:['x_pointing_vegas','x_fist_pump'],strofa:['x_hiphop_timid'],ponte:['x_hiphop_just_listening']}};
+  const secs=d.sezioni||[[0,d.dur,'strofa',.6]],si=t=>Math.max(0,secs.findIndex(s=>t>=s[0]&&t<s[1]));
+  const stato=(V,w)=>w==='MF'?'insieme':w.includes(V)?'canta':w?'ascolta':'balla';
+  // (la scelta dipende dalla sezione e dallo stato, e cambia al massimo ogni 8 battute: un movimento dura e si legge)
+  for(let i=0;i+1<bars.length;){const t0=bars[i],s=cantoSez(d,t0+.3);let j=i+1;const w=cantoChi(d,t0,bars[j]);
+    if(j+1<bars.length&&cantoSez(d,bars[j]+.3)===s&&cantoChi(d,bars[j],bars[j+1])===w) j++;
+    const t1=bars[j],hi=s[3]>.66||s[2]==='ritornello'||s[2]==='finale'?1:0,n=si(t0)*31+Math.floor(i/8)*7;
+    const sync=!w?pick(POOL.balla[s[2]]||POOL.balla.strumentale,n):w==='MF'?pick(POOL.insieme[hi],n):null;
+    for(const V of ['M','F']){const q=stato(V,w),m=sync||(q==='canta'?pick(POOL.canta[V][hi],n+(V==='F'?3:0)):pick(POOL.ascolta[V][hi],n+5+(V==='F'?2:0)));
+      const L=P[V],pr=L[L.length-1];if(pr&&pr[2]===m&&pr[3]===q&&pr[4]===(sync?1:0)) pr[1]=t1;else L.push([t0,t1,m,q,sync?1:0]);}
+    i=j;}
+  return P;}
+// regia automatica: [t0, t1, inquadratura, soggetto] per sezione (primo, mezzo, spalla, dettaglio: su chi canta; due, giro,
+// basso, largo, gru, gruGiu: sui due)
+function cantoRegia(d){const bars=cantoBars(d),out=[],push=(t0,t1,q,s)=>{const p=out[out.length-1];if(p&&p[2]===q&&p[3]===s&&q!=='giro') p[1]=t1;else out.push([t0,t1,q,s]);};
+  let ns=0;
+  for(const S of d.sezioni||[[0,d.dur,'strofa',.6]]){const ty=S[2],B=bars.filter(b=>b>=S[0]-.05&&b<S[1]-.05);if(!B.length) continue;B.push(S[1]);ns++;
+    if(ty==='intro'){push(B[0],S[1],'gruGiu','');continue;}
+    if(ty==='coda'){push(B[0],S[1],'gru','');continue;}
+    if(ty==='pausa'){const w=cantoChi(d,B[0],S[1]);push(B[0],S[1],w==='M'||w==='F'?'dettaglio':'due',w==='MF'?'':w);continue;}
+    const step=ty==='strofa'||ty==='ponte'||ty==='strumentale'?2:1;let c=0;
+    for(let i=0;i+1<B.length;i+=step,c++){const t0=B[i],t1=B[Math.min(i+step,B.length-1)],w=cantoChi(d,t0,t1),one=w==='M'||w==='F';
+      let q;
+      if(ty==='strofa'||ty==='ponte') q=one?['primo','mezzo','spalla'][c%3]:'due';
+      else if(ty==='strumentale') q=['giro','basso','due','largo'][(c+ns)%4];
+      else if(ty==='ritornello') q=one?['primo','basso','mezzo','spalla'][c%4]:['giro','due','basso','largo'][c%4];
+      else q=one&&c%3===2?'primo':['giro','basso','largo','due'][c%4];
+      if(ty==='ponte'&&t1>=S[1]-.05&&i>0) q='gru';
+      // (attacco di una voce a metà blocco: stacco su chi entra)
+      push(t0,t1,q,one?w:'');}}
+  return out;}
+function cantoStop(){const C=CANTO;if(!C.an) return;scene.remove(C.an);for(const r of C.rigs) r.dispose();
+  if(C.root){const crew=crewMeshesOf(C.root);crew.forEach(q=>q.visible=true);crewSeatsEmpty(C.root,false);}C.an=C.rigs=C.root=null;}
+// microfono: impugnatura nera, ghiera, testina a griglia (metri); +x dal centro della presa verso la testina
+function cantoMic(){const g=new THREE.Group(),b=stdMat({color:0x1b1c20,roughness:.45,metalness:.3}),gr=stdMat({color:0x8d9096,roughness:.45,metalness:.75});
+  const h=part(g,new THREE.CylinderGeometry(.019,.014,.15,14),b,-.012,0,0);h.rotation.z=-Math.PI/2;const r=part(g,new THREE.CylinderGeometry(.022,.022,.012,14),gr,.068,0,0);r.rotation.z=Math.PI/2;
+  part(g,new THREE.SphereGeometry(.029,16,12),gr,.096,0,0);return g;}
+const CANTO_MIC_R=.019,CANTO_MIC_H=.096;   // (raggio dell'impugnatura e distanza presa-testina, metri)
+function cantoSetup(){cantoStop();const C=CANTO,root=carModels[curCarId].root;let defs=null;root.traverse(q=>{if(!defs&&q.userData.crewDefs) defs=q.userData.crewDefs;});
+  const dM=defs&&defs[0],dF=(defs&&defs[1])||((carModels.hatch&&carModels.hatch.body.userData.crewDefs)||[])[1];if(!dM||!dF) return;
+  const an=new THREE.Group();an.position.set(carGroup.position.x,groundAt(car.x,car.y),carGroup.position.z);an.rotation.y=carGroup.rotation.y;an.scale.setScalar(SEQ_WU);scene.add(an);an.updateMatrixWorld(true);
+  // (davanti al muso dell'auto: 2 unità avanti, 1,2 l'uno dall'altra (circa 2,2 m), girati verso chi guarda)
+  const fw=new THREE.Vector3(Math.cos(car.angle),0,Math.sin(car.angle)),lat=new THREE.Vector3(-fw.z,0,fw.x),O=an.position,rigs=[];C.pos={};
+  for(const [V,def,s] of [['M',dM,1],['F',dF,-1]]){const r=makeRig(def,LITE?512:1024,{female:V==='F'});an.add(r.group);for(const m of r.meshes) m.castShadow=true;
+    const W=O.clone().addScaledVector(fw,2.0).addScaledVector(lat,.6*s);W.y=groundAt(W.x/S3,W.z/S3);C.pos[V]=W;
+    const L=an.worldToLocal(W.clone()),A=an.worldToLocal(W.clone().add(fw));r.group.position.set(L.x,(W.y-O.y)/SEQ_WU,L.z);r.yaw0=Math.atan2(A.x-L.x,A.z-L.z);r.group.rotation.y=r.yaw0;r.yaw=0;
+    // (microfono: lui nella destra, lei nella sinistra, così nell'inquadratura a due stanno verso l'esterno)
+    r.V=V;r.mi=V==='M'?1:0;r.mk=r.mi?-1:1;r.side=r.mi?'R':'L';const hs=r.hS*r.s;r.wrap=Math.hypot(CANTO_MIC_R/hs+.0068,.0125);r.gripZ=HAND.root+Math.sqrt(r.wrap*r.wrap-HAND_GRIP_D*HAND_GRIP_D);
+    const hd=r.hold(r.mi,cantoMic());hd.position.set(0,-HAND_GRIP_Y,r.gripZ);if(r.mk<0) hd.rotation.y=Math.PI;
+    r.Wa={};r.Wb={};r.ha=[0,0,0];r.hb=[0,0,0];r.ws=0;r.wl=0;r.glow=0;r.other=null;rigs.push(r);}
+  rigs[0].other=rigs[1];rigs[1].other=rigs[0];
+  const crew=crewMeshesOf(root);for(const q of crew) q.visible=false;crewSeatsEmpty(root,true);
+  C.an=an;C.rigs=rigs;C.car=curCarId;C.root=root;C.fw=fw;C.lat=lat;C.shot=null;}
+// velocità di una clip per stare a tempo: il suo battito (×½, 1, 2, 4) diviso il battito del brano; senza battito chiaro, 1
+function cantoRate(c,beat){if(!c||!c.battito||c.battito>=1.15) return 1;let best=1,bd=9;for(const m of [.5,1,2,4]){const r=c.battito*m/beat,dd=Math.abs(Math.log(r));if(r>.72&&r<1.4&&dd<bd){bd=dd;best=r;}}return best;}
+const _cnA=new THREE.Vector3(),_cnB=new THREE.Vector3(),_cnS=new THREE.Vector3(),_cnE=new THREE.Vector3(),_cnU=new THREE.Vector3(),_cnF=new THREE.Vector3(),_cnN=new THREE.Vector3(),_cnX=new THREE.Vector3(),_cnY=new THREE.Vector3(),_cnZ=new THREE.Vector3(),
+  _cnG=new THREE.Vector3(),_cnH=new THREE.Vector3(),_cnQ=new THREE.Quaternion(),_cnQ2=new THREE.Quaternion(),_cnM=new THREE.Matrix4(),_cnM2=new THREE.Matrix4(),_cnMi=new THREE.Matrix4(),_cnP=new THREE.Vector3(),_cnSc=new THREE.Vector3();
+// rotazione che porta la terna (u0, n0) su (u, n): asse dell'osso e asse della cerniera
+function cantoBasis(out,u0,n0,u,n){const a=_cnX.copy(n0).addScaledVector(u0,-n0.dot(u0)).normalize(),b=_cnY.copy(n).addScaledVector(u,-n.dot(u)).normalize();
+  _cnM.makeBasis(u0,a,_cnZ.crossVectors(u0,a));_cnM2.makeBasis(u,b,_cnZ.crossVectors(u,b));return out.setFromRotationMatrix(_cnM2.multiply(_cnM.transpose()));}
+// osso nello spazio della figura (radice): posizione e rotazione
+function cantoBone(r,b,pos,q){r.root.updateMatrixWorld(true);_cnMi.copy(r.root.matrixWorld).invert();_cnM.copy(_cnMi).multiply(r.bones[b].matrixWorld).decompose(pos,q||_cnQ2,_cnSc);return pos;}
+// braccio del microfono: dal microfono alla mentoniera si ricava la mano (presa e orientamento), poi gomito e spalla
+function cantoMicArm(r,W,e,t){const sd=r.side,k=r.mk,head=cantoBone(r,'head',_cnH,_cnQ);const hq=_cnQ.clone();
+  // (testina davanti alla mentoniera, un filo sotto; impugnatura che scende in avanti e verso il lato della mano)
+  const mic=_cnG.set(0,.03,.275+.02*Math.sin(t*1.7)).applyQuaternion(hq).add(head);
+  const a=_cnA.set(k*.3,-.82,.48).normalize().applyQuaternion(hq),G=_cnB.copy(mic).addScaledVector(a,CANTO_MIC_H/r.s);
+  const x=_cnX.copy(a).multiplyScalar(-k),z0=_cnZ.set(-k,0,-.35).applyQuaternion(hq);z0.addScaledVector(x,-z0.dot(x)).normalize();const y=_cnY.crossVectors(z0,x);
+  _cnM.makeBasis(x,y,z0);const qh=new THREE.Quaternion().setFromRotationMatrix(_cnM);
+  const Wt=_cnP.set(0,HAND_GRIP_Y,-r.gripZ).multiplyScalar(r.hS).applyQuaternion(qh).add(G).clone();   // (polso = presa meno il suo scarto nella mano)
+  const qb=qh.clone().multiply(r.HOFF[r.mi].clone().invert());
+  // (dalla posa del ballo al microfono si sposta il punto dove va il polso e il verso del gomito, non si mescolano le due pose:
+  //  mescolandole il gomito, a metà strada, si piegava al contrario e il limite lo faceva scattare; così resta sempre una cerniera)
+  const w=r.ws,S=cantoBone(r,'arm'+sd,new THREE.Vector3()),Wc=cantoBone(r,'hand'+sd,new THREE.Vector3()),Ec=cantoBone(r,'fore'+sd,new THREE.Vector3());
+  const pc=Ec.sub(S.clone().add(Wc).multiplyScalar(.5)).normalize(),pd=new THREE.Vector3(k*.55,-1,-.3).normalize(),pole=pc.lerp(pd,w);
+  cantoArmIK(r,sd,Wc.clone().lerp(Wt,w),W['hand'+sd].clone().slerp(qb,w),W,1,pole);}
+// le ossa sotto un osso (compreso): girare un osso nel mondo gira anche quelle
+const RIG_DESC={};for(const b of RIG_BONES){RIG_DESC[b]=[b];let p=RIG_PAR[b];while(p){(RIG_DESC[p]=RIG_DESC[p]||[p]).push(b);p=RIG_PAR[p];}}
+const _ciA=new THREE.Vector3(),_ciQ=new THREE.Quaternion();
+// gira l'osso b (e quelle sotto) di a radianti attorno a un suo asse (x: avanti-indietro, y: torsione, z: di lato)
+function cantoTurn(W,b,ax,a){if(!W[b]||Math.abs(a)<1e-4) return;_ciA.set(ax==='x'?1:0,ax==='y'?1:0,ax==='z'?1:0).applyQuaternion(W[b]);_ciQ.setFromAxisAngle(_ciA,a);for(const x of RIG_DESC[b]) if(W[x]) W[x].premultiply(_ciQ);}
+// braccio portato a un polso Wt con la mano orientata qb (nello spazio della figura): spalla, gomito a cerniera, peso w
+function cantoArmIK(r,sd,Wt,qb,W,w,pole){const k=sd==='L'?1:-1,R0=r.R0,S=cantoBone(r,'arm'+sd,_cnS).clone(),L1=_cnA.fromArray(R0['arm'+sd]).distanceTo(_cnB.fromArray(R0['fore'+sd])),L2=_cnA.fromArray(R0['fore'+sd]).distanceTo(_cnB.fromArray(R0['hand'+sd]));
+  const D=Wt.clone().sub(S),len=Math.min(D.length(),(L1+L2)*.995),dir=D.normalize(),aa=(L1*L1-L2*L2+len*len)/(2*len),hh=Math.sqrt(Math.max(0,L1*L1-aa*aa));
+  // (verso del gomito: quello chiesto, ma se è quasi sulla linea spalla-polso — braccio disteso — vale il verso del gomito della
+  //  posa attuale, che a riposo sta dietro la piega (−z nell'osso del braccio): così il braccio non ruota a caso su se stesso)
+  const pl=_cnN.copy(pole||_cnN.set(k*.55,-1,-.3));pl.addScaledVector(dir,-pl.dot(dir));const pw0=pl.length()/Math.max(1e-6,(pole?pole.length():1));
+  const fb=new THREE.Vector3(0,0,-1).applyQuaternion(W['arm'+sd]);fb.addScaledVector(dir,-fb.dot(dir));if(fb.lengthSq()>1e-8) fb.normalize();
+  const wf=Math.max(0,Math.min(1,(.35-pw0)/.25));pl.normalize().multiplyScalar(1-wf).addScaledVector(fb,wf);if(pl.lengthSq()<1e-8) pl.copy(fb);pl.normalize();
+  const E=S.clone().addScaledVector(dir,aa).addScaledVector(pl,hh),Wp=S.clone().addScaledVector(dir,len);
+  // (asse della cerniera dal verso del gomito, sempre definito; da u×f, col braccio quasi disteso, cambiava verso e il braccio
+  //  ruotava di colpo su se stesso)
+  const u=E.clone().sub(S).normalize(),f=Wp.clone().sub(E).normalize(),n=new THREE.Vector3().crossVectors(pl,dir).normalize();
+  const n0=new THREE.Vector3(0,-k,0),qa=cantoBasis(new THREE.Quaternion(),r.restDir['arm'+sd],n0,u,n),qf=cantoBasis(new THREE.Quaternion(),r.restDir['fore'+sd],n0,f,n);
+  W['arm'+sd].slerp(qa,w);W['fore'+sd].slerp(qf,w);W['hand'+sd].slerp(qb,w);}
+// ---- il corpo non si attraversa (regola dell'utente: mai parti del corpo compenetrate né pose impossibili). Capsule del busto (due,
+//      affiancate, più il petto alto), casco (sfera), cosce e stinchi; gomito, avambraccio, polso, mano e punta delle dita ne vengono
+//      spinti fuori e il braccio si ricalcola dal polso spostato (gomito compreso; il braccio del microfono tiene il polso e sposta
+//      solo il gomito); le due mani non si toccano; stinchi e ginocchia non si incrociano (la gamba più alta si scosta di lato).
+//      Unità del modello (figura alta circa 2) ----
+const _cc=[...Array(8)].map(()=>new THREE.Vector3());
+function cantoSegPt(p,a,b,out){const ab=_cc[6].subVectors(b,a),l2=ab.lengthSq()||1e-9,t=Math.max(0,Math.min(1,_cc[7].subVectors(p,a).dot(ab)/l2));return out.copy(a).addScaledVector(ab,t);}
+function cantoSegSeg(a0,a1,b0,b1){let m=9;for(let i=0;i<=6;i++){const p=_cc[5].copy(a0).lerp(a1,i/6);m=Math.min(m,p.distanceTo(cantoSegPt(p,b0,b1,_cc[4])));}
+  for(let i=0;i<=6;i++){const p=_cc[5].copy(b0).lerp(b1,i/6);m=Math.min(m,p.distanceTo(cantoSegPt(p,a0,a1,_cc[4])));}return m;}
+function cantoCorpoCaps(r){const P=b=>cantoBone(r,b,new THREE.Vector3()),hq=new THREE.Quaternion(),cq=new THREE.Quaternion(),Hd=cantoBone(r,'head',new THREE.Vector3(),hq);
+  const H=P('hips'),Ch=cantoBone(r,'chest',new THREE.Vector3(),cq),Nk=P('neck'),lat=new THREE.Vector3(.055,0,0).applyQuaternion(cq),Hc=Hd.clone().add(new THREE.Vector3(0,.12,.045).applyQuaternion(hq));
+  const caps=[[H.clone().add(lat),Ch.clone().add(lat),.125,'b'],[H.clone().sub(lat),Ch.clone().sub(lat),.125,'b'],[Ch,Nk,.12,'b'],[Hc,Hc,.165,'h']];
+  for(const sd of ['L','R']){const T=P('thigh'+sd),K=P('shin'+sd),A=P('foot'+sd);caps.push([T,K,.085,'g'+sd],[K,A,.065,'g'+sd]);}
+  return caps;}
+// punti di un braccio: [punto, raggio]
+function cantoArmPts(r,sd,W){const k=sd==='L'?1:-1,E=cantoBone(r,'fore'+sd,new THREE.Vector3()),Wr=cantoBone(r,'hand'+sd,new THREE.Vector3()),dir=new THREE.Vector3(k,0,0).applyQuaternion(W['hand'+sd]);
+  return {E,Wr,pts:[[E,.05,'e'],[E.clone().lerp(Wr,.5),.045,'f'],[Wr,.045,'w'],[Wr.clone().addScaledVector(dir,.085),.05,'w'],[Wr.clone().addScaledVector(dir,.17),.03,'w']]};}
+function cantoCorpo(r,W){
+  for(let it=0;it<8;it++){let moved=false;const caps=cantoCorpoCaps(r);
+    for(const sd of ['L','R']){const k=sd==='L'?1:-1,A=cantoArmPts(r,sd,W),pe=new THREE.Vector3(),pw=new THREE.Vector3();let nw=0;
+      // (fra le due braccia: chi tiene il microfono mentre canta non si sposta, si scosta l'altro braccio)
+      const hk=r.ws>.3?(sd===r.side?0:1):.5,o=cantoArmPts(r,sd==='L'?'R':'L',W),other=[[cantoBone(r,'arm'+(sd==='L'?'R':'L'),new THREE.Vector3()),o.E,.05],[o.E,o.Wr,.045],[o.Wr,o.pts[4][0],.05]];
+      for(const [q,rad,kind] of A.pts){const out=new THREE.Vector3();
+        for(const c of caps){const cp=cantoSegPt(q,c[0],c[1],_cc[1]),d=_cc[2].subVectors(q,cp);let l=d.length();const need=c[2]+rad;if(l<need){if(l<1e-5){d.set(0,0,1);l=1;}out.addScaledVector(d.normalize(),need-l);}}
+        for(const c of other){const cp=cantoSegPt(q,c[0],c[1],_cc[1]),d=_cc[2].subVectors(q,cp);let l=d.length();const need=c[2]+rad;if(l<need){if(l<1e-5){d.set(k,0,0);l=1;}out.addScaledVector(d.normalize(),(need-l)*hk);}}
+        // (del gruppo del polso conta la spinta più forte, non la media: una sola punta dentro basta a spostare la mano)
+        if(kind==='e') pe.add(out);else if(out.lengthSq()>pw.lengthSq()) pw.copy(out);}
+      if(pe.lengthSq()<1e-6&&pw.lengthSq()<1e-6) continue;
+      // (gomito ancora dentro, come la mano alla testa col gomito nel casco: si sposta anche il polso)
+      if(pe.lengthSq()>4e-4) pw.addScaledVector(pe,it<3?.6:1.1);
+      // (il braccio del microfono tiene il polso finché può; se la mano entra nel corpo, il microfono si stacca un poco dalla bocca)
+      const S=cantoBone(r,'arm'+sd,new THREE.Vector3()),mic=sd===r.side&&r.ws>.3;
+      if(mic){const Wt=A.Wr.clone();if(pw.lengthSq()>1e-4) Wt.add(pw.multiplyScalar(1.4));const pole=A.E.clone().addScaledVector(pe,2).sub(S.clone().add(Wt).multiplyScalar(.5));cantoArmIK(r,sd,Wt,W['hand'+sd].clone(),W,1,pole);}
+      else{// (braccio libero: tutto il braccio ruota sulla spalla quanto basta a portare fuori mano e gomito; la sua forma — piega del
+           //  gomito, giro, polso — resta quella della ripresa: ricostruirlo da capo a volte lo girava su se stesso)
+        const P0=pw.lengthSq()>pe.lengthSq()?A.Wr:A.E,dv=pw.lengthSq()>pe.lengthSq()?pw.multiplyScalar(1.4):pe.multiplyScalar(1.5);
+        const a0=P0.clone().sub(S),a1=a0.clone().add(dv);if(a0.lengthSq()>1e-6){_cnQ.setFromUnitVectors(a0.normalize(),a1.normalize());for(const x of RIG_DESC['arm'+sd]) if(W[x]) W[x].premultiply(_cnQ);}}
+      r.setPose(W,r.ha);moved=true;}
+    // gambe: stinchi e ginocchia a distanza; si scosta di lato la gamba col piede più alto
+    {const KL=cantoBone(r,'shinL',new THREE.Vector3()),AL=cantoBone(r,'footL',new THREE.Vector3()),KR=cantoBone(r,'shinR',new THREE.Vector3()),AR=cantoBone(r,'footR',new THREE.Vector3());
+     const d=cantoSegSeg(KL,AL,KR,AR);if(d<.135){const up=AL.y>AR.y?'L':'R',a=Math.min(.25,(.135-d)/.8*1.3);cantoTurn(W,'thigh'+up,'z',up==='L'?a:-a);r.setPose(W,r.ha);moved=true;}}
+    if(!moved) break;}}
+// posa di un pilota all'istante t. Movenze Mixamo (animazioni professionali, già in equilibrio e con le dita), suonate a velocità
+// costante dentro ogni blocco (il loro battito portato a quello del brano, senza stirarle battito per battito: niente scatti),
+// dissolvenza di 0,8 s fra una e l'altra, nelle pause rallentano. Sopra, solo ritocchi lenti: chi canta tiene il microfono e
+// si sporge un poco col volume (filtrato), chi ascolta si gira piano verso l'altro. Poi il corpo che non si attraversa
+// (cantoCorpo) e i piedi sempre a terra (la suola più bassa sul suolo, mai sopra né sotto: nessuno vola)
+// (tempo della clip = velocità accumulata sezione per sezione dall'inizio del blocco: nelle pause è più lenta, e passando da una
+//  sezione all'altra non salta)
+function cantoClipT(c,sg,t,d){const r=cantoRate(c,60/d.bpm);let T=0;const t0=sg[0];if(t<=t0) return (t-t0)*r;
+  for(const S of d.sezioni||[[0,d.dur,'strofa']]){const a=Math.max(t0,S[0]),b=Math.min(t,S[1]);if(b>a) T+=(b-a)*(S[2]==='pausa'?.35:1);}return T*r;}
+function cantoPosa(r,t,dt,e){const C=CANTO,d=C.dati,L=C.prog[r.V];if(!L||!L.length) return;let i=0;while(i+1<L.length&&L[i+1][0]<=t) i++;const sg=L[i];
+  const clip=C.mosse[sg[2]]||C.mosse.x_hiphop_timid;if(!clip) return;
+  const ct=cantoClipT(clip,sg,t,d);rigSample(clip,ct,r.Wa,r.ha);
+  const u=t-sg[0];if(i>0&&u<.8){const pg=L[i-1],pc=C.mosse[pg[2]];if(pc){rigSample(pc,cantoClipT(pc,pg,t,d),r.Wb,r.hb);const w=u/.8,s=w*w*(3-2*w);
+    rigBlend(r.Wa,r.Wb,s);for(let k=0;k<3;k++) r.ha[k]=r.hb[k]+(r.ha[k]-r.hb[k])*s;}}
+  const W=r.Wa,me=cantoWho(d,t,r.V),ot=cantoWho(d,t,r.other.V);
+  r.ws+=((me?1:0)-r.ws)*Math.min(1,dt*4.5);r.wl+=((ot&&!me?1:0)-r.wl)*Math.min(1,dt*1.5);r.ef=(r.ef||0)+(e-(r.ef||0))*Math.min(1,dt*4);
+  if(r.ws>.01){cantoTurn(W,'chest','x',.06*r.ef*r.ws);_cnQ.setFromEuler(new THREE.Euler(-.05-.1*r.ef,0,0));W.head.slerp(_cnQ,.25*r.ws);}
+  r.group.rotation.y=r.yaw0+(r.V==='M'?1:-1)*.35*r.wl;
+  r.setPose(W,r.ha);
+  if(r.ws>.01){cantoMicArm(r,W,r.ef,t);r.setPose(W,r.ha);}
+  cantoCorpo(r,W);
+  let lo=9;for(const sd of ['L','R']){const a2=cantoBone(r,'foot'+sd,_cnA).y-.118,b2=cantoBone(r,'toe'+sd,_cnB).y-.042;lo=Math.min(lo,a2,b2);}
+  const dy=-.995-lo;if(Math.abs(dy)>1e-4){r.bones.hips.position.y+=dy;r.sync();}   // (la suola più bassa sempre esattamente sul suolo)
+  // dita: la mano del microfono lo stringe; l'altra fa quello che fa nella ripresa Mixamo
+  rigFingers(r.hands[r.mi],[1,1,1,1],[1,1],0,r.wrap);const fi=1-r.mi;
+  if(clip.dita){const fr=Math.floor(((ct*clip.fps)%clip.n+clip.n)%clip.n),o=fr*10+fi*5,D=clip.dita;rigFingers(r.hands[fi],[D[o],D[o+1],D[o+2],D[o+3]],[.3+.5*D[o+4],D[o+4]]);}
+  else rigFingers(r.hands[fi],[.35,.37,.39,.4],[.45,.35]);
+  const m=r.visor;if(m.emissive){r.glow+=((me?Math.min(1,.25+e*1.5):0)-r.glow)*Math.min(1,dt*14);m.emissive.setRGB(r.glow,.55*r.glow,.12*r.glow);m.emissiveIntensity=.9;}}
+function cantoShow(on){const C=CANTO;if(C.show===on) return;C.show=on;document.body.classList.toggle('cantoShow',on);if(!on){cantoStop();C.idle=0;if(C.fov0){camera.fov=C.fov0;camera.updateProjectionMatrix();C.fov0=null;}}}
+// (qualsiasi comando dell'utente: il menu torna; durante lo spettacolo quel comando si ferma qui e non arriva al menu)
+for(const ev of ['pointerdown','keydown','wheel','touchstart']) window.addEventListener(ev,e=>{CANTO.idle=0;if(CANTO.show&&!CANTO.editor){cantoShow(false);e.preventDefault();e.stopImmediatePropagation();}},{capture:true,passive:false});
+window.addEventListener('pointermove',()=>{CANTO.idle=0;},true);
+function cantoFrame(dt){const C=CANTO;
+  const el=MUS.cur&&MUS.cur.el&&MUS.cur.urls&&MUS.cur.urls.length?MUS.cur.el:null,other=el&&MUS.cur.name&&MUS.cur.name!=='menu';
+  const can=demoMode&&titleOpen()&&(titleSub==='main'||titleSub==='splash')&&!SEQ.on&&!other&&!onboarding&&!settingsOpen();
+  {let pad=false;try{for(const g of navigator.getGamepads?navigator.getGamepads():[]) if(g&&(g.buttons.some(b=>b.pressed)||g.axes.some(a=>Math.abs(a)>.5))) pad=true;}catch(e){}
+   if(pad&&!C.editor){C.idle=0;if(C.show) cantoShow(false);}}
+  if(C.editor){if(!C.dati){cantoLoad();return;}if(!C.show) cantoShow(true);}
+  else if(!can){C.idle=0;if(C.show) cantoShow(false);return;}
+  C.idle+=dt;if(!C.show&&C.idle>CANTO_IDLE&&C.dati) cantoShow(true);
+  if(!C.show){if(!C.dati) cantoLoad();return;}
+  if(!C.dati){cantoLoad();return;}
+  if(!C.an||C.an.parent!==scene||C.car!==curCarId||C.root!==carModels[curCarId].root) cantoSetup();if(!C.an) return;
+  let t;if(el&&((!el.paused&&el.currentTime>0)||C.editor)) t=el.currentTime;else{C.clk=(C.clk+dt)%C.dati.dur;t=C.clk;}C.t=t;
+  const v=C.dati.env.v,e=v[Math.max(0,Math.min(v.length-1,Math.round(t*C.dati.env.hz)))]||0;
+  for(const r of C.rigs) cantoPosa(r,t,dt,e);
+}
+// ---------- regia: telecamera dello spettacolo; true = ha posizionato la telecamera ----------
+const _ccP=new THREE.Vector3(),_ccG=new THREE.Vector3(),_ccH={M:new THREE.Vector3(),F:new THREE.Vector3()};
+function cantoCamera(){const C=CANTO;if(!C.show||!C.an||!C.dati||!C.rigs) return false;
+  const d=C.dati,t=C.t!=null?C.t:C.clk,R=C.regia||[],U=SEQ_WU,fw=C.fw,lat=C.lat;
+  let k=0;while(k+1<R.length&&R[k+1][0]<=t) k++;const sh=R[k]||[0,d.dur,'due',''];let q=sh[2],sj=sh[3];
+  if(C.shotForce){q=C.shotForce==='M'||C.shotForce==='F'?'primo':C.shotForce;sj=C.shotForce==='M'||C.shotForce==='F'?C.shotForce:(sj||'M');}
+  const id=q+sj+sh[0];if(id!==C.shot){C.shot=id;C.cut=true;}
+  const u0=Math.max(0,Math.min(1,(t-sh[0])/Math.max(.5,sh[1]-sh[0]))),u=u0*u0*(3-2*u0),S=cantoSez(d,t);
+  // teste vere dei due (mondo), filtrate
+  for(const r of C.rigs){cantoBone(r,'head',_cnA);r.root.localToWorld(_cnA);if(C.cut||!C.hInit) _ccH[r.V].copy(_cnA);else _ccH[r.V].lerp(_cnA,.25);}C.hInit=true;
+  const PM=C.pos.M,PF=C.pos.F,mid=PM.clone().add(PF).multiplyScalar(.5),gy=mid.y,s=sj==='F'?-1:1,P=sj==='F'?PF:PM,O=sj==='F'?PM:PF,HP=_ccH[sj==='F'?'F':'M'];
+  const p=_ccP,g=_ccG;let fov=40;
+  switch(q){
+    case 'primo':p.copy(P).addScaledVector(fw,(1.7-.45*u)*U).addScaledVector(lat,.3*s*U);p.y=HP.y-.04*U;g.copy(HP);g.y-=.03*U;fov=30;break;
+    case 'dettaglio':p.copy(P).addScaledVector(fw,(.95-.2*u)*U).addScaledVector(lat,.18*s*U);p.y=HP.y;g.copy(HP).addScaledVector(fw,.1*U);fov=26;break;
+    case 'mezzo':{const a=(.35+.5*u)*s;p.copy(P).addScaledVector(fw,2.3*U*Math.cos(a)).addScaledVector(lat,2.3*U*Math.sin(a));p.y=gy+1.25*U;g.copy(HP);g.y-=.3*U;fov=36;break;}
+    case 'spalla':p.copy(O).addScaledVector(fw,-.55*U).addScaledVector(lat,-.45*s*U);p.y=gy+1.75*U;p.lerp(P,.12*u);g.copy(HP);g.y-=.12*U;fov=34;break;
+    case 'due':p.copy(mid).addScaledVector(fw,(4.3-.9*u)*U).addScaledVector(lat,.4*Math.sin(t*.25)*U);p.y=gy+1.25*U;g.copy(mid);g.y+=1.1*U;fov=40;break;
+    case 'giro':{const a=Math.sin((t-sh[0])*.55+k)*1.15;p.copy(mid).addScaledVector(fw,3.6*U*Math.cos(a)).addScaledVector(lat,3.6*U*Math.sin(a));p.y=gy+(1.0+.5*Math.sin((t-sh[0])*.8))*U;g.copy(mid);g.y+=1.0*U;fov=46;break;}
+    case 'basso':{const sd=k%2?1:-1;p.copy(mid).addScaledVector(fw,(3.0-.6*u)*U).addScaledVector(lat,1.3*sd*U);p.y=gy+.28*U;g.copy(mid);g.y+=1.25*U;fov=52;break;}
+    case 'largo':p.copy(mid).addScaledVector(fw,(8.5-1*u)*U).addScaledVector(lat,2.2*U*Math.sin(k));p.y=gy+2.3*U;g.copy(mid).addScaledVector(fw,-1.5*U);g.y+=.8*U;fov=42;break;
+    case 'gru':p.copy(mid).addScaledVector(fw,(3.2+5*u)*U).addScaledVector(lat,1.5*u*U);p.y=gy+(.5+4.5*u)*U;g.copy(mid);g.y+=(1.0-.3*u)*U;fov=46;break;
+    default:/* gruGiu */p.copy(mid).addScaledVector(fw,(9-5.5*u)*U).addScaledVector(lat,(2.5-2*u)*U);p.y=gy+(5.5-4.4*u)*U;g.copy(mid);g.y+=(.6+.5*u)*U;fov=44;}
+  // camera a mano nei ritornelli e nel finale; spinta di zoom e piccolo sobbalzo sugli accenti
+  const en=S[3]||.5,hand=(S[2]==='ritornello'||S[2]==='finale'||S[2]==='coda')?.025*en*U:.006*U;
+  p.x+=hand*Math.sin(t*2.3+1)+hand*.5*Math.sin(t*5.1);p.y+=hand*Math.sin(t*1.9+2);p.z+=hand*Math.sin(t*2.7+4);
+  let pu=0;for(const a of d.accenti||[]){const x=t-a;if(x>=0&&x<.7) pu=Math.max(pu,Math.exp(-x/.14));}
+  fov*=1-.1*pu;p.y-=.02*U*pu;
+  p.y=Math.max(p.y,groundAt(p.x/S3,p.z/S3)+.12*U);
+  if(C.fov0==null) C.fov0=camera.fov;camera.fov=fov;camera.updateProjectionMatrix();
+  camera.position.copy(p);if(!C.cam) C.cam=g.clone();C.cam.copy(g);camTarget.copy(g);C.cut=false;return true;}
+// ---------- scene di fine tappa / fine run sullo scheletro completo e le animazioni Mixamo (dal 15-12-2026) ----------
+// Le sequenze (gioco/sequenze/*.json, finSeq) chiamano le movenze coi nomi di sempre (mc_*): qui ognuna ha la sua animazione
+// Mixamo (canto/mosse/s_*.json da strumenti/mixamo_scene, o x_* dello spettacolo); la camminata è diversa per lui e per lei.
+// makeRigFig dà allo scheletro completo la stessa interfaccia di makeFigure usata dalle sequenze (setClip, place, pose, update,
+// fadeStart, holdSet, group, tor, props, k); dentro: sfumature rigBlend, corpo che non si attraversa (cantoCorpo), suola più
+// bassa sul terreno vero, dita della ripresa (la mano che tiene trofeo o spumante lo stringe). L'editor ?sequenze resta sulle
+// figure vecchie (anteprima delle stesse posizioni e tempi).
+const SEQ_RIG={mc_camminata:['s_cammina_m','s_cammina_f'],mc_gioia:'s_vittoria',mc_attesa:'s_attesa',mc_saluto:'s_saluto',mc_saluta2:'s_saluto_due',
+  mc_felice:'s_vittoria',mc_contento:'x_standing_happily',mc_inchino:'s_inchino',mc_podio:'s_vittoria_podio',mc_applausi:'x_clapping',mc_pugno:'x_fist_pump',
+  // (garage: strumenti/mixamo_garage)
+  seduto_pc:'g_seduto_pc',caffe:'g_caffe',morsa:'g_morsa',appoggiato:'x_talking_one_hand',seduto_roadbook:'g_seduto_roadbook',seduto_beve:'g_seduto_beve'};
+const SEQ_RIGC={};
+function seqRigName(n,fem){const m=SEQ_RIG[n];return Array.isArray(m)?m[fem?1:0]:(m||n);}
+// (camminate: il ciclo Mixamo si chiude da sé, niente sfumatura coda-inizio che lo accorcerebbe; avanzamento riferito al giro intero)
+function seqRigLoad(names){const need=new Set();for(const n of names) for(const f of [0,1]) need.add(seqRigName(n,f));
+  return Promise.all([...need].filter(n=>!SEQ_RIGC[n]&&/^[sxg]_/.test(n)).map(n=>fetch('canto/mosse/'+n+'.json').then(r=>r.ok?r.json():null).then(d=>{if(d){const c=rigClip(d);if(d.K!=null) c.K=d.K;c.deriva=d.deriva||null;if(c.deriva){c.K=0;c.deriva=c.deriva.map(v=>v*c.n/(c.n-1));}SEQ_RIGC[n]=c;}}).catch(()=>{})));}
+function seqHas(n){return !!(SEQ_RIGC[seqRigName(n,0)]||CREW_CLIPS[n]);}
+// (velocità di cammino della camminata, metri al secondo nello spazio della figura)
+function seqWalkV(){const c=SEQ_RIGC.s_cammina_m;if(c&&c.deriva) return Math.hypot(c.deriva[0],c.deriva[1])*(CREW_H/2)/c.dur;const cw=CREW_CLIPS.mc_camminata;return cw&&cw.deriva?Math.hypot(cw.deriva[0],cw.deriva[1])/cw.dur:1.2;}
+function makeRigFig(def,size,o={}){const fem=!!o.female,r=makeRig(def,size,{female:fem}),W={},hp=[0,0,0],F0={},hp0=[0,0,0],s=r.s;r.side=null;r.ws=0;r.ha=hp;r.Wa=W;
+  const fig={group:r.group,meshes:r.meshes,k:r.k,tor:r.bones.chest,props:r.props,clip:null,t:0,fu:1,fd:.35,inPlace:true,female:fem,rig:r,held:[false,false],
+    setClip(n){const c=SEQ_RIGC[seqRigName(n,fem)];fig.name=n;fig.t=0;fig.c=c||null;
+      fig.clip=c?{dur:c.dur,deriva:c.deriva?[c.deriva[0]*s,c.deriva[1]*s]:null,inq:null,raw:true}:null;fig.holdSet(null);},
+    holdSet(h){for(const p of r.props) p.parent&&p.parent.remove(p);r.props.length=0;fig.held=[false,false];
+      for(const [sd,nm] of Object.entries(h||{})){if(!CREW_PROPS[nm]) continue;const i=sd==='L'?0:1;r.hold(i,CREW_PROPS[nm](i?-1:1));fig.held[i]=true;}},
+    place(x,y,z,ry){r.group.position.set(x,y,z);r.group.rotation.y=ry;},
+    // (posa all'istante t come makeFigure.pose: bacino in metri nello spazio della figura e giro del bacino attorno alla verticale)
+    pose(t){const c=fig.c;if(!c) return {p:[0,0,0],t:[0,0,0]};const Wt={},h=[0,0,0];rigSample(c,t,Wt,h);const f=new THREE.Vector3(0,0,1).applyQuaternion(Wt.hips);
+      return {p:[h[0]*s,h[1]*s,h[2]*s],t:[0,Math.atan2(f.x,f.z),0]};},
+    fadeStart(d=.35){for(const b in W) (F0[b]||(F0[b]=new THREE.Quaternion())).copy(W[b]);for(let k=0;k<3;k++) hp0[k]=hp[k];fig.fu=0;fig.fd=d;},
+    update(dt){const c=fig.c;if(!c) return;fig.t+=dt;rigSample(c,fig.t,W,hp);
+      if(fig.fu<1){fig.fu=Math.min(1,fig.fu+dt/fig.fd);const u=fig.fu*fig.fu*(3-2*fig.fu);rigBlend(W,F0,u);for(let k=0;k<3;k++) hp[k]=hp0[k]+(hp[k]-hp0[k])*u;}
+      r.setPose(W,hp);cantoCorpo(r,W);
+      let lo=9;for(const sd of ['L','R']) lo=Math.min(lo,cantoBone(r,'foot'+sd,_cnA).y-.118,cantoBone(r,'toe'+sd,_cnB).y-.042);
+      let g=0;if(fig.groundFn) g=fig.groundFn(r.bones.hips.position.x*s,r.bones.hips.position.z*s)/s;
+      const dy=-.995+g-lo;if(Math.abs(dy)>1e-4){r.bones.hips.position.y+=dy;r.sync();}
+      for(const i of [0,1]){if(fig.held[i]) rigFingers(r.hands[i],[1,1,1,1],[1,1],0,.021);
+        else if(c.dita){const fr=Math.floor(((fig.t*c.fps)%c.n+c.n)%c.n),o2=fr*10+i*5,D=c.dita;rigFingers(r.hands[i],[D[o2],D[o2+1],D[o2+2],D[o2+3]],[.3+.5*D[o2+4],D[o2+4]]);}
+        else rigFingers(r.hands[i],[.35,.37,.39,.4],[.45,.35]);}},
+    dispose(){r.dispose();}};
+  return fig;}
 function seqNeeds(seq){const s=new Set();for(const q of seq.inq) for(const id in (q.att||{})){const e=q.att[id];if(e.clip) s.add(e.clip);if(e.poi) s.add(e.poi);}return [...s];}
 function seqMoves(names){if(!SEQ.idx) SEQ.idx=fetch('movenze/indice.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
   return SEQ.idx.then(L=>Promise.all(names.filter(n=>!SEQ.got[n]&&L.some(c=>c.nome===n)).map(n=>fetch('movenze/'+n+'.json').then(r=>r.json()).then(d=>{crewAddMocap(d);SEQ.got[n]=1;}))));}
 function seqLoad(nome){if(SEQ.lib[nome]!==undefined) return Promise.resolve(SEQ.lib[nome]);SEQ.lib[nome]=null;
-  return fetch('sequenze/'+nome+'.json').then(r=>r.ok?r.json():null).then(seq=>seq?seqMoves(seqNeeds(seq)).then(()=>SEQ.lib[nome]=seq):null).catch(()=>null);}
+  return fetch('sequenze/'+nome+'.json').then(r=>r.ok?r.json():null).then(seq=>seq?Promise.all([seqMoves(seqNeeds(seq)),seqRigLoad(seqNeeds(seq))]).then(()=>SEQ.lib[nome]=seq):null).catch(()=>null);}
 function seqStart(seq,host){seqStop();const S=SEQ;S.on=true;S.seq=seq;S.host=host;S.figs={};
-  for(const a of seq.attori||[]){const d=host.defs&&host.defs[a.who];if(!d) continue;const f=makeFigure(d,host.size||(LITE?512:1024),{female:a.who===1});f.group.visible=false;host.parent.add(f.group);
+  for(const a of seq.attori||[]){const d=host.defs&&host.defs[a.who];if(!d) continue;const rigOk=seqNeeds(seq).every(n=>SEQ_RIGC[seqRigName(n,a.who===1)]);   // (scheletro completo se le sue animazioni Mixamo ci sono; se no le figure di prima)
+    const f=rigOk?makeRigFig(d,host.size||(LITE?512:1024),{female:a.who===1}):makeFigure(d,host.size||(LITE?512:1024),{female:a.who===1});f.group.visible=false;host.parent.add(f.group);
     if(host.shadows) for(const m of f.meshes) m.castShadow=true;if(host.ground) f.groundFn=host.ground(f);S.figs[a.id]=f;}
   seqRewind();}
 function seqRewind(){const S=SEQ;S.T=0;for(const id in S.figs){S.figs[id].seqClip=null;S.figs[id].f0=null;}seqShot(0);}
@@ -27080,7 +27499,7 @@ function seqStop(){const S=SEQ;if(!S.on) return;if(typeof seqSkipHint==='functio
 //  per conto loro, quindi si toglie lo spostamento che la movenza ha già fatto fino a quell'istante)
 function seqAnchor(f,x,z,ry){const p0=f.pose(f.t),g=ry-p0.t[1],cs=Math.cos(g),sn=Math.sin(g),px=p0.p[0]*f.k,pz=p0.p[2]*f.k;f.place(x-(px*cs+pz*sn),0,z-(-px*sn+pz*cs),g);}
 function seqShot(i){const S=SEQ,q=S.seq.inq[i];S.i=i;S.t=0;S.mb=null;
-  for(const id in S.figs){const f=S.figs[id],e=q.att&&q.att[id];f.group.visible=!!(e&&CREW_CLIPS[e.clip]);f.seqE=null;if(!f.group.visible){f.seqClip=null;continue;}
+  for(const id in S.figs){const f=S.figs[id],e=q.att&&q.att[id];f.group.visible=!!(e&&seqHas(e.clip));f.seqE=null;if(!f.group.visible){f.seqClip=null;continue;}
     if(f.seqClip!==e.clip||e.t0!=null){f.setClip(e.clip);f.t=e.t0||0;f.seqClip=e.clip;f.f0=null;}
     if(e.hold!==undefined) f.holdSet(e.hold);
     f.inPlace=true;f.seqRy=e.ry||0;if(e.verso) f.place(e.x||0,0,e.z||0,e.ry||0);else seqAnchor(f,e.x||0,e.z||0,e.ry||0);f.seqE=e;f.seqArr=!e.verso;}
@@ -27098,7 +27517,7 @@ function seqUpdate(dt){const S=SEQ;if(!S.on) return;let q=S.seq.inq[S.i];S.t+=dt
       let go=v*rate*S.t,k=1;
       while(k<pts.length-1&&go>Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1])){go-=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);k++;}
       const a=pts[k-1],b=pts[k],dx=b[0]-a[0],dz=b[1]-a[1],dist=Math.hypot(dx,dz)||1e-6,ry=Math.atan2(dx,dz);
-      if(k===pts.length-1&&go>=dist){f.seqArr=true;const r2=e.ryPoi!=null?e.ryPoi:ry;if(e.poi&&CREW_CLIPS[e.poi]){f.fadeStart(.4);f.setClip(e.poi);f.t=0;f.seqClip=e.poi;f.inPlace=true;seqAnchor(f,e.verso[0],e.verso[1],r2);}else f.place(e.verso[0],0,e.verso[1],r2);}
+      if(k===pts.length-1&&go>=dist){f.seqArr=true;const r2=e.ryPoi!=null?e.ryPoi:ry;if(e.poi&&seqHas(e.poi)){f.fadeStart(.4);f.setClip(e.poi);f.t=0;f.seqClip=e.poi;f.inPlace=true;seqAnchor(f,e.verso[0],e.verso[1],r2);}else f.place(e.verso[0],0,e.verso[1],r2);}
       else{const u=Math.min(1,go/dist);
         // (nei punti di svolta si gira in ~0,3 s, mentre cammina: prima il corpo ruotava di colpo)
         f.seqRy=(f.seqRy==null?ry:f.seqRy)+Math.atan2(Math.sin(ry-(f.seqRy||0)),Math.cos(ry-(f.seqRy||0)))*Math.min(1,dt*7);f.place(a[0]+dx*u,0,a[1]+dz*u,f.seqRy);}}
@@ -27406,7 +27825,7 @@ function finSeq(posti,sblocco){const two=posti>1,A=two?[{id:'pilota',who:0},{id:
     // (tutto il cammino a passo normale dura ~13 s: due inquadrature, come la salita. Prima scendono dal palco e si avviano verso
     //  l'auto, poi — stacco — gli ultimi metri fino alle portiere, dove arrivano un attimo dopo lo stacco del decollo: nessuno
     //  sparisce sotto gli occhi)
-    const cw=CREW_CLIPS.mc_camminata,vw=cw&&cw.deriva?Math.hypot(cw.deriva[0],cw.deriva[1])/cw.dur*.97:1.2,len=P=>{let L=0;for(let k=1;k<P.length;k++) L+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);return L;};
+    const vw=seqWalkV()*.97,len=P=>{let L=0;for(let k=1;k<P.length;k++) L+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);return L;};
     const leg=(p,f,s,R,part)=>{const a=[f[0],f[2]-1.6],b=[s*2.2,1.4],P1=[[p[0],p[2]],[f[0],f[2]],a,[a[0]+(b[0]-a[0])*.13,a[1]+(b[1]-a[1])*.13]],u=.55,c=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u],P2=[c,b,[s*1.9,.8]],P=part?P2:P1;
       return {clip:'mc_camminata',x:P[0][0],z:P[0][1],ry:part?Math.atan2(b[0]-c[0],b[1]-c[1]):ry,via:P.slice(1,-1),verso:P[P.length-1],hold:{R},L:len(P)};};
     const r1=[leg(pA,fA,1,'spumante',0),leg(pB,fB,-1,'trofeo',0)],r2=[leg(pA,fA,1,'spumante',1),leg(pB,fB,-1,'trofeo',1)];
@@ -27621,7 +28040,7 @@ function finCrowdFrame(S){if(!S.finPart) return;
 function finCrewIn(S){if(!S.host) return;S.host.hideOn=false;const M=carModels[curCarId];if(M){crewSeatsEmpty(M.root,false);for(const m of crewMeshesOf(M.root)) m.visible=true;}
   if(audioCtx&&!sfxMuted){try{thump(130,55,.14,.3);setTimeout(()=>{try{thump(120,50,.14,.26);}catch(e){}},240);}catch(e){}}}
 function seqLoadFine(){if(!SEQ.fineIdx) SEQ.fineIdx=fetch('sequenze/indice.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
-  return SEQ.fineIdx.then(L=>Promise.all(L.filter(c=>/^arrivo/.test(c.nome)).map(c=>seqLoad(c.nome))));}
+  return SEQ.fineIdx.then(L=>Promise.all([seqRigLoad(Object.keys(SEQ_RIG).filter(n=>/^mc_/.test(n))),...L.filter(c=>/^arrivo/.test(c.nome)).map(c=>seqLoad(c.nome))]));}
 function seqFinish(){if(demoMode||replayMode||(flying()&&!finRun())) return;const h=seqWorldHost(),posti=h.defs.filter(Boolean).length;
   if(finRun()){if(!FIN_POD.placed) finPlace();const seq=finSeq(posti,isTestPilot()||pilotRuns()<careerRun?careerRun:0);h.hideOn=true;seqStart(seq,h);h.hide();
     SEQ.finPod=finPodium();h.parent.add(SEQ.finPod);SEQ.finFx=finFxMake(h.parent);SEQ.finN=-1;finAct(SEQ,'salita');finishEl.classList.remove('show');SEQ.skip=0;SEQ.padHeld=true;SEQ.noSkip=true;seqSkipHint(true);return;}   // (09-12-2026: la cerimonia di fine run non si salta)
@@ -27650,13 +28069,20 @@ function seqWorldFrame(dt){if(!SEQ.on||!SEQ.host||!SEQ.host.world) return;if(SEQ
 // garage: i piloti dell'auto al lavoro nell'officina (E.crew = [{who 0 pilota / 1 navigatore, clip, x, y, z, ry, lift, handDy}]),
 // l'auto resta vuota. Si fanno la prima volta che l'ambiente si apre con quell'auto; niente ombre vere (la mappa delle ombre del
 // garage non si ricalcola a ogni fotogramma), sotto i piedi un'ombra morbida che li segue
+// (oggetti in mano con le animazioni Mixamo: nel caffè beve con la sinistra, in «appoggiato» gesticola con la destra)
+const WS_RIG_HOLD={caffe:{L:'cup'},appoggiato:{L:'cup'}};
 function wsCrewFrame(E,root,dt){
   if(!E.crew||!E.room) return;
   if(E.crewFor!==root){
     for(const f of E.crewFigs||[]) f.dispose();E.crewFigs=[];E.crewFor=root;
     let defs=null;root.traverse(q=>{if(!defs&&q.userData.crewDefs) defs=q.userData.crewDefs;});
-    if(defs) E.crew.forEach((sp,i)=>{const d=defs[sp.who];if(!d) return;const f=makeFigure(d,LITE?512:1024,{female:sp.who===1});f.handDy=sp.handDy||0;
-      E.room.add(f.group);f.setClip(sp.clip);f.place(sp.x,sp.y,sp.z,sp.ry||0,sp.lift||0);f.t=i*3.7;
+    // (scheletro completo con le animazioni Mixamo del garage, se ci sono: si caricano la prima volta, intanto il garage resta vuoto;
+    //  gli oggetti in mano sono quelli delle movenze di prima, CREW_CLIPS[...].hold)
+    const rig=E.crew.every(sp=>SEQ_RIGC[seqRigName(sp.clip,sp.who===1)]);
+    if(!rig&&!E.crewTried){E.crewTried=E.crewWait=true;seqRigLoad(E.crew.map(sp=>sp.clip)).then(()=>{E.crewWait=false;E.crewFor=null;});}
+    if(!rig&&E.crewWait){E.crewFor=null;return;}
+    if(defs) E.crew.forEach((sp,i)=>{const d=defs[sp.who];if(!d) return;const f=rig?makeRigFig(d,LITE?512:1024,{female:sp.who===1}):makeFigure(d,LITE?512:1024,{female:sp.who===1});f.handDy=sp.handDy||0;
+      E.room.add(f.group);f.setClip(sp.clip);if(rig){f.holdSet(WS_RIG_HOLD[sp.clip]||(CREW_CLIPS[sp.clip]||{}).hold);f.place(sp.x,sp.y,sp.z,sp.ry||0);}else f.place(sp.x,sp.y,sp.z,sp.ry||0,sp.lift||0);f.t=i*3.7;
       const sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:E.contact.material.map,transparent:true,depthWrite:false,opacity:.55}));
       sh.rotation.x=-Math.PI/2;sh.scale.set(.75,.75,1);sh.position.set(sp.x,sp.y+.006,sp.z);E.room.add(sh);f.shadow=sh;const d0=f.dispose;f.dispose=()=>{d0();sh.parent&&sh.parent.remove(sh);sh.geometry.dispose();sh.material.dispose();};
       E.crewFigs.push(f);});
@@ -28267,6 +28693,7 @@ const SHOWCAM={yaw:0.6,pitch:0.24,dist:4.4,drag:false,px:0,py:0,last:0};
  window.addEventListener('wheel',e=>{if(!inShow()||onUI(e)) return;e.preventDefault();if(!SHOWCAM.zoom){SHOWCAM.dist=SHOWCAM.D||SHOWCAM.dist;SHOWCAM.zoom=true;}
    SHOWCAM.dist=Math.max(2.2,Math.min(12,SHOWCAM.dist*(1+Math.max(-0.4,Math.min(0.4,e.deltaY*0.0012)))));SHOWCAM.last=performance.now();},{passive:false});}
 function demoCamera(cx,cz,dirX,dirZ){
+  if(cantoCamera()) return;   // (spettacolo dei piloti che cantano: inquadrature sue, vedi CANTO)
   const w=wps[lastIdx],y=carVisElev;
   // dentro tunnel e sui ponti solo inseguimento; altrove un'inquadratura diversa ogni 7 secondi
   const garage=titleOpen();
@@ -29164,7 +29591,7 @@ function loop(now){
   hudFrame(dt);
   musicFrame();
   if(demoMode){
-    demoUpdate(dt);slipAmt=0;updateEngine(dt,0);
+    demoUpdate(dt);slipAmt=0;updateEngine(dt,0);cantoFrame(dt);
     // (vetrina e menu: l'auto appoggiata sulle ruote, sospensioni a riposo; la fisica 3D si ricrea alla partenza)
     FIS3.auto=null;verticalInit();{const m=carModels[curCarId];if(m) for(const w of m.wheels) w.susX=0;}
   }
@@ -30126,7 +30553,7 @@ function showTitle(){seqStop();TA_CTX=false;
 }
 function hideTitle(){
   if(!titleOpen()) return;
-  leaveWorkshop();
+  leaveWorkshop();cantoStop();
   titleEl.classList.add('hide');document.body.classList.remove('titleMode');
   demoMode=false;
   applyResolution();
@@ -30937,12 +31364,13 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.400');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.402');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
   if(/[?&]sequenze\b/.test(location.search)){const sq=document.createElement('script');sq.src='sequenze.js?v='+Date.now();document.body.appendChild(sq);}
   if(/[?&]pubblico\b/.test(location.search)){const sp=document.createElement('script');sp.src='pubblico.js?v='+Date.now();document.body.appendChild(sp);}
+  if(/[?&]canto\b/.test(location.search)){const sc=document.createElement('script');sc.src='canto.js?v='+Date.now();document.body.appendChild(sc);}
 }
 updateScene();// app installata (PWA): il service worker conserva gioco e motore 3D per giocare anche offline (solo su https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}

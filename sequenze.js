@@ -9,7 +9,7 @@
 if(!/[?&]sequenze\b/.test(location.search)||!window.__GAME) return;
 const T=window.THREE,E=s=>window.__GAME.eval(s);
 const start=()=>{
-  let G;try{G=E('({CREW_CLIPS,SEQ,seqStart,seqStop,seqRewind,seqUpdate,crewAddMocap,crewMeshesOf,crewSeatsEmpty,renderer,carModels,carGroup,setCar,hideTitle,SEQ_WU,CAR_BASE_Y})');}catch(e){setTimeout(start,500);return;}
+  let G;try{G=E('({CREW_CLIPS,SEQ_RIG,seqRigLoad,seqHas,SEQ,seqStart,seqStop,seqRewind,seqUpdate,crewAddMocap,crewMeshesOf,crewSeatsEmpty,renderer,carModels,carGroup,setCar,hideTitle,SEQ_WU,CAR_BASE_Y})');}catch(e){setTimeout(start,500);return;}
   if(!G.carModels||!G.carModels.raid||!G.carModels.raid.root){setTimeout(start,500);return;}
   try{G.hideTitle();}catch(e){}
   const U=G.SEQ_WU;   // (unità del gioco per metro di sequenza: i piloti sono alti come il pubblico, l'auto si ingrandisce di 1/U)
@@ -27,7 +27,7 @@ const start=()=>{
   let seq=null,si=0,ts=0,play=false,preview=false,dirty=false,carId=null,crew=[],crewVis=[];
   const O={yaw:.7,pitch:.25,dist:9,c:[0,1,0],fov:40};let camS=null;   // (camS: l'inquadratura decisa dalla sequenza)
   const nuova=n=>({nome:n,info:'',auto:E('curCarId'),vuota:true,fine:'ripeti',attori:[{id:'pilota',who:0},{id:'navigatrice',who:1}],
-    inq:[{dur:4,testo:'',cam:{p:[5.2,1.6,6.6],g:[0,1,0],fov:40},att:{pilota:{clip:'fermo',x:1.95,z:.8,ry:.5},navigatrice:{clip:'fermo',x:-1.95,z:.8,ry:-.5}}}]});
+    inq:[{dur:4,testo:'',cam:{p:[5.2,1.6,6.6],g:[0,1,0],fov:40},att:{pilota:{clip:'mc_attesa',x:1.95,z:.8,ry:.5},navigatrice:{clip:'mc_attesa',x:-1.95,z:.8,ry:-.5}}}]});
   const shot=()=>seq.inq[si];
   function snap(){undo.push(JSON.stringify(seq));if(undo.length>80) undo.shift();dirty=true;stat();}
   function doUndo(){const s=undo.pop();if(!s) return;const o=JSON.parse(s);seqs[seq.nome]=seq=o;si=Math.min(si,seq.inq.length-1);restart();ui();}
@@ -71,7 +71,10 @@ const start=()=>{
   function listSeq(){$('sqList').innerHTML=Object.keys(seqs).map(n=>`<button class="it${seq&&seq.nome===n?' on':''}" data-n="${n}">${n.replace(/_/g,' ')}</button>`).join('')||'<div class="info">Nessuna sequenza: scrivi un nome e premi Nuova.</div>';
     PL.querySelectorAll('.it').forEach(b=>b.onclick=()=>open(b.dataset.n));}
   function open(n){seq=seqs[n];si=0;ts=0;undo.length=0;dirty=false;play=false;restart();ui();}
-  const clipOpts=(v,none)=>(none?`<option value="">${none}</option>`:'')+Object.keys(G.CREW_CLIPS).map(n=>`<option value="${n}"${n===v?' selected':''}>${G.CREW_CLIPS[n].mocap?'● ':''}${n.replace('mc_','').replace(/_/g,' ')}${G.CREW_CLIPS[n].inq==='mezzobusto'?' (mezzo busto)':''}</option>`).join('');
+  // (◆ = scheletro completo con l'animazione Mixamo, SEQ_RIG; ● = movenza di prima da motion capture. Se un attore ha anche una sola
+  //  movenza senza ◆ nella sequenza, il gioco usa per lui la figura di prima)
+  const clipOpts=(v,none)=>(none?`<option value="">${none}</option>`:'')+[...new Set([...Object.keys(G.SEQ_RIG),...Object.keys(G.CREW_CLIPS)])].map(n=>{const c=G.CREW_CLIPS[n]||{};
+    return `<option value="${n}"${n===v?' selected':''}>${G.SEQ_RIG[n]?'◆ ':c.mocap?'● ':''}${n.replace('mc_','').replace(/_/g,' ')}${c.inq==='mezzobusto'?' (mezzo busto)':''}</option>`;}).join('');
   // (pannello di destra: l'inquadratura scelta)
   function ui(){listSeq();if(!seq){PR.innerHTML='<h3>Inquadratura</h3><div class="info">Apri o crea una sequenza.</div>';$('sqShots').innerHTML='';return;}
     $('sqInfo').value=seq.info||'';$('sqCar').value=seq.auto||'hatch';$('sqVuota').checked=seq.vuota!==false;$('sqFine').value=seq.fine==='ripeti'?'ripeti':'ferma';
@@ -97,10 +100,10 @@ const start=()=>{
   function setK(el){const q=shot(),k=el.dataset.k,a=el.dataset.a,v=el.type==='checkbox'?el.checked:el.value;if(el.type!=='range') snap();
     if(!a){if(k==='dur') q.dur=Math.max(.3,+v||q.dur);else if(k==='testo') q.testo=v;else if(k==='fov'){q.cam.fov=+v;O.fov=+v;el.nextElementSibling.textContent=v+'°';seek();return;}}
     else{q.att=q.att||{};let e=q.att[a];
-      if(k==='on'){if(v) q.att[a]={clip:'fermo',x:a==='pilota'?1.95:-1.95,z:.8,ry:0};else delete q.att[a];}
+      if(k==='on'){if(v) q.att[a]={clip:'mc_attesa',x:a==='pilota'?1.95:-1.95,z:.8,ry:0};else delete q.att[a];}
       else if(k==='clip') e.clip=v;else if(k==='x'||k==='z') e[k]=+v||0;else if(k==='ry'){e.ry=r2(+v*Math.PI/180);el.nextElementSibling.textContent=v+'°';seek();return;}
       else if(k==='t0on'){if(v) e.t0=0;else delete e.t0;}else if(k==='t0') e.t0=Math.max(0,+v||0);
-      else if(k==='walk'){if(v){e.verso=[r2((e.x||0)),r2((e.z||0)+2)];if(!G.CREW_CLIPS[e.clip]||!G.CREW_CLIPS[e.clip].ciclo) e.clip=G.CREW_CLIPS.mc_camminata?'mc_camminata':'camminata';}else{delete e.verso;delete e.poi;}}
+      else if(k==='walk'){if(v){e.verso=[r2((e.x||0)),r2((e.z||0)+2)];if(e.clip!=='mc_camminata'&&!(G.CREW_CLIPS[e.clip]&&G.CREW_CLIPS[e.clip].ciclo)) e.clip=G.seqHas('mc_camminata')?'mc_camminata':'camminata';}else{delete e.verso;delete e.poi;}}
       else if(k==='vx') e.verso[0]=+v||0;else if(k==='vz') e.verso[1]=+v||0;else if(k==='poi'){if(v) e.poi=v;else delete e.poi;}}
     seek();ui();}
   const camNow=()=>{const p=cam.position;return {p:[r2(p.x),r2(p.y),r2(p.z)],g:O.c.map(r2)};};
@@ -160,8 +163,8 @@ const start=()=>{
     lines.visible=nl>0;lG.setDrawRange(0,nl);lG.attributes.position.needsUpdate=true;
     R.shadowMap.needsUpdate=true;R.setRenderTarget(null);R.setViewport(0,0,R.domElement.width/R.getPixelRatio(),R.domElement.height/R.getPixelRatio());R.render(S,cam);}};
   ui();
-  // (movenze salvate e da motion capture, poi le sequenze)
-  fetch('movenze/indice.json?v='+Date.now()).then(r=>r.ok?r.json():[]).then(L=>Promise.all(L.map(c=>fetch('movenze/'+c.nome+'.json?v='+Date.now()).then(r=>r.json()).then(d=>G.crewAddMocap(d)))))
+  // (movenze salvate e da motion capture, le animazioni Mixamo dello scheletro completo, poi le sequenze)
+  G.seqRigLoad(Object.keys(G.SEQ_RIG)).then(()=>fetch('movenze/indice.json?v='+Date.now())).then(r=>r.ok?r.json():[]).then(L=>Promise.all(L.map(c=>fetch('movenze/'+c.nome+'.json?v='+Date.now()).then(r=>r.json()).then(d=>G.crewAddMocap(d)))))
     .then(()=>fetch('sequenze/indice.json?v='+Date.now())).then(r=>r.ok?r.json():[]).then(L=>Promise.all(L.map(c=>fetch('sequenze/'+c.nome+'.json?v='+Date.now()).then(r=>r.json()).then(d=>{seqs[d.nome]=d;}))))
     .then(()=>{const n=Object.keys(seqs);if(n.length) open(seqs.arrivo?'arrivo':n[0]);else ui();window.__ANIM.pronto=true;}).catch(e=>{console.warn('sequenze',e);window.__ANIM.pronto=true;});
 };
