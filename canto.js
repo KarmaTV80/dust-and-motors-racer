@@ -25,7 +25,7 @@ function build(d){
   const hist=[],snapB=t=>{let lo=0,hi=B.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(B[m]<=t) lo=m;else hi=m;}return Math.abs(B[lo]-t)<Math.abs(B[hi]-t)?B[lo]:B[hi];};
   let pps=12,snap=true,sel=null,dirty=false,drag=null,selR=null,R=JSON.parse(E('JSON.stringify(CANTO.regia||[])')),regEd=!!(D.regia&&D.regia.length);
   const TIPI={primo:['Primo piano','#d9a441'],mezzo:['Mezza figura','#b8863a'],spalla:['Dietro la spalla','#8f6d3d'],dettaglio:['Dettaglio','#e6c36a'],due:['Tutti e due','#4f8fb8'],
-    giro:['Giro attorno','#3f7aa3'],basso:['Dal basso','#5d6fb8'],largo:['Larga','#3c5a7d'],gru:['Gru che sale','#6f5bb0'],gruGiu:['Gru che scende','#5b4c94']};
+    giro:['Giro attorno','#3f7aa3'],basso:['Dal basso','#5d6fb8'],largo:['Larga','#3c5a7d'],gru:['Gru che sale','#6f5bb0'],gruGiu:['Gru che scende','#5b4c94'],platea:['Dalla platea','#2f7f86'],retro:['Verso il pubblico','#8a5a2c'],carrello:['Carrello laterale','#356f9c'],stretto:['Giro stretto su chi canta','#9c4f6a'],volo:['Volo sul pubblico','#4a7fae'],fianco:['Di fianco sul palco','#6a7a3c']};
   const SEZC={intro:'#3a4a5a',strumentale:'#3b5f4a',strofa:'#5a5236',ritornello:'#7a3f3f',ponte:'#5b4472',pausa:'#2c2c2c',finale:'#8a4a2a',coda:'#40505a'};
   // ---------- interfaccia ----------
   const css=`#cnE{position:fixed;left:0;right:0;bottom:0;z-index:9000;background:rgba(14,17,13,.94);color:#ece6d6;font:13px "Saira Semi Condensed",system-ui,sans-serif;border-top:1px solid #ffffff22;user-select:none}

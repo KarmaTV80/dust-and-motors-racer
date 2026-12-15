@@ -1205,7 +1205,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.406 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.407 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -4842,7 +4842,7 @@ function csmFrame(cx,cz,dx,dz){
   const L=CSM.light;L.visible=on;if(!on) return;
   L.color.copy(sun.color);L.intensity=sun.intensity;
   const t=CSM.box*2/2048;L.target.position.set(Math.round((cx+dx*80)/t)*t,carVisElev,Math.round((cz+dz*80)/t)*t);L.position.copy(L.target.position).addScaledVector(sunDir,350);L.target.updateMatrixWorld();
-  if((CSM.tick++)%4===0) L.shadow.needsUpdate=true;   // (ombra lontana: ogni 4 fotogrammi, l'auto in quel tempo fa ~2 m su 250)
+  if((CSM.tick++)%4===0&&sun.intensity>0) L.shadow.needsUpdate=true;   // (ombra lontana: ogni 4 fotogrammi, l'auto in quel tempo fa ~2 m su 250)
 }
 window.addEventListener('keydown',e=>{if(e.code!=='F10') return;e.preventDefault();toggleCsm();});
 
@@ -11163,8 +11163,12 @@ const LAMP_KIND={
   flood: {col:0xf2f4ff,r:30,i:1.2,halo:6.5,pool:0,poolA:0},
   board: {col:0xfff0d0,r:4,i:0.7,halo:0.7,pool:2.2,poolA:0.3}
 };
-const LAMP_N=6,lampLights=[];
+const LAMP_N=6,lampLights=[];let MENU_LUCI=false;   // (MENU_LUCI: stage del menu, le luci servono al palco dello spettacolo, cantoLampade)
 for(let k=0;k<LAMP_N;k++){const l=new THREE.PointLight(0xffd29a,0,9,2);scene.add(l);lampLights.push(l);}
+// i due fari con ombra del palco dello spettacolo (cantoLampade): esistono solo nello stage del menu, spenti finché non comincia;
+// da spenti la loro mappa delle ombre non si ridisegna. [0] frontale, da dietro il pubblico; [1] controluce, dalla trave in fondo
+const cantoFari=[0,1].map(k=>{const l=new THREE.SpotLight(0xffffff,0,k?15:24,k?.8:.5,k?.7:.55,k?.6:.35);l.castShadow=!LITE;l.visible=false;l.shadow.mapSize.set(2048,2048);l.shadow.camera.near=1;l.shadow.camera.far=40;
+  l.shadow.bias=-.0004;l.shadow.normalBias=.015;l.shadow.radius=k?1.8:1.4;l.shadow.autoUpdate=false;scene.add(l);scene.add(l.target);return l;});
 const lampGlowTex=(()=>{
   const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
   const gr=g.createRadialGradient(64,64,0,64,64,64);
@@ -11224,7 +11228,7 @@ function lampMarkDense(){
 const LAMP_FADE=5;   // (velocità della dissolvenza, al secondo: ~0,2 s; con i lampioni fitti a 200 km/h quello più vicino
 // davanti è acceso il 97% del tempo, le luci si liberano appena la lampada è dietro l'auto)
 function lampFrame(fx,fz){
-  const on=!!(curLight&&(curLight.night||curLight.headlights));
+  const on=!!(curLight&&(curLight.night||curLight.headlights))||CANTO.notte;   // (anche nella notte dello spettacolo del menu)
   if(lampFx) for(const o of lampFx.night) o.visible=on;
   const now=performance.now(),dt=Math.min(0.1,_lampT?(now-_lampT)/1000:0);_lampT=now;
   const hx=Math.cos(car.angle),hz=Math.sin(car.angle);
@@ -11252,6 +11256,7 @@ function lampFrame(fx,fz){
     li.position.set(l.x,l.y-0.25,l.z);li.color.set(K.col);li.distance=K.r;li.intensity=K.i*t*t*(3-2*t);
   }
   // lampo dello scoppio del motore: per un attimo l'ultima luce del gruppo illumina tutto attorno all'auto
+  cantoLampade();
   // (poi, finché il vano brucia, la luce tremolante delle fiamme)
   if(typeof EXPL!=='undefined'&&(EXPL.t>0||ENGINE_FAIL.on&&ENGINE_FAIL.t<3)){
     const li=lampLights[LAMP_N-1],f=EXPL.t,fire=ENGINE_FAIL.on?Math.max(0,Math.min(1,(3-ENGINE_FAIL.t)/0.8))*2.2:0;
@@ -18236,7 +18241,7 @@ mat4 follaPelle(float f){return follaOsso(aSkI.x,f)*aSkW.x+follaOsso(aSkI.y,f)*a
 `;
 const follaHash=n=>{n=(n^61)^(n>>>16);n=Math.imul(n,9);n^=n>>>4;n=Math.imul(n,0x27d4eb2d);n^=n>>>15;return n>>>0;};
 function follaLibera(){
-  if(FOLLA.tipi) for(const T of FOLLA.tipi){for(const m of T.mat) if(m){sharedRes.delete(m);m.dispose();}for(const t of T.tex) if(t) t.dispose();T.ossa.dispose();}
+  if(FOLLA.tipi) for(const T of FOLLA.tipi){if(T.dep) T.dep.dispose();for(const m of T.mat) if(m){sharedRes.delete(m);m.dispose();}for(const t of T.tex) if(t) t.dispose();T.ossa.dispose();}
   FOLLA.tipi=null;FOLLA.prom=null;FOLLA.clima=null;
 }
 // (carica le 12 persone del clima; la promessa dà i tipi pronti, o null se non si può)
@@ -18289,6 +18294,12 @@ function follaMat(map,ossa,peli){
       .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=(SK*vec4(transformed,1.0)).xyz;');};
   m.customProgramCacheKey=()=>'folla'+(peli?1:0);sharedRes.add(m);return m;
 }
+// ombra vera di un blocco di persone (di solito hanno la macchia tonda a terra: l'ombra la fanno solo sotto il palco dello spettacolo).
+// Il materiale della mappa delle ombre muove le ossa come quello normale; i capelli non servono
+function follaOmbre(b,on){if(!b||!b.tm) return;for(const t in b.tm){const T=FOLLA.tipi&&FOLLA.tipi[t];if(!T) continue;
+  if(on&&!T.dep){const d=T.dep=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide});d.onBeforeCompile=s=>{s.uniforms.tOssa={value:T.ossa};
+      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+FOLLA_GLSL).replace('#include <begin_vertex>','#include <begin_vertex>\nmat4 SK=follaPelle(aAnim.x);if(aAnim.z>0.001) SK=SK*(1.0-aAnim.z)+follaPelle(aAnim.y)*aAnim.z;transformed=(SK*vec4(transformed,1.0)).xyz;');};d.customProgramCacheKey=()=>'follaOmbra';}
+  for(const L of ['n','f']){const im=b.tm[t][L][0];if(im){im.customDepthMaterial=T.dep;im.castShadow=on;}}}}
 // una persona: geometrie, materiali, clip cotte nella texture delle ossa, mani (per bandiere e striscioni)
 function follaTipo(g,nome){
   const root=g.scene;root.updateMatrixWorld(true);const ms=[];root.traverse(q=>{if(q.isSkinnedMesh) ms.push(q);});
@@ -22666,6 +22677,7 @@ function applyTunnelLight(){
   const pods=NIGHT_PODS_ON&&carModels[curCarId]&&carModels[curCarId].body.userData.nightPods;
   headlight.intensity=Math.max(headlightBase*(pods?1.4:1),tunnelT*3);headlight.angle=pods?0.92:0.8;
   podBeam.visible=!!pods;
+  cantoNotte();
   // fasci visibili: pieni di notte e in galleria, appena accennati al crepuscolo, spenti di giorno
   beamMat.uniforms.uOp.value=Math.min(1,headlight.intensity/4)*(curLight.night?1:0.35+0.65*tunnelT);
 }
@@ -23106,8 +23118,8 @@ function loadStage(n,c){
   // calcolate su ogni superficie a ogni fotogramma per niente (resta l'ultima, per il lampo delle esplosioni);
   // la luce della galleria sull'auto solo negli stage con le gallerie. Scelta fissa per tutto lo stage: niente
   // ricompilazioni durante la guida
-  {const tun=wps.some(w=>w.tunnel),need=!!(curLight.night||curLight.headlights)||tun;
-   for(let k=0;k<LAMP_N-1;k++) lampLights[k].visible=need;
+  {const tun=wps.some(w=>w.tunnel),need=!!(curLight.night||curLight.headlights)||tun||MENU_LUCI;
+   for(let k=0;k<LAMP_N-1;k++) lampLights[k].visible=need;for(const l of cantoFari) l.visible=MENU_LUCI;
    tunnelLamp.visible=tun;}
   keys={};
   car.x=wps[START_I].x;car.y=wps[START_I].y;car.angle=wps[START_I].heading;car.speed=0;
@@ -27184,7 +27196,7 @@ function makeRig(def,size=512,o={}){
     where(b,out){root.updateMatrixWorld(true);_mi.copy(root.matrixWorld).invert();return out.setFromMatrixPosition(_m.copy(_mi).multiply(bones[b].matrixWorld));},
     hold(i,obj){const hd=new THREE.Group();hd.scale.setScalar(1/(hS*s));hd.add(obj);hands[i].add(hd);rig.props.push(hd);obj.traverse(q=>{if(q.isMesh){q.castShadow=false;q.receiveShadow=true;}});return hd;},
     dispose(){F.parent&&F.parent.remove(F);suit.map&&suit.map.dispose();hm.map&&hm.map.dispose();}};
-  rig.hS=hS;rig.HOFF=HOFF;rig.helmM=hm;rig.col=col;rig.setPose({},null);
+  rig.hS=hS;rig.HOFF=HOFF;rig.setPose({},null);
   return rig;
 }
 // clip del mocap sullo scheletro completo (gioco/canto/mosse/<nome>.json, da strumenti/mocap/scheletro.py)
@@ -27203,7 +27215,8 @@ function rigBlend(A,B,s){for(const b of RIG_BONES){if(!A[b]||!B[b]) continue;con
 function rigSampleF(c,f,W,hp){const i0=Math.min(c.n-1,Math.floor(f)),i1=Math.min(c.n-1,i0+1),u=f-i0;
   c.ossa.forEach((b,j)=>{const a=(i0*c.nb+j)*4,b2=(i1*c.nb+j)*4;_rcA.set(c.Q[a],c.Q[a+1],c.Q[a+2],c.Q[a+3]);_rcB.set(c.Q[b2],c.Q[b2+1],c.Q[b2+2],c.Q[b2+3]);(W[b]||(W[b]=new THREE.Quaternion())).slerpQuaternions(_rcA,_rcB,u);});
   if(hp) for(let k=0;k<3;k++) hp[k]=c.P[i0*3+k]+(c.P[i1*3+k]-c.P[i0*3+k])*u;}
-function rigSample(c,t,W,hp){const K=c.K!=null?c.K:(c.K=Math.min(Math.round(.5*c.fps),Math.floor(c.n/4))),L=c.n-K,f=((t*c.fps)%L+L)%L;
+function rigGiro(c){if(c.K==null) c.K=Math.min(Math.round(.5*c.fps),Math.floor(c.n/4));return c.n-c.K;}   // (lunghezza del giro, in fotogrammi)
+function rigSample(c,t,W,hp){const L=rigGiro(c),K=c.K,f=((t*c.fps)%L+L)%L;
   rigSampleF(c,f,W,hp);if(f<K&&K>1){const w=f/K,s=w*w*(3-2*w),T=c._T||(c._T={});rigSampleF(c,f+L,T,_rcH);rigBlend(W,T,s);if(hp) for(let k=0;k<3;k++) hp[k]=_rcH[k]+(hp[k]-_rcH[k])*s;}
   return W;}
 // movenza da motion capture (strumenti/mocap/converti.py -> gioco/movenze/<nome>.json): 50 numeri per fotogramma, in fila
@@ -27247,13 +27260,13 @@ const SEQ={on:false,lib:{},got:{}},SEQ_WU=.98/CREW_H;
 // spinta di zoom sugli accenti della batteria, camera a mano nei ritornelli.
 // Quando si vede: fermi sul titolo o sulla schermata d'avvio per CANTO_IDLE secondi (musica del menu): il menu sfuma e parte lo
 // spettacolo davanti all'auto. Un tasto, un tocco o il joypad riportano il menu (quel primo comando non sceglie niente).
-const CANTO_IDLE=15;
+const CANTO_IDLE=10;
 // (editor: canto.js con ?canto mette editor=true: spettacolo sempre acceso, i tasti non lo chiudono, tempo dal lettore anche in
 //  pausa; shotForce = inquadratura scelta dall'editor invece di quella della regia)
 const CANTO={dati:null,load:null,an:null,rigs:null,car:null,root:null,clk:0,idle:0,show:false,shot:null,cam:null,pos:null,editor:false,shotForce:null,mosse:null,prog:null,regia:null,t:null,fov0:null};
-const CANTO_MOSSE=['x_arms_hiphop','x_cheering_fists','x_clapping','x_fist_pump','x_hiphop_arm_wave','x_hiphop_body_wave','x_hiphop_just_listening','x_hiphop_raise_the_roof','x_hiphop_shimmy','x_hiphop_side_to_side','x_hiphop_timid','x_house_dance','x_nod_yes','x_northern_soul','x_pointing_vegas','x_rallying_crowd','x_rapping','x_shuffling','x_silly_twist','x_singing','x_standing_happily','x_step_hiphop','x_swing_shim_sham','x_talking_conversation','x_talking_one_hand'];
+const CANTO_MOSSE=['x_arms_hiphop','x_cheering_fists','x_clapping','x_hiphop_arm_wave','x_hiphop_body_wave','x_hiphop_just_listening','x_hiphop_raise_the_roof','x_hiphop_shimmy','x_hiphop_side_to_side','x_hiphop_timid','x_house_dance','x_nod_yes','x_northern_soul','x_pointing_vegas','x_rallying_crowd','x_rapping','x_shuffling','x_silly_twist','x_singing','x_standing_happily','x_step_hiphop','x_swing_shim_sham','x_talking_conversation','x_talking_one_hand','s_saluto_due'];
 // (dopo una modifica dell'editor: programma delle movenze e regia rifatti dai dati)
-function cantoRebuild(){const C=CANTO;if(!C.dati) return;C.prog=cantoProgramma(C.dati);C.regia=C.dati.regia&&C.dati.regia.length?C.dati.regia:cantoRegia(C.dati);C.shot=null;}
+function cantoRebuild(){const C=CANTO;if(!C.dati) return;C.prog=cantoProgramma(C.dati);C.vapore=cantoVaporeTempi(C.dati);C.regia=C.dati.regia&&C.dati.regia.length?C.dati.regia:cantoRegia(C.dati);C.shot=null;}
 function cantoLoad(){if(!CANTO.load) CANTO.load=Promise.all([fetch('canto/tema.json').then(r=>r.ok?r.json():null),...CANTO_MOSSE.map(n=>fetch('canto/mosse/'+n+'.json').then(r=>r.ok?r.json():null).catch(()=>null))])
   .then(([d,...ms])=>{if(!d) return null;const C=CANTO;C.mosse={};for(const m of ms) if(m) C.mosse[m.nome]=rigClip(m);C.dati=d;cantoRebuild();return d;}).catch(()=>null);return CANTO.load;}
 function cantoWho(d,t,V){for(const f of d.frasi) if(t>=f[0]-.18&&t<=f[1]+.25&&(f[2]===V||f[2]==='MF')) return true;return false;}
@@ -27263,24 +27276,36 @@ function cantoSez(d,t){return (d.sezioni||[]).find(s=>t>=s[0]&&t<s[1])||[0,d.dur
 // chi canta in un tratto: 'M', 'F', 'MF' o ''
 function cantoChi(d,t0,t1){let m=0,f=0,n=0;for(let t=t0;t<t1;t+=.1,n++){if(cantoWho(d,t,'M')) m++;if(cantoWho(d,t,'F')) f++;}n=Math.max(1,n);return (m/n>.25?'M':'')+(f/n>.25?'F':'');}
 const cantoHz=n=>{const x=Math.sin(n*91.7+13.1)*43758.5;return x-Math.floor(x);};
-// programma delle movenze: per pilota [t0, t1, movenza, stato, insieme]
+// programma delle movenze: per pilota [t0, t1, movenza, stato, insieme, scarto del tempo della clip]
 function cantoProgramma(d){const bars=cantoBars(d),pick=(L,n)=>L[Math.floor(cantoHz(n)*L.length)%L.length],P={M:[],F:[]};
   // (solo animazioni Mixamo, x_*: cantanti, chi ascolta e si muove a ritmo, balli pop e hip hop leggeri; scelte per sezione)
   const POOL={canta:{M:[['x_singing','x_rapping','x_talking_one_hand'],['x_singing','x_hiphop_just_listening','x_step_hiphop']],F:[['x_singing','x_hiphop_timid','x_talking_conversation'],['x_hiphop_body_wave','x_hiphop_side_to_side','x_singing']]},
     ascolta:{M:[['x_hiphop_just_listening','x_nod_yes','x_standing_happily'],['x_clapping','x_hiphop_just_listening','x_rallying_crowd']],F:[['x_hiphop_timid','x_standing_happily','x_nod_yes'],['x_clapping','x_step_hiphop','x_hiphop_just_listening']]},
     insieme:[['x_hiphop_side_to_side','x_hiphop_just_listening'],['x_hiphop_side_to_side','x_rallying_crowd']],
     balla:{intro:['x_hiphop_timid','x_standing_happily'],strumentale:['x_hiphop_arm_wave','x_arms_hiphop','x_swing_shim_sham','x_northern_soul','x_house_dance','x_silly_twist'],pausa:['x_nod_yes'],
-      ritornello:['x_hiphop_raise_the_roof','x_hiphop_shimmy','x_hiphop_side_to_side'],finale:['x_shuffling','x_hiphop_raise_the_roof','x_cheering_fists','x_rallying_crowd'],coda:['x_pointing_vegas','x_fist_pump'],strofa:['x_hiphop_timid'],ponte:['x_hiphop_just_listening']}};
-  const secs=d.sezioni||[[0,d.dur,'strofa',.6]],si=t=>Math.max(0,secs.findIndex(s=>t>=s[0]&&t<s[1]));
+      ritornello:['x_hiphop_raise_the_roof','x_hiphop_shimmy','x_hiphop_side_to_side'],coda:['s_saluto_due'],strofa:['x_hiphop_timid'],ponte:['x_hiphop_just_listening']}};
+  // (finale, richiesta dell'utente 15-12-2026: «a fine canzone le animazioni si ripetono». Le parti sono brevi e si alternano: invece
+  //  della scelta per sezione si scorre un elenco, ogni volta un movimento diverso, mai quello appena fatto)
+  const FINALE={balla:['x_swing_shim_sham','x_cheering_fists','x_northern_soul','x_rallying_crowd','x_hiphop_raise_the_roof'],insieme:['x_hiphop_side_to_side','x_rallying_crowd'],
+    cantaM:['x_singing','x_step_hiphop','x_rapping','x_hiphop_just_listening'],cantaF:['x_singing','x_hiphop_body_wave','x_hiphop_side_to_side','x_hiphop_timid'],
+    ascoltaM:['x_hiphop_just_listening','x_clapping','x_step_hiphop','x_standing_happily'],ascoltaF:['x_clapping','x_step_hiphop','x_hiphop_just_listening','x_hiphop_timid']},giri={};
+  const giro=(k,V,q)=>{const L=P[V],pr=L[L.length-1],A=FINALE[k];if(pr&&pr[3]===q&&pr[0]>=inizioFin) return pr[2];
+    let m;do m=A[(giri[k]=(giri[k]??-1)+1)%A.length];while(pr&&m===pr[2]);return m;};
+  const secs=d.sezioni||[[0,d.dur,'strofa',.6]],inizioFin=(secs.find(s=>s[2]==='finale')||[1e9])[0]-.3,si=t=>Math.max(0,secs.findIndex(s=>t>=s[0]&&t<s[1]));
   const stato=(V,w)=>w==='MF'?'insieme':w.includes(V)?'canta':w?'ascolta':'balla';
   // (la scelta dipende dalla sezione e dallo stato, e cambia al massimo ogni 8 battute: un movimento dura e si legge)
   for(let i=0;i+1<bars.length;){const t0=bars[i],s=cantoSez(d,t0+.3);let j=i+1;const w=cantoChi(d,t0,bars[j]);
     if(j+1<bars.length&&cantoSez(d,bars[j]+.3)===s&&cantoChi(d,bars[j],bars[j+1])===w) j++;
     const t1=bars[j],hi=s[3]>.66||s[2]==='ritornello'||s[2]==='finale'?1:0,n=si(t0)*31+Math.floor(i/8)*7;
-    const sync=!w?pick(POOL.balla[s[2]]||POOL.balla.strumentale,n):w==='MF'?pick(POOL.insieme[hi],n):null;
-    for(const V of ['M','F']){const q=stato(V,w),m=sync||(q==='canta'?pick(POOL.canta[V][hi],n+(V==='F'?3:0)):pick(POOL.ascolta[V][hi],n+5+(V==='F'?2:0)));
+    const fin=s[2]==='finale',sync=!w?(fin?giro('balla','M','balla'):pick(POOL.balla[s[2]]||POOL.balla.strumentale,n)):w==='MF'?(fin?giro('insieme','M','insieme'):pick(POOL.insieme[hi],n)):null;
+    for(const V of ['M','F']){const q=stato(V,w),m=sync||(fin?giro(q+V,V,q):q==='canta'?pick(POOL.canta[V][hi],n+(V==='F'?3:0)):pick(POOL.ascolta[V][hi],n+5+(V==='F'?2:0)));
       const L=P[V],pr=L[L.length-1];if(pr&&pr[2]===m&&pr[3]===q&&pr[4]===(sync?1:0)) pr[1]=t1;else L.push([t0,t1,m,q,sync?1:0]);}
     i=j;}
+  // (raccordo del brano che ricomincia: l'ultimo gesto si fa una volta sola, poi si passa al movimento dell'inizio, che a inizio
+  //  brano prosegue dal punto a cui era arrivato: nessuno scatto quando la musica riparte)
+  for(const V of ['M','F']){const L=P[V],a=L[0],z=L[L.length-1],M=CANTO.mosse||{},cz=M[z[2]],ca=M[a[2]];if(L.length<2||!cz||!ca) continue;
+    if(z[2]!==a[2]){const una=(rigGiro(cz)/cz.fps)/cantoRate(cz,60/d.bpm)-.2,t=Math.max(z[0]+1,Math.min(z[0]+una,d.dur-2));if(t>d.dur-1) continue;z[1]=t;L.push([t,d.dur,a[2],a[3],a[4]]);}
+    a[5]=cantoClipT(ca,L[L.length-1],d.dur,d);}
   return P;}
 // regia automatica: [t0, t1, inquadratura, soggetto] per sezione (primo, mezzo, spalla, dettaglio: su chi canta; due, giro,
 // basso, largo, gru, gruGiu: sui due)
@@ -27301,8 +27326,164 @@ function cantoRegia(d){const bars=cantoBars(d),out=[],push=(t0,t1,q,s)=>{const p
       // (attacco di una voce a metà blocco: stacco su chi entra)
       push(t0,t1,q,one?w:'');}}
   return out;}
-function cantoStop(){const C=CANTO;if(!C.an) return;scene.remove(C.an);for(const r of C.rigs) r.dispose();
-  if(C.root){const crew=crewMeshesOf(C.root);crew.forEach(q=>q.visible=true);crewSeatsEmpty(C.root,false);}C.an=C.rigs=C.root=null;}
+// ---------- PALCO DELLO SPETTACOLO (15-12-2026, utente: «una location migliore, sopra il palco, con alle spalle la macchina e il
+// pubblico davanti sotto il palco, metterei delle luci») ----------
+// Un palco da concerto montato sulla partenza attorno all'auto del menu: l'auto sospesa sulla pedana dietro ai piloti, due torri di
+// schermi LED ai lati, americane con le teste mobili (davanti, in controluce dietro, a pavimento), transenne e pubblico sotto.
+// È notte: sole, cielo e nebbia si scuriscono (cantoNotte: solo colori, nessun materiale da ricompilare), le luci vere sono quelle
+// dei lampioni del gioco spostate sul palco (cantoLampade). Misure in metri nello spazio dell'auto, +z verso il pubblico.
+// x: mezza larghezza, z0/z1: fondo e davanti, h: pedana, th: altezza delle americane, pz: i piloti, tr: transenne
+const CANTO_PALCO={x:6,z0:-4.3,z1:7,h:1.35,th:7.4,pz:5,tr:8.1,g:null};
+function cantoPalco(){const P=CANTO_PALCO;if(P.g) return P.g;
+  const g=new THREE.Group(),L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{})),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const alu=L(0xb9bec5),blk=L(0x101114),dk=L(0x1b1d22),deck=L(0x4a4643,{map:TEX.planks.clone()});deck.map.wrapS=deck.map.wrapT=THREE.RepeatWrapping;deck.map.repeat.set(5,6);deck.map.needsUpdate=true;
+  const box=(w,h,d,m,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;g.add(q);return q;};
+  const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;if(f) f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return [t,c];};
+  const keys=Object.keys(SPONSORS),D=P.z1-P.z0,zc=(P.z0+P.z1)/2,X=P.x,H=P.h,TH=P.th;
+  // pedana: gonna nera con gli sponsor, piano di assi, bordo d'alluminio
+  const skirt=n=>L(0xffffff,{map:cv(2048,192,(c,w,h)=>{c.fillStyle='#121317';c.fillRect(0,0,w,h);c.fillStyle='#ffcf5c';c.fillRect(0,0,w,6);let x=60;for(let k=n;;k++){const lc=logoCanvas(keys[k%keys.length]),lw=lc.width*78/lc.height;if(x+lw>w-40) break;c.drawImage(lc,x,h/2-30,lw,78);x+=lw+95;}})[0]});
+  {const s=skirt(0),t=skirt(4);box(X*2,H+.5,D,[t,t,deck,dk,s,dk],0,(H-.5)/2,zc);}
+  box(X*2+.06,.06,.05,alu,0,H+.005,P.z1+.01);for(const s of [-1,1]) box(.05,.06,D+.06,alu,s*(X+.01),H+.005,zc);
+  // scala sul fianco, verso il fondo
+  for(let k=0;k<5;k++){const top=H*(5-k)/6;box(.32,top+.4,1.5,dk,X+.2+k*.32,(top-.4)/2,-2.6);}
+  // quattro torri e il telaio in cima
+  const TX=X+.28,ZF=P.z1-.35,ZB=P.z0+.35;   // (torri fuori dalla pedana, appoggiate a terra)
+  for(const s of [-1,1]) for(const z of [ZB,ZF]){trussBar(g,alu,V(s*TX,-.3,z),V(s*TX,TH,z),.42);box(.5,.06,.6,dk,s*(TX+.02),.02,z);}
+  for(const z of [ZB,ZF]) trussBar(g,alu,V(-TX-.21,TH+.21,z),V(TX+.21,TH+.21,z),.42);
+  for(const s of [-1,1]) trussBar(g,alu,V(s*TX,TH+.21,ZB+.21),V(s*TX,TH+.21,ZF-.21),.42);
+  // scritta sulla trave davanti
+  {const m=L(0xffffff,{map:cv(1024,96,(c,w,h)=>{c.fillStyle='#101114';c.fillRect(0,0,w,h);c.fillStyle='#ffcf5c';c.fillRect(0,0,w,5);c.fillRect(0,h-5,w,5);c.font='900 60px "Arial Black", Impact, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('DUST & MOTORS  ·  LIVE',w/2,h/2+4);})[0]});m.emissive.setHex(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.75;
+   box(6.4,.6,.08,[blk,blk,blk,blk,m,blk],0,TH+.21,ZF+.27);}
+  // schermi LED ai lati dell'auto, appoggiati alla pedana (tutti e due la stessa immagine: cantoSchermi)
+  const [st,sc]=cv(160,256),sm=new THREE.MeshBasicMaterial({map:st,toneMapped:false}),SW=2.9,SH=4.6;
+  for(const s of [-1,1]){const x=s*(X-.35-SW/2),y=H+.25+SH/2;box(SW+.16,SH+.16,.16,blk,x,y,ZB+.75);box(SW+.3,.2,.7,blk,x,H+.1,ZB+.75);
+    const f=new THREE.Mesh(new THREE.PlaneGeometry(SW,SH),sm);f.position.set(x,y,ZB+.84);g.add(f);}
+  // casse: due pile per parte sul davanti, a terra, e quattro appese a grappolo alla trave
+  const grill=L(0xffffff,{map:cv(64,64,(c,w,h)=>{c.fillStyle='#17181b';c.fillRect(0,0,w,h);c.fillStyle='#070809';c.beginPath();c.arc(w/2,h/2,25,0,6.283);c.fill();c.strokeStyle='#34373c';c.lineWidth=3;c.stroke();c.fillStyle='#24262a';c.beginPath();c.arc(w/2,h/2,8,0,6.283);c.fill();})[0]}),bm=[blk,blk,blk,blk,grill,blk];
+  for(const s of [-1,1]){for(let k=0;k<2;k++) box(1.05,1.05,.9,bm,s*(X+1.1),k*1.07+.4,P.z1-.6);
+    for(let k=0;k<4;k++){const q=box(1,.4,.6,bm,s*(X-1.05),TH-.25-k*.42,ZF+.1-k*k*.02);q.rotation.x=k*.07;}box(.06,.3,.06,alu,s*(X-1.05),TH-.02,ZF+.1);}
+  // transenne davanti al pubblico
+  for(let k=0;k<6;k++){const x=(k-2.5)*2.05;for(const y of [.1,1.08]) box(1.96,.045,.045,alu,x,y,P.tr);for(const s of [-1,1]){box(.045,1.2,.045,alu,x+s*.97,.5,P.tr);box(.05,.04,.6,alu,x+s*.8,-.02,P.tr);}for(let i=1;i<10;i++) box(.02,.96,.02,alu,x-.97+i*.194,.6,P.tr);}
+  // bocchette del vapore: scatola e ugello, fissate alla pedana
+  for(const [x,z] of CANTO_GETTI){box(.3,.14,.3,blk,x,H+.07,z);const u=new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,.1,12),alu);u.position.set(x,H+.18,z);u.castShadow=true;g.add(u);}
+  const vap=cantoVapore();g.add(vap);
+  // teste mobili: sei davanti, sei in controluce dietro verso il pubblico, quattro a pavimento che salgono ai lati dell'auto
+  const lamps=[];
+  for(let k=0;k<6;k++) finTesta(g,lamps,blk,-4.2+k*1.68,TH-.02,ZF,false,8.5,1.25).g=0;
+  for(let k=0;k<6;k++) finTesta(g,lamps,blk,-4.6+k*1.84,TH-.02,ZB,true,13,1.5).g=1;
+  for(const x of [-2.55,-1.95,1.95,2.55]){const f=new THREE.Group();f.rotation.z=Math.PI;f.position.set(x,H+.03,ZB+1.5);g.add(f);const l=finTesta(f,lamps,blk,0,0,0,true,10,.9);l.g=2;l.s=Math.sign(x);}
+  // strisce LED: bordo della pedana e torri davanti
+  const led=document.createElement('canvas');led.width=256;led.height=4;const lt=new THREE.CanvasTexture(led);lt.wrapS=THREE.RepeatWrapping;lt.repeat.set(4,1);lt.magFilter=THREE.NearestFilter;
+  const ledM=new THREE.MeshBasicMaterial({map:lt,toneMapped:false}),strip=(w,h,x,y,z,ry,rz)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,.03),ledM);q.position.set(x,y,z);q.rotation.set(0,ry||0,rz||0);g.add(q);};
+  strip(X*2,.07,0,H-.07,P.z1+.025);for(const s of [-1,1]){strip(D,.07,s*(X+.025),H-.07,zc,Math.PI/2);strip(TH-H-.3,.06,s*(TX-.24),(TH+H)/2,ZF+.23,0,Math.PI/2);}
+  const pozze=new THREE.InstancedMesh(lampPoolGeo,lampPoolMat.clone(),6);pozze.frustumCulled=false;pozze.renderOrder=2;g.add(pozze);
+  g.userData={lamps,pozze,vap,table:new THREE.Group(),led:{c:led,t:lt},scr:{c:sc,t:st,b:new Float32Array(8),n:0}};finPodMerge(g);return P.g=g;}
+// getti di vapore (utente 15-12-2026: «ogni tanto a tempo di musica fai sparare il vapore dietro o ai lati del palco»): sei bocchette
+// lungo i due fianchi e quattro dietro l'auto. Quando sparano: all'attacco di ritornelli e finale e alla fine tutte insieme, sugli
+// accenti della batteria (mai a meno di 4 s dal getto prima, non nelle pause né nel ponte) una volta i lati e una volta dietro
+function cantoVaporeTempi(d){const L=[],add=(t,g)=>L.push([t,g]),S=d.sezioni||[];for(const s of S) if(/ritornello|finale|coda/.test(s[2])) add(s[0],3);
+  let k=0;for(const a of d.accenti||[]){if(/pausa|ponte|intro/.test(cantoSez(d,a)[2])||L.some(e=>Math.abs(e[0]-a)<4)) continue;add(a,k++%2?2:1);}
+  L.sort((a,b)=>a[0]-b[0]);return [1,2].map(g=>L.filter(e=>e[1]&g).map(e=>e[0]));}   // (due elenchi di istanti: lati, dietro)
+// le nuvole: un solo oggetto di punti, il moto si calcola nella scheda grafica dal tempo passato dallo sparo (niente lavoro per fotogramma)
+const CANTO_GETTI=[...[-1,1].flatMap(s=>[-1.2,1.9,5].map(z=>[s*5.55,z,0,s])),...[-2.2,-.75,.75,2.2].map(x=>[x,-4,1,0])];
+function cantoVapore(){const n=64,N=CANTO_GETTI.length*n,P=new Float32Array(N*3),S=new Float32Array(N*4),G=new Float32Array(N*2),r=mulberry32(31);let i=0;
+  for(const [x,z,g,s] of CANTO_GETTI) for(let k=0;k<n;k++,i++){P.set([x,CANTO_PALCO.h+.2,z],i*3);S.set([(k+r())/n,r(),r(),r()],i*4);G.set([g,s],i*2);}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('aS',new THREE.BufferAttribute(S,4));geo.setAttribute('aG',new THREE.BufferAttribute(G,2));
+  const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');for(let k=0;k<26;k++){const a=r()*6.283,d=r()*30,x=64+Math.cos(a)*d,y=64+Math.sin(a)*d,R=14+r()*20,gr=q.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba(255,255,255,.3)');gr.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=gr;q.fillRect(0,0,128,128);}
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:{value:new THREE.Vector2(99,99)},uPx:{value:900},uCol:{value:new THREE.Color(1,1,1)},tP:{value:new THREE.CanvasTexture(c)}},
+    vertexShader:`attribute vec4 aS;attribute vec2 aG;uniform vec2 uT;uniform float uPx;varying float vA;varying float vR;
+      void main(){float T=aG.x<.5?uT.x:uT.y,a=T-aS.x*.8,life=1.5+1.1*aS.y;if(a<0.||a>life){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vA=0.;return;}
+        float v=15.*(.8+.35*aS.z),h=v*(1.-exp(-2.5*a))/2.5+.5*a,w=aS.w*6.283;vec3 p=position;p.y+=h;p.x+=aG.y*h*.05;
+        p.xz+=vec2(cos(w),sin(w))*(.05+h*(.05+.1*aS.y))+vec2(sin(a*2.1+w),cos(a*1.7+w))*.12*a;
+        vec4 mv=modelViewMatrix*vec4(p,1.);float z=-mv.z;gl_Position=projectionMatrix*mv;gl_PointSize=min(900.,uPx*(.5+.3*h+.7*a)*${SEQ_WU.toFixed(4)}*projectionMatrix[1][1]*.5/max(z,.1));
+        vA=.34*smoothstep(0.,.06,a)*pow(1.-a/life,1.4)*smoothstep(.5,1.6,z);vR=w+a*.6*(aS.z-.5);}`,
+    fragmentShader:`uniform sampler2D tP;uniform vec3 uCol;varying float vA;varying float vR;
+      void main(){vec2 q=gl_PointCoord-.5;float c=cos(vR),s=sin(vR);q=vec2(q.x*c-q.y*s,q.x*s+q.y*c)+.5;float a=texture2D(tP,q).a*vA;if(a<.003) discard;gl_FragColor=vec4(uCol,a);}`});
+  const o=new THREE.Points(geo,m);o.frustumCulled=false;o.renderOrder=4;return o;}
+// secondi dall'ultimo istante della lista ≤ t (battiti, accenti, getti)
+function cantoDa(L,t){let lo=0,hi=L?L.length:0;while(lo<hi){const m=(lo+hi)>>1;if(L[m]<=t) lo=m+1;else hi=m;}return lo?t-L[lo-1]:99;}
+// luci a tempo: colori di chi canta (lui ambra, lei fucsia, insieme oro) o della sezione quando ballano; movimento lento nelle strofe,
+// ampio e veloce in ritornelli e finale; a ogni battito un respiro, sugli accenti un lampo. Nelle pause restano solo due fari
+const CANTO_PAL={balla:[[.2,.75,1],[.75,.3,1]],ritornello:[[1,.25,.65],[.25,.75,1]],finale:[[1,.75,.25],[1,.25,.6],[.3,.8,1]],intro:[[.25,.45,1],[.4,.3,1]]};
+const _clC=new THREE.Color(),_clV=new THREE.Vector3(),_clM=new THREE.Matrix4(),_clM2=new THREE.Matrix4();
+function cantoLuci(t,dt,e){const C=CANTO,d=C.dati,U=CANTO_PALCO.g.userData,S=cantoSez(d,t),ty=S[2],mW=cantoWho(d,t,'M'),fW=cantoWho(d,t,'F');
+  const be=Math.exp(-cantoDa(d.beats,t)*6),ac=Math.exp(-cantoDa(d.accenti,t)*4.5),forte=ty==='ritornello'||ty==='finale'||ty==='strumentale',calma=ty==='pausa'||ty==='intro'||ty==='ponte';
+  const vc=mW||fW?CANTO_VCOL[mW&&fW?'MF':mW?'M':'F']:null,pal=CANTO_PAL[ty]||CANTO_PAL.balla,w=forte?1.5:calma?.35:.7;
+  C.lu=C.lu||{a:new THREE.Color(1,.8,.5),b:new THREE.Color(.3,.6,1)};
+  C.lu.a.lerp(vc?_clC.copy(vc):_clC.fromArray(pal[0]),Math.min(1,dt*3));C.lu.b.lerp(_clC.fromArray(pal[1%pal.length]),Math.min(1,dt*3));
+  for(const l of U.lamps){const on=C.showT>l.k*.09,solo=ty==='pausa'&&(l.g!==0||l.k%5!==0),col=l.k%2?C.lu.b:C.lu.a,ph=l.k*1.05;
+    let pa,ti,I;
+    if(l.g===0){pa=Math.sin(t*w+ph)*(forte?.5:.22);ti=.42+Math.sin(t*w*.7+ph)*.14;I=(forte?.62:.48)*(.7+.5*be);}
+    else if(l.g===1){pa=Math.sin(t*w*.8+ph)*(forte?.75:.4);ti=-.72+Math.sin(t*w*.9+l.k*.5)*(forte?.4:.2);I=(forte?1:calma?.4:.62)*(.6+.6*be);}
+    else{pa=0;ti=-.1+Math.sin(t*w+ph)*.25;l.pan.rotation.z+=(l.s*(.35+.3*Math.sin(t*w*.6+(l.s>0?0:1)))-l.pan.rotation.z)*Math.min(1,dt*4);I=(forte?.9:.5)*(.55+.6*be);}
+    I=on&&!solo?I+ac*.8:0;let k=Math.min(1,dt*(forte?6:3)),cc=col;
+    // (occhi di bue: il secondo e il quinto faro davanti puntano chi canta e lo seguono)
+    const V=l.g===0&&(l.k===1?'M':l.k===4?'F':null);if(V&&(V==='M'?mW:fW)){const r=C.rigs[V==='M'?0:1];cantoBone(r,'chest',_clV);r.root.localToWorld(_clV);C.an.worldToLocal(_clV);
+      const dx=_clV.x-l.pan.position.x,dy=_clV.y-l.pan.position.y+.22,dz=_clV.z-l.pan.position.z;ti=Math.atan2(Math.hypot(dx,dz),-dy);pa=Math.atan2(-dx,-dz);I=on?(C.vicino?.3:1.15)+ac*.4:0;k=Math.min(1,dt*7);cc=_clC.setRGB(1,.95,.85).lerp(CANTO_VCOL[V],.35);}
+    l.pan.rotation.y+=(pa-l.pan.rotation.y)*k;l.tilt.rotation.x+=(ti-l.tilt.rotation.x)*k;
+    const u=l.beam.material.uniforms;u.uI.value+=(I-u.uI.value)*Math.min(1,dt*14);u.uCol.value.copy(cc);l.beam.visible=u.uI.value>.004;
+    l.halo.material.opacity=Math.min(1,u.uI.value*2.2);l.halo.material.color.copy(cc);l.lens.material.color.copy(cc).multiplyScalar(Math.min(1,.15+u.uI.value*3));
+    // (la chiazza di luce dove il fascio tocca la pedana, allungata quanto il fascio è inclinato)
+    if(l.g===0){const a=l.tilt.rotation.x,b=l.pan.rotation.y,h=l.pan.position.y-.22-CANTO_PALCO.h,s=Math.sin(a)/Math.cos(a)*h,x=l.pan.position.x-Math.sin(b)*s,z=l.pan.position.z-Math.cos(b)*s,R=h/Math.cos(a)*.31,dentro=Math.abs(x)<CANTO_PALCO.x-.3&&z<CANTO_PALCO.z1-.2;
+      _clM.makeRotationY(b).multiply(_clM2.makeScale(R,1,R/Math.cos(a))).setPosition(x,CANTO_PALCO.h+.02,z);U.pozze.setMatrixAt(l.k,_clM);U.pozze.setColorAt(l.k,_clC.copy(u.uCol.value).multiplyScalar(dentro?u.uI.value*.5:0));}}
+  U.pozze.instanceMatrix.needsUpdate=true;U.pozze.instanceColor.needsUpdate=true;
+  // vapore: bianco, tinto dalle luci del momento
+  {const v=U.vap,u=v.material.uniforms;u.uT.value.set(cantoDa(C.vapore[0],t),cantoDa(C.vapore[1],t));v.visible=Math.min(u.uT.value.x,u.uT.value.y)<3.5;u.uPx.value=renderer.domElement.height;u.uCol.value.setRGB(1,1,1).lerp(C.lu.b,.3).multiplyScalar(.72+.2*be);}
+  // strisce e schermi: 20 volte al secondo bastano
+  C.ledT=(C.ledT||0)+dt;if(C.ledT<.05) return;const D=C.ledT;C.ledT=0;
+  const L=U.led,g=L.c.getContext('2d');for(let i=0;i<32;i++){const c=i%8<4?C.lu.a:C.lu.b,k=(.25+.75*(.5+.5*Math.sin(t*(forte?9:4)-i*.8)))*(.6+.4*be)+ac*.4;g.fillStyle='rgb('+Math.min(255,c.r*255*k|0)+','+Math.min(255,c.g*255*k|0)+','+Math.min(255,c.b*255*k|0)+')';g.fillRect(i*8,0,7,4);}L.t.needsUpdate=true;
+  // schermi: barre dell'equalizzatore sul volume della voce (o sul battito, quando non canta nessuno)
+  const s=U.scr,q=s.c.getContext('2d'),W=s.c.width,Hh=s.c.height,N=s.b.length,cw=W/N,vol=vc?Math.min(1,e*1.7):.35+.5*be;
+  q.fillStyle='#04060a';q.fillRect(0,0,W,Hh);
+  for(let i=0;i<N;i++){const f=(.55+.45*Math.sin(t*(5.3+i*1.7)+i*2.1))*(.75+.25*Math.sin(t*2.3+i)),lv=vol*f;s.b[i]+=(lv-s.b[i])*Math.min(1,D*(lv>s.b[i]?22:7));
+    const n=Math.round(s.b[i]*20);for(let k=0;k<20;k++){const c=k/20<.6?C.lu.a:C.lu.b,a=k<n?.55+.45*k/20:.05+ac*.12;q.fillStyle='rgba('+(c.r*255|0)+','+(c.g*255|0)+','+(c.b*255|0)+','+a+')';q.fillRect(i*cw+2,Hh-34-(k+1)*10.6,cw-4,8);}}
+  q.fillStyle='#ffcf5c';q.font='900 15px "Arial Black", Impact, sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('DUST & MOTORS',W/2,Hh-15);s.t.needsUpdate=true;}
+// luci vere: quelle dei lampioni (lampLights, già accese come numero nello stage del menu: niente ricompilazioni), spostate sul palco
+// dopo lampFrame: una su ogni pilota, una sul pubblico, una in controluce, due sui lampioni davanti alle prime case
+function cantoLampade(){const C=CANTO;if(!C.an||!C.lu) return;const P=CANTO_PALCO,t=C.t||0,d=C.dati,be=Math.exp(-cantoDa(d.beats,t)*6),ac=Math.exp(-cantoDa(d.accenti,t)*4.5);
+  const put=(k,x,y,z,c,bi,I,r)=>{const l=lampLights[k];l.position.copy(C.an.localToWorld(_clV.set(x,y,z)));l.color.setRGB(1,.95,.88).lerp(c,bi);l.intensity=I;l.distance=r;};
+  // (le luci puntiformi non fanno ombra: qui danno solo il riempimento; chi disegna le figure sono i due fari con ombra)
+  put(0,-1.3,P.h+2.2,P.pz+2.2,C.lu.a,.45,cantoWho(d,t,'M')?.35:.12,6);put(1,1.3,P.h+2.2,P.pz+2.2,C.lu.a,.45,cantoWho(d,t,'F')?.35:.12,6);
+  put(2,Math.sin(t*.5)*3,6,13,C.lu.b,.85,.75+.7*be+ac*.8,14);put(4,Math.sin(t*.7)*2.5,P.h+3.6,-2.6,C.lu.a,.8,.3+.3*be+ac*.5,10);
+  (C.vie||[]).forEach((v,i)=>{const l=lampLights[i?5:3];if(!v){l.intensity=0;return;}l.position.set(v.x,v.y+.2,v.z);l.color.setHex(LAMP_KIND.street.col);l.intensity=1.9;l.distance=13;});   // (strada)
+  const calma=cantoSez(d,t)[2]==='pausa',faro=(k,x,y,z,tx,ty,tz,c,bi,I)=>{const l=cantoFari[k];l.position.copy(C.an.localToWorld(_clV.set(x,y,z)));l.target.position.copy(C.an.localToWorld(_clV.set(tx,ty,tz)));l.target.updateMatrixWorld();l.color.setRGB(1,.94,.85).lerp(c,bi);l.intensity=I;l.shadow.autoUpdate=true;};
+  faro(0,-5+Math.sin(t*.21)*.8,9.5,17,0,P.h+.6,3,C.lu.a,.16,(calma?1.6:2.1)+ac*.5);
+  faro(1,5.3+Math.sin(t*.33)*.5,P.th-.4,P.z0+.6,-1,P.h,8,C.lu.b,.6,(calma?1.7:2.4)+.8*be+ac*.9);}   // (di lato: l'ombra dell'auto non cade sui piloti)
+// notte: il giorno del menu si scurisce solo con i colori (sole, cielo, nebbia, panorama, riflessi dell'auto); allo stacco tutto torna
+// com'era. Chiamata da applyTunnelLight, che a ogni fotogramma rimette le intensità dello stage
+let cantoStelle=null;
+function cantoNotte(){const C=CANTO,on=!!C.an&&demoMode;if(!on&&!C.notte) return;const L=curLight,pano=c=>panoMesh.traverse(o=>{if(o.material&&o.material.color) o.material.color.copy(c);});
+  if(on){sun.intensity=0;hemi.intensity*=.42;fillLight.intensity*=.3;}   // (la luna non fa luce: le sue due mappe delle ombre si fermano, la spesa va ai fari del palco)
+  if(on===C.notte) return;C.notte=on;sun.shadow.autoUpdate=!on;
+  // (paese abitato: lampioni accesi, vedi lampFrame, e luce in una parte delle finestre)
+  FACADE_U.uLit.value=on?1.45:.04;lampHeadMat.emissiveIntensity=on?1.8:0;
+  if(lampFx) for(const o of lampFx.night){if(o.material.userData.s0==null) o.material.userData.s0=o.material.size||1;o.material.color.setScalar(on?2.4:1);if(o.isPoints&&o.material.userData.s0<3) o.material.size=o.material.userData.s0*(on?1.8:1);}
+  // (i due lampioni, uno per lato, davanti alle prime case: lì vanno due luci vere, cantoLampade)
+  if(on){const fx=Math.cos(car.angle),fz=Math.sin(car.angle),L2=LAMPS.filter(l=>l.kind==='street').map(l=>{const dx=l.x-car.x*S3,dz=l.z-car.y*S3;return {l,a:dx*fx+dz*fz,s:dz*fx-dx*fz};}).filter(q=>q.a>17&&q.a<60).sort((p,q)=>p.a-q.a);C.vie=[1,-1].map(s=>(L2.find(q=>q.s*s>0)||{}).l);}
+  if(!on) for(const l of cantoFari){l.intensity=0;l.shadow.autoUpdate=false;}
+  sun.color.setHex(on?0x8fa8ff:L.sun);hemi.color.setHex(on?0x6a78c8:L.hSky);scene.fog.color.setHex(on?0x0e1428:L.fog);scene.background.setHex(on?0x0e1428:L.fog);
+  skyMesh.material.color.setRGB(on?.07:1,on?.1:1,on?.24:1);pano(_clC.setRGB(on?.07:1,on?.1:1,on?.22:1));sunDisc.visible=!on;
+  for(const m of carEnvMats) m.envMapIntensity*=on?.45:1/.45;
+  if(!cantoStelle){const n=420,A=new Float32Array(n*3),K=new Float32Array(n*3),r=mulberry32(77);for(let i=0;i<n;i++){const el=Math.asin(.3+.7*r()),az=r()*6.283,k=.35+.65*r()*r();A.set([Math.cos(el)*Math.cos(az)*390,Math.sin(el)*390,Math.cos(el)*Math.sin(az)*390],i*3);K.set([k,k,k*1.05],i*3);}
+    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(A,3));G.setAttribute('color',new THREE.BufferAttribute(K,3));cantoStelle=new THREE.Points(G,new THREE.PointsMaterial({size:2,sizeAttenuation:false,vertexColors:true,fog:false,transparent:true,depthWrite:false}));cantoStelle.frustumCulled=false;skyMesh.add(cantoStelle);}
+  cantoStelle.visible=on;}
+// pubblico sotto il palco: gente vera della partenza (le file più indietro, che non si vedono) spostata davanti alle transenne e poi
+// rimessa al suo posto; un corridoio al centro lascia passare la telecamera
+function cantoPubblico(on){const C=CANTO;
+  if(C.folla){for(const o of C.folla){const p=o.p;for(const k in o.k) p[k]=o.k[k];cantoOmbra(p);}if(C.banco){C.banco.sphere.radius-=26;follaOmbre(C.banco,false);}C.folla=C.banco=null;}
+  if(!on) return;
+  const fx=Math.cos(car.angle),fy=Math.sin(car.angle),U=SEQ_WU/S3,lat=p=>Math.abs((p.yy-car.y)*fx-(p.x-car.x)*fy);
+  const L=people.filter(p=>p.bank&&p.bank.sphere&&!p.world&&!p.official&&!p.bk&&p.zone===1&&!p.nascosto&&p.sc>.01).sort((a,b)=>lat(b)-lat(a));if(!L.length) return;
+  const r=mulberry32(5),posti=[];for(let i=0;i<9;i++) for(let k=-5;k<=5;k++){const x=k*1.18+(i%2?.59:0);if(Math.abs(x)<.5||Math.abs(x)>6.1) continue;posti.push([x+(r()-.5)*.3,CANTO_PALCO.tr+.75+i*1.15+(r()-.5)*.35]);}
+  const st=[(car.x+fx*CANTO_PALCO.pz*U)*S3,(car.y+fy*CANTO_PALCO.pz*U)*S3];C.folla=[];C.banco=L[0].bank;C.banco.sphere.radius+=26;follaOmbre(C.banco,!LITE);
+  posti.slice(0,L.length).forEach(([x,z],i)=>{const p=L[i];C.folla.push({p,k:{x:p.x,yy:p.yy,y:p.y,state:p.state,item:p.item,kind:p.kind,lookW:p.lookW}});
+    p.x=car.x+(fx*z+fy*x)*U;p.yy=car.y+(fy*z-fx*x)*U;p.y=standY(p.x,p.yy);p.state='party';p.lookW=st;if(p.item==='flag'&&z<15) p.item=null;cantoOmbra(p);});}
+function cantoOmbra(p){p.drawn=false;if(crowdShadow&&p.sh!=null){_shM.makeTranslation(p.x*S3,p.y+.02,p.yy*S3);crowdShadow.setMatrixAt(p.sh,_shM);crowdShadow.instanceMatrix.needsUpdate=true;}}
+// nero fra menu e spettacolo (il palco si monta e si smonta mentre non si vede)
+function cantoNero(o,s){let e=document.getElementById('cantoNero');if(!e){e=document.createElement('div');e.id='cantoNero';e.style.cssText='position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:1';renderer.domElement.after(e);}
+  if(e._o===o) return;e._o=o;e.style.transition=s?'opacity '+s+'s':'none';e.style.opacity=o;}
+function cantoStop(){const C=CANTO;if(!C.an) return;scene.remove(C.an);cantoPubblico(false);for(const r of C.rigs) r.dispose();
+  if(C.root){const crew=crewMeshesOf(C.root);crew.forEach(q=>q.visible=true);crewSeatsEmpty(C.root,false);}C.an=C.rigs=C.root=null;cantoNotte();}
 // microfono: impugnatura nera, ghiera, testina a griglia (metri); +x dal centro della presa verso la testina
 function cantoMic(){const g=new THREE.Group(),b=stdMat({color:0x1b1c20,roughness:.45,metalness:.3}),gr=stdMat({color:0x8d9096,roughness:.45,metalness:.75});
   const h=part(g,new THREE.CylinderGeometry(.019,.014,.15,14),b,-.012,0,0);h.rotation.z=-Math.PI/2;const r=part(g,new THREE.CylinderGeometry(.022,.022,.012,14),gr,.068,0,0);r.rotation.z=Math.PI/2;
@@ -27311,10 +27492,11 @@ const CANTO_MIC_R=.019,CANTO_MIC_H=.096;   // (raggio dell'impugnatura e distanz
 function cantoSetup(){cantoStop();const C=CANTO,root=carModels[curCarId].root;let defs=null;root.traverse(q=>{if(!defs&&q.userData.crewDefs) defs=q.userData.crewDefs;});
   const dM=defs&&defs[0],dF=(defs&&defs[1])||((carModels.hatch&&carModels.hatch.body.userData.crewDefs)||[])[1];if(!dM||!dF) return;
   const an=new THREE.Group();an.position.set(carGroup.position.x,groundAt(car.x,car.y),carGroup.position.z);an.rotation.y=carGroup.rotation.y;an.scale.setScalar(SEQ_WU);scene.add(an);an.updateMatrixWorld(true);
-  // (davanti al muso dell'auto: 2 unità avanti, 1,2 l'uno dall'altra (circa 2,2 m), girati verso chi guarda)
+  an.add(cantoPalco());
+  // (sul palco davanti all'auto, 1,2 l'uno dall'altra (circa 2,2 m), girati verso il pubblico)
   const fw=new THREE.Vector3(Math.cos(car.angle),0,Math.sin(car.angle)),lat=new THREE.Vector3(-fw.z,0,fw.x),O=an.position,rigs=[];C.pos={};
   for(const [V,def,s] of [['M',dM,1],['F',dF,-1]]){const r=makeRig(def,LITE?512:1024,{female:V==='F'});an.add(r.group);for(const m of r.meshes) m.castShadow=true;
-    const W=O.clone().addScaledVector(fw,2.0).addScaledVector(lat,.6*s);W.y=groundAt(W.x/S3,W.z/S3);C.pos[V]=W;
+    const W=O.clone().addScaledVector(fw,CANTO_PALCO.pz*SEQ_WU).addScaledVector(lat,.6*s);W.y=O.y+CANTO_PALCO.h*SEQ_WU;C.pos[V]=W;
     const L=an.worldToLocal(W.clone()),A=an.worldToLocal(W.clone().add(fw));r.group.position.set(L.x,(W.y-O.y)/SEQ_WU,L.z);r.yaw0=Math.atan2(A.x-L.x,A.z-L.z);r.group.rotation.y=r.yaw0;r.yaw=0;
     // (microfono: lui nella destra, lei nella sinistra, così nell'inquadratura a due stanno verso l'esterno)
     r.V=V;r.mi=V==='M'?1:0;r.mk=r.mi?-1:1;r.side=r.mi?'R':'L';const hs=r.hS*r.s;r.wrap=Math.hypot(CANTO_MIC_R/hs+.0068,.0125);r.gripZ=HAND.root+Math.sqrt(r.wrap*r.wrap-HAND_GRIP_D*HAND_GRIP_D);
@@ -27322,6 +27504,7 @@ function cantoSetup(){cantoStop();const C=CANTO,root=carModels[curCarId].root;le
     r.Wa={};r.Wb={};r.ha=[0,0,0];r.hb=[0,0,0];r.ws=0;r.wl=0;r.glow=0;r.other=null;rigs.push(r);}
   rigs[0].other=rigs[1];rigs[1].other=rigs[0];
   const crew=crewMeshesOf(root);for(const q of crew) q.visible=false;crewSeatsEmpty(root,true);
+  cantoPubblico(true);C.showT=0;
   C.an=an;C.rigs=rigs;C.car=curCarId;C.root=root;C.fw=fw;C.lat=lat;C.shot=null;}
 // velocità di una clip per stare a tempo: il suo battito (×½, 1, 2, 4) diviso il battito del brano; senza battito chiaro, 1
 function cantoRate(c,beat){if(!c||!c.battito||c.battito>=1.15) return 1;let best=1,bd=9;for(const m of [.5,1,2,4]){const r=c.battito*m/beat,dd=Math.abs(Math.log(r));if(r>.72&&r<1.4&&dd<bd){bd=dd;best=r;}}return best;}
@@ -27414,9 +27597,9 @@ function cantoCorpo(r,W){
 // si sporge un poco col volume (filtrato), chi ascolta si gira piano verso l'altro. Poi il corpo che non si attraversa
 // (cantoCorpo) e i piedi sempre a terra (la suola più bassa sul suolo, mai sopra né sotto: nessuno vola)
 // (tempo della clip = velocità accumulata sezione per sezione dall'inizio del blocco: nelle pause è più lenta, e passando da una
-//  sezione all'altra non salta)
-function cantoClipT(c,sg,t,d){const r=cantoRate(c,60/d.bpm);let T=0;const t0=sg[0];if(t<=t0) return (t-t0)*r;
-  for(const S of d.sezioni||[[0,d.dur,'strofa']]){const a=Math.max(t0,S[0]),b=Math.min(t,S[1]);if(b>a) T+=(b-a)*(S[2]==='pausa'?.35:1);}return T*r;}
+//  sezione all'altra non salta; sg[5] = da dove parte, per il raccordo fra fine e inizio del brano)
+function cantoClipT(c,sg,t,d){const r=cantoRate(c,60/d.bpm);let T=0;const t0=sg[0],o=sg[5]||0;if(t<=t0) return (t-t0)*r+o;
+  for(const S of d.sezioni||[[0,d.dur,'strofa']]){const a=Math.max(t0,S[0]),b=Math.min(t,S[1]);if(b>a) T+=(b-a)*(S[2]==='pausa'?.35:1);}return T*r+o;}
 function cantoPosa(r,t,dt,e){const C=CANTO,d=C.dati,L=C.prog[r.V];if(!L||!L.length) return;let i=0;while(i+1<L.length&&L[i+1][0]<=t) i++;const sg=L[i];
   const clip=C.mosse[sg[2]]||C.mosse.x_hiphop_timid;if(!clip) return;
   const ct=cantoClipT(clip,sg,t,d);rigSample(clip,ct,r.Wa,r.ha);
@@ -27437,23 +27620,15 @@ function cantoPosa(r,t,dt,e){const C=CANTO,d=C.dati,L=C.prog[r.V];if(!L||!L.leng
   else rigFingers(r.hands[fi],[.35,.37,.39,.4],[.45,.35]);
   cantoVisor(r,t,dt,e,me,ot);}
 // ---------- casco di chi canta (versione scelta nell'editor, d.visiera) ----------
-// classica: la visiera si accende d'arancio col volume della voce. led (proposta): equalizzatore di LED nella visiera, simmetrico dal
-// centro, nel colore di chi canta (lui ambra, lei fucsia, quando cantano insieme oro per tutti e due); le strisce del casco si
-// accendono sugli accenti del brano e, piano, a ogni battito mentre canta. onda: come led, ma nella visiera la linea della voce.
+// classica: la visiera si accende d'arancio col volume della voce. led: equalizzatore di LED nella visiera, simmetrico dal centro, nel
+// colore di chi canta (lui ambra, lei fucsia, quando cantano insieme oro per tutti e due). onda: nella visiera la linea della voce.
+// Solo la visiera: le strisce del casco che lampeggiavano sono state tolte (utente 15-12-2026)
 // La visiera ha u da un lato all'altro e v dal basso in alto, in cima la fascia bianca della scritta (lì niente luce)
 const CANTO_VISIERE={classica:'Classica',led:'Equalizzatore',onda:'Onda della voce'};
 const CANTO_VCOL={M:new THREE.Color('#ffa034'),F:new THREE.Color('#ff38b0'),MF:new THREE.Color('#ffd76a')};
-// (secondi dall'ultimo istante della lista ≤ t)
-function cantoDa(L,t){let lo=0,hi=L?L.length:0;while(lo<hi){const m=(lo+hi)>>1;if(L[m]<=t) lo=m+1;else hi=m;}return lo?t-L[lo-1]:99;}
-// maschera delle strisce del casco: i punti della texture del casco col colore delle strisce (acc, c2), non quello di fondo
-function cantoHelmMask(r){if(r.hmask) return r.hmask;const src=r.helmM.map.image,w=src.width>>2,h=src.height>>2,cv=document.createElement('canvas');cv.width=w;cv.height=h;
-  const g=cv.getContext('2d');g.drawImage(src,0,0,w,h);const D=g.getImageData(0,0,w,h),px=D.data,col=r.col,rgb=c=>{const n=parseInt((c||'#000').slice(1),16);return [n>>16,(n>>8)&255,n&255];};
-  const B=rgb(col.helm),S=[rgb(col.acc),rgb(col.c2)],d2=(a,i)=>(a[0]-px[i])**2+(a[1]-px[i+1])**2+(a[2]-px[i+2])**2;
-  for(let i=0;i<px.length;i+=4){const on=d2(B,i)>3600&&S.some(a=>d2(a,i)<2500);px[i]=px[i+1]=px[i+2]=on?255:0;px[i+3]=255;}
-  g.putImageData(D,0,0);r.hmask=new THREE.CanvasTexture(cv);return r.hmask;}
-function cantoVisor(r,t,dt,e,me,ot){const d=CANTO.dati,mode=CANTO_VISIERE[d.visiera]?d.visiera:'classica',m=r.visor,h=r.helmM;if(!m.emissive) return;
+function cantoVisor(r,t,dt,e,me,ot){const d=CANTO.dati,mode=CANTO_VISIERE[d.visiera]?d.visiera:'classica',m=r.visor;if(!m.emissive) return;
   r.glow+=((me?Math.min(1,.25+e*1.5):0)-r.glow)*Math.min(1,dt*14);
-  if(mode==='classica'){if(m.emissiveMap){m.emissiveMap=null;m.needsUpdate=true;}if(h&&h.emissiveMap){h.emissiveMap=null;h.emissive.setRGB(0,0,0);h.needsUpdate=true;}
+  if(mode==='classica'){if(m.emissiveMap){m.emissiveMap=null;m.needsUpdate=true;}
     m.emissive.setRGB(r.glow,.55*r.glow,.12*r.glow);m.emissiveIntensity=.9;return;}
   if(!r.vx){const cv=document.createElement('canvas');cv.width=128;cv.height=32;r.vx={cv,g:cv.getContext('2d'),tx:new THREE.CanvasTexture(cv),b:new Float32Array(9),pk:new Float32Array(9),c:CANTO_VCOL[r.V].clone()};}
   const V=r.vx,g=V.g,W=128,H=32,top=7;
@@ -27470,11 +27645,8 @@ function cantoVisor(r,t,dt,e,me,ot){const d=CANTO.dati,mode=CANTO_VISIERE[d.visi
   else{g.lineJoin='round';const amp=(H-top)*.42*Math.min(1,e*1.8)*sing,yc=top+(H-top)/2;
     for(const [lw,al] of [[6,.25],[2.5,1]]){g.strokeStyle=`rgba(255,255,255,${al})`;g.lineWidth=lw;g.beginPath();
       for(let x=0;x<=W;x+=2){const u=x/W,env=Math.sin(Math.PI*u),y=yc+amp*env*(.6*Math.sin(u*19+t*11)+.3*Math.sin(u*41-t*17)+.1*Math.sin(u*7+t*5));x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}}
-  V.tx.needsUpdate=true;m.emissive.copy(V.c);m.emissiveIntensity=1.5;
-  // strisce del casco: accenti (lampo che si spegne in mezzo secondo) e battito leggero mentre canta
-  if(h){const mk=cantoHelmMask(r);if(h.emissiveMap!==mk){h.emissiveMap=mk;h.needsUpdate=true;}
-    const fa=Math.exp(-cantoDa(d.accenti,t)*5),fb=me?.22*Math.exp(-cantoDa(d.beats,t)*9):0;h.emissive.copy(V.c).multiplyScalar(Math.min(1.6,fa*1.4+fb));h.emissiveIntensity=1;}}
-function cantoShow(on){const C=CANTO;if(C.show===on) return;C.show=on;document.body.classList.toggle('cantoShow',on);if(!on){cantoStop();C.idle=0;if(C.fov0){camera.fov=C.fov0;camera.updateProjectionMatrix();C.fov0=null;}}}
+  V.tx.needsUpdate=true;m.emissive.copy(V.c);m.emissiveIntensity=1.5;}
+function cantoShow(on){const C=CANTO;if(C.show===on) return;C.show=on;document.body.classList.toggle('cantoShow',on);if(on) cantoNero(1,0);else{cantoStop();cantoNero(1,0);C.idle=0;if(C.fov0){camera.fov=C.fov0;camera.updateProjectionMatrix();C.fov0=null;}}}
 // (qualsiasi comando dell'utente: il menu torna; durante lo spettacolo quel comando si ferma qui e non arriva al menu)
 for(const ev of ['pointerdown','keydown','wheel','touchstart']) window.addEventListener(ev,e=>{CANTO.idle=0;if(CANTO.show&&!CANTO.editor){cantoShow(false);e.preventDefault();e.stopImmediatePropagation();}},{capture:true,passive:false});
 window.addEventListener('pointermove',()=>{CANTO.idle=0;},true);
@@ -27484,14 +27656,15 @@ function cantoFrame(dt){const C=CANTO;
   {let pad=false;try{for(const g of navigator.getGamepads?navigator.getGamepads():[]) if(g&&(g.buttons.some(b=>b.pressed)||g.axes.some(a=>Math.abs(a)>.5))) pad=true;}catch(e){}
    if(pad&&!C.editor){C.idle=0;if(C.show) cantoShow(false);}}
   if(C.editor){if(!C.dati){cantoLoad();return;}if(!C.show) cantoShow(true);}
-  else if(!can){C.idle=0;if(C.show) cantoShow(false);return;}
-  C.idle+=dt;if(!C.show&&C.idle>CANTO_IDLE&&C.dati) cantoShow(true);
+  else if(!can){C.idle=0;if(C.show) cantoShow(false);cantoNero(0,.6);return;}
+  C.idle+=dt;if(!C.show&&C.dati) cantoNero(C.idle>CANTO_IDLE-.7?1:0,.6);if(!C.show&&C.idle>CANTO_IDLE&&C.dati) cantoShow(true);
   if(!C.show){if(!C.dati) cantoLoad();return;}
   if(!C.dati){cantoLoad();return;}
   if(!C.an||C.an.parent!==scene||C.car!==curCarId||C.root!==carModels[curCarId].root) cantoSetup();if(!C.an) return;
   let t;if(el&&((!el.paused&&el.currentTime>0)||C.editor)) t=el.currentTime;else{C.clk=(C.clk+dt)%C.dati.dur;t=C.clk;}C.t=t;
   const v=C.dati.env.v,e=v[Math.max(0,Math.min(v.length-1,Math.round(t*C.dati.env.hz)))]||0;
   for(const r of C.rigs) cantoPosa(r,t,dt,e);
+  C.showT+=dt;cantoLuci(t,dt,e);if(C.showT>.15) cantoNero(0,1);
 }
 // ---------- regia: telecamera dello spettacolo; true = ha posizionato la telecamera ----------
 const _ccP=new THREE.Vector3(),_ccG=new THREE.Vector3(),_ccH={M:new THREE.Vector3(),F:new THREE.Vector3()};
@@ -27499,6 +27672,7 @@ function cantoCamera(){const C=CANTO;if(!C.show||!C.an||!C.dati||!C.rigs) return
   const d=C.dati,t=C.t!=null?C.t:C.clk,R=C.regia||[],U=SEQ_WU,fw=C.fw,lat=C.lat;
   let k=0;while(k+1<R.length&&R[k+1][0]<=t) k++;const sh=R[k]||[0,d.dur,'due',''];let q=sh[2],sj=sh[3];
   if(C.shotForce){q=C.shotForce==='M'||C.shotForce==='F'?'primo':C.shotForce;sj=C.shotForce==='M'||C.shotForce==='F'?C.shotForce:(sj||'M');}
+  C.vicino=q==='primo'||q==='dettaglio'||q==='stretto'||q==='mezzo';   // (nei primi piani la camera è quasi dentro il fascio: più tenue, se no se ne vede il bordo)
   const id=q+sj+sh[0];if(id!==C.shot){C.shot=id;C.cut=true;}
   const u0=Math.max(0,Math.min(1,(t-sh[0])/Math.max(.5,sh[1]-sh[0]))),u=u0*u0*(3-2*u0),S=cantoSez(d,t);
   // teste vere dei due (mondo), filtrate
@@ -27510,14 +27684,22 @@ function cantoCamera(){const C=CANTO;if(!C.show||!C.an||!C.dati||!C.rigs) return
     case 'dettaglio':p.copy(P).addScaledVector(fw,(.95-.2*u)*U).addScaledVector(lat,.18*s*U);p.y=HP.y;g.copy(HP).addScaledVector(fw,.1*U);fov=26;break;
     case 'mezzo':{const a=(.35+.5*u)*s;p.copy(P).addScaledVector(fw,2.3*U*Math.cos(a)).addScaledVector(lat,2.3*U*Math.sin(a));p.y=gy+1.25*U;g.copy(HP);g.y-=.3*U;fov=36;break;}
     case 'spalla':p.copy(O).addScaledVector(fw,-.55*U).addScaledVector(lat,-.45*s*U);p.y=gy+1.75*U;p.lerp(P,.12*u);g.copy(HP);g.y-=.12*U;fov=34;break;
-    case 'due':p.copy(mid).addScaledVector(fw,(4.3-.9*u)*U).addScaledVector(lat,.4*Math.sin(t*.25)*U);p.y=gy+1.25*U;g.copy(mid);g.y+=1.1*U;fov=40;break;
+    case 'due':p.copy(mid).addScaledVector(fw,(3.9-.8*u)*U).addScaledVector(lat,.5*Math.sin(t*.25)*U);p.y=gy+1.1*U;g.copy(mid);g.y+=1.0*U;fov=38;break;
     case 'giro':{const a=Math.sin((t-sh[0])*.55+k)*1.15;p.copy(mid).addScaledVector(fw,3.6*U*Math.cos(a)).addScaledVector(lat,3.6*U*Math.sin(a));p.y=gy+(1.0+.5*Math.sin((t-sh[0])*.8))*U;g.copy(mid);g.y+=1.0*U;fov=46;break;}
     case 'basso':{const sd=k%2?1:-1;p.copy(mid).addScaledVector(fw,(3.0-.6*u)*U).addScaledVector(lat,1.3*sd*U);p.y=gy+.28*U;g.copy(mid);g.y+=1.25*U;fov=52;break;}
     case 'largo':p.copy(mid).addScaledVector(fw,(8.5-1*u)*U).addScaledVector(lat,2.2*U*Math.sin(k));p.y=gy+2.3*U;g.copy(mid).addScaledVector(fw,-1.5*U);g.y+=.8*U;fov=42;break;
-    case 'gru':p.copy(mid).addScaledVector(fw,(3.2+5*u)*U).addScaledVector(lat,1.5*u*U);p.y=gy+(.5+4.5*u)*U;g.copy(mid);g.y+=(1.0-.3*u)*U;fov=46;break;
+    case 'gru':p.copy(mid).addScaledVector(fw,(3.2+5.8*u)*U).addScaledVector(lat,2.5*u*U);p.y=gy+(.5+5*u)*U;g.copy(mid);g.y+=(1.0-.4*u)*U;fov=46-2*u;break;   // (finisce dove comincia gruGiu: il brano che ricomincia non fa stacco)
+    // (dalla platea, nel corridoio fra la gente, all'altezza delle teste; e da dietro i piloti, di fianco al muso dell'auto, verso la folla)
+    case 'platea':p.copy(mid).addScaledVector(fw,(9.6-1.6*u)*U).addScaledVector(lat,.12*Math.sin(t*.6)*U);p.y=gy+(.62+.15*u)*U;g.copy(mid);g.y+=1.15*U;fov=34;break;
+    case 'retro':{const sd=k%2?1:-1;p.copy(mid).addScaledVector(fw,-2.3*U).addScaledVector(lat,(2.3-.5*u)*sd*U);p.y=gy+(1.5+.35*u)*U;g.copy(mid).addScaledVector(fw,2.4*U);g.y+=.75*U;fov=52;break;}
+    // (carrello lungo il bordo del palco; giro stretto attorno a chi canta; volo sopra il pubblico verso il palco; di fianco, sulla pedana)
+    case 'carrello':{const sd=k%2?1:-1;p.copy(mid).addScaledVector(fw,2.9*U).addScaledVector(lat,(2.3-4.6*u0)*sd*U);p.y=gy+.8*U;g.copy(mid).addScaledVector(lat,(.7-1.4*u0)*sd*U);g.y+=1.02*U;fov=38;break;}
+    case 'stretto':{const a=(-.75+1.35*u0)*(k%2?1:-1);p.copy(P).addScaledVector(fw,1.95*U*Math.cos(a)).addScaledVector(lat,1.95*U*Math.sin(a));p.y=HP.y-.18*U;g.copy(HP);g.y-=.16*U;fov=34;break;}
+    case 'volo':p.copy(mid).addScaledVector(fw,(15.5-10.8*u)*U).addScaledVector(lat,(2.6-2.2*u)*(k%2?1:-1)*U);p.y=gy+(3.6-2.2*u)*U;g.copy(mid);g.y+=1.15*U;fov=42;break;
+    case 'fianco':{const sd=k%2?1:-1;p.copy(mid).addScaledVector(lat,(3.6-.7*u)*sd*U).addScaledVector(fw,(1.3-.5*u)*U);p.y=gy+(.75+.25*u)*U;g.copy(mid).addScaledVector(lat,-.3*sd*U);g.y+=1.0*U;fov=38;break;}
     default:/* gruGiu */p.copy(mid).addScaledVector(fw,(9-5.5*u)*U).addScaledVector(lat,(2.5-2*u)*U);p.y=gy+(5.5-4.4*u)*U;g.copy(mid);g.y+=(.6+.5*u)*U;fov=44;}
   // camera a mano nei ritornelli e nel finale; spinta di zoom e piccolo sobbalzo sugli accenti
-  const en=S[3]||.5,hand=(S[2]==='ritornello'||S[2]==='finale'||S[2]==='coda')?.025*en*U:.006*U;
+  const en=S[3]||.5,hand=((S[2]==='ritornello'||S[2]==='finale'||S[2]==='coda')?.025*en*U:.006*U)*Math.max(0,Math.min(1,t/2,(d.dur-t)/2));   // (fermo a fine e inizio brano: il raccordo non trema)
   p.x+=hand*Math.sin(t*2.3+1)+hand*.5*Math.sin(t*5.1);p.y+=hand*Math.sin(t*1.9+2);p.z+=hand*Math.sin(t*2.7+4);
   let pu=0;for(const a of d.accenti||[]){const x=t-a;if(x>=0&&x<.7) pu=Math.max(pu,Math.exp(-x/.14));}
   fov*=1-.1*pu;p.y-=.02*U*pu;
@@ -27736,17 +27918,8 @@ function finPodium(){const P=FIN_POD,g=new THREE.Group(),L=(c,o)=>new THREE.Mesh
   // un cono che sfuma verso il fondo e verso i bordi (si somma alla luce, finBeamMat); tre in controluce sulla trave dietro, verso
   // il pubblico; strisce LED sul bordo della pedana e sotto la mantovana. Spente fino al trofeo, poi colori e movimenti secondo il
   // momento (finFrame). Niente luci vere: accenderne una ricompila i materiali di tutta la scena e il gioco scatta.
-  const lamps=[],halo=finHaloTex();
-  const head=(x,y,z,back)=>{const pan=new THREE.Group();pan.position.set(x,y,z);g.add(pan);
-    const yoke=new THREE.Group();pan.add(yoke);
-    const bx=(w,h,d,px,py,pz,par)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),blk);q.position.set(px,py,pz);(par||yoke).add(q);return q;};
-    bx(.2,.05,.2,0,0,0);bx(.035,.24,.06,-.13,-.12,0);bx(.035,.24,.06,.13,-.12,0);bx(.3,.02,.06,0,-.01,0);   // (base sulla trave e forcella)
-    const tilt=new THREE.Group();tilt.position.y=-.22;yoke.add(tilt);
-    const body=new THREE.Mesh(new THREE.CylinderGeometry(.1,.085,.3,18),blk);body.castShadow=true;tilt.add(body);
-    const lens=new THREE.Mesh(new THREE.CircleGeometry(.075,18),new THREE.MeshBasicMaterial({color:0x2a2a26,toneMapped:false}));lens.rotation.x=Math.PI/2;lens.position.y=-.152;tilt.add(lens);
-    const hs=new THREE.Sprite(new THREE.SpriteMaterial({map:halo,color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));hs.position.y=-.2;hs.scale.setScalar(1.15);tilt.add(hs);
-    const beam=new THREE.Mesh(finBeamGeo(back?7:5.4,back?1.1:.95),finBeamMat());beam.position.y=-.16;tilt.add(beam);
-    lamps.push({pan,tilt,lens,halo:hs,beam,back,k:lamps.length});};
+  const lamps=[];
+  const head=(x,y,z,back)=>finTesta(g,lamps,blk,x,y,z,back,back?7:5.4,back?1.1:.95);
   for(let k=0;k<6;k++) head(-1.75+k*.7,TH-.02,TZ,false);
   for(let k=0;k<3;k++) head(-1.4+k*1.4,TH-.02,-TZ,true);
   // strisce LED (una texture a segmenti che scorre)
@@ -27764,6 +27937,17 @@ function finPodium(){const P=FIN_POD,g=new THREE.Group(),L=(c,o)=>new THREE.Mesh
     {const tr=finTrophyMesh();tr.position.set(0,P.h+.745,-.45);tbl.add(tr);}}
   g.userData={screen:{c:sc,t:st},lamps,table:tbl,led:{c:led,t:lt}};finPodMerge(g);
   const q=finP2C(0,0);g.position.set(q[0],0,q[1]);g.rotation.y=P.ry;return g;}
+// testa mobile appesa a (x,y,z): forcella, corpo che si gira (pan) e si inclina (tilt), lente con l'alone, fascio lungo len
+function finTesta(g,lamps,blk,x,y,z,back,len,r){const pan=new THREE.Group();pan.position.set(x,y,z);g.add(pan);
+  const yoke=new THREE.Group();pan.add(yoke);
+  const bx=(w,h,d,px,py,pz)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),blk);q.position.set(px,py,pz);yoke.add(q);return q;};
+  bx(.2,.05,.2,0,0,0);bx(.035,.24,.06,-.13,-.12,0);bx(.035,.24,.06,.13,-.12,0);bx(.3,.02,.06,0,-.01,0);   // (base sulla trave e forcella)
+  const tilt=new THREE.Group();tilt.position.y=-.22;yoke.add(tilt);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.1,.085,.3,18),blk);body.castShadow=true;tilt.add(body);
+  const lens=new THREE.Mesh(new THREE.CircleGeometry(.075,18),new THREE.MeshBasicMaterial({color:0x2a2a26,toneMapped:false}));lens.rotation.x=Math.PI/2;lens.position.y=-.152;tilt.add(lens);
+  const hs=new THREE.Sprite(new THREE.SpriteMaterial({map:finHaloTex(),color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));hs.position.y=-.2;hs.scale.setScalar(1.15);tilt.add(hs);
+  const beam=new THREE.Mesh(finBeamGeo(len,r),finBeamMat());beam.position.y=-.16;tilt.add(beam);
+  const l={pan,tilt,lens,halo:hs,beam,back,k:lamps.length};lamps.push(l);return l;}
 // palco: i pezzi fermi (tralicci, pedana, scale, casse…) uniti in un oggetto per materiale. Erano 656 oggetti — 530 solo i tubi
 // dei tralicci —, ognuno disegnato due volte (immagine e ombre): tutta la cerimonia, volo compreso, girava a 35-40 fotogrammi al
 // secondo invece di ~55 e il movimento non era fluido (09-12-2026). Restano a parte le teste dei fari (si muovono), il tavolino
@@ -28267,6 +28451,7 @@ function updateScene(){
     carGroup.rotation.z=VB.r;
     // (auto volante nello showroom: parallela alla strada sotto di lei, non con l'assetto rimasto dall'ultima corsa)
     if(hoverDemo){const w=wps[lastIdx];if(w){const d=w.dist;carGroup.rotation.x=-Math.atan2(elevAt(d+9)-elevAt(d-9),18*S3);}carGroup.rotation.z=0;}
+    if(CANTO.an&&demoMode) carGroup.position.y+=CANTO_PALCO.h*SEQ_WU;   // (spettacolo: l'auto è sulla pedana)
     // su due ruote: la scocca ruota sul perno delle ruote esterne
     const ta=replayMode?CARVIS.tip:0;
     if(Math.abs(ta)>0.0005){
@@ -30624,7 +30809,7 @@ function showTitle(){seqStop();TA_CTX=false;
   running=false;paused=false;keys={};FLY_FORCE=null;careerRun=1;refreshUnlock();
   overlay.classList.add('hide');pauseEl.classList.add('hide');warn.classList.remove('show');
   gameMode='career';taPreviewC=0;
-  loadStage(1,16);   // paddock fisso: nessun cambio di scenario durante la navigazione
+  MENU_LUCI=true;loadStage(1,16);MENU_LUCI=false;   // paddock fisso: nessun cambio di scenario durante la navigazione
   demoMode=true;
   let menuSpot=12;while(menuSpot<Math.min(100,wps.length-2)&&wps[menuSpot].struct) menuSpot++;
   demoDist=menuSpot*STEP;demoTime=0;
@@ -31450,7 +31635,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.406');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.407');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}

@@ -19,27 +19,30 @@ const CH={on:false,hp:100,dead:0,t:0,bolts:[],marks:[],ships:[],portals:[],fx:[]
 //  progressiva; difficile verso la fine ma non impossibile», «più colpi verso l'auto ma che le vadano vicino», niente più
 //  colpi della madre allo scenario.) Ogni voce [primo stage, ultimo stage]; in mezzo si passa con t^CURVA (t = 0 al 1° stage,
 //  1 al 15°): con CURVA 1 la salita è regolare; con CURVA > 1 gli stage centrali restano vicini ai primi, < 1 salgono prima.
-// 12-12-2026: l'utente ha trovato troppo facile arrivare a Costa Azzurra senza dover schivare → più colpi mirati, più precisi,
-//  carica più corta, salita più rapida negli stage centrali, negli stage lunghi la cadenza cala poco (la riparazione già cresce).
-//  Partita vera dell'utente, stage 1→12 coi valori vecchi: 148 colpi in 712 s, metà «accanto», 22 colpi mirati andati a segno su 73
-//  (30%), 168 di danno contro 154 riparati, mai in pericolo. Il pilota automatico esagerava la difficoltà: tarare sul giocatore.
-// Misure del 11-12-2026 con un pilota automatico che schiva le ombre con 0,45 s di reazione: in PASSAGGIO-SESSIONE.md.
+// 12-12-2026, partita vera dell'utente coi valori di allora: 30% dei colpi mirati a segno, mai in pericolo, «mi è bastato correre».
+// 15-12-2026 (approvato dall'utente: «ombra ferma e salita più regolare»): il colpo punta dove sarà l'auto SEGUENDO LA STRADA
+//  (prima in linea retta: nelle curve mancava da solo) e l'ombra si ferma poco prima dello sparo: chi tira dritto viene colpito,
+//  chi si sposta si salva. Misure prima/dopo in PASSAGGIO-SESSIONE.md; strumento strumenti/alieni_misure/stage_interi.js.
 // Lo stesso livello vale per la terza run (a terra), la quarta (in volo) e il Time Attack con gli alieni.
 const DIFF={
-  CURVA:0.85,
-  ogni:[5.0,2.4],        // secondi fra due colpi dell'esploratrice (a caso ±25%)
+  CURVA:0.8,
+  colpi:[38,50],         // colpi tirati in uno stage (le due navi insieme, «accanto» compresi); la cadenza esce da qui e da «tempi»,
+                         // così stage corti e lunghi, veloci e tortuosi, salgono regolari
+  tempi:{16:144,17:151,18:138,19:165,20:100,21:132,22:158,23:162,24:125,25:200,28:169,14:241,26:159,27:142,15:265},   // secondi per stage (misurati)
   madre:[1.4,1.2],       // la madre spara ogni «ogni» × questo
-  accanto:[0.45,0.2],    // quota di colpi che cadono apposta accanto all'auto: si vedono e scuotono, toccano solo se ci si sposta sopra
+  accanto:[0.4,0.25],  // quota di colpi che cadono apposta accanto all'auto: si vedono e scuotono, toccano solo se ci si sposta sopra
   accantoDist:[1.0,1.8], // quanto fuori dal cerchio cadono, oltre il raggio del colpo (min, max)
-  carica:[1.1,0.8],      // secondi di carica = tempo per vedere l'ombra rossa e scansarsi
+  carica:[1.5,1.35],     // secondi di carica: l'ombra rossa si vede da subito e segue l'auto
+  scampo:[1.6,1.45],     // secondi per scansarsi: l'ombra si FERMA così tanto prima dell'arrivo del colpo (carica che resta + volo),
+                         // uguale per le due navi e a ogni distanza; chi tira dritto viene colpito, chi si sposta o frena si salva
   errore:[1.4,0.8],      // errore di mira dei colpi veri (raggio massimo attorno al punto previsto)
   velocita:[36,56],      // velocità del proiettile (la madre ×0,85)
-  dannoS:[6,8],          // danno di un colpo dell'esploratrice (% di salute)
-  dannoM:[10,13],        // danno di un colpo della madre
+  dannoS:[6,7],          // danno di un colpo dell'esploratrice (% di salute)
+  dannoM:[10,11],        // danno di un colpo della madre
   coppia:[0.12,0.35],    // probabilità che l'altra nave spari insieme (con l'ombra spostata di lato: resta sempre un'uscita)
   riparazione:15,        // salute ridata a ogni controllo in uno stage di lunghezza normale…
   stageRif:1900,         // …(punti del percorso); negli stage più lunghi (12° e 15°, quasi il doppio, sempre 4 controlli) di più, in proporzione
-  lunghi:0.75,           // negli stage lunghi (oltre 1,3 × stageRif: 12° e 15°) le navi sparano meno spesso: colpi al secondo × questo
+  lunghi:{14:1.2,15:1.15}, // (12° e 15°: quasi il doppio di strada e riparazioni doppie: un po' di colpi in più degli altri)
   urti:8,                // salute tolta da un urto: (forza − 0,3) × questo
   assedio:0.5,           // auto al coperto in galleria (anche ferma): le navi restano fuori dall'imbocco più vicino e sparano
                          // sulla strada appena fuori, ogni «ogni» × questo; quei colpi non toccano mai l'auto
@@ -47,7 +50,9 @@ const DIFF={
 };
 const P={level:1,every:4,err:1.6,vb:43,charge:1,dmgS:7,dmgM:16,mother:true,crash:true,repair:true,god:false,course:16,fly:false};
 function levelSet(L){const t=Math.pow((L-1)/14,DIFF.CURVA),f=k=>DIFF[k][0]+(DIFF[k][1]-DIFF[k][0])*t;P.level=L;
-  P.every=+f('ogni').toFixed(1);P.mother_k=+f('madre').toFixed(2);P.near=+f('accanto').toFixed(2);P.err=+f('errore').toFixed(1);P.vb=Math.round(f('velocita'));
+  P.mother_k=+f('madre').toFixed(2);
+  P.every=+((DIFF.tempi[P.course]||150)*(1+1/P.mother_k)/(f('colpi')*(DIFF.lunghi[P.course]||1))*0.8).toFixed(1);   // (0,8: parte del tempo non possono sparare: gallerie, manovre)
+  P.scampo=+f('scampo').toFixed(2);P.near=+f('accanto').toFixed(2);P.err=+f('errore').toFixed(1);P.vb=Math.round(f('velocita'));
   P.charge=+f('carica').toFixed(2);P.dmgS=Math.round(f('dannoS'));P.dmgM=Math.round(f('dannoM'));P.volley=+f('coppia').toFixed(2);}
 levelSet(1);
 // (contatori per misurare la difficoltà: colpi tirati all'auto, a segno, danni, auto distrutte; __ALIENI.stats)
@@ -101,7 +106,7 @@ const boot=()=>{
 setTimeout(boot,800);
 
 // ---- pannello ----
-const SL=['level','every','near','charge','err','vb','dmgS','dmgM','volley'],CB=['mother','crash','repair','god'];
+const SL=['level','every','near','charge','scampo','err','vb','dmgS','dmgM','volley'],CB=['mother','crash','repair','god'];
 function panel(){
   const st=document.createElement('style');st.textContent=`#alP{position:fixed;left:12px;top:120px;width:270px;background:rgba(14,16,22,.9);color:#e8eaf2;font:13px "Saira Semi Condensed",sans-serif;
     border-radius:10px;padding:10px 12px;z-index:99999;box-sizing:border-box;border:1px solid #3c2a4a}
@@ -130,7 +135,7 @@ function panel(){
   const sl=(id,lbl,min,max,step)=>`<div class="sl"><span>${lbl}</span><input type="range" id="al_${id}" min="${min}" max="${max}" step="${step}"><span id="al_${id}v"></span></div>`;
   d.innerHTML=`<h3>🛸 Inseguimento · prova</h3><div class="info">Il gioco vero non cambia: pilota «karmatest», niente classifiche. H nasconde il pannello.</div>
     <select id="al_c">${opts}</select><br><button id="al_g" class="on">A terra</button><button id="al_f">In volo</button>
-    ${sl('level','Livello (stage)',1,15,1)}${sl('every','Un colpo ogni (s)',1,8,0.1)}${sl('near','Colpi accanto',0,1,0.05)}${sl('charge','Carica (s)',0.4,2,0.05)}${sl('err','Errore di mira',0,5,0.1)}
+    ${sl('level','Livello (stage)',1,15,1)}${sl('every','Un colpo ogni (s)',1,8,0.1)}${sl('near','Colpi accanto',0,1,0.05)}${sl('charge','Carica (s)',0.4,2,0.05)}${sl('scampo','Per scansarsi (s)',0.5,3,0.05)}${sl('err','Errore di mira',0,5,0.1)}
     ${sl('vb','Velocità colpo',20,100,1)}${sl('dmgS','Danno esploratrice',1,40,1)}${sl('dmgM','Danno madre',2,60,1)}${sl('volley','Colpi in coppia',0,1,0.01)}
     <label><input type="checkbox" id="al_mother"> Anche la nave madre</label>
     <label><input type="checkbox" id="al_crash"> Gli urti tolgono salute</label>
@@ -182,7 +187,7 @@ function start(flying){if(CH.career){careerRestart();return;}if(CH.ta){CH.dead=0
 function chaseReset(flying,old){if(SC.on) sceneEnd();G.carGroup.visible=true;G.carGroup.scale.setScalar(1);CH.warmed=false;CH.oldWps=old;CH.flyStart=!!flying;CH.ready=false;CH.tele=0;CH.startPortal=null;CH.portC=null;CH.camHold=0;portalsClear();
   if(CH.cam0===null) CH.cam0=G.camMode;
   clearAll();CH.on=true;CH.rec=false;CH.hp=100;CH.dead=0;CH.t=0;CH.lastCharge=-9;CH.cp=0;CH.grace=4;G.camMode='far';alsLoad();
-  for(const s of CH.ships){engineKill(s);s.g.visible=false;s.arr=false;s.cd=2+Math.random()*2+(s.k==='mother'?2:0);s.ch=-1;s.g.userData.charge=0;s.br=-1;s.mf=1;s.vol=-1;s.off=0;s.nb=null;s.sg=null;s.arc.mesh.visible=false;}
+  for(const s of CH.ships){engineKill(s);s.g.visible=false;s.arr=false;s.cd=2+Math.random()*2+(s.k==='mother'?2:0);s.ch=-1;s.g.userData.charge=0;s.br=-1;s.mf=1;s.vol=-1;s.off=0;s.nb=s.lk=s.sg=null;s.arc.mesh.visible=false;}
   CH.siege=null;
   document.getElementById('alHP').style.display='block';hpDraw();}
 // ---- terza run della Storia, nel gioco vero (09-12-2026): a ogni stage l'inseguimento a terra, con la difficoltà dello stage
@@ -1105,26 +1110,25 @@ const carC=()=>_p.copy(G.carGroup.position).setY(G.carGroup.position.y+0.55);
 // (distanza fra il punto d'impatto e la scatola dell'auto ≤ raggio), o se il proiettile tocca la carrozzeria in volo.
 // Fuori dal cerchio è mancato, sempre, e non toglie salute (niente più danno «di striscio» della madre)
 const HIT_R={scout:0.9,mother:1.4};
-// punto di mira: dove sarà l'auto all'arrivo del colpo (a terra: sul suolo sotto di lei; in volo: il centro dell'auto)
-// (off: spostamento di lato rispetto alla marcia, per il secondo colpo di una coppia: le due ombre lasciano una via d'uscita)
-function aimPoint(from,vb,out,off){const [vx,vz]=G.carWorldVel(),cvx=vx*G.S3,cvz=vz*G.S3,air=G.flying();out.copy(carC());
-  for(let i=0;i<3;i++){const tf=from.distanceTo(out)/vb;out.copy(carC()).add(_v.set(cvx*tf,0,cvz*tf));}
-  if(off){const sp=Math.hypot(cvx,cvz);let hx=cvx/sp,hz=cvz/sp;if(sp<2){const a=G.car.angle;hx=Math.cos(a);hz=Math.sin(a);}out.x+=-hz*off;out.z+=hx*off;}
+// punto di mira: dove sarà l'auto fra tr secondi (il resto della carica) più il volo del colpo, SEGUENDO LA STRADA alla stessa
+// distanza dal centro della carreggiata a cui sta ora. nb = {side, gap}: spostamento di lato (0 = sull'auto; i colpi «accanto»; il
+// secondo di una coppia, così le due ombre lasciano una via d'uscita). A terra sul suolo, in volo alla quota dell'auto.
+// Rende anche, in out.tf, i secondi di volo previsti (la nave intanto avanza con l'auto)
+function aimPoint(from,vb,nb,tr,out){const c=carC(),r0=roadAt(0),cs=Math.cos(r0.hd),sn=Math.sin(r0.hd),e=(c.z-r0.z)*cs-(c.x-r0.x)*sn,[vx,vz]=G.carWorldVel(),v=(vx*cs+vz*sn)*G.S3,air=G.flying(),l=e+nb.side*nb.gap;
+  out.copy(c);for(let i=0;i<3;i++){const gx=out.x-from.x-v*tr*cs,gz=out.z-from.z-v*tr*sn;out.tf=Math.hypot(gx,out.y-from.y,gz)/vb;
+    const r=roadAt(v*(tr+out.tf));out.set(r.x-Math.sin(r.hd)*l,air?c.y+(r.y-r0.y):out.y,r.z+Math.cos(r.hd)*l);}
   if(!air) out.y=G.groundAt(out.x/G.S3,out.z/G.S3)+0.1;return out;}
-// punto «accanto» (s.nb = {side, gap}): dove sarà l'auto SEGUENDO LA STRADA all'arrivo del colpo, alla stessa distanza dal
-// centro della carreggiata a cui sta ora, spostato di lato di gap. Chi tiene la sua traiettoria non viene toccato nemmeno nei
-// tornanti (prima lo spostamento era rispetto alla linea dritta della velocità e in curva cadeva sulla strada dell'auto)
-function nearPoint(from,vb,nb,out){const c=carC(),r0=roadAt(0),e=(c.x-r0.x)*-Math.sin(r0.hd)+(c.z-r0.z)*Math.cos(r0.hd),v=G.car.speed*G.S3,air=G.flying();
-  out.copy(c);for(let i=0;i<3;i++){const tf=from.distanceTo(out)/vb,r=roadAt(v*tf),nx=-Math.sin(r.hd),nz=Math.cos(r.hd),l=e+nb.side*nb.gap;
-    out.set(r.x+nx*l,air?c.y+(r.y-r0.y):0,r.z+nz*l);}
-  if(!air) out.y=G.groundAt(out.x/G.S3,out.z/G.S3)+0.1;return out;}
+// l'ombra si ferma: punto d'impatto definitivo (con l'errore di mira) e istante d'arrivo
+function aimLock(s,tr){const to=aimPoint(gunAt(s),P.vb*(s.k==='mother'?0.85:1),s.nb,tr,new T.Vector3()),a=Math.random()*6.28,r=(s.near?0.2:P.err)*Math.sqrt(Math.random());
+  to.x+=Math.cos(a)*r;to.z+=Math.sin(a)*r;if(!G.flying()) to.y=G.groundAt(to.x/G.S3,to.z/G.S3)+0.1;s.lk={to,tA:CH.t+tr+to.tf};}
 function gunAt(s){s.g.updateMatrixWorld(true);return s.g.userData.gun.at.clone().applyMatrix4(s.g.matrixWorld);}
 function boltNew(from,to,vb,big){const core=new T.Mesh(new T.CapsuleGeometry(big?0.3:0.18,big?2.0:1.3,6,12),coreM);const halo=new T.Sprite(haloM);halo.scale.setScalar(big?3.6:2.4);
   const grp=new T.Group();grp.add(core,halo);grp.position.copy(from);G.scene.add(grp);const dir=to.clone().sub(from).normalize();core.quaternion.setFromUnitVectors(_v.set(0,1,0),dir);
   shotSound(from,big);
   const b={grp,core,dir,v:vb,big,d:0,len:from.distanceTo(to),to:to.clone()};CH.bolts.push(b);boltSound(b);return b;}
-function launch(s){const from=gunAt(s),big=s.k==='mother',vb=P.vb*(big?0.85:1),to=s.nb?nearPoint(from,vb,s.nb,new T.Vector3()):aimPoint(from,vb,new T.Vector3(),s.off);s.off=0;s.nb=null;
-  const a=Math.random()*6.28,r=(s.near?0.2:P.err)*Math.sqrt(Math.random()),near=s.near;s.near=false;if(near) ST.near++;to.x+=Math.cos(a)*r;to.z+=Math.sin(a)*r;if(!G.flying()) to.y=G.groundAt(to.x/G.S3,to.z/G.S3)+0.1;
+// (il colpo va al punto dell'ombra ferma e ci arriva all'istante previsto: la velocità si adatta un poco)
+function launch(s){if(!s.lk) aimLock(s,0);const from=gunAt(s),big=s.k==='mother',v0=P.vb*(big?0.85:1),{to,tA}=s.lk,vb=Math.max(v0*0.7,Math.min(v0*1.4,from.distanceTo(to)/Math.max(0.1,tA-CH.t))),near=s.near;
+  s.nb=s.lk=null;s.near=false;if(near) ST.near++;
   const b=boltNew(from,to,vb,big);b.dmg=big?P.dmgM:P.dmgS;b.k=s.k;b.near=near;ST.shots++;rpBolt(s,from,b,vb,false);
   // (l'ombra resta dove cade il colpo; in volo è l'ombra sul suolo sotto il punto mirato)
   if(s.mk){b.mk=s.mk;s.mk=null;markPut(b.mk,to.x,to.z,1);}}
@@ -1523,14 +1527,21 @@ window.__ALIENI={get rpOn(){return RP.play},get stats(){return ST},statsReset(){
       if(s.ch>=0){s.ch+=dt;const k=Math.min(1,s.ch/chT);g.userData.charge=k;
         // fulmini attorno alla nave che carica, sempre più fitti; l'ombra rossa segue il punto dove cadrà
         arcsDraw(s.arc,dt,s.ext,sc?0.03:0.06,0.25+0.75*k,s.ctr);
-        if(!s.mk) s.mk=markNew(HIT_R[s.k]);const ap=s.sg||(s.nb?nearPoint(gunAt(s),P.vb*(sc?1:0.85),s.nb,_b):aimPoint(gunAt(s),P.vb*(sc?1:0.85),_b,s.off));s.mkp=[ap.x,ap.z,Math.min(1,0.3+k),1+2.2*(1-k)*(1-k*0.3)];markPut(s.mk,...s.mkp);
+        if(!s.mk) s.mk=markNew(HIT_R[s.k]);const tr=chT-s.ch;
+        // (l'ombra si stringe finché si ferma: ferma e della misura giusta = da lì si può scappare)
+        const av=s.sg||s.lk?null:aimPoint(gunAt(s),P.vb*(sc?1:0.85),s.nb,tr,_b),tS=av?Math.max(0,Math.min(chT-0.1,P.scampo-av.tf)):0;
+        if(av&&tr<=tS+dt/2) aimLock(s,Math.max(0,tr));
+        const ap=s.sg||(s.lk?s.lk.to:av),kf=s.sg?k:s.lk?1:Math.max(0,Math.min(1,1-(tr-tS)/(chT-tS)));
+        // (dall'ombra che segue a quella ferma — l'errore di mira — si passa in un decimo di secondo, senza scatto)
+        if(!s.mo) s.mo=[0,0];if(s.lk&&!s.lk.o){s.lk.o=1;s.mo=[s.mkp?s.mkp[0]-ap.x:0,s.mkp?s.mkp[1]-ap.z:0];}else{const q=Math.exp(-dt/0.05);s.mo[0]*=q;s.mo[1]*=q;}
+        s.mkp=[ap.x+s.mo[0],ap.z+s.mo[1],Math.min(1,0.3+kf),1+2.2*(1-kf)*(1-kf*0.3)];markPut(s.mk,...s.mkp);
         if(s.ch>=chT){s.ch=-1;s.arc.mesh.visible=false;
-          if(live&&s.sg){s.snd=null;launchSiege(s);}else if(live&&!CH.tun){s.snd=null;launch(s);}else{chargeSoundStop(s);s.off=0;s.near=false;s.nb=null;s.sg=null;if(s.mk){markDrop(s.mk);s.mk=null;}}}}
+          if(live&&s.sg){s.snd=null;launchSiege(s);}else if(live&&!CH.tun){s.snd=null;launch(s);}else{chargeSoundStop(s);s.off=0;s.near=false;s.nb=s.lk=s.sg=null;if(s.mk){markDrop(s.mk);s.mk=null;}}}}
       else{g.userData.charge=Math.max(0,(g.userData.charge||0)-dt*2);s.arc.mesh.visible=false;
         const ok0=want&&s.arr&&live&&CH.grace<=0&&(!CH.tun||CH.siege)&&!G.CRASH.on&&s.br<0,ok=ok0&&CH.t-CH.lastCharge>0.9;
-        const charge=()=>{s.sg=CH.siege?siegePoint():null;if(CH.siege&&!s.sg) return;s.ch=0;CH.lastCharge=CH.t;s.cd=P.every*(sc?1:P.mother_k)*(CH.siege?DIFF.assedio:G.wps.length>DIFF.stageRif*1.3?1/DIFF.lunghi:1)*(0.75+Math.random()*0.5);s.vol=-1;
+        const charge=()=>{s.sg=CH.siege?siegePoint():null;if(CH.siege&&!s.sg) return;s.ch=0;CH.lastCharge=CH.t;s.cd=P.every*(sc?1:P.mother_k)*(CH.siege?DIFF.assedio:1)*(0.75+Math.random()*0.5);s.vol=-1;
           // (una parte dei colpi cade apposta accanto all'auto: l'ombra si vede già di lato; il secondo di una coppia ha il suo spostamento)
-          if(s.sg) s.off=0;s.near=!s.sg&&!s.off&&Math.random()<P.near;s.nb=s.near?{side:Math.random()<0.5?-1:1,gap:HIT_R[s.k]+DIFF.accantoDist[0]+Math.random()*(DIFF.accantoDist[1]-DIFF.accantoDist[0])}:null;
+          s.lk=null;s.mo=null;s.mkp=null;s.near=!s.sg&&!s.off&&Math.random()<P.near;s.nb=s.off?{side:1,gap:s.off}:{side:Math.random()<0.5?-1:1,gap:!s.near?0:HIT_R[s.k]+DIFF.accantoDist[0]+Math.random()*(DIFF.accantoDist[1]-DIFF.accantoDist[0])};s.off=0;
           chargeSound(s,P.charge,0.3*vol(s.pos)+0.05);rpEv({k:'c',i});};
         if(s.vol>=0){s.vol-=dt;if(s.vol<0) s.vol=0;if(s.vol===0&&ok0) charge();}
         else if(ok){s.cd-=dt;
@@ -1538,7 +1549,7 @@ window.__ALIENI={get rpOn(){return RP.play},get stats(){return ST},statsReset(){
             if(o&&o.g.visible&&o.arr&&o.ch<0&&(o.k==='scout'||P.mother)&&Math.random()<P.volley){o.vol=Math.random()*0.5;o.off=(Math.random()<0.5?-1:1)*(2.6+Math.random());}}}}
       if(_a.copy(s.pos).project(G.camera).z>1&&s.ch>=0&&!s.sg) backWarn=Math.max(backWarn,g.userData.charge);
       N.update(g,dt,CH.t);engineFrame(s,CH.camV);
-      if(!want&&g.visible){engineKill(s);g.visible=false;if(s.ch>=0) chargeSoundStop(s);s.ch=-1;s.vol=-1;s.off=0;s.nb=null;s.sg=null;s.arc.mesh.visible=false;if(s.mk){markDrop(s.mk);s.mk=null;}}}
+      if(!want&&g.visible){engineKill(s);g.visible=false;if(s.ch>=0) chargeSoundStop(s);s.ch=-1;s.vol=-1;s.off=0;s.nb=s.lk=s.sg=null;s.arc.mesh.visible=false;if(s.mk){markDrop(s.mk);s.mk=null;}}}
     {const bw=document.getElementById('alBk');bw.style.opacity=backWarn>0?(0.5+0.5*Math.sin(CH.t*30)*backWarn).toFixed(2):'0';}
     if(G.running&&!G.replayMode) rpSample();
     boltsFrame(dt,false);
