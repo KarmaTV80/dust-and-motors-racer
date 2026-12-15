@@ -1205,7 +1205,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.403 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.404 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -15950,7 +15950,7 @@ function crewMember(B,o,s,x,belt){
   const neckL=new THREE.Vector3(0,hy-0.19*hs0-tor.position.y,Z-0.05*hs0-tor.position.z);
   const hands=[1,-1].map(k=>{const h=makeHand(null,k,true);h.scale.setScalar(o.handS);B.add(h);return h;}),az=Math.min(o.aZ0-0.13,Z-0.02+0.8*bs*1.15);
   // (la navigatrice seduta ha la stessa tuta di quando scende: fucsia con riporti neri — prima aveva i colori del pilota)
-  const P=makePilot({B,col:s>0?c:Object.assign({},c,CREW_FEM_COL),logos:c.logos,size:1024/(LITE?2:1),s:bs,hs,tor,hd,hipL:new THREE.Vector3(0,0,0),neckL,feet:[1,-1].map(k=>[x+k*0.05,o.floorY+0.006+0.135*bs,az]),hands});
+  const P=makePilot({B,geo:s>0?undefined:pilotGeoN(),col:s>0?c:Object.assign({},c,CREW_FEM_COL),logos:c.logos,size:1024/(LITE?2:1),s:bs,hs,tor,hd,hipL:new THREE.Vector3(0,0,0),neckL,feet:[1,-1].map(k=>[x+k*0.05,o.floorY+0.006+0.135*bs,az]),hands});
   for(const k of [-1,1]) shoulderBelt(B,belt,q.slot,x,k,P.onTorso([0.114,0.606,-0.168],k,new THREE.Vector3()));emptyHarness(B,q,belt);
   footwell(B,P,x,o.floorY,s>0,bs);
   if(s>0){
@@ -26779,6 +26779,30 @@ function crewNoBelts(G){if(G._nb) return G._nb;const t=G.torso,U=t.attributes.uv
     if(!(v>=.25&&v<=.5&&u>=.69)) keep.push(ix[i],ix[i+1],ix[i+2]);}
   const g=t.clone();g.setIndex(keep);g.computeBoundingSphere();sharedRes.add(g);const nb=Object.assign({},G,{torso:g});
   Object.defineProperty(G,'_nb',{value:nb});return nb;}
+// normali del corpo dopo un ritocco dei vertici (corpo della donna): dove la superficie si è spostata le normali si rifanno dalla
+// forma nuova, mediate fra i vertici nello stesso punto (busto e arti insieme: niente spigoli alle cuciture della texture); dove non
+// si è mossa restano quelle del modello. Prima restavano tutte quelle del pilota uomo e la luce disegnava ancora il rigonfiamento
+// della patta (e non il seno) anche dove la forma era già cambiata
+function crewNormFix(pairs){const key=(P,i)=>Math.round(P.getX(i)*1e4)+','+Math.round(P.getY(i)*1e4)+','+Math.round(P.getZ(i)*1e4),acc=new Map(),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3();
+  for(const [,g] of pairs){const P=g.attributes.position,ix=g.index.array;for(let i=0;i<ix.length;i+=3){a.fromBufferAttribute(P,ix[i]);b.fromBufferAttribute(P,ix[i+1]);c.fromBufferAttribute(P,ix[i+2]);
+    n.subVectors(c,b).cross(a.sub(b));for(let j=0;j<3;j++){const k=key(P,ix[i+j]);const v=acc.get(k);if(v) v.add(n);else acc.set(k,n.clone());}}}
+  for(const [o,g] of pairs){const P=g.attributes.position,Po=o.attributes.position,N=g.attributes.normal;for(let i=0;i<P.count;i++){
+    const d=Math.hypot(P.getX(i)-Po.getX(i),P.getY(i)-Po.getY(i),P.getZ(i)-Po.getZ(i)),t=Math.max(0,Math.min(1,(d-.0005)/.0035)),w=t*t*(3-2*t);if(w<=0) continue;
+    const v=acc.get(key(P,i));if(!v||v.lengthSq()<1e-14) continue;n.copy(v).normalize();a.fromBufferAttribute(N,i).lerp(n,w).normalize();N.setXYZ(i,a.x,a.y,a.z);}
+    N.needsUpdate=true;}}
+// inguine della donna: il corpo è quello del pilota e davanti, al centro, aveva il rigonfiamento della patta; nella donna il davanti
+// scende piatto e rientra fra le cosce. Prima si abbassa il centro attorno al pube, poi (15-12-2026, la sporgenza restava in fondo,
+// fra le cosce, e si vedeva ballando) il centro non va oltre un profilo che dal pube scende e rientra fra le gambe; le cosce, da
+// 4-5 cm dal centro in fuori, restano come sono. Vale per la donna fuori dall'auto (pilotGeoF) e per la navigatrice seduta (pilotGeoN)
+function pilotInguineF(x,y,z){const ax=Math.abs(x),sm=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
+  if(z>.03&&y<.0&&y>-.26) z-=.03*Math.exp(-(((y+.1)/.065)**2+(ax/.045)**2))*sm(.03,.07,z);
+  if(z>0&&ax<.06&&y<-.09&&y>-.25){const t=sm(-.2,-.11,y),zc=.01+.075*t*Math.sqrt(t),w=Math.exp(-((ax/.03)**2));if(z>zc) z-=(z-zc)*w;}
+  return z;}
+// corpo della navigatrice seduta nell'auto: quello del pilota (cinture e HANS combaciano col sedile) con l'inguine della donna
+// (sta sulla funzione: le auto si costruiscono prima che lo script arrivi qui)
+function pilotGeoN(){if(pilotGeoN.g) return pilotGeoN.g;crewGeoFix();const G=pilotGeo(),f=g=>{const c=g.clone(),P=c.attributes.position;
+    for(let i=0;i<P.count;i++) P.setZ(i,pilotInguineF(P.getX(i),P.getY(i),P.getZ(i)));c.computeBoundingSphere();sharedRes.add(c);return c;};
+  const T=f(G.torso),L=f(G.limbs);crewNormFix([[G.torso,T],[G.limbs,L]]);return pilotGeoN.g=Object.assign({},G,{torso:T,limbs:L});}
 const PILOT_F_PJ={sh:[0.145,0.49,-0.07],el:[0.41,0.493,-0.10],wr:[0.655,0.512,-0.09]};
 function pilotGeoF(){
   if(PILOT_GF) return PILOT_GF;crewGeoFix();const G=pilotGeo(),ex=(v,c,w)=>Math.exp(-(((v-c)/w)**2)),sm=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
@@ -26815,12 +26839,13 @@ function pilotGeoF(){
       if(y<.08&&y>-.34){const k=ex(y,-.06,.085);x+=sx*Math.max(0,ax-.03)*.17*k;if(z<0) z-=.045*Math.exp(-(((y+.1)/.1)**2+((ax-.075)/.085)**2));}
       // (inguine: il modello è quello del pilota e davanti, al centro, aveva il rigonfiamento della patta; nella donna il davanti
       //  scende piatto fino al cavallo)
-      if(z>.03&&y<.0&&y>-.26) z-=.03*Math.exp(-(((y+.1)/.065)**2+(ax/.045)**2))*sm(.03,.07,z);
+      z=pilotInguineF(x,y,z);
       if(z>.1&&ax<.17&&y>.02&&y<.24) z-=.032*ex(y,.125,.05)*sm(.1,.16,z)*(1-sm(.06,.17,ax));                          // pancia più piatta (la tuta sporgeva di 4 cm sul petto)
       if(!acc&&z>-.03&&y>.29&&y<.56){const r=Math.hypot((ax-.068)/.075,(y-.425)/.07);if(r<1) z+=.072*Math.pow(1-r*r,.65);}   // seno: alto e tondo, non a punta
       P.setXYZ(i,x,y,z);}
     return c;};
-  return PILOT_GF=Object.assign({},G,{torso:morph(G.torso),limbs:morph(G.limbs)});
+  const T=morph(G.torso),L=morph(G.limbs);crewNormFix([[G.torso,T],[G.limbs,L]]);
+  return PILOT_GF=Object.assign({},G,{torso:T,limbs:L});
 }
 // punti veri della suola (piede sinistro, coordinate del modello): i vertici più bassi della scarpa, uno per spicchio attorno al
 // centro, più quelli di mezzo. Servono a posare il piede sul terreno con precisione, comunque sia girato
@@ -27453,7 +27478,7 @@ function cantoCamera(){const C=CANTO;if(!C.show||!C.an||!C.dati||!C.rigs) return
 // bassa sul terreno vero, dita della ripresa (la mano che tiene trofeo o spumante lo stringe). L'editor ?sequenze resta sulle
 // figure vecchie (anteprima delle stesse posizioni e tempi).
 const SEQ_RIG={mc_camminata:['s_cammina_m','s_cammina_f'],mc_gioia:'s_vittoria',mc_attesa:'s_attesa',mc_saluto:'s_saluto',mc_saluta2:'s_saluto_due',
-  mc_felice:'s_vittoria',mc_contento:'x_standing_happily',mc_inchino:'s_inchino',mc_podio:'s_vittoria_podio',mc_applausi:'x_clapping',mc_pugno:'x_fist_pump',
+  mc_felice:'s_vittoria',mc_contento:'x_standing_happily',mc_inchino:'s_inchino',mc_podio:'s_vittoria_podio',mc_applausi:'x_clapping',mc_pugno:'x_fist_pump',mc_parla:'x_talking_conversation',mc_annuisce:'x_nod_yes',mc_esulta:'x_cheering_fists',mc_folla:'x_rallying_crowd',
   // (garage: strumenti/mixamo_garage)
   seduto_pc:'g_seduto_pc',caffe:'g_caffe',morsa:'g_morsa',appoggiato:'x_talking_one_hand',seduto_roadbook:'g_seduto_roadbook',seduto_beve:'g_seduto_beve'};
 const SEQ_RIGC={};
@@ -28213,7 +28238,9 @@ function updateScene(){
   const onboard=!demoMode&&!replayMode&&!CRASH.on&&!(countdownT>0||finishing)&&(camMode==='hood'||camMode==='bumper'||camMode==='cockpit');
   GLASS_U.uGlIn.value=onboard&&camMode==='cockpit'?1:0;
   {const ud=carModels[curCarId]&&carModels[curCarId].body.userData,v=!(onboard&&camMode==='cockpit'&&!demoMode&&!replayMode);
-   if(ud&&ud.drvHelmet) ud.drvHelmet.meshes.forEach(q=>q.visible=v);if(ud&&ud.drvBody) ud.drvBody.forEach(q=>q.visible=v);
+   // (piloti scesi — spettacolo del canto, sequenze di fine stage: l'auto resta vuota, casco e busto non si riaccendono)
+   const fuori=(CANTO.show&&CANTO.an)||(SEQ.on&&SEQ.host&&SEQ.host.hideOn);
+   if(!fuori){if(ud&&ud.drvHelmet) ud.drvHelmet.meshes.forEach(q=>q.visible=v);if(ud&&ud.drvBody) ud.drvBody.forEach(q=>q.visible=v);}
    setHandDetail(!v);}
   // volante dell'abitacolo che gira con lo sterzo (le mani del pilota ci sono sopra)
   {const ck=carModels[curCarId]&&carModels[curCarId].body.userData.cock;
@@ -31369,7 +31396,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.403');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.404');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
