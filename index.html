@@ -1205,7 +1205,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.404 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.405 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -15271,8 +15271,9 @@ function suitTex(c,logos,size){
       g.save();g.beginPath();g.rect(0,0,0.6*W,0.5*W);g.rect(0.6*W,0.5*W,0.4*W,0.5*W);g.clip();g.drawImage(im,0,0,W,W);g.restore();
       for(const kind of ['arm','leg']) for(const side of [0,1]) inLimb(kind,side,()=>{const L=LIMB[kind];g.drawImage(im,L.x0*W*k,L.y0*W*k,(L.x1-L.x0)*W*k,0.5*W*k,L.x0*W,L.y0*W,(L.x1-L.x0)*W,0.5*W);});
       g.globalAlpha=1;g.globalCompositeOperation='source-over';}
-    // campioni in tinta unita: collo, cinture, nero (HANS, elastici), fibbia
-    [[0.61,0.08,c.c1],[0.71,0.08,c.belt||'#c8201a'],[0.81,0.12,'#17181b'],[0.94,0.06,c.buckle||'#b8bcc2']].forEach(([u,w,col])=>{g.fillStyle=col;g.fillRect(u*W,0.5*W,w*W,0.25*W);});
+    // campioni in tinta unita: collo, cinture, nero (HANS, elastici), fibbia. Il collo è scuro per tutti (15-12-2026: col colore
+    //  della tuta, arancio o giallo, sotto il casco sembrava la pelle del collo)
+    [[0.61,0.08,'#17181b'],[0.71,0.08,c.belt||'#c8201a'],[0.81,0.12,'#17181b'],[0.94,0.06,c.buckle||'#b8bcc2']].forEach(([u,w,col])=>{g.fillStyle=col;g.fillRect(u*W,0.5*W,w*W,0.25*W);});
     tx.needsUpdate=true;};
   draw(null);pilotDetail(draw);return tx;
 }
@@ -26790,6 +26791,20 @@ function crewNormFix(pairs){const key=(P,i)=>Math.round(P.getX(i)*1e4)+','+Math.
     const d=Math.hypot(P.getX(i)-Po.getX(i),P.getY(i)-Po.getY(i),P.getZ(i)-Po.getZ(i)),t=Math.max(0,Math.min(1,(d-.0005)/.0035)),w=t*t*(3-2*t);if(w<=0) continue;
     const v=acc.get(key(P,i));if(!v||v.lengthSq()<1e-14) continue;n.copy(v).normalize();a.fromBufferAttribute(N,i).lerp(n,w).normalize();N.setXYZ(i,a.x,a.y,a.z);}
     N.needsUpdate=true;}}
+// cucitura delle gambe al centro dell'inguine: nella texture ogni gamba ha la sua metà (v 0-0,25 e 0,25-0,5, la seconda è la prima
+// spostata di 0,25), ma alcuni triangoli fra le cosce hanno vertici delle due metà e prendevano tutto il disegno in mezzo, schiacciato:
+// striscia nera e filetto bianco a zig-zag, come la patta di una tuta da uomo. Il vertice dell'altra metà si sdoppia e prende la
+// metà dei suoi compagni (solo il corpo della donna: geometria nuova, i vertici in più in fondo)
+// (busto e arti hanno gli stessi vertici, ognuno col suo indice: i vertici nuovi si aggiungono uguali anche al busto, così i pesi
+//  della pelle, calcolati dal busto per tutte le parti, valgono anche per loro)
+function crewLegSeam(T,L){const U=L.attributes.uv,ix=Array.from(L.index.array),n=L.attributes.position.count,half=i=>{const u=U.getX(i),v=U.getY(i);return u<.6&&v<.5?(v<.25?0:1):-1;},extra=[];
+  for(let t=0;t<ix.length;t+=3){const h=[0,1,2].map(j=>half(ix[t+j]));if(h.includes(-1)||(h[0]===h[1]&&h[1]===h[2])) continue;
+    const maj=h.filter(x=>x===0).length>=2?0:1;for(let j=0;j<3;j++) if(h[j]!==maj){extra.push([ix[t+j],maj]);ix[t+j]=n+extra.length-1;}}
+  if(!extra.length) return [T,L];
+  const grow=(g,index)=>{const c=new THREE.BufferGeometry();for(const [nm,a] of Object.entries(g.attributes)){const k=a.itemSize,arr=new a.array.constructor((a.count+extra.length)*k);arr.set(a.array);
+      extra.forEach(([i,maj],e)=>{for(let q=0;q<k;q++) arr[(a.count+e)*k+q]=a.array[i*k+q];if(nm==='uv') arr[(a.count+e)*k+1]+=maj?.25:-.25;});c.setAttribute(nm,new THREE.BufferAttribute(arr,k,a.normalized));}
+    c.setIndex(index);c.computeBoundingSphere();sharedRes.add(c);return c;};
+  return [grow(T,Array.from(T.index.array)),grow(L,ix)];}
 // inguine della donna: il corpo è quello del pilota e davanti, al centro, aveva il rigonfiamento della patta; nella donna il davanti
 // scende piatto e rientra fra le cosce. Prima si abbassa il centro attorno al pube, poi (15-12-2026, la sporgenza restava in fondo,
 // fra le cosce, e si vedeva ballando) il centro non va oltre un profilo che dal pube scende e rientra fra le gambe; le cosce, da
@@ -26802,7 +26817,7 @@ function pilotInguineF(x,y,z){const ax=Math.abs(x),sm=(a,b,v)=>{const t=Math.max
 // (sta sulla funzione: le auto si costruiscono prima che lo script arrivi qui)
 function pilotGeoN(){if(pilotGeoN.g) return pilotGeoN.g;crewGeoFix();const G=pilotGeo(),f=g=>{const c=g.clone(),P=c.attributes.position;
     for(let i=0;i<P.count;i++) P.setZ(i,pilotInguineF(P.getX(i),P.getY(i),P.getZ(i)));c.computeBoundingSphere();sharedRes.add(c);return c;};
-  const T=f(G.torso),L=f(G.limbs);crewNormFix([[G.torso,T],[G.limbs,L]]);return pilotGeoN.g=Object.assign({},G,{torso:T,limbs:L});}
+  const T=f(G.torso),L=f(G.limbs);crewNormFix([[G.torso,T],[G.limbs,L]]);const [T2,L2]=crewLegSeam(T,L);return pilotGeoN.g=Object.assign({},G,{torso:T2,limbs:L2});}
 const PILOT_F_PJ={sh:[0.145,0.49,-0.07],el:[0.41,0.493,-0.10],wr:[0.655,0.512,-0.09]};
 function pilotGeoF(){
   if(PILOT_GF) return PILOT_GF;crewGeoFix();const G=pilotGeo(),ex=(v,c,w)=>Math.exp(-(((v-c)/w)**2)),sm=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
@@ -26845,7 +26860,7 @@ function pilotGeoF(){
       P.setXYZ(i,x,y,z);}
     return c;};
   const T=morph(G.torso),L=morph(G.limbs);crewNormFix([[G.torso,T],[G.limbs,L]]);
-  return PILOT_GF=Object.assign({},G,{torso:T,limbs:L});
+  const [T2,L2]=crewLegSeam(T,L);return PILOT_GF=Object.assign({},G,{torso:T2,limbs:L2});
 }
 // punti veri della suola (piede sinistro, coordinate del modello): i vertici più bassi della scarpa, uno per spicchio attorno al
 // centro, più quelli di mezzo. Servono a posare il piede sul terreno con precisione, comunque sia girato
@@ -27478,7 +27493,7 @@ function cantoCamera(){const C=CANTO;if(!C.show||!C.an||!C.dati||!C.rigs) return
 // bassa sul terreno vero, dita della ripresa (la mano che tiene trofeo o spumante lo stringe). L'editor ?sequenze resta sulle
 // figure vecchie (anteprima delle stesse posizioni e tempi).
 const SEQ_RIG={mc_camminata:['s_cammina_m','s_cammina_f'],mc_gioia:'s_vittoria',mc_attesa:'s_attesa',mc_saluto:'s_saluto',mc_saluta2:'s_saluto_due',
-  mc_felice:'s_vittoria',mc_contento:'x_standing_happily',mc_inchino:'s_inchino',mc_podio:'s_vittoria_podio',mc_applausi:'x_clapping',mc_pugno:'x_fist_pump',mc_parla:'x_talking_conversation',mc_annuisce:'x_nod_yes',mc_esulta:'x_cheering_fists',mc_folla:'x_rallying_crowd',
+  mc_felice:'s_vittoria',mc_contento:'x_standing_happily',mc_inchino:'s_inchino',mc_podio:'s_vittoria_podio',mc_applausi:'x_clapping',mc_braccia_su:'x_hiphop_raise_the_roof',mc_parla:'x_talking_conversation',mc_annuisce:'x_nod_yes',mc_esulta:'x_cheering_fists',mc_folla:'x_rallying_crowd',
   // (garage: strumenti/mixamo_garage)
   seduto_pc:'g_seduto_pc',caffe:'g_caffe',morsa:'g_morsa',appoggiato:'x_talking_one_hand',seduto_roadbook:'g_seduto_roadbook',seduto_beve:'g_seduto_beve'};
 const SEQ_RIGC={};
@@ -31396,7 +31411,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.404');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.405');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
