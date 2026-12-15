@@ -37,6 +37,7 @@ function build(d){
   const root=document.createElement('div');root.id='cnE';root.innerHTML=`<div class="bar"><button class="min" title="Nascondi o mostra la linea del tempo (tasto H)">▾</button><b>Spettacolo · editor</b><button class="play" title="Spazio">▶</button><span class="tm">0:00.0 / 0:00</span>
     <span class="now">—</span><button data-z="-1">−</button><button data-z="1">+</button><label><input type="checkbox" class="snap" checked> aggancia ai battiti</label>
     <select class="shot" title="Per guardare meglio: tiene ferma un'inquadratura (non si salva)"><option value="">Regia</option><option value="M">Solo primo piano lui</option><option value="F">Solo primo piano lei</option><option value="due">Solo tutti e due</option><option value="giro">Solo giro attorno</option><option value="basso">Solo dal basso</option><option value="largo">Solo larga</option></select>
+    <select class="vis" title="Effetto sul casco di chi canta (si salva con Salva)"></select>
     <span class="rg">Blocco di regia: <select class="rtipo" disabled></select><select class="rchi" disabled><option value="">—</option><option value="M">lui</option><option value="F">lei</option></select><button class="rauto">Regia automatica</button></span>
     <button class="del" title="Canc">Elimina blocco</button><button class="undo" title="Ctrl+Z">Annulla</button><button class="save">Salva</button><span class="st">nessuna modifica</span>
     <span class="help">clic sul righello: salta · trascina un blocco o i suoi bordi · trascina su una corsia vuota: blocco nuovo</span></div><div class="sc"><canvas></canvas></div>`;
@@ -118,6 +119,9 @@ function build(d){
   const ridotto=()=>{root.classList.toggle('ridotto');$('.min').textContent=root.classList.contains('ridotto')?'▴':'▾';};$('.min').onclick=ridotto;
   root.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const c=now();pps=Math.max(3,Math.min(90,pps*(+b.dataset.z>0?1.5:1/1.5)));resize();sc.scrollLeft=X(c)-sc.clientWidth/2;draw();});
   $('.snap').onchange=e=>snap=e.target.checked;
+  // (casco di chi canta: le versioni di CANTO_VISIERE; la scelta va in D.visiera e si salva con il resto)
+  {const V=JSON.parse(E('JSON.stringify(CANTO_VISIERE)')),sv=$('.vis');sv.innerHTML=Object.entries(V).map(([k,l])=>`<option value="${k}">Casco: ${l}</option>`).join('');sv.value=V[D.visiera]?D.visiera:'classica';
+   sv.onchange=e=>{D.visiera=e.target.value;E('CANTO.dati.visiera='+JSON.stringify(D.visiera));dirty=true;status();e.target.blur();};}
   $('.shot').onchange=e=>{window.__cantoS=e.target.value||null;E('CANTO.shotForce=window.__cantoS;CANTO.shot=null');e.target.blur();};
   $('.del').onclick=()=>{if(selR!=null&&R.length>1){push();const i=selR;if(i>0) R[i-1][1]=R[i][1];else R[1][0]=R[0][0];R.splice(i,1);selR=null;rsel();applyR();return;}
     if(!sel) return;push();L[sel.k].splice(sel.i,1);sel=null;apply();draw();};

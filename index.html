@@ -1205,7 +1205,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.405 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.406 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -27184,7 +27184,7 @@ function makeRig(def,size=512,o={}){
     where(b,out){root.updateMatrixWorld(true);_mi.copy(root.matrixWorld).invert();return out.setFromMatrixPosition(_m.copy(_mi).multiply(bones[b].matrixWorld));},
     hold(i,obj){const hd=new THREE.Group();hd.scale.setScalar(1/(hS*s));hd.add(obj);hands[i].add(hd);rig.props.push(hd);obj.traverse(q=>{if(q.isMesh){q.castShadow=false;q.receiveShadow=true;}});return hd;},
     dispose(){F.parent&&F.parent.remove(F);suit.map&&suit.map.dispose();hm.map&&hm.map.dispose();}};
-  rig.hS=hS;rig.HOFF=HOFF;rig.setPose({},null);
+  rig.hS=hS;rig.HOFF=HOFF;rig.helmM=hm;rig.col=col;rig.setPose({},null);
   return rig;
 }
 // clip del mocap sullo scheletro completo (gioco/canto/mosse/<nome>.json, da strumenti/mocap/scheletro.py)
@@ -27334,8 +27334,9 @@ function cantoBasis(out,u0,n0,u,n){const a=_cnX.copy(n0).addScaledVector(u0,-n0.
 function cantoBone(r,b,pos,q){r.root.updateMatrixWorld(true);_cnMi.copy(r.root.matrixWorld).invert();_cnM.copy(_cnMi).multiply(r.bones[b].matrixWorld).decompose(pos,q||_cnQ2,_cnSc);return pos;}
 // braccio del microfono: dal microfono alla mentoniera si ricava la mano (presa e orientamento), poi gomito e spalla
 function cantoMicArm(r,W,e,t){const sd=r.side,k=r.mk,head=cantoBone(r,'head',_cnH,_cnQ);const hq=_cnQ.clone();
-  // (testina davanti alla mentoniera, un filo sotto; impugnatura che scende in avanti e verso il lato della mano)
-  const mic=_cnG.set(0,.03,.275+.02*Math.sin(t*1.7)).applyQuaternion(hq).add(head);
+  // (testina davanti alla mentoniera, un filo sotto; impugnatura che scende in avanti e verso il lato della mano. 15-12-2026: 4,5 cm
+  //  più in basso, prima la mano stava troppo alta)
+  const mic=_cnG.set(0,-.02,.275+.02*Math.sin(t*1.7)).applyQuaternion(hq).add(head);
   const a=_cnA.set(k*.3,-.82,.48).normalize().applyQuaternion(hq),G=_cnB.copy(mic).addScaledVector(a,CANTO_MIC_H/r.s);
   const x=_cnX.copy(a).multiplyScalar(-k),z0=_cnZ.set(-k,0,-.35).applyQuaternion(hq);z0.addScaledVector(x,-z0.dot(x)).normalize();const y=_cnY.crossVectors(z0,x);
   _cnM.makeBasis(x,y,z0);const qh=new THREE.Quaternion().setFromRotationMatrix(_cnM);
@@ -27434,7 +27435,45 @@ function cantoPosa(r,t,dt,e){const C=CANTO,d=C.dati,L=C.prog[r.V];if(!L||!L.leng
   rigFingers(r.hands[r.mi],[1,1,1,1],[1,1],0,r.wrap);const fi=1-r.mi;
   if(clip.dita){const fr=Math.floor(((ct*clip.fps)%clip.n+clip.n)%clip.n),o=fr*10+fi*5,D=clip.dita;rigFingers(r.hands[fi],[D[o],D[o+1],D[o+2],D[o+3]],[.3+.5*D[o+4],D[o+4]]);}
   else rigFingers(r.hands[fi],[.35,.37,.39,.4],[.45,.35]);
-  const m=r.visor;if(m.emissive){r.glow+=((me?Math.min(1,.25+e*1.5):0)-r.glow)*Math.min(1,dt*14);m.emissive.setRGB(r.glow,.55*r.glow,.12*r.glow);m.emissiveIntensity=.9;}}
+  cantoVisor(r,t,dt,e,me,ot);}
+// ---------- casco di chi canta (versione scelta nell'editor, d.visiera) ----------
+// classica: la visiera si accende d'arancio col volume della voce. led (proposta): equalizzatore di LED nella visiera, simmetrico dal
+// centro, nel colore di chi canta (lui ambra, lei fucsia, quando cantano insieme oro per tutti e due); le strisce del casco si
+// accendono sugli accenti del brano e, piano, a ogni battito mentre canta. onda: come led, ma nella visiera la linea della voce.
+// La visiera ha u da un lato all'altro e v dal basso in alto, in cima la fascia bianca della scritta (lì niente luce)
+const CANTO_VISIERE={classica:'Classica',led:'Equalizzatore',onda:'Onda della voce'};
+const CANTO_VCOL={M:new THREE.Color('#ffa034'),F:new THREE.Color('#ff38b0'),MF:new THREE.Color('#ffd76a')};
+// (secondi dall'ultimo istante della lista ≤ t)
+function cantoDa(L,t){let lo=0,hi=L?L.length:0;while(lo<hi){const m=(lo+hi)>>1;if(L[m]<=t) lo=m+1;else hi=m;}return lo?t-L[lo-1]:99;}
+// maschera delle strisce del casco: i punti della texture del casco col colore delle strisce (acc, c2), non quello di fondo
+function cantoHelmMask(r){if(r.hmask) return r.hmask;const src=r.helmM.map.image,w=src.width>>2,h=src.height>>2,cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const g=cv.getContext('2d');g.drawImage(src,0,0,w,h);const D=g.getImageData(0,0,w,h),px=D.data,col=r.col,rgb=c=>{const n=parseInt((c||'#000').slice(1),16);return [n>>16,(n>>8)&255,n&255];};
+  const B=rgb(col.helm),S=[rgb(col.acc),rgb(col.c2)],d2=(a,i)=>(a[0]-px[i])**2+(a[1]-px[i+1])**2+(a[2]-px[i+2])**2;
+  for(let i=0;i<px.length;i+=4){const on=d2(B,i)>3600&&S.some(a=>d2(a,i)<2500);px[i]=px[i+1]=px[i+2]=on?255:0;px[i+3]=255;}
+  g.putImageData(D,0,0);r.hmask=new THREE.CanvasTexture(cv);return r.hmask;}
+function cantoVisor(r,t,dt,e,me,ot){const d=CANTO.dati,mode=CANTO_VISIERE[d.visiera]?d.visiera:'classica',m=r.visor,h=r.helmM;if(!m.emissive) return;
+  r.glow+=((me?Math.min(1,.25+e*1.5):0)-r.glow)*Math.min(1,dt*14);
+  if(mode==='classica'){if(m.emissiveMap){m.emissiveMap=null;m.needsUpdate=true;}if(h&&h.emissiveMap){h.emissiveMap=null;h.emissive.setRGB(0,0,0);h.needsUpdate=true;}
+    m.emissive.setRGB(r.glow,.55*r.glow,.12*r.glow);m.emissiveIntensity=.9;return;}
+  if(!r.vx){const cv=document.createElement('canvas');cv.width=128;cv.height=32;r.vx={cv,g:cv.getContext('2d'),tx:new THREE.CanvasTexture(cv),b:new Float32Array(9),pk:new Float32Array(9),c:CANTO_VCOL[r.V].clone()};}
+  const V=r.vx,g=V.g,W=128,H=32,top=7;
+  if(m.emissiveMap!==V.tx){m.emissiveMap=V.tx;m.needsUpdate=true;}
+  // colore: di chi canta, oro quando cantano insieme
+  V.c.lerp(CANTO_VCOL[me&&ot?'MF':r.V],Math.min(1,dt*4));
+  const sing=Math.min(1,r.glow*1.3);g.fillStyle='#000';g.fillRect(0,0,W,H);
+  if(mode==='led'){const N=9,cw=W/(2*N-1);
+    for(let i=0;i<N;i++){const sh=Math.exp(-((i/(N-1))**2)*2.2),fl=(.55+.45*Math.sin(t*(6.1+i*1.9)+i*2.3))*(.7+.3*Math.sin(t*2.7+i*.9)),lv=sing*Math.min(1,e*1.7)*sh*fl;
+      V.b[i]+=(lv-V.b[i])*Math.min(1,dt*(lv>V.b[i]?30:7));V.pk[i]=Math.max(V.pk[i]-dt*.5,V.b[i]);
+      const rows=8,cell=(H-top)/rows;for(const s2 of [-1,1]){if(i===0&&s2>0) continue;const x=W/2+s2*i*cw-cw/2;
+        for(let k=0;k<rows;k++){const lit=V.b[i]*rows>k+.3,pkr=Math.floor(V.pk[i]*rows)===k&&V.pk[i]>.08;const a=lit?.45+.55*(k/rows):pkr?.9:.022;
+          g.fillStyle=`rgba(255,255,255,${a})`;g.fillRect(x+.75,H-(k+1)*cell+1,cw-1.5,cell-1.5);}}}}
+  else{g.lineJoin='round';const amp=(H-top)*.42*Math.min(1,e*1.8)*sing,yc=top+(H-top)/2;
+    for(const [lw,al] of [[6,.25],[2.5,1]]){g.strokeStyle=`rgba(255,255,255,${al})`;g.lineWidth=lw;g.beginPath();
+      for(let x=0;x<=W;x+=2){const u=x/W,env=Math.sin(Math.PI*u),y=yc+amp*env*(.6*Math.sin(u*19+t*11)+.3*Math.sin(u*41-t*17)+.1*Math.sin(u*7+t*5));x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}}
+  V.tx.needsUpdate=true;m.emissive.copy(V.c);m.emissiveIntensity=1.5;
+  // strisce del casco: accenti (lampo che si spegne in mezzo secondo) e battito leggero mentre canta
+  if(h){const mk=cantoHelmMask(r);if(h.emissiveMap!==mk){h.emissiveMap=mk;h.needsUpdate=true;}
+    const fa=Math.exp(-cantoDa(d.accenti,t)*5),fb=me?.22*Math.exp(-cantoDa(d.beats,t)*9):0;h.emissive.copy(V.c).multiplyScalar(Math.min(1.6,fa*1.4+fb));h.emissiveIntensity=1;}}
 function cantoShow(on){const C=CANTO;if(C.show===on) return;C.show=on;document.body.classList.toggle('cantoShow',on);if(!on){cantoStop();C.idle=0;if(C.fov0){camera.fov=C.fov0;camera.updateProjectionMatrix();C.fov0=null;}}}
 // (qualsiasi comando dell'utente: il menu torna; durante lo spettacolo quel comando si ferma qui e non arriva al menu)
 for(const ev of ['pointerdown','keydown','wheel','touchstart']) window.addEventListener(ev,e=>{CANTO.idle=0;if(CANTO.show&&!CANTO.editor){cantoShow(false);e.preventDefault();e.stopImmediatePropagation();}},{capture:true,passive:false});
@@ -31411,7 +31450,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.405');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.406');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
