@@ -49,9 +49,10 @@
   .title .menuList button{background:rgba(20,28,17,.72);color:var(--text);padding:14px 20px;font-size:17px;font-weight:bold;text-align:left;border:none;border-left:4px solid transparent;border-radius:10px;cursor:pointer;
     backdrop-filter:blur(3px);transition:transform .15s,background .15s;font-family:inherit;}
   .title .menuList button.sel{background:var(--accent);color:#1b2418;border-left-color:#e8564f;transform:translateX(8px);}
-  #titleTA{max-height:62vh;overflow-y:auto;overflow-x:hidden;width:min(470px,100%);padding-right:14px;}
-  .title #titleTA button{padding:9px 16px;font-size:14.5px;display:flex;justify-content:space-between;gap:10px;}
-  #titleTA button small{opacity:.75;font-weight:normal;}
+  :is(#titleTA,#pauseTA){max-height:62vh;overflow-y:auto;overflow-x:hidden;width:min(470px,100%);padding-right:14px;}
+  .title :is(#titleTA,#pauseTA) button{padding:9px 16px;font-size:14.5px;display:flex;justify-content:space-between;gap:10px;}
+  :is(#titleTA,#pauseTA) button small{opacity:.75;font-weight:normal;}
+  .taNota{padding:8px 13px;color:#fff;font-size:12.5px;line-height:1.35;opacity:.8;}
   .titleRecord{color:var(--text);opacity:.85;font-size:14px;margin-top:22px;animation:fadeIn 1s .6s both;}
   .titleRecord b{color:var(--accent);}
   .titleFoot{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--text);opacity:.55;font-size:12px;padding:0 16px;}
@@ -59,14 +60,10 @@
   @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
   @media (prefers-reduced-motion:reduce){.logo,.checker,.titleMenu,.titleRecord{animation:none;}}
   /* menu pausa */
-  #pauseMenu .card{max-width:340px;}
   /* --- pausa, opzioni e fine tappa: stile "racing" come la schermata iniziale e l'HUD --- */
-  #pauseMenu .card,.overlay.result .card{background:linear-gradient(160deg,rgba(20,24,30,.95),rgba(9,11,15,.92));border:1px solid rgba(255,255,255,.08);
+  .overlay.result .card{background:linear-gradient(160deg,rgba(20,24,30,.95),rgba(9,11,15,.92));border:1px solid rgba(255,255,255,.08);
     border-top:3px solid var(--accent);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.55);backdrop-filter:blur(6px);}
-  #pauseMenu .card{max-width:380px;padding:20px 22px 16px;text-align:left;}
-  .pHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px;}
-  .pHead h2,.overlay.result .card h2{font-family:'Russo One','Segoe UI',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:1px;transform:skewX(-8deg);}
-  .pHead h2{font-size:26px;margin:0;color:#fff;}
+  .overlay.result .card h2{font-family:'Russo One','Segoe UI',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:1px;transform:skewX(-8deg);}
   .pTag{font:600 12px 'Saira Semi Condensed','Segoe UI',sans-serif;color:var(--text);opacity:.7;text-transform:uppercase;letter-spacing:.8px;text-align:right;}
   .pStats{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;margin:2px 0 8px;}
   .pStat{background:rgba(255,255,255,.06);border-radius:8px;padding:6px 9px 4px;}
@@ -74,20 +71,13 @@
   .pStat b{display:block;font:500 25px/1 'Teko','Segoe UI',sans-serif;color:#fff;font-variant-numeric:tabular-nums;margin-top:2px;}
   .pProg{height:4px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden;margin:0 0 14px;}
   .pProg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#ffe39a);}
-  #pauseMenu .menuList{gap:6px;}
-  #pauseMenu .menuList button,.overlay.result .card button{font-family:'Saira Semi Condensed','Segoe UI',sans-serif;font-weight:700;letter-spacing:.3px;}
-  #pauseMenu .menuList button{font-size:15.5px;padding:10px 14px;border:none;border-left:3px solid transparent;border-radius:8px;transition:background .12s,transform .12s;}
-  #pauseMenu .menuList button.sel{border-left-color:#e8564f;transform:translateX(4px);}
-  .card .menuList button.warn2,.card .menuList button.warn2.sel{background:#c0392b;color:#fff;}
-  #pauseMenu .pauseHint{text-align:center;}
+  .overlay.result .card button{font-family:'Saira Semi Condensed','Segoe UI',sans-serif;font-weight:700;letter-spacing:.3px;}
   .overlay.result .card h2{font-size:22px;color:#fff;}
   .overlay.result .card .secondary{display:block;width:100%;margin-top:8px;}
   .overlay.result #oB{display:block;width:100%;font-size:17px;padding:12px;}
   .overlay.result #oB+br{display:none;}
   .overlay.result #oReplay{display:block;width:100%;margin-top:8px;padding:10px;background:transparent;color:var(--accent);border:2px solid var(--accent);}
   .menuList{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px;}
-  .card .menuList button{background:rgba(255,255,255,.1);color:var(--text);padding:11px 16px;font-size:14.5px;text-align:left;border:2px solid transparent;transition:background .12s;}
-  .card .menuList button.sel{background:var(--accent);color:#1b2418;}
   /* elemento evidenziato dalla navigazione con tastiera/joypad */
   .navSel{outline:3px solid var(--accent)!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,207,92,.25)!important;}
   .pauseHint{font-size:11.5px !important;opacity:.6 !important;margin:4px 0 0 !important;}
@@ -169,7 +159,7 @@
   .title{--logoCx:160px;}
   .title .titleMenu{margin-left:max(0px,calc(var(--logoCx) - min(320px,100%)/2));}
   .title.wide .titleMenu{margin-left:max(0px,calc(var(--logoCx) - min(360px,100%)/2));}
-  .title #titleTA{margin-left:max(0px,calc(var(--logoCx) - min(470px,100%)/2));}
+  .title :is(#titleTA,#pauseTA){margin-left:max(0px,calc(var(--logoCx) - min(470px,100%)/2));}
   .title .boardTable{margin-left:max(0px,calc(var(--logoCx) - min(460px,100%)/2));}
   .title .titleRecord{align-self:flex-start;width:min(320px,100%);text-align:center;margin-left:max(0px,calc(var(--logoCx) - min(320px,100%)/2));}
   @media not ((min-width:900px) and (min-height:540px)){.title .carCard{margin-left:max(0px,calc(var(--logoCx) - min(360px,100%)/2));}}
@@ -215,8 +205,8 @@
   @media (max-width:760px),(max-height:500px){.quickAudio{gap:6px;padding:5px 8px;}.quickAudio .vBar,.quickAudio .vPct{display:none;}.qaIcon{width:34px;height:34px;line-height:34px;font-size:16px;}}
   .menuList button.sel.volRow .vBar{background:rgba(27,36,24,.25);}
   .menuList button.sel.volRow .vBar i{background:#1b2418;}
-  #titleOptions button.sel.volRow .vBar{background:rgba(255,255,255,.14);}   /* (nelle opzioni la riga scelta resta scura: barra chiara) */
-  #titleOptions button.sel.volRow .vBar i{background:var(--accent);}
+  :is(#titleOptions,#pauseOptions) button.sel.volRow .vBar{background:rgba(255,255,255,.14);}   /* (nelle opzioni la riga scelta resta scura: barra chiara) */
+  :is(#titleOptions,#pauseOptions) button.sel.volRow .vBar i{background:var(--accent);}
   .boardSel{text-align:center !important;position:relative;}
   .bsLbl{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.6;}
   .boardTable{width:min(460px,100%);margin-top:10px;max-height:44vh;overflow-y:auto;}
@@ -406,7 +396,7 @@
     .title .menuList{gap:5px;}
     .title .menuList button{padding:8px 16px;font-size:14px;}
     .titleMenu{max-height:58vh;overflow-y:auto;}
-    #titleTA{max-height:56vh;}
+    :is(#titleTA,#pauseTA){max-height:56vh;}
     .titleRecord{margin-top:8px;font-size:12px;}
     .titleFoot{display:none;}
     .titleHead{font-size:12px;margin:-4px 0 6px;}
@@ -535,9 +525,9 @@
   .title:not(.introMode) .quickAudio{top:auto;bottom:27px;right:max(28px,4vw);border-radius:5px;padding:6px 10px;}
   .title:not(.introMode) .titleRecord{margin:14px 0 0;width:min(380px,35vw);font-size:12px;text-align:left;opacity:.6;}
   .title:not(.introMode) .titleFoot{bottom:7px;font-size:10px;}
-  .title:not(.introMode) #titleTA{width:min(360px,32vw);max-height:55vh;padding:2px 14px 2px 2px;scrollbar-width:thin;scrollbar-color:#768078 transparent;}
-  .title:not(.introMode) #titleTA button{padding:11px 13px;font-size:14px;background:rgba(8,16,16,.8);}
-  .title:not(.introMode) #titleTA button.sel{background:var(--accent);}
+  .title:not(.introMode) :is(#titleTA,#pauseTA){width:min(360px,32vw);max-height:55vh;padding:2px 14px 2px 2px;scrollbar-width:thin;scrollbar-color:#768078 transparent;}
+  .title:not(.introMode) :is(#titleTA,#pauseTA) button{padding:11px 13px;font-size:14px;background:rgba(8,16,16,.8);}
+  .title:not(.introMode) :is(#titleTA,#pauseTA) button.sel{background:var(--accent);}
   .jukePlayer{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:min(1060px,94vw);box-sizing:border-box;display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,340px);gap:22px;align-items:center;
     padding:18px 18px 18px 14px;color:#edf1ed;background:rgba(8,16,16,.93);border:1px solid rgba(255,255,255,.15);border-top:2px solid var(--accent);border-radius:10px;box-shadow:0 18px 70px rgba(0,0,0,.35);}
   .jukePlayer[hidden]{display:none;}
@@ -630,7 +620,7 @@
     .title #titleMain>button:not(.menuUtility):not(.pilotBadge){min-height:60px;padding:10px 14px;gap:12px;}
     .navTitle{font-size:20px;}.navDesc{font-size:11px;}
     .title #titleMain .pilotBadge{top:18px;right:20px;min-width:150px;padding:9px 12px;}
-    .title:not(.introMode) #titleTA{width:35vw;max-height:50vh;}
+    .title:not(.introMode) :is(#titleTA,#pauseTA){width:35vw;max-height:50vh;}
     .coursePreview{right:3vw;width:52vw;}.courseArt{height:170px;padding:20px;}.courseArt h2{font-size:27px;}.courseDetails{padding:17px 20px;}.courseMeta{gap:8px;}.courseMeta b{font-size:14px;}
     .title:not(.introMode) .carCard{position:absolute;right:20px;bottom:85px;width:250px;}.garagePaint{left:38%;bottom:85px;min-width:245px;}
     .title:not(.introMode) .quickAudio .vBar,.title:not(.introMode) .quickAudio .vPct{display:none;}
@@ -652,7 +642,7 @@
     .title:not(.introMode){padding:85px 22px 100px;justify-content:flex-start;}
     .title:not(.introMode)>.logoImg{width:230px;max-height:16vh;}
     .title:not(.introMode) .titleMenu{width:100%;}
-    .title:not(.introMode) #titleTA{width:100%;max-height:30vh;}
+    .title:not(.introMode) :is(#titleTA,#pauseTA){width:100%;max-height:30vh;}
     .coursePreview{position:relative;inset:auto;transform:none;width:100%;margin-top:12px;flex-shrink:0;}.courseArt{height:140px;}
     .title:not(.introMode) .quickAudio{right:18px;bottom:18px;}
     .title:not(.introMode) .carCard{position:relative;inset:auto;width:100%;margin-top:15px;}.garagePaint{position:relative;inset:auto;transform:none;min-width:0;width:100%;margin-top:12px;}
@@ -661,21 +651,21 @@
 
   .title:is([data-view="ta"],[data-view="car"]):not(.introMode)>.logoImg{max-height:13vh;width:280px;}
   .title:is([data-view="ta"],[data-view="car"]):not(.introMode)>.karmaBy{margin-bottom:14px!important;}
-  .title:not(.introMode) #titleTA{max-height:50vh;}
+  .title:not(.introMode) :is(#titleTA,#pauseTA){max-height:50vh;}
   .title.wide:not(.introMode) #titleGarage{max-height:50vh;overflow-y:auto;padding-right:8px;scrollbar-width:thin;}
   @media(max-height:600px){
     .title:is([data-view="ta"],[data-view="car"]):not(.introMode)>.logoImg,
     .title:is([data-view="ta"],[data-view="car"]):not(.introMode)>.karmaBy{display:none!important;}
-    .title:not(.introMode) :is(#titleTA,#titleGarage){max-height:calc(100dvh - 145px);}
+    .title:not(.introMode) :is(:is(#titleTA,#pauseTA),#titleGarage){max-height:calc(100dvh - 145px);}
   }
 
-  .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode)>.logoImg{max-height:13vh;width:280px;}
-  .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode)>.karmaBy{margin-bottom:14px!important;}
-  .title:not(.introMode) :is(#titleOptions,#titleGraphics,#titleAudio,#titleLang){max-height:50vh;overflow-y:auto;padding:2px 10px 2px 2px;scrollbar-width:thin;}
+  .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"],[data-view="view"],[data-view="pause"]):not(.introMode)>.logoImg{max-height:13vh;width:280px;}
+  .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"],[data-view="view"],[data-view="pause"]):not(.introMode)>.karmaBy{margin-bottom:14px!important;}
+  .title:not(.introMode) :is(:is(#titleOptions,#pauseOptions),:is(#titleGraphics,#pauseGraphics),:is(#titleAudio,#pauseAudio,#pauseView),#titleLang){max-height:50vh;overflow-y:auto;padding:2px 10px 2px 2px;scrollbar-width:thin;}
   @media(max-height:600px){
-    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode)>.logoImg,
-    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode)>.karmaBy{display:none!important;}
-    .title:not(.introMode) :is(#titleOptions,#titleGraphics,#titleAudio,#titleLang){max-height:calc(100dvh - 145px);}
+    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"],[data-view="view"],[data-view="pause"]):not(.introMode)>.logoImg,
+    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"],[data-view="view"],[data-view="pause"]):not(.introMode)>.karmaBy{display:none!important;}
+    .title:not(.introMode) :is(:is(#titleOptions,#pauseOptions),:is(#titleGraphics,#pauseGraphics),:is(#titleAudio,#pauseAudio,#pauseView),#titleLang){max-height:calc(100dvh - 145px);}
   }
   @media(max-height:600px){.garagePaint{bottom:18px;}}
 
@@ -696,15 +686,15 @@
   /* Main menu: a centred dashboard of four large, tactile cards. */
   .title[data-view="main"]{align-items:center;justify-content:safe center;padding:76px 24px 92px;background:radial-gradient(ellipse at 50% 43%,#07111180,#050c0b54 58%,#030807a6),linear-gradient(0deg,#040a0bec,transparent 38%);}
   .title[data-view="main"] .brandLockup{--brand-width:min(580px,78vw,62dvh);margin:0 0 clamp(20px,3dvh,32px);}
-  .title[data-view="main"] #titleMain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(760px,90vw);max-height:none;overflow:visible;margin:0;padding:0;}
-  .title[data-view="main"] #titleMain>button:not(.menuUtility):not(.pilotBadge){position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-width:0;min-height:clamp(90px,13dvh,136px);padding:20px 26px;gap:22px;border:1px solid #d6e4d135;border-left:1px solid #d6e4d135;border-radius:9px;background:linear-gradient(125deg,#20312de8,#0a1413ed);color:#f1f5e9;box-shadow:0 8px 24px #0003,inset 0 1px #ffffff0d;text-align:left;transition:background .16s,border-color .16s,box-shadow .16s;}
-  .title[data-view="main"] #titleMain>button:not(.menuUtility):not(.pilotBadge)::before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(125deg,transparent 0 22px,#ffffff03 22px 23px);pointer-events:none;}
-  .title[data-view="main"] #titleMain>button:not(.menuUtility):not(.pilotBadge)::after{content:'→';position:absolute;right:16px;top:13px;font-size:17px;opacity:.35;}
-  .title[data-view="main"] #titleMain>button:not(.menuUtility):not(.pilotBadge):is(.sel,:hover,:focus-visible){background:linear-gradient(120deg,#ffdb78,#efb943);color:#18251c;border-color:#ffeab1;box-shadow:0 10px 34px #0004,inset 0 1px #fff6;transform:none;}
-  .title[data-view="main"] #titleMain>button>.menuIcon{width:38px;height:38px;stroke-width:1.35;color:var(--accent);}
-  .title[data-view="main"] #titleMain>button:is(.sel,:hover,:focus-visible)>.menuIcon{color:inherit;}
-  .title[data-view="main"] .navTitle{font-size:clamp(23px,2.2vw,29px);line-height:1.08;letter-spacing:.015em;}
-  .title[data-view="main"] .navDesc{display:block;font-size:12px;line-height:1.4;opacity:.75;max-width:235px;margin-top:7px;}
+  .title:is([data-view="main"],[data-view="pause"]) :is(#titleMain,#pauseList){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(760px,90vw);max-height:none;overflow:visible;margin:0;padding:0;}
+  .title:is([data-view="main"],[data-view="pause"]) :is(#titleMain,#pauseList)>button:not(.menuUtility):not(.pilotBadge){position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-width:0;min-height:clamp(90px,13dvh,136px);padding:20px 26px;gap:22px;border:1px solid #d6e4d135;border-left:1px solid #d6e4d135;border-radius:9px;background:linear-gradient(125deg,#20312de8,#0a1413ed);color:#f1f5e9;box-shadow:0 8px 24px #0003,inset 0 1px #ffffff0d;text-align:left;transition:background .16s,border-color .16s,box-shadow .16s;}
+  .title:is([data-view="main"],[data-view="pause"]) :is(#titleMain,#pauseList)>button:not(.menuUtility):not(.pilotBadge)::before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(125deg,transparent 0 22px,#ffffff03 22px 23px);pointer-events:none;}
+  .title:is([data-view="main"],[data-view="pause"]) :is(#titleMain,#pauseList)>button:not(.menuUtility):not(.pilotBadge)::after{content:'→';position:absolute;right:16px;top:13px;font-size:17px;opacity:.35;}
+  .title:is([data-view="main"],[data-view="pause"]) :is(#titleMain,#pauseList)>button:not(.menuUtility):not(.pilotBadge):is(.sel,:hover,:focus-visible){background:linear-gradient(120deg,#ffdb78,#efb943);color:#18251c;border-color:#ffeab1;box-shadow:0 10px 34px #0004,inset 0 1px #fff6;transform:none;}
+  .title:is([data-view="main"],[data-view="pause"]) :is(#titleMain,#pauseList)>button>.menuIcon{width:38px;height:38px;stroke-width:1.35;color:var(--accent);}
+  .title:is([data-view="main"],[data-view="pause"]) :is(#titleMain,#pauseList)>button:is(.sel,:hover,:focus-visible)>.menuIcon{color:inherit;}
+  .title:is([data-view="main"],[data-view="pause"]) .navTitle{font-size:clamp(23px,2.2vw,29px);line-height:1.08;letter-spacing:.015em;}
+  .title:is([data-view="main"],[data-view="pause"]) .navDesc{display:block;font-size:12px;line-height:1.4;opacity:.75;max-width:235px;margin-top:7px;}
   .mainUtilities{grid-column:1/-1;display:flex;justify-content:center;align-items:stretch;gap:10px;margin-top:5px;}
   .title[data-view="main"] #titleMain .menuUtility{position:static;display:flex;align-items:center;justify-content:center;gap:9px;min-width:135px;padding:11px 18px;border:1px solid #d6e4d130;border-radius:6px;background:#0a1413de;font-size:13px;}
   .title[data-view="main"] #titleMain .menuUtility:is(.sel,:hover,:focus-visible){background:var(--accent);color:#18251c;border-color:#ffeab1;}
@@ -733,9 +723,9 @@
   @media(max-width:650px){
     .title[data-view="main"]{padding:70px 16px 92px;}
     .title[data-view="main"] #titleMain{width:100%;max-width:560px;gap:10px;}
-    .title[data-view="main"] #titleMain>button:not(.menuUtility):not(.pilotBadge){min-height:112px;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;padding:17px 18px;}
-    .title[data-view="main"] #titleMain>button>.menuIcon{width:28px;height:28px;}
-    .title[data-view="main"] .navTitle{font-size:23px;}.title[data-view="main"] .navDesc{font-size:11px;margin-top:5px;}
+    .title:is([data-view="main"],[data-view="pause"]) :is(#titleMain,#pauseList)>button:not(.menuUtility):not(.pilotBadge){min-height:112px;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;padding:17px 18px;}
+    .title:is([data-view="main"],[data-view="pause"]) :is(#titleMain,#pauseList)>button>.menuIcon{width:28px;height:28px;}
+    .title:is([data-view="main"],[data-view="pause"]) .navTitle{font-size:23px;}.title:is([data-view="main"],[data-view="pause"]) .navDesc{font-size:11px;margin-top:5px;}
     .title[data-view="main"] #titleMain .pilotBadge{top:14px;right:16px;min-width:0;padding:8px 12px;gap:8px;}
     .title[data-view="main"] .quickAudio{bottom:35px;right:50%;transform:translateX(50%);padding:4px 8px;}
     .title[data-view="main"] .brandLockup{--brand-width:min(460px,84vw,50dvh);}
@@ -745,9 +735,9 @@
     .title[data-view="main"]{padding:16px 22px 58px;}
     .title[data-view="main"] .brandLockup{--brand-width:min(420px,62vw,48dvh);margin-bottom:14px;}
     .title[data-view="main"] #titleMain{width:min(700px,88vw);gap:8px;}
-    .title[data-view="main"] #titleMain>button:not(.menuUtility):not(.pilotBadge){min-height:72px;padding:12px 20px;gap:16px;flex-direction:row;align-items:center;}
-    .title[data-view="main"] #titleMain>button>.menuIcon{width:28px;height:28px;}
-    .title[data-view="main"] .navTitle{font-size:22px;}.title[data-view="main"] .navDesc{font-size:11px;margin-top:3px;}
+    .title:is([data-view="main"],[data-view="pause"]) :is(#titleMain,#pauseList)>button:not(.menuUtility):not(.pilotBadge){min-height:72px;padding:12px 20px;gap:16px;flex-direction:row;align-items:center;}
+    .title:is([data-view="main"],[data-view="pause"]) :is(#titleMain,#pauseList)>button>.menuIcon{width:28px;height:28px;}
+    .title:is([data-view="main"],[data-view="pause"]) .navTitle{font-size:22px;}.title:is([data-view="main"],[data-view="pause"]) .navDesc{font-size:11px;margin-top:3px;}
     .title[data-view="main"] #titleMain .menuUtility{padding:8px 14px;font-size:12px;}
     .title[data-view="main"] .titleRecord{display:none;}
     .title[data-view="main"] #titleMain .pilotBadge{top:12px;right:16px;min-width:0;padding:7px 10px;}
@@ -759,8 +749,8 @@
     .title:not(.introMode):not([data-view="main"])>.brandLockup{display:none;}
   }
   @media(max-width:380px){
-    .title[data-view="main"] .navTitle{font-size:20px;}
-    .title[data-view="main"] #titleMain>button:not(.menuUtility):not(.pilotBadge){padding:15px 13px;}
+    .title:is([data-view="main"],[data-view="pause"]) .navTitle{font-size:20px;}
+    .title:is([data-view="main"],[data-view="pause"]) :is(#titleMain,#pauseList)>button:not(.menuUtility):not(.pilotBadge){padding:15px 13px;}
     .title[data-view="main"] .mainUtilities{gap:7px;}.title[data-view="main"] #titleMain .menuUtility{min-width:0;padding:10px 12px;}
   }
 
@@ -776,32 +766,32 @@
   .title[data-view="main"] #titleMain .pilotBadge:is(.sel,:hover,:focus-visible){background:linear-gradient(120deg,#ffdb78,#efb943);color:#18251c;border-color:#ffeab1;box-shadow:0 10px 34px #0004,inset 0 1px #fff6;transform:none;}
   .title[data-view="main"] #titleMain .pilotBadge:is(.sel,:hover,:focus-visible)::before{opacity:.19;filter:saturate(.4);}
   .title[data-view="main"] #titleMain .pilotBadge:is(.sel,:hover,:focus-visible) small{opacity:.75;}
-  .title[data-view="main"] #titleMain>button:not(.menuUtility):not(.pilotBadge)::before{background-image:linear-gradient(100deg,#06100fdd,#06100f22),var(--tile-art);background-size:cover;background-position:center;opacity:.78;filter:saturate(.65);transition:opacity .16s;}
-  .title[data-view="main"] #titleMain>button:not(.menuUtility):not(.pilotBadge):is(.sel,:hover,:focus-visible)::before{opacity:.19;filter:saturate(.4);}
+  .title:is([data-view="main"],[data-view="pause"]) :is(#titleMain,#pauseList)>button:not(.menuUtility):not(.pilotBadge)::before{background-image:linear-gradient(100deg,#06100fdd,#06100f22),var(--tile-art);background-size:cover;background-position:center;opacity:.78;filter:saturate(.65);transition:opacity .16s;}
+  .title:is([data-view="main"],[data-view="pause"]) :is(#titleMain,#pauseList)>button:not(.menuUtility):not(.pilotBadge):is(.sel,:hover,:focus-visible)::before{opacity:.19;filter:saturate(.4);}
 
   /* Shared visual language for all menus and dialogs. */
   .title,.overlay{--menu-panel:linear-gradient(140deg,#20312df5,#091412f5);--menu-edge:#d4e2d02e;--menu-shadow:0 20px 70px #0006;}
   .title:not([data-view="main"]) .menuList button,.overlay .card button{border:1px solid var(--menu-edge);border-radius:7px;}
   .title:not([data-view="main"]) .menuList button{font-family:'Saira Semi Condensed','Segoe UI',sans-serif;font-weight:700;background:#142320df;color:#edf3e9;line-height:1.3;}
-  .title:not([data-view="main"]) .menuList button:is(.sel,:hover,:focus-visible),#pauseMenu .menuList button:is(.sel,:hover,:focus-visible){background:var(--accent);color:#18251c;border-color:#ffe9a6;transform:none;}
+  .title:not([data-view="main"]) .menuList button:is(.sel,:hover,:focus-visible){background:var(--accent);color:#18251c;border-color:#ffe9a6;transform:none;}
   .title:not([data-view="main"]) .menuList button[data-act="back"]{background:#ffffff08;color:#c7d3c9;text-align:center;min-height:42px;font-size:15px;}
   .title:not([data-view="main"]) .menuList button[data-act="back"]:is(.sel,:hover,:focus-visible){background:var(--accent);color:#18251c;}
 
   /* Settings and language form a single centred control panel. */
-  .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode){align-items:center;justify-content:safe center;padding:60px 24px 100px;background:radial-gradient(ellipse at 50% 40%,#07131080,#030907b3);}
-  .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode)>.brandLockup{display:flex;--brand-width:min(310px,58vw,31dvh);margin:0 0 22px;}
-  .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode)>.titleHead{font:700 clamp(23px,3vw,32px)/1.1 'Saira Semi Condensed','Segoe UI',sans-serif;letter-spacing:.11em;margin:0 0 20px;text-align:center;}
-  .title:not(.introMode) :is(#titleOptions,#titleGraphics,#titleAudio,#titleLang){width:min(740px,100%);margin:0;padding:20px;max-height:57dvh;background:var(--menu-panel);border:1px solid var(--menu-edge);border-top:2px solid #ffcf5c99;border-radius:12px;box-shadow:var(--menu-shadow);backdrop-filter:blur(10px);scrollbar-width:thin;}
-  .title[data-view="options"] #titleOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
-  .title[data-view="options"] #titleOptions>button{min-height:75px;padding:18px 22px;font-size:20px;overflow-wrap:anywhere;}
-  .title[data-view="options"] #titleOptions>[data-act="back"]{grid-column:1/-1;min-height:44px;margin-top:2px;padding:10px;}
-  .title[data-view="graphics"] #titleGraphics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(740px,100%);gap:12px;}
-  .title[data-view="graphics"] #titleGraphics button{min-height:65px;font-size:19px;padding:14px 20px;overflow-wrap:anywhere;}
-  .title[data-view="graphics"] #titleGraphics>[data-act="back"]{grid-column:1/-1;min-height:44px;padding:10px;}
-  .title[data-view="audio"] #titleAudio{width:min(580px,100%);gap:12px;}
-  .title[data-view="audio"] #titleAudio button{min-height:65px;font-size:20px;padding:16px 22px;}
-  .title[data-view="audio"] #titleAudio>[data-act="back"]{min-height:44px;padding:10px;}
-  .title[data-view="options"] #titleOptions>[data-act="resetrec"]{grid-column:1/-1;}
+  .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"],[data-view="view"],[data-view="pause"]):not(.introMode){align-items:center;justify-content:safe center;padding:60px 24px 100px;background:radial-gradient(ellipse at 50% 40%,#07131080,#030907b3);}
+  .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"],[data-view="view"],[data-view="pause"]):not(.introMode)>.brandLockup{display:flex;--brand-width:min(310px,58vw,31dvh);margin:0 0 22px;}
+  .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"],[data-view="view"],[data-view="pause"]):not(.introMode)>.titleHead{font:700 clamp(23px,3vw,32px)/1.1 'Saira Semi Condensed','Segoe UI',sans-serif;letter-spacing:.11em;margin:0 0 20px;text-align:center;}
+  .title:not(.introMode) :is(:is(#titleOptions,#pauseOptions),:is(#titleGraphics,#pauseGraphics),:is(#titleAudio,#pauseAudio,#pauseView),#titleLang){width:min(740px,100%);margin:0;padding:20px;max-height:57dvh;background:var(--menu-panel);border:1px solid var(--menu-edge);border-top:2px solid #ffcf5c99;border-radius:12px;box-shadow:var(--menu-shadow);backdrop-filter:blur(10px);scrollbar-width:thin;}
+  .title[data-view="options"] :is(#titleOptions,#pauseOptions){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  .title[data-view="options"] :is(#titleOptions,#pauseOptions)>button{min-height:75px;padding:18px 22px;font-size:20px;overflow-wrap:anywhere;}
+  .title[data-view="options"] :is(#titleOptions,#pauseOptions)>[data-act="back"]{grid-column:1/-1;min-height:44px;margin-top:2px;padding:10px;}
+  .title[data-view="graphics"] :is(#titleGraphics,#pauseGraphics){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(740px,100%);gap:12px;}
+  .title[data-view="graphics"] :is(#titleGraphics,#pauseGraphics) button{min-height:65px;font-size:19px;padding:14px 20px;overflow-wrap:anywhere;}
+  .title[data-view="graphics"] :is(#titleGraphics,#pauseGraphics)>[data-act="back"]{grid-column:1/-1;min-height:44px;padding:10px;}
+  .title:is([data-view="audio"],[data-view="view"]) :is(#titleAudio,#pauseAudio,#pauseView){width:min(580px,100%);gap:12px;}
+  .title:is([data-view="audio"],[data-view="view"]) :is(#titleAudio,#pauseAudio,#pauseView) button{min-height:65px;font-size:20px;padding:16px 22px;}
+  .title:is([data-view="audio"],[data-view="view"]) :is(#titleAudio,#pauseAudio,#pauseView)>[data-act="back"]{min-height:44px;padding:10px;}
+  .title[data-view="options"] :is(#titleOptions,#pauseOptions)>[data-act="resetrec"]{grid-column:1/-1;}
   .title[data-view="lang"] #titleLang{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
   .title[data-view="lang"] #titleLang button{min-height:54px;padding:12px 16px;font-size:18px;}
   .title[data-view="lang"] #titleLang>[data-act="back"]{grid-column:1/-1;}
@@ -814,9 +804,9 @@
   .title[data-view="ta"]{display:grid;grid-template-columns:minmax(270px,.8fr) minmax(360px,1.2fr);grid-template-areas:'brand brand' 'head head' 'list preview';column-gap:28px;row-gap:18px;align-content:safe center;align-items:start;justify-content:normal;padding:40px max(28px,calc((100vw - 1220px)/2)) 90px;background:linear-gradient(0deg,#040b0bd9,#07100d77);}
   .title[data-view="ta"]>.brandLockup{display:flex;grid-area:brand;--brand-width:min(280px,30dvh);margin:0 auto;}
   .title[data-view="ta"]>.titleHead{grid-area:head;text-align:center;margin:0 0 4px;font-size:23px;letter-spacing:.1em;}
-  .title[data-view="ta"] #titleTA{grid-area:list;width:100%;margin:0;max-height:min(500px,49dvh);padding:12px;background:var(--menu-panel);border:1px solid var(--menu-edge);border-radius:12px;box-shadow:var(--menu-shadow);gap:8px;}
-  .title[data-view="ta"] #titleTA button{min-height:63px;padding:12px 16px;font-size:18px;align-items:center;}
-  .title[data-view="ta"] #titleTA button small{font-size:12px;line-height:1.3;}
+  .title[data-view="ta"] :is(#titleTA,#pauseTA){grid-area:list;width:100%;margin:0;max-height:min(500px,49dvh);padding:12px;background:var(--menu-panel);border:1px solid var(--menu-edge);border-radius:12px;box-shadow:var(--menu-shadow);gap:8px;}
+  .title[data-view="ta"] :is(#titleTA,#pauseTA) button{min-height:63px;padding:12px 16px;font-size:18px;align-items:center;}
+  .title[data-view="ta"] :is(#titleTA,#pauseTA) button small{font-size:12px;line-height:1.3;}
   .title[data-view="ta"]>.coursePreview{grid-area:preview;position:static;inset:auto;transform:none;width:100%;margin:0;border:1px solid var(--menu-edge);border-top:2px solid var(--accent);background:var(--menu-panel);border-radius:12px;box-shadow:var(--menu-shadow);}
   .courseArt{height:clamp(150px,23dvh,235px);}.courseDetails{padding:22px 26px;}.courseArt h2{font-family:'Saira Semi Condensed','Segoe UI',sans-serif;font-weight:800;}
 
@@ -844,15 +834,14 @@
 
   /* Pause, bindings, briefing and results share typography, spacing and buttons. */
   .overlay{padding:24px;background:#030b09b8;backdrop-filter:blur(5px);}
-  #pauseMenu .card,#settings .card,#overlay .card{width:min(640px,100%);max-width:640px;max-height:calc(100dvh - 48px);overflow-y:auto;padding:28px;border:1px solid var(--menu-edge);border-top:2px solid var(--accent);border-radius:12px;background:var(--menu-panel);box-shadow:var(--menu-shadow);text-align:left;}
-  #pauseMenu .card{max-width:520px;}#settings .card{width:min(780px,100%);max-width:780px;padding:30px;}
-  .overlay .card h2,.pHead h2{font-family:'Saira Semi Condensed','Segoe UI',sans-serif;font-weight:800;font-size:30px;letter-spacing:.04em;line-height:1.1;transform:none;margin-bottom:16px;}
+  #settings .card,#overlay .card{width:min(640px,100%);max-width:640px;max-height:calc(100dvh - 48px);overflow-y:auto;padding:28px;border:1px solid var(--menu-edge);border-top:2px solid var(--accent);border-radius:12px;background:var(--menu-panel);box-shadow:var(--menu-shadow);text-align:left;}
+  #settings .card{width:min(780px,100%);max-width:780px;padding:30px;}
+  .overlay .card h2{font-family:'Saira Semi Condensed','Segoe UI',sans-serif;font-weight:800;font-size:30px;letter-spacing:.04em;line-height:1.1;transform:none;margin-bottom:16px;}
   .overlay .card p{font-size:14px;line-height:1.6;}
   .overlay .card button{font-family:'Saira Semi Condensed','Segoe UI',sans-serif;font-size:17px;min-height:44px;}
   .overlay .card button:hover{box-shadow:inset 0 0 0 1px var(--accent);}
-  #pauseMenu .menuList{gap:10px;margin-top:15px;}#pauseMenu .menuList button{padding:13px 17px;min-height:48px;font-size:18px;border:1px solid var(--menu-edge);border-radius:7px;}
-  #pauseMenu .pStats{gap:10px;margin:0 0 12px;}.pStat{border:1px solid #ffffff12;border-radius:7px;padding:10px 12px;}.pStat b{font-size:30px;}.pProg{margin-bottom:20px;}
-  .card .menuList button.warn2,.card .menuList button.warn2.sel{background:#b64332!important;color:white!important;border-color:#ff9a78!important;}
+  .pStats{gap:10px;margin:0 0 12px;}.pStat{border:1px solid #ffffff12;border-radius:7px;padding:10px 12px;}.pStat b{font-size:30px;}.pProg{margin-bottom:20px;}
+  #pauseMenu .menuList button.warn2{background:#b64332!important;color:white!important;border-color:#ff9a78!important;}
   #overlay .card>button{display:block;width:100%;margin-top:10px;padding:12px 18px;}#overlay .card>br{display:none;}
   #overlay .legend,#overlay .stagelist{padding:16px;border:1px solid var(--menu-edge);background:#ffffff05;border-radius:8px;line-height:1.6;}
   #settings h2{text-align:left;}#settings .setRow{padding:12px 0;margin:0;border-bottom:1px solid #ffffff12;gap:14px;font-size:15px;}#settings .setRow>span:first-child{font-weight:700;}
@@ -864,7 +853,7 @@
     .title[data-view="ta"]{grid-template-columns:minmax(0,1fr);grid-template-areas:'brand' 'head' 'preview' 'list';align-content:start;padding:24px 18px 95px;row-gap:16px;}
     .title[data-view="ta"]>.brandLockup{--brand-width:min(220px,24dvh);}
     .title[data-view="ta"]>.titleHead{font-size:20px;}
-    .title[data-view="ta"] #titleTA{max-height:35dvh;}
+    .title[data-view="ta"] :is(#titleTA,#pauseTA){max-height:35dvh;}
     .title[data-view="ta"] .courseArt{height:145px;}.title[data-view="ta"] .courseDetails{padding:14px 18px;}.title[data-view="ta"] .courseHelp{display:none;}.title[data-view="ta"] .courseRecord{margin-top:12px;padding-top:12px;}
     .title:not([data-view="main"]):not(.introMode) .quickAudio{right:18px;bottom:25px;}
     .title[data-view="car"]{padding:18px 18px 105px;justify-content:flex-start;}
@@ -873,26 +862,26 @@
     .title[data-view="car"] .carCard{right:16px;top:auto;bottom:120px;transform:none;width:200px;padding:15px;}.title[data-view="car"] .carCard .ccName{font-size:21px;}.title[data-view="car"] .ccDesc,.title[data-view="car"] .ccNote{display:none;}.title[data-view="car"] .ccRow{font-size:11px;padding:2px 0;}.title[data-view="car"] .ccBar{gap:2px;}.title[data-view="car"] .ccBar i{width:8px;}.title[data-view="car"] .ccSpec{font-size:12px;gap:12px;margin:9px 0;}
     .title[data-view="car"] .garagePaint{position:absolute;left:50%;bottom:65px;transform:translateX(-50%);width:auto;min-width:285px;padding:12px 16px;}
     .title[data-view="board"] .boardPanel{padding:20px;}.title[data-view="board"] .bTable{font-size:12px;}.title[data-view="board"] .bTable td{padding:8px 5px;}
-    .overlay{padding:16px;}#pauseMenu .card,#settings .card,#overlay .card{padding:20px;max-height:calc(100dvh - 32px);}#settings .setActions{bottom:-20px;}
+    .overlay{padding:16px;}#settings .card,#overlay .card{padding:20px;max-height:calc(100dvh - 32px);}#settings .setActions{bottom:-20px;}
   }
   @media(max-width:480px){
-    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode){padding:25px 16px 95px;}
-    .title:not(.introMode) :is(#titleOptions,#titleGraphics,#titleAudio,#titleLang){padding:12px;}
-    .title[data-view="options"] #titleOptions{gap:9px;}.title[data-view="options"] #titleOptions>button{min-height:80px;padding:13px;font-size:17px;}
+    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"],[data-view="view"],[data-view="pause"]):not(.introMode){padding:25px 16px 95px;}
+    .title:not(.introMode) :is(:is(#titleOptions,#pauseOptions),:is(#titleGraphics,#pauseGraphics),:is(#titleAudio,#pauseAudio,#pauseView),#titleLang){padding:12px;}
+    .title[data-view="options"] :is(#titleOptions,#pauseOptions){gap:9px;}.title[data-view="options"] :is(#titleOptions,#pauseOptions)>button{min-height:80px;padding:13px;font-size:17px;}
     .title[data-view="lang"] #titleLang{gap:7px;}.title[data-view="lang"] #titleLang button{font-size:15px;padding:10px;gap:8px;}.title[data-view="lang"] #titleLang .langFlag{width:24px;height:16px;}
     #settings .setRow{align-items:flex-start;}#settings .seg{flex-wrap:wrap;}#settings .seg button{padding:7px 10px;font-size:13px;}#settings .bindBtn{min-width:0;font-size:12px;}.bindTable td:first-child{max-width:115px;}#settings .setActions{gap:8px;}#settings .setActions button{font-size:14px;padding:10px;}
     .title[data-view="car"] .carCard{width:calc(100% - 32px);bottom:123px;}.title[data-view="car"] .carCard .ccRow{display:none;}.title[data-view="car"] .ccSpec{margin-bottom:0;}.title[data-view="car"] .carCard .ccName{font-size:18px;}
   }
   @media(max-height:600px){
-    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode){padding:18px 22px 70px;}
-    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode)>.brandLockup{display:none;}
-    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"]):not(.introMode)>.titleHead{font-size:23px;margin-bottom:13px;}
-    .title:not(.introMode) :is(#titleOptions,#titleGraphics,#titleAudio,#titleLang){max-height:calc(100dvh - 140px);padding:14px;}
-    .title[data-view="options"] #titleOptions>button{min-height:54px;padding:11px 16px;font-size:17px;}
+    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"],[data-view="view"],[data-view="pause"]):not(.introMode){padding:18px 22px 70px;}
+    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"],[data-view="view"],[data-view="pause"]):not(.introMode)>.brandLockup{display:none;}
+    .title:is([data-view="options"],[data-view="graphics"],[data-view="audio"],[data-view="lang"],[data-view="view"],[data-view="pause"]):not(.introMode)>.titleHead{font-size:23px;margin-bottom:13px;}
+    .title:not(.introMode) :is(:is(#titleOptions,#pauseOptions),:is(#titleGraphics,#pauseGraphics),:is(#titleAudio,#pauseAudio,#pauseView),#titleLang){max-height:calc(100dvh - 140px);padding:14px;}
+    .title[data-view="options"] :is(#titleOptions,#pauseOptions)>button{min-height:54px;padding:11px 16px;font-size:17px;}
     .title[data-view="ta"]{padding-top:20px;padding-bottom:66px;grid-template-areas:'head head' 'list preview';row-gap:15px;}
-    .title[data-view="ta"]>.brandLockup{display:none;}.title[data-view="ta"] #titleTA{max-height:calc(100dvh - 130px);}.title[data-view="ta"] .courseArt{height:110px;}.title[data-view="ta"] .courseDetails{padding:12px 18px;}.title[data-view="ta"] .courseProfile,.title[data-view="ta"] .courseHelp{display:none;}.title[data-view="ta"] .courseRecord{margin-top:10px;padding-top:10px;}
+    .title[data-view="ta"]>.brandLockup{display:none;}.title[data-view="ta"] :is(#titleTA,#pauseTA){max-height:calc(100dvh - 130px);}.title[data-view="ta"] .courseArt{height:110px;}.title[data-view="ta"] .courseDetails{padding:12px 18px;}.title[data-view="ta"] .courseProfile,.title[data-view="ta"] .courseHelp{display:none;}.title[data-view="ta"] .courseRecord{margin-top:10px;padding-top:10px;}
     .title[data-view="car"]{padding-top:16px;}.title[data-view="car"]>.brandLockup{display:none;}.title.wide[data-view="car"] #titleGarage{max-height:calc(100dvh - 140px);}.title[data-view="car"] .carCard{top:60px;bottom:auto;transform:none;padding:15px;}.title[data-view="car"] .ccDesc{display:none;}.title[data-view="car"] .garagePaint{bottom:25px;}
-    #pauseMenu .pStats{margin-bottom:6px;}.pStat{padding:6px 9px;}.pStat b{font-size:24px;}#pauseMenu .menuList button{padding:10px 14px;min-height:42px;}.overlay .card h2,.pHead h2{font-size:25px;margin-bottom:12px;}
+    .pStats{margin-bottom:6px;}.pStat{padding:6px 9px;}.pStat b{font-size:24px;}.overlay .card h2{font-size:25px;margin-bottom:12px;}
   }
 
 
@@ -901,7 +890,7 @@
   @media(max-height:600px) and (min-width:761px){.title[data-view="car"] .garagePaint{left:50%;}}
   @media(max-width:760px) and (max-height:600px){
     .title[data-view="ta"]{grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'preview' 'list';align-content:start;}
-    .title[data-view="ta"] #titleTA{max-height:40dvh;}
+    .title[data-view="ta"] :is(#titleTA,#pauseTA){max-height:40dvh;}
   }
   @media(max-width:480px) and (max-height:600px){
     .title[data-view="car"] .carCard,.title[data-view="car"] .garagePaint{position:relative;inset:auto;transform:none;width:100%;min-width:0;margin-top:15px;}
@@ -909,38 +898,33 @@
 
 
   /* Section-specific muted artwork inside every Options tile. */
-  #titleOptions>[data-act="pilot"]{--option-art:url('anteprime-menu/pilota.webp');}
-  #titleOptions>[data-act="controls"]{--option-art:url('anteprime-menu/comandi.webp');}
-  #titleOptions>[data-act="graphics"]{--option-art:url('anteprime-stage/stage-27.webp');}
-  #titleOptions>[data-act="fs"]{--option-art:url('anteprime-menu/schermo.webp');}
-  #titleOptions>[data-act="resetrec"]{--option-art:url('anteprime-menu/record.webp');}
-  #titleOptions>[data-act="back"]{--option-art:url('anteprime-menu/garage.webp');}
-  .title[data-view="options"] #titleOptions>button{position:relative;isolation:isolate;overflow:hidden;background:#14231f;}
-  .title[data-view="options"] #titleOptions>button::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(95deg,#091611e8,#09161120),var(--option-art);background-size:cover;background-position:center;opacity:.8;filter:saturate(.7);transition:opacity .16s;}
-  .title[data-view="options"] #titleOptions>button:is(.sel,:hover,:focus-visible){background:var(--accent);color:#18251c;}
-  .title[data-view="options"] #titleOptions>button:is(.sel,:hover,:focus-visible)::before{opacity:.17;}
-  .title[data-view="options"] #titleOptions>[data-act="back"]::before{opacity:.23;}
+  :is(#titleOptions,#pauseOptions)>[data-act="pilot"]{--option-art:url('anteprime-menu/pilota.webp');}
+  :is(#titleOptions,#pauseOptions)>[data-act="controls"]{--option-art:url('anteprime-menu/comandi.webp');}
+  :is(#titleOptions,#pauseOptions)>[data-act="graphics"]{--option-art:url('anteprime-stage/stage-27.webp');}
+  :is(#titleOptions,#pauseOptions)>[data-act="fs"]{--option-art:url('anteprime-menu/schermo.webp');}
+  :is(#titleOptions,#pauseOptions)>[data-act="resetrec"]{--option-art:url('anteprime-menu/record.webp');}
+  :is(#titleOptions,#pauseOptions)>[data-act="back"]{--option-art:url('anteprime-menu/garage.webp');}
+  .title[data-view="options"] :is(#titleOptions,#pauseOptions)>button{position:relative;isolation:isolate;overflow:hidden;background:#14231f;}
+  .title[data-view="options"] :is(#titleOptions,#pauseOptions)>button::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(95deg,#091611e8,#09161120),var(--option-art);background-size:cover;background-position:center;opacity:.8;filter:saturate(.7);transition:opacity .16s;}
+  .title[data-view="options"] :is(#titleOptions,#pauseOptions)>button:is(.sel,:hover,:focus-visible){background:var(--accent);color:#18251c;}
+  .title[data-view="options"] :is(#titleOptions,#pauseOptions)>button:is(.sel,:hover,:focus-visible)::before{opacity:.17;}
+  .title[data-view="options"] :is(#titleOptions,#pauseOptions)>[data-act="back"]::before{opacity:.23;}
 
 
   /* Every submenu uses quiet, section-specific artwork behind its controls. */
-  :is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>button,#settings :is(.seg>button,.bindBtn,.setActions>button),#overlay .card>button{--submenu-art:url('anteprime-menu/garage.webp');position:relative;isolation:isolate;overflow:hidden;}
-  :is(:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>button,#settings :is(.seg>button,.bindBtn,.setActions>button),#overlay .card>button)::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(95deg,#06130fed,#06130f38),var(--submenu-art);background-position:center;background-size:cover;filter:saturate(.55);opacity:.58;transition:opacity .16s;}
-  :is(:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>button,#settings :is(.seg>button,.bindBtn,.setActions>button),#overlay .card>button):is(.sel,.on,.navSel,:hover,:focus-visible)::before{opacity:.14;}
-  :is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>[data-act="back"]::before{opacity:.18;}
-  #titleGraphics>[data-act="video"]{--submenu-art:url('anteprime-menu/schermo.webp');}
-  #titleGraphics>[data-act="rays"]{--submenu-art:url('anteprime-stage/stage-24.webp');}
-  #titleGraphics>[data-act="bloom"]{--submenu-art:url('anteprime-stage/stage-20.webp');}
-  #titleGraphics>[data-act="refl"]{--submenu-art:url('anteprime-stage/stage-20.webp');}
-  #titleGraphics>[data-act="csm"]{--submenu-art:url('anteprime-stage/stage-24.webp');}
+  :is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>button,#settings :is(.seg>button,.bindBtn,.setActions>button),#overlay .card>button{--submenu-art:url('anteprime-menu/garage.webp');position:relative;isolation:isolate;overflow:hidden;}
+  :is(:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>button,#settings :is(.seg>button,.bindBtn,.setActions>button),#overlay .card>button)::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(95deg,#06130fed,#06130f38),var(--submenu-art);background-position:center;background-size:cover;filter:saturate(.55);opacity:.58;transition:opacity .16s;}
+  :is(:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>button,#settings :is(.seg>button,.bindBtn,.setActions>button),#overlay .card>button):is(.sel,.on,.navSel,:hover,:focus-visible)::before{opacity:.14;}
+  :is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-act="back"]::before{opacity:.18;}
+  :is(#titleGraphics,#pauseGraphics)>[data-act="video"]{--submenu-art:url('anteprime-menu/schermo.webp');}
+  :is(#titleGraphics,#pauseGraphics)>[data-act="rays"]{--submenu-art:url('anteprime-stage/stage-24.webp');}
+  :is(#titleGraphics,#pauseGraphics)>[data-act="bloom"]{--submenu-art:url('anteprime-stage/stage-20.webp');}
+  :is(#titleGraphics,#pauseGraphics)>[data-act="refl"]{--submenu-art:url('anteprime-stage/stage-20.webp');}
+  :is(#titleGraphics,#pauseGraphics)>[data-act="csm"]{--submenu-art:url('anteprime-stage/stage-24.webp');}
   #titleName>[data-act="nameOk"]{--submenu-art:url('anteprime-menu/pilota.webp');}
   #titleBoard>#boardSel{--submenu-art:url('anteprime-menu/record.webp');}
   #titleBoard>#boardCar{--submenu-art:url('anteprime-menu/garage.webp');}
-  #pauseList>[data-act="resume"]{--submenu-art:url('anteprime-stage/stage-16.webp');}
-  #pauseList>[data-act="restart"]{--submenu-art:url('anteprime-stage/stage-27.webp');}
-  #pauseList>[data-act="stages"]{--submenu-art:url('anteprime-stage/stage-24.webp');}
-  #pauseList>[data-act="opts"]{--submenu-art:url('anteprime-menu/comandi.webp');}
-  #pauseOpts>:is([data-act="cam"],[data-act="video"],[data-act="fs"]){--submenu-art:url('anteprime-menu/schermo.webp');}
-  #pauseOpts>[data-act="controls"],#settings :is(.seg>button,.bindBtn){--submenu-art:url('anteprime-menu/comandi.webp');}
+  #settings :is(.seg>button,.bindBtn){--submenu-art:url('anteprime-menu/comandi.webp');}
   #settings :is(.seg>button,.bindBtn)::before{opacity:.23;}
   #settings :is(.seg>button,.bindBtn):is(.on,.navSel,.capturing,:hover,:focus-visible)::before{opacity:.08;}
   #overlay .card>#oB{--submenu-art:url('anteprime-stage/stage-16.webp');}
@@ -948,21 +932,21 @@
   #overlay .card>#oSet{--submenu-art:url('anteprime-menu/comandi.webp');}
   #overlay .card>#oReplay{--submenu-art:url('anteprime-menu/schermo.webp');}
   #settings .setActions>#setReset{--submenu-art:url('anteprime-menu/record.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>[data-c="14"]{--submenu-art:url('anteprime-stage/stage-14.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>[data-c="15"]{--submenu-art:url('anteprime-stage/stage-15.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>[data-c="16"]{--submenu-art:url('anteprime-stage/stage-16.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>[data-c="17"]{--submenu-art:url('anteprime-stage/stage-17.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>[data-c="18"]{--submenu-art:url('anteprime-stage/stage-18.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>[data-c="19"]{--submenu-art:url('anteprime-stage/stage-19.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>[data-c="20"]{--submenu-art:url('anteprime-stage/stage-20.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>[data-c="21"]{--submenu-art:url('anteprime-stage/stage-21.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>[data-c="22"]{--submenu-art:url('anteprime-stage/stage-22.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>[data-c="23"]{--submenu-art:url('anteprime-stage/stage-23.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>[data-c="24"]{--submenu-art:url('anteprime-stage/stage-24.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>[data-c="25"]{--submenu-art:url('anteprime-stage/stage-25.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>[data-c="26"]{--submenu-art:url('anteprime-stage/stage-26.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>[data-c="27"]{--submenu-art:url('anteprime-stage/stage-27.webp');}
-:is(#titleGraphics,#titleLang,#titleGarage,#titleTA,#titleName,#titleBoard,#pauseList,#pauseOpts,#pauseStages,#titleRun,#titleLoad,#titleCredits,#titleAudio)>[data-c="28"]{--submenu-art:url('anteprime-stage/stage-28.webp');}
+:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="14"]{--submenu-art:url('anteprime-stage/stage-14.webp');}
+:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="15"]{--submenu-art:url('anteprime-stage/stage-15.webp');}
+:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="16"]{--submenu-art:url('anteprime-stage/stage-16.webp');}
+:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="17"]{--submenu-art:url('anteprime-stage/stage-17.webp');}
+:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="18"]{--submenu-art:url('anteprime-stage/stage-18.webp');}
+:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="19"]{--submenu-art:url('anteprime-stage/stage-19.webp');}
+:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="20"]{--submenu-art:url('anteprime-stage/stage-20.webp');}
+:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="21"]{--submenu-art:url('anteprime-stage/stage-21.webp');}
+:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="22"]{--submenu-art:url('anteprime-stage/stage-22.webp');}
+:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="23"]{--submenu-art:url('anteprime-stage/stage-23.webp');}
+:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="24"]{--submenu-art:url('anteprime-stage/stage-24.webp');}
+:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="25"]{--submenu-art:url('anteprime-stage/stage-25.webp');}
+:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="26"]{--submenu-art:url('anteprime-stage/stage-26.webp');}
+:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="27"]{--submenu-art:url('anteprime-stage/stage-27.webp');}
+:is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="28"]{--submenu-art:url('anteprime-stage/stage-28.webp');}
 #titleLang>[data-l="it"]{--submenu-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22langFlag%22%20viewBox%3D%220%200%2036%2024%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2212%22%20height%3D%2224%22%20fill%3D%22%23009246%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%220%22%20width%3D%2212%22%20height%3D%2224%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%220%22%20width%3D%2212%22%20height%3D%2224%22%20fill%3D%22%23ce2b37%22%2F%3E%3C%2Fsvg%3E");}
 #titleLang>[data-l="en"]{--submenu-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22langFlag%22%20viewBox%3D%220%200%2036%2024%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2236%22%20height%3D%2224%22%20fill%3D%22%23012169%22%2F%3E%3Cpath%20d%3D%22M0%200L36%2024M36%200L0%2024%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M0%200L36%2024M36%200L0%2024%22%20stroke%3D%22%23c8102e%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%220%22%20width%3D%228%22%20height%3D%2224%22%20fill%3D%22white%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%228%22%20width%3D%2236%22%20height%3D%228%22%20fill%3D%22white%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%220%22%20width%3D%224%22%20height%3D%2224%22%20fill%3D%22%23c8102e%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%2210%22%20width%3D%2236%22%20height%3D%224%22%20fill%3D%22%23c8102e%22%2F%3E%3C%2Fsvg%3E");}
 #titleLang>[data-l="es"]{--submenu-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22langFlag%22%20viewBox%3D%220%200%2036%2024%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2236%22%20height%3D%2224%22%20fill%3D%22%23aa151b%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%226%22%20width%3D%2236%22%20height%3D%2212%22%20fill%3D%22%23f1bf00%22%2F%3E%3C%2Fsvg%3E");}
@@ -973,20 +957,74 @@
 #titleLang>[data-l="zh"]{--submenu-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22langFlag%22%20viewBox%3D%220%200%2036%2024%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2236%22%20height%3D%2224%22%20fill%3D%22%23de2910%22%2F%3E%3Cpolygon%20points%3D%227.00%2C3.20%207.85%2C5.83%2010.61%2C5.83%208.38%2C7.45%209.23%2C10.07%207.00%2C8.45%204.77%2C10.07%205.62%2C7.45%203.39%2C5.83%206.15%2C5.83%22%20fill%3D%22%23ffde00%22%2F%3E%3Cpolygon%20points%3D%2213.00%2C1.75%2013.28%2C2.61%2014.19%2C2.61%2013.45%2C3.15%2013.73%2C4.01%2013.00%2C3.48%2012.27%2C4.01%2012.55%2C3.15%2011.81%2C2.61%2012.72%2C2.61%22%20fill%3D%22%23ffde00%22%2F%3E%3Cpolygon%20points%3D%2216.00%2C4.75%2016.28%2C5.61%2017.19%2C5.61%2016.45%2C6.15%2016.73%2C7.01%2016.00%2C6.48%2015.27%2C7.01%2015.55%2C6.15%2014.81%2C5.61%2015.72%2C5.61%22%20fill%3D%22%23ffde00%22%2F%3E%3Cpolygon%20points%3D%2216.00%2C8.75%2016.28%2C9.61%2017.19%2C9.61%2016.45%2C10.15%2016.73%2C11.01%2016.00%2C10.48%2015.27%2C11.01%2015.55%2C10.15%2014.81%2C9.61%2015.72%2C9.61%22%20fill%3D%22%23ffde00%22%2F%3E%3Cpolygon%20points%3D%2213.00%2C11.75%2013.28%2C12.61%2014.19%2C12.61%2013.45%2C13.15%2013.73%2C14.01%2013.00%2C13.48%2012.27%2C14.01%2012.55%2C13.15%2011.81%2C12.61%2012.72%2C12.61%22%20fill%3D%22%23ffde00%22%2F%3E%3C%2Fsvg%3E");}
 #titleLang>[data-l="ja"]{--submenu-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22langFlag%22%20viewBox%3D%220%200%2036%2024%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%2236%22%20height%3D%2224%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2212%22%20r%3D%227%22%20fill%3D%22%23bc002d%22%2F%3E%3C%2Fsvg%3E");}
 
-#pauseOpts>[data-act="vol"],#titleAudio>[data-act="vol"],#titleOptions>[data-act="audio"]{--option-art:var(--submenu-art);--submenu-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22260%22%20viewBox%3D%220%200%20800%20260%22%3E%3Crect%20width%3D%22800%22%20height%3D%22260%22%20fill%3D%22%23314b3d%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23c6bd92%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M514%2094h35l53-43v158l-53-43h-35z%22%20fill%3D%22%23b6b08a%22%2F%3E%3Cpath%20d%3D%22M635%2096q34%2034%200%2068m31-102q68%2068%200%20136m32-169q101%20101%200%20202%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");}
+:is(#titleAudio,#pauseAudio,#pauseView)>[data-act="vol"],:is(#titleOptions,#pauseOptions)>[data-act="audio"]{--option-art:var(--submenu-art);--submenu-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%22260%22%20viewBox%3D%220%200%20800%20260%22%3E%3Crect%20width%3D%22800%22%20height%3D%22260%22%20fill%3D%22%23314b3d%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23c6bd92%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M514%2094h35l53-43v158l-53-43h-35z%22%20fill%3D%22%23b6b08a%22%2F%3E%3Cpath%20d%3D%22M635%2096q34%2034%200%2068m31-102q68%2068%200%20136m32-169q101%20101%200%20202%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");}
 #overlay .card>#oB::before,#settings .setActions>#setClose::before{opacity:.12;}
 #titleRun>[data-act="run1"]{--submenu-art:url('anteprime-stage/stage-16.webp');}
 #titleRun>[data-act="run2"]{--submenu-art:url('anteprime-stage/stage-24.webp');}
 #titleRun>[data-act="run3"]{--submenu-art:url('anteprime-stage/stage-27.webp');}
 #titleRun>[data-act="run4"]{--submenu-art:url('anteprime-stage/stage-15.webp');}
 #titleRun>[data-act="loadList"],#titleLoad>[data-act="loadSave"]{--submenu-art:url('anteprime-menu/pilota.webp');}
-#titleGraphics>[data-act="fs"]{--submenu-art:url('anteprime-menu/schermo.webp');}
+:is(#titleGraphics,#pauseGraphics)>[data-act="fs"]{--submenu-art:url('anteprime-menu/schermo.webp');}
 /* fila dei tasti piccoli del menu principale: immagine smorzata come i riquadri grandi */
 .title[data-view="main"] #titleMain .mainUtilities>.menuUtility{position:relative;isolation:isolate;overflow:hidden;}
 .title[data-view="main"] #titleMain .mainUtilities>.menuUtility::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(100deg,#06100fc4,#06100f30),var(--util-art);background-size:cover;background-position:center;opacity:.95;filter:saturate(.7);transition:opacity .16s;}
 .title[data-view="main"] #titleMain .mainUtilities>.menuUtility:is(.sel,:hover,:focus-visible)::before{opacity:.18;}
 .utilityOptions{--util-art:url('anteprime-menu/comandi.webp');}.utilityLang{--util-art:url('anteprime-stage/stage-21.webp');}
 .utilityJukebox{--util-art:url('anteprime-stage/stage-20.webp');}.utilityCredits{--util-art:url('anteprime-stage/stage-26.webp');}
+/* ---- pausa: le stesse pagine del menu principale, sopra la gara ferma ---- */
+#pauseMenu{background:radial-gradient(ellipse at 50% 43%,#071310b8,#030907e0);backdrop-filter:blur(5px);}
+#pauseMenu[data-view="pause"]{padding:34px 24px 64px;}
+#pauseMenu[data-view="pause"]>.brandLockup{--brand-width:min(250px,44vw,22dvh);margin:0 0 14px;}
+/* (grafica e visuale: il quadro sta in basso e la gara resta in vista, così si vede subito cosa cambia) */
+#pauseMenu:is([data-view="graphics"],[data-view="view"]){justify-content:safe flex-end;padding-bottom:52px;background:linear-gradient(0deg,#030907e6,#03090726 72%);backdrop-filter:none;}
+#pauseMenu:is([data-view="graphics"],[data-view="view"])>.brandLockup{display:none;}
+#pauseMenu:is([data-view="graphics"],[data-view="view"])>.titleHead{margin-bottom:12px;}
+#pauseMenu [hidden]{display:none!important;}
+#pauseMenu.sopra{background:#040b0af5;}
+#pauseMenu :is(#pauseOptions,#pauseGraphics,#pauseAudio,#pauseView){max-height:none;}   /* (se non c'è posto scorre la pagina intera) */
+.pInfo{width:min(760px,90vw);box-sizing:border-box;margin:0 0 12px;padding:14px 16px;background:var(--menu-panel);border:1px solid var(--menu-edge);border-top:2px solid #ffcf5c99;border-radius:12px;box-shadow:var(--menu-shadow);}
+.pInfo .pTag{text-align:left;margin:0 0 9px;font-size:14px;color:var(--accent);opacity:1;}
+.pInfo .pProg{margin:0;}
+#pauseMenu .pauseHint{text-align:center;max-width:min(760px,90vw);color:var(--text);}
+#pauseList.ta>[data-act="resume"]{grid-column:1/-1;}
+#pauseList>[data-act="resume"]{--tile-art:url('anteprime-stage/stage-16.webp');}
+#pauseList>[data-act="restart"]{--tile-art:url('anteprime-stage/stage-27.webp');}
+#pauseList>[data-act="stages"]{--tile-art:url('anteprime-stage/stage-24.webp');}
+#pauseList>[data-act="options"]{--tile-art:url('anteprime-menu/comandi.webp');}
+#pauseList>[data-act="quit"]{--tile-art:url('anteprime-menu/garage.webp');}
+#pauseOptions>[data-act="view"],#pauseView>[data-act="cam"]{--option-art:url('anteprime-menu/schermo.webp');--submenu-art:url('anteprime-menu/schermo.webp');}
+#pauseView .vNota{margin:0;padding:2px 6px;font-size:13px;line-height:1.4;color:#c7d3c9;}
+#pauseView .volRow .vLbl{min-width:170px;}
+@media(max-height:760px){#pauseMenu[data-view="pause"]>.brandLockup{display:none;}}
+@media(max-height:600px){#pauseMenu[data-view="pause"]{padding:14px 22px 40px;}#pauseMenu .pauseHint,#pauseMenu .pInfo .pTag{display:none;}.pInfo{padding:9px 12px;margin-bottom:9px;}}
+@media(max-width:650px){#pauseList.ta>[data-act="resume"]{min-height:80px!important;}}
+/* ---- sblocco: cartello al centro con il lucchetto che si apre; dopo qualche secondo sale in alto e lascia libera la scena ---- */
+.sblocco{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;box-sizing:border-box;width:max-content;max-width:min(860px,90vw);padding:clamp(18px,3.4vh,36px) clamp(26px,4vw,64px);text-align:center;color:#eef2ec;
+  background:linear-gradient(140deg,#20312dfa,#091412fa);border:1px solid #ffcf5c73;border-top:4px solid var(--accent);border-radius:16px;box-shadow:0 24px 90px #000a,0 0 70px #ffcf5c40;animation:sbEntra .75s cubic-bezier(.2,1.5,.4,1) both;transition:top .8s cubic-bezier(.6,0,.2,1),transform .8s cubic-bezier(.6,0,.2,1);}
+.sblocco.su{top:4vh;transform:translate(-50%,0) scale(.56);transform-origin:50% 0;}
+.sbRaggi{position:fixed;inset:0;z-index:39;pointer-events:none;overflow:hidden;animation:sbSfuma .8s .2s both;transition:opacity .6s;}
+.sbRaggi.su{opacity:0!important;animation:none;}
+.sbRaggi::before{content:'';position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax;background:repeating-conic-gradient(#ffcf5c3d 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 46%);mask:radial-gradient(circle,#000 8%,transparent 46%);animation:sbGira 26s linear infinite;}
+.sblocco>i{position:absolute;inset:0;overflow:hidden;border-radius:13px;}
+.sblocco>i::after{content:'';position:absolute;top:-20%;bottom:-20%;width:34%;left:-60%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,#fff5cf55,transparent);animation:sbLuce 2.6s 1.1s ease-in-out infinite;}
+.sblocco svg{display:block;margin:0 auto 8px;width:clamp(54px,9vh,92px);height:auto;overflow:visible;color:var(--accent);filter:drop-shadow(0 0 16px #ffcf5c99);animation:sbScuote .55s .55s both;}
+.sblocco svg .arco{transform-origin:17.2px 11px;animation:sbApre .5s 1.05s cubic-bezier(.3,1.8,.5,1) both;}
+.sblocco b{display:block;font:600 clamp(34px,5.4vw,82px)/1 'Teko','Saira Semi Condensed',sans-serif;letter-spacing:1px;color:var(--accent);animation:sbTesto .5s .35s both;}
+.sblocco span{display:block;margin-top:.35em;font:600 clamp(16px,1.9vw,28px)/1.25 'Saira Semi Condensed','Segoe UI',sans-serif;animation:sbTesto .5s .7s both;}
+@keyframes sbEntra{0%{opacity:0;scale:.35;}55%{opacity:1;}100%{opacity:1;scale:1;}}
+@keyframes sbGira{to{rotate:360deg;}}
+@keyframes sbSfuma{from{opacity:0;}to{opacity:1;}}
+@keyframes sbLuce{0%{left:-60%;}55%,100%{left:130%;}}
+@keyframes sbScuote{0%,100%{rotate:0deg;}20%{rotate:-13deg;}40%{rotate:12deg;}60%{rotate:-9deg;}80%{rotate:6deg;}}
+@keyframes sbApre{from{transform:none;}to{transform:translateY(-3px) rotate(28deg);}}
+@keyframes sbTesto{from{opacity:0;translate:0 22px;}to{opacity:1;translate:0 0;}}
+/* (la stessa entrata per il riquadro del bonus nel garage: si legge al centro, poi va al suo posto in alto) */
+#bonusBanner{animation:sbBonus 4.8s both;}
+@keyframes sbBonus{0%{opacity:0;top:50%;transform:translate(-50%,-50%) scale(.5);}9%{opacity:1;top:50%;transform:translate(-50%,-50%) scale(1.95);}14%,78%{top:50%;transform:translate(-50%,-50%) scale(1.75);box-shadow:0 24px 90px #000a,0 0 70px #ffcf5c66;}100%{opacity:1;transform:translate(-50%,0) scale(1);}}
+/* (riga dello stage sbloccato nel riquadro del risultato) */
+.sbloccoRiga{position:relative;overflow:hidden;margin-top:12px;padding:11px 16px;border:1px solid #ffcf5c73;border-radius:8px;background:#ffcf5c1f;color:var(--accent);font:700 18px/1.25 'Saira Semi Condensed','Segoe UI',sans-serif;text-align:center;animation:sbEntra .6s .35s cubic-bezier(.2,1.5,.4,1) both;}
+.sbloccoRiga::after{content:'';position:absolute;top:0;bottom:0;width:30%;left:-60%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,#fff5cf66,transparent);animation:sbLuce 2.6s 1s ease-in-out 3;}
+@media(prefers-reduced-motion:reduce){.sblocco,.sblocco *,.sbRaggi,.sbRaggi::before,.sblocco>i::after,.sbloccoRiga,.sbloccoRiga::after,#bonusBanner{animation:none!important;}}
 </style>
 </head>
 <body>
@@ -1206,7 +1244,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.408 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.409 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -1230,41 +1268,45 @@ window.LOADUI=(()=>{
     <button class="secondary" id="oQuit" style="display:none;">⏏ Menu principale</button>
   </div>
 </div>
-<div class="overlay hide" id="pauseMenu">
-  <div class="card">
-    <div class="pHead"><h2 id="pTitle">Pausa</h2><span class="pTag" id="pTag"></span></div>
-    <div id="pInfo">
-      <div class="pStats">
-        <div class="pStat"><small>Tempo</small><b id="psTime">0.0</b></div>
-        <div class="pStat"><small id="psStageL">Stage</small><b id="psStage">1/12</b></div>
-        <div class="pStat"><small>Percorso</small><b id="psProg">0%</b></div>
-      </div>
-      <div class="pProg"><i id="psBar"></i></div>
+<!-- pausa: le stesse pagine del menu principale (il logo, Grafica e Audio sono copie di quelle, vedi «menu pausa» nel codice) -->
+<div class="title hide" id="pauseMenu" data-view="pause">
+  <div class="titleHead" id="pTitle">Pausa</div>
+  <div class="pInfo" id="pInfo">
+    <p class="pTag" id="pTag"></p>
+    <div class="pStats">
+      <div class="pStat"><small>Tempo</small><b id="psTime">0.0</b></div>
+      <div class="pStat"><small id="psStageL">Stage</small><b id="psStage">1/12</b></div>
+      <div class="pStat"><small>Percorso</small><b id="psProg">0%</b></div>
     </div>
-    <div class="menuList" id="pauseList">
-      <button data-act="resume">▶ Riprendi</button>
-      <button data-act="restart">↻ Ricomincia stage</button>
-      <button data-act="stages" id="pStages" style="display:none;">🗺 Cambia stage</button>
-      <button data-act="opts">⚙ Opzioni</button>
-      <button data-act="quit">⏏ Menu principale</button>
-    </div>
-    <div class="menuList" id="pauseStages" style="display:none;max-height:52vh;overflow-y:auto;"></div>
-    <div class="menuList" id="pauseOpts" style="display:none;">
-      <button data-act="vol" data-k="music" class="volRow"><span class="vLbl">🎵 Musica</span><span class="vBar"><i></i></span><span class="vPct">100%</span></button>
-      <button data-act="vol" data-k="sfx" class="volRow"><span class="vLbl">🔊 Effetti</span><span class="vBar"><i></i></span><span class="vPct">100%</span></button>
-      <button data-act="cam" id="pCam">🎥 Telecamera: Inseguimento</button>
-      <button data-act="cock" data-k="h" class="volRow"><span class="vLbl">💺 Altezza sedile</span><span class="vBar"><i></i></span><span class="vPct">0 cm</span></button>
-      <button data-act="cock" data-k="z" class="volRow"><span class="vLbl">💺 Posizione sedile</span><span class="vBar"><i></i></span><span class="vPct">0 cm</span></button>
-      <button data-act="cock" data-k="fov" class="volRow"><span class="vLbl">🔭 Campo visivo</span><span class="vBar"><i></i></span><span class="vPct">72°</span></button>
-      <button data-act="video">📺 Modalità video: 1080p</button>
-      <button data-act="fs">⛶ Schermo intero: no</button>
-      <button data-act="controls">🎮 Comandi</button>
-      <button data-act="back" id="pBack">← Indietro</button>
-    </div>
-    <p class="pauseHint" id="kbHint"></p>
-    <p class="pauseHint" id="padHint" style="display:none;"></p>
-    <p class="pauseHint">▲▼ scegli · ◀▶ volume · Invio / A conferma · Esc / B indietro</p>
+    <div class="pProg"><i id="psBar"></i></div>
   </div>
+  <div class="menuList" id="pauseList">
+    <button data-act="resume"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span><span class="navTitle">Riprendi</span><small class="navDesc">Torna in gara</small></span></button>
+    <button data-act="restart"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg><span><span class="navTitle">Ricomincia stage</span><small class="navDesc">Da capo, con il tempo a zero</small></span></button>
+    <button data-act="stages" id="pStages" hidden><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14m6-12v14"/></svg><span><span class="navTitle">Cambia stage</span><small class="navDesc">Le piste già sbloccate</small></span></button>
+    <button data-act="options"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/></svg><span><span class="navTitle">Opzioni</span><small class="navDesc">Audio, comandi, grafica e visuale</small></span></button>
+    <button data-act="quit"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg><span><span class="navTitle">Menu principale</span><small class="navDesc">Lo stage in corso si interrompe</small></span></button>
+  </div>
+  <div class="menuList" id="pauseOptions" style="display:none;">
+    <button data-act="audio">🔊 Audio</button>
+    <button data-act="controls">🎮 Comandi</button>
+    <button data-act="graphics">✨ Grafica</button>
+    <button data-act="view">🎥 Visuale</button>
+    <button data-act="back" id="pBack">← Indietro</button>
+  </div>
+  <div class="menuList" id="pauseView" style="display:none;">
+    <button data-act="cam" id="pCam">🎥 Telecamera: Inseguimento</button>
+    <button data-act="cock" data-k="h" class="volRow"><span class="vLbl">💺 Altezza sedile</span><span class="vBar"><i></i></span><span class="vPct">0 cm</span></button>
+    <button data-act="cock" data-k="z" class="volRow"><span class="vLbl">💺 Posizione sedile</span><span class="vBar"><i></i></span><span class="vPct">0 cm</span></button>
+    <button data-act="cock" data-k="fov" class="volRow"><span class="vLbl">🔭 Campo visivo</span><span class="vBar"><i></i></span><span class="vPct">72°</span></button>
+    <p class="vNota" id="pNota">Con la telecamera Abitacolo si regolano anche il sedile e il campo visivo</p>
+    <button data-act="back">← Indietro</button>
+  </div>
+  <div class="menuList" id="pauseTA" style="display:none;"></div>
+  <section class="coursePreview" id="pausePreview" aria-live="polite" hidden></section>
+  <p class="pauseHint" id="kbHint"></p>
+  <p class="pauseHint" id="padHint" style="display:none;"></p>
+  <p class="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="settings">
   <div class="card">
@@ -1388,7 +1430,6 @@ Muto|Muted|Silencio|Muet|Stumm|Mudo|Без звука|静音|ミュート
 Effetti|Effects|Efectos|Effets|Effekte|Efeitos|Эффекты|音效|効果音
 Record|Record|Récord|Record|Rekord|Recorde|Рекорд|纪录|記録
 ▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro|▲▼ select · ◀▶ adjust · Enter / A confirm · Esc / B back|▲▼ elegir · ◀▶ ajustar · Intro / A confirmar · Esc / B atrás|▲▼ choisir · ◀▶ régler · Entrée / A valider · Échap / B retour|▲▼ wählen · ◀▶ einstellen · Enter / A bestätigen · Esc / B zurück|▲▼ escolher · ◀▶ ajustar · Enter / A confirmar · Esc / B voltar|▲▼ выбор · ◀▶ настройка · Enter / A подтвердить · Esc / B назад|▲▼ 选择 · ◀▶ 调节 · Enter / A 确认 · Esc / B 返回|▲▼ 選択 · ◀▶ 調整 · Enter / A 決定 · Esc / B 戻る
-▲▼ scegli · ◀▶ volume · Invio / A conferma · Esc / B indietro|▲▼ select · ◀▶ volume · Enter / A confirm · Esc / B back|▲▼ elegir · ◀▶ volumen · Intro / A confirmar · Esc / B atrás|▲▼ choisir · ◀▶ volume · Entrée / A valider · Échap / B retour|▲▼ wählen · ◀▶ Lautstärke · Enter / A bestätigen · Esc / B zurück|▲▼ escolher · ◀▶ volume · Enter / A confirmar · Esc / B voltar|▲▼ выбор · ◀▶ громкость · Enter / A подтвердить · Esc / B назад|▲▼ 选择 · ◀▶ 音量 · Enter / A 确认 · Esc / B 返回|▲▼ 選択 · ◀▶ 音量 · Enter / A 決定 · Esc / B 戻る
 Scegli l'auto|Choose your car|Elige el coche|Choisis ta voiture|Wähle dein Auto|Escolha o carro|Выберите машину|选择赛车|車を選ぶ
 Trazione|Drivetrain|Tracción|Transmission|Antrieb|Tração|Привод|驱动|駆動方式
 Integrale 4x4|All-wheel drive 4x4|Integral 4x4|Intégrale 4x4|Allrad 4x4|Integral 4x4|Полный привод 4x4|四驱 4x4|四輪駆動 4x4
@@ -1453,13 +1494,14 @@ nativa|native|nativa|native|nativ|nativa|родное|原生|ネイティブ
 Esci|Exit|Salir|Quitter|Beenden|Sair|Выход|退出|終了
 Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Музыкальный автомат|点唱机|ジュークボックス
 Tema principale|Main theme|Tema principal|Thème principal|Hauptthema|Tema principal|Главная тема|主题曲|メインテーマ
-Finisci la Storia per sbloccarlo|Finish the Story to unlock|Termina la Historia para desbloquearlo|Terminez l'Histoire pour le débloquer|Beende die Story zum Freischalten|Termine a História para desbloquear|Пройдите сюжет, чтобы открыть|完成故事模式以解锁|ストーリーをクリアで解放
+Completa uno stage della Storia|Complete a Story stage|Completa un tramo de la Historia|Terminez une étape de l'Histoire|Schließe eine Story-Etappe ab|Completa uma etapa da História|Пройдите этап сюжета|完成一个故事赛段|ストーリーのステージをクリア
+Le altre piste si sbloccano completando gli stage della Storia|The other tracks unlock by completing the Story stages|Las demás pistas se desbloquean completando los tramos de la Historia|Les autres pistes se débloquent en terminant les étapes de l'Histoire|Die anderen Strecken werden durch Abschließen der Story-Etappen freigeschaltet|As outras pistas desbloqueiam-se ao completar as etapas da História|Остальные трассы открываются по мере прохождения этапов сюжета|完成故事赛段即可解锁其他赛道|他のコースはストーリーのステージをクリアすると解放
 Seconda run: sempre in volo|Second run: always in flight|Segunda vuelta: siempre en vuelo|Deuxième run : toujours en vol|Zweiter Lauf: immer im Flug|Segunda run: sempre em voo|Второй заезд: всегда в полёте|第二轮：全程飞行|2回目：常に飛行
 Prima run · a terra|First run · on the ground|Primera vuelta · en tierra|Première run · au sol|Erster Lauf · am Boden|Primeira run · no chão|Первый заезд · по земле|第一轮 · 地面|1回目 · 地上
 Seconda run · in volo|Second run · in flight|Segunda vuelta · en vuelo|Deuxième run · en vol|Zweiter Lauf · im Flug|Segunda run · em voo|Второй заезд · в полёте|第二轮 · 飞行|2回目 · 飛行
 Storia · scegli la run|Story · choose the run|Historia · elige la vuelta|Histoire · choisissez la run|Story · Lauf wählen|História · escolha a run|Сюжет · выберите заезд|故事 · 选择轮次|ストーリー · 周回を選択
 Seconda run|Second run|Segunda vuelta|Deuxième run|Zweiter Lauf|Segunda run|Второй заезд|第二轮|2回目
-Sbloccati: Time Attack e la seconda run della Storia, tutta in volo|Unlocked: Time Attack and the Story's second run, all in flight|Desbloqueados: Time Attack y la segunda vuelta de la Historia, toda en vuelo|Débloqués : Time Attack et la deuxième run de l'Histoire, tout en vol|Freigeschaltet: Time Attack und der zweite Story-Lauf, ganz im Flug|Desbloqueados: Time Attack e a segunda run da História, toda em voo|Открыто: Time Attack и второй заезд сюжета, весь в полёте|已解锁：竞速模式和故事第二轮（全程飞行）|解放：タイムアタックとストーリー2回目（すべて飛行）
+Sbloccata: seconda run, tutta in volo|Unlocked: second run, all in flight|Desbloqueada: segunda vuelta, toda en vuelo|Débloquée : deuxième run, tout en vol|Freigeschaltet: zweiter Lauf, ganz im Flug|Desbloqueada: segunda run, toda em voo|Открыт второй заезд, весь в полёте|已解锁：第二轮（全程飞行）|解放：2回目（すべて飛行）
 Gioco completato: bonus sbloccato!|Game complete: bonus unlocked!|Juego completado: ¡bonus desbloqueado!|Jeu terminé : bonus débloqué !|Spiel abgeschlossen: Bonus freigeschaltet!|Jogo concluído: bónus desbloqueado!|Игра пройдена: бонус открыт!|游戏通关：奖励已解锁！|ゲームクリア：ボーナス解放！
 La seconda run si corre tutta in volo.|The second run is raced entirely in flight.|La segunda vuelta se corre toda en vuelo.|La deuxième run se court entièrement en vol.|Der zweite Lauf wird ganz im Flug gefahren.|A segunda run corre-se toda em voo.|Второй заезд проходит целиком в полёте.|第二轮全程飞行。|2回目はすべて飛行で走る。
 Ora, nella Storia, affronterai gli stage con le auto volanti.|Now, in the Story, you will face the stages with the flying cars.|Ahora, en la Historia, afrontarás los tramos con los coches voladores.|Désormais, dans l'Histoire, vous affronterez les étapes avec les voitures volantes.|Jetzt fährst du die Etappen der Story mit den fliegenden Autos.|Agora, na História, enfrentarás as etapas com os carros voadores.|Теперь в сюжете вы пройдёте этапы на летающих машинах.|现在，在故事模式中你将驾驶飞行赛车挑战赛段。|これからストーリーでは空飛ぶ車でステージに挑む。
@@ -1485,7 +1527,10 @@ Tutte a terra|All on the ground|Todos en tierra|Toutes au sol|Alle am Boden|Todo
 Classifica seconda run|Second run ranking|Clasificación segunda vuelta|Classement deuxième run|Wertung zweiter Lauf|Classificação segunda run|Рейтинг второго заезда|第二轮排名|2回目ランキング
 Classifica terza run|Third run ranking|Clasificación tercera vuelta|Classement troisième run|Wertung dritter Lauf|Classificação terceira run|Рейтинг третьего заезда|第三轮排名|3回目ランキング
 Sbloccata: terza run, a terra|Unlocked: third run, on the ground|Desbloqueada: tercera vuelta, en tierra|Débloquée : troisième run, au sol|Freigeschaltet: dritter Lauf, am Boden|Desbloqueada: terceira run, no chão|Открыт третий заезд, по земле|已解锁：第三轮（地面）|解放：3回目（地上）
-Sbloccate: la terza run, a terra, e la modalità volo nel Time Attack|Unlocked: the third run, on the ground, and flight mode in Time Attack|Desbloqueados: la tercera vuelta, en tierra, y el modo vuelo en Time Attack|Débloqués : la troisième run, au sol, et le mode vol en Time Attack|Freigeschaltet: der dritte Lauf, am Boden, und der Flugmodus im Time Attack|Desbloqueados: a terceira run, no chão, e o modo voo no Time Attack|Открыты третий заезд по земле и режим полёта в Time Attack|已解锁：第三轮（地面）及竞速模式中的飞行模式|解放：3回目（地上）とタイムアタックのフライトモード
+Pista sbloccata nel Time Attack|Track unlocked in Time Attack|Pista desbloqueada en Contrarreloj|Piste débloquée en Contre-la-montre|Strecke im Zeitfahren freigeschaltet|Pista desbloqueada no Contrarrelógio|Трасса открыта в гонке на время|赛道已在计时赛中解锁|タイムアタックでコース解放
+Pista sbloccata nel Time Attack, in volo|Track unlocked in Time Attack, in flight|Pista desbloqueada en Contrarreloj, en vuelo|Piste débloquée en Contre-la-montre, en vol|Strecke im Zeitfahren freigeschaltet, im Flug|Pista desbloqueada no Contrarrelógio, em voo|Трасса открыта в гонке на время, в полёте|赛道已在计时赛中解锁（飞行）|タイムアタックでコース解放（飛行）
+Pista sbloccata nel Time Attack, con gli alieni|Track unlocked in Time Attack, with the aliens|Pista desbloqueada en Contrarreloj, con los alienígenas|Piste débloquée en Contre-la-montre, avec les aliens|Strecke im Zeitfahren freigeschaltet, mit den Aliens|Pista desbloqueada no Contrarrelógio, com os alienígenas|Трасса открыта в гонке на время, с пришельцами|赛道已在计时赛中解锁（外星人）|タイムアタックでコース解放（エイリアン）
+Pista sbloccata nel Time Attack, in volo con gli alieni|Track unlocked in Time Attack, in flight with the aliens|Pista desbloqueada en Contrarreloj, en vuelo con los alienígenas|Piste débloquée en Contre-la-montre, en vol avec les aliens|Strecke im Zeitfahren freigeschaltet, im Flug mit den Aliens|Pista desbloqueada no Contrarrelógio, em voo com os alienígenas|Трасса открыта в гонке на время, в полёте с пришельцами|赛道已在计时赛中解锁（飞行对抗外星人）|タイムアタックでコース解放（飛行・エイリアン）
 Sbloccate: la quarta run, in volo contro gli alieni, e la modalità volo nel Garage|Unlocked: the fourth run, in flight against the aliens, and flight mode in the Garage|Desbloqueados: la cuarta vuelta, en vuelo contra los alienígenas, y el modo vuelo en el Garaje|Débloqués : la quatrième run, en vol contre les aliens, et le mode vol au Garage|Freigeschaltet: der vierte Lauf, im Flug gegen die Aliens, und der Flugmodus in der Garage|Desbloqueados: a quarta run, em voo contra os alienígenas, e o modo voo na Garagem|Открыты четвёртый заезд в полёте против пришельцев и режим полёта в гараже|已解锁：第四轮（飞行对抗外星人）及车库飞行模式|解放：4回目（飛行でエイリアンと対決）とガレージのフライトモード
 Assoluta (tutte le auto)|Overall (all cars)|Absoluta (todos los coches)|Général (toutes les voitures)|Gesamt (alle Autos)|Geral (todos os carros)|Общий зачёт (все машины)|总榜（所有赛车）|総合（全車）
 Assoluta a terra|Overall on the ground|Absoluta en tierra|Général au sol|Gesamt am Boden|Geral no chão|Общий зачёт по земле|地面总榜|地上総合
@@ -1527,6 +1572,16 @@ Pausa|Paused|Pausa|Pause|Pause|Pausa|Пауза|暂停|ポーズ
 Percorso|Progress|Recorrido|Parcours|Fortschritt|Percurso|Пройдено|进度|進行度
 Pista|Track|Pista|Piste|Strecke|Pista|Трасса|赛道|コース
 Riprendi|Resume|Reanudar|Reprendre|Weiter|Continuar|Продолжить|继续|再開
+Torna in gara|Back to the race|Vuelve a la carrera|Retour en course|Zurück ins Rennen|Volta à corrida|Вернуться в гонку|返回比赛|レースに戻る
+Da capo, con il tempo a zero|From the start, with the clock at zero|Desde el principio, con el tiempo a cero|Depuis le début, chrono à zéro|Von vorn, mit der Zeit auf null|Do início, com o tempo a zero|С начала, время с нуля|从头开始，计时归零|最初から、タイムはゼロ
+Le piste già sbloccate|The tracks already unlocked|Las pistas ya desbloqueadas|Les pistes déjà débloquées|Die bereits freigeschalteten Strecken|As pistas já desbloqueadas|Уже открытые трассы|已解锁的赛道|解放済みのコース
+Audio, comandi, grafica e visuale|Audio, controls, graphics and view|Audio, controles, gráficos y vista|Audio, commandes, graphismes et vue|Audio, Steuerung, Grafik und Ansicht|Áudio, controles, gráficos e visão|Звук, управление, графика и вид|音频、操作、画质和视角|オーディオ、操作、グラフィック、視点
+Lo stage in corso si interrompe|The current stage is abandoned|Se interrumpe el tramo en curso|L'étape en cours est interrompue|Die laufende Etappe wird abgebrochen|A etapa em curso é interrompida|Текущий этап прервётся|当前赛段将中断|現在のステージは中断されます
+Sicuro?|Sure?|¿Seguro?|Sûr ?|Sicher?|Tem certeza?|Уверены?|确定吗？|よろしいですか？
+Premi di nuovo per confermare|Press again to confirm|Pulsa de nuevo para confirmar|Appuie encore pour confirmer|Zum Bestätigen nochmal drücken|Pressione de novo para confirmar|Нажмите ещё раз для подтверждения|再按一次确认|もう一度押して確定
+Visuale|View|Vista|Vue|Ansicht|Visão|Вид|视角|視点
+Con la telecamera Abitacolo si regolano anche il sedile e il campo visivo|With the Cockpit camera you can also adjust the seat and the field of view|Con la cámara Cabina también se ajustan el asiento y el campo de visión|Avec la caméra Cockpit, on règle aussi le siège et le champ de vision|Mit der Cockpit-Kamera lassen sich auch Sitz und Sichtfeld einstellen|Com a câmera Cockpit também se ajustam o banco e o campo de visão|С камерой из кабины настраиваются также сиденье и поле зрения|使用驾驶舱视角时还可调节座椅和视野|コックピット視点ではシートと視野角も調整できます
+Conferma la pista per correrla|Confirm the track to race it|Confirma la pista para correrla|Confirme la piste pour la courir|Strecke bestätigen, um sie zu fahren|Confirma a pista para correr nela|Подтвердите трассу, чтобы проехать её|确认赛道即可开跑|コースを決定して走る
 Ricomincia stage|Restart stage|Reiniciar tramo|Recommencer la spéciale|Etappe neu starten|Reiniciar etapa|Перезапустить этап|重新开始赛段|ステージをやり直す
 Cambia stage|Change stage|Cambiar tramo|Changer de spéciale|Etappe wechseln|Mudar etapa|Сменить этап|更换赛段|ステージ変更
 Telecamera|Camera|Cámara|Caméra|Kamera|Câmera|Камера|视角|カメラ
@@ -3669,6 +3724,10 @@ function railShield(){
 }
 // ostacoli per chi scappa: alberi e cespugli, oggetti, barriere; griglia in unità pista
 let CROWD_BLOCK=null;
+// Time Attack con gli alieni (16-12-2026, l'utente: «rimetti il pubblico solo all'arrivo così la scena ha più senso»): lungo la pista
+// non c'è nessuno, ma attorno al traguardo il pubblico c'è già mentre si arriva. Si decide in loadStage; pubQui = il punto è all'arrivo
+let PUB_ARRIVO=false;
+const pubQui=(x,y)=>{if(!PUB_ARRIVO) return true;const a=wps[Math.max(10,wps.length-1-FINISH_RUNOFF)],b=wps[wps.length-1];return Math.min(Math.hypot(x-a.x,y-a.y),Math.hypot(x-b.x,y-b.y))<260;};
 function crowdBlocker(props){
   const G=40,grid=new Map(),add=(x,y,r)=>{const k=Math.floor(x/G)+','+Math.floor(y/G);(grid.get(k)||grid.set(k,[]).get(k)).push([x,y,r]);};
   for(const t of treesList.concat(bushesList)) add(t.x,t.y,t.bush?6:12);
@@ -3749,7 +3808,7 @@ function crowdFences(list,grp,sy){
 // agli oggetti, né alla partenza e all'arrivo (lì c'è quello in 3D); spalti ogni tanto, anche loro con il pubblico 2D
 // sprite del pubblico 2D: cards = [x, y (pista), quota mondo, direzione della strada, lato]; ognuno guarda la strada e
 // si gira verso la telecamera (vedi crowd2D; anche le tribune della Costa Azzurra)
-function crowd2DMesh(cards,rng,grp,KC){const dm=new THREE.Object3D();crowd2DGridAdd(cards);
+function crowd2DMesh(cards,rng,grp,KC){const dm=new THREE.Object3D();crowd2DGridAdd(cards.filter(c=>pubQui(c[0],c[1])));
     // (sprite di una persona, 0,69 x 1,38 m: le persone disegnate sono alte 1,1-1,3 m, in proporzione con le auto e con il
     // pubblico in 3D)
     const g=new THREE.PlaneGeometry(0.69*KC,1.38*KC).translate(0,0.69*KC,0),aC=new Float32Array(cards.length*3);
@@ -3774,7 +3833,7 @@ function crowd2DMesh(cards,rng,grp,KC){const dm=new THREE.Object3D();crowd2DGrid
     // (un solo gruppo per tutto il percorso: ogni sagoma è di 2 triangoli, e dividerlo a zone costava una chiamata di
     // disegno per zona visibile, molto più di quanto si risparmiava)
     const im=new THREE.InstancedMesh(g,mat,cards.length);
-    cards.forEach(([x,y,yy,hd,sd],k)=>{dm.position.set(x*S3,yy,y*S3);dm.rotation.set(0,-hd+(sd>0?Math.PI:0),0);dm.updateMatrix();im.setMatrixAt(k,dm.matrix);});
+    cards.forEach(([x,y,yy,hd,sd],k)=>{dm.position.set(x*S3,pubQui(x,y)?yy:-999,y*S3);dm.rotation.set(0,-hd+(sd>0?Math.PI:0),0);dm.updateMatrix();im.setMatrixAt(k,dm.matrix);});
     im.onBeforeRender=(r,s,cam)=>{CROWD2D_T.value=performance.now()/1000;CROWD2D_CAM.value.setFromMatrixPosition(cam.matrixWorld);};
     im.instanceMatrix.needsUpdate=true;im.receiveShadow=true;im.frustumCulled=false;grp.add(im);
   }
@@ -13597,17 +13656,22 @@ let OPT_FLY=true;try{OPT_FLY=localStorage.getItem('dmFly')!=='0';}catch(e){}
 // (FLY_UNLOCK: Storia finita una volta — Time Attack, seconda run in volo. FLY_FREE: la modalità volo a scelta, sbloccata solo
 //  dopo la terza run — 09-12-2026: «togli il volo come modalità, la sblocchiamo alla fine della terza run»: alla fine della
 //  seconda gli alieni la spengono e la terza si corre a terra)
-//  Nel Time Attack invece si può volare già dopo la seconda run (FLY_TA, decisione dell'utente 09-12-2026); TA_CTX = si sta
-//  scegliendo l'auto per il Time Attack o lo si sta correndo)
-let FLY_UNLOCK=false,FLY_FREE=false,FLY_TA=false,TA_CTX=false,FLY_FORCE=null,careerRun=1;
-const flyFree=()=>FLY_FREE||(FLY_TA&&TA_CTX);
-// Time Attack con gli alieni (09-12-2026): a terra dopo la terza run, in volo dopo la quarta; record e classifiche a parte
+//  Nel Time Attack conta invece la singola pista, vedi taOk: TA_CTX = si è nel Time Attack, TA_C = la pista scelta, 0 nell'elenco)
+let FLY_UNLOCK=false,FLY_FREE=false,TA_CTX=false,TA_C=0,FLY_FORCE=null,careerRun=1;
+// Sblocco del Time Attack stage per stage (16-12-2026): ogni stage completato nella Storia si può subito riprovare, nel modo
+// della run che si sta correndo: prima run a terra, seconda in volo, terza a terra con gli alieni, quarta in volo con gli alieni
+const taOk=(run,c)=>pilotRuns()>=run||((tappe[pilotName]||{})[run]||[]).includes(c);
+const taAny=run=>pilotRuns()>=run||((tappe[pilotName]||{})[run]||[]).length>0;
+const taList=()=>COURSE_ORDER.filter(c=>taOk(aliensOn()?3:1,c));
+const flyFree=(c=TA_C)=>!TA_CTX?FLY_FREE:c?taOk(aliensOn()?4:2,c):taAny(2);
+// Time Attack con gli alieni (09-12-2026): a terra con la terza run, in volo con la quarta; record e classifiche a parte
 // (auto «…~a»; classifiche assolute board.stagesA / stagesAV)
 let TA_ALIENS=false;try{TA_ALIENS=localStorage.getItem('dmTaAlieni')==='1';}catch(e){}
-const alienTA=()=>TA_ALIENS&&TA_CTX&&pilotRuns()>=3&&(!flyMode()||pilotRuns()>=4);
-const flyMode=()=>FLY_FORCE!==null?FLY_FORCE:OPT_FLY&&flyFree();
+const aliensOn=()=>TA_ALIENS&&taAny(3);
+const alienTA=(c=TA_C)=>TA_CTX&&aliensOn()&&(!c||taOk(flyMode(c)?4:3,c));
+const flyMode=c=>FLY_FORCE!==null?FLY_FORCE:OPT_FLY&&flyFree(c);
 const flying=flyMode;
-const recCar=()=>curCarId+(flying()?'~v':'')+(gameMode==='ta'&&alienTA()?'~a':'');
+const recCar=c=>curCarId+(flyMode(c)?'~v':'')+(gameMode==='ta'&&alienTA(c)?'~a':'');
 
 // riflessi: mappa d'ambiente generata dai colori del cielo dello stage
 const pmrem=new THREE.PMREMGenerator(renderer);
@@ -13948,13 +14012,27 @@ function shellGeo(key,pts){
   return geo;
 }
 // pezzi del modello Blender con i segni scelti (vetri, gruppi ottici): un gruppo di materiale per ogni segno
+// segno 12 = luce di retromarcia: il settore chiaro dei fanali (classic, raid), i due LED bianchi del pannello (buggy) e, sulla
+// hatch, la parte interna della striscia delle frecce, divisa in due: verso il centro la retromarcia, fuori la freccia
+const REV_SEGNO={wrc:10,classic:9,raid:9,buggy:6},REV_DIV=0.55;
 function shellPart(key,flags){
   const {ni,P,N:Nn,I,F}=shellData(key),tri=flags.map(()=>[]);
-  for(let t=0;t<ni;t+=3){const k=flags.indexOf(F(t/3));if(k>=0) tri[k].push(I(t),I(t+1),I(t+2));}
+  const kr=flags.indexOf(12);
+  for(let t=0;t<ni;t+=3){const f=F(t/3),k=flags.indexOf(f);if(k<0) continue;const v=[I(t),I(t+1),I(t+2)];
+    if(kr>=0&&f===REV_SEGNO[key]&&P(v[0]*3+2)<-0.8){tri[kr].push(...v);if(key!=='wrc') continue;}
+    tri[k].push(...v);}
   const all=[].concat(...tri),n=all.length,pos=new Float32Array(n*3),nor=new Float32Array(n*3);
   all.forEach((v,i)=>{for(let k=0;k<3;k++){pos[i*3+k]=P(v*3+k);nor[i*3+k]=Nn(v*3+k);}});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));
   let o=0;tri.forEach((t,k)=>{g.addGroup(o,t.length,k);o+=t.length;});
+  // (hatch: la stessa striscia due volte, accorciata lungo il suo asse da un capo e dall'altro)
+  if(kr>=0&&key==='wrc') for(const sx of [-1,1]){
+    const q=g.groups[flags.indexOf(10)],r=g.groups[kr],dentro=i=>pos[i*3]*sx>0&&pos[i*3+2]<-0.8,c=[[0,0,0,0],[0,0,0,0]];
+    for(let i=r.start;i<r.start+r.count;i++) if(dentro(i)){const e=c[Math.abs(pos[i*3])>0.401?1:0];for(let j=0;j<3;j++) e[j]+=pos[i*3+j];e[3]++;}
+    const A=c[0].slice(0,3).map(x=>x/c[0][3]),D=c[1].slice(0,3).map((x,j)=>x/c[1][3]-A[j]);
+    for(const [h,a,b] of [[r,0,REV_DIV-0.03],[q,REV_DIV+0.03,1]]) for(let i=h.start;i<h.start+h.count;i++) if(dentro(i)){
+      const t=(pos[i*3]-A[0])/D[0],d=a+(b-a)*t-t;for(let j=0;j<3;j++) pos[i*3+j]+=D[j]*d;}
+  }
   return g;
 }
 // bordo nero dei vetri (la serigrafia dei vetri veri): per ogni vetro scelto da keep(bbox) una copia dei suoi
@@ -14453,170 +14531,16 @@ function roundSlab(w,d,h,r){
 function newModel(){const root=new THREE.Group(),body=new THREE.Group();root.add(body);return {root,body,wheels:[]};}
 
 // ---------- gruppi ottici ----------
-// Costruiti con il vetro rivolto verso +z e poi orientati (davanti: verso il muso; dietro: girati di 180°).
-// Anteriore: corpo nero, parabola cromata (vera superficie concava), proiettore con lente e anello,
-// luce diurna a LED, freccia arancione, cornice e vetro trasparente bombato davanti.
-// Posteriore: corpo scuro, fondo a specchio, strisce a LED rosse e anello, retromarcia bianca, freccia,
-// tutto sotto un vetro rosso semitrasparente con la cornice.
+// (la forma è nei modelli delle auto, un segno per materiale: vedi shellPart)
 const LAMP={
   housing:stdMat({color:0x0c0d10,metalness:0.3,roughness:0.6}),
   reflector:stdMat({color:0xf0f0f0,metalness:1,roughness:0.08,side:THREE.DoubleSide}),
   lens:stdMat({color:0xeaf2ff,metalness:0.1,roughness:0.02,transparent:true,opacity:0.22,depthWrite:false}),
-  projGlass:stdMat({color:0xcfe4ff,metalness:0.3,roughness:0.02,transparent:true,opacity:0.6}),
   amber:stdMat({color:0x7a3a00,emissive:0xff8a10,emissiveIntensity:0.35,roughness:0.3}),
   redLens:stdMat({color:0x6a0404,metalness:0.2,roughness:0.05,transparent:true,opacity:0.55,depthWrite:false}),
-  white:stdMat({color:0xf4f4f4,emissive:0xffffff,emissiveIntensity:0.08,roughness:0.2}),
+  rev:stdMat({color:0xf0f0f0,metalness:1,roughness:0.08,emissive:0xf4f8ff,emissiveIntensity:0}),   // retromarcia: specchio da spenta (la accende updateLampGlows)
   bezel:stdMat({color:0x1a1b1e,metalness:0.6,roughness:0.3})
 };
-// parabola concava (rivolta verso +z), raggio r, profondità d
-function reflectorGeo(r,d){const pts=[];for(let i=0;i<=10;i++){const t=i/10;pts.push(new THREE.Vector2(r*t+0.002,d*t*t));}const g=new THREE.LatheGeometry(pts,24);g.rotateX(-Math.PI/2);g.translate(0,0,-d);return g;}
-// faro anteriore: w,h = misure del vetro; shape 'round' o 'rect'; side = ±1 (lato esterno per la freccia)
-function headLamp(B,x,y,z,o){
-  const G=new THREE.Group();G.position.set(x,y,z);G.rotation.set(-(o.tilt||0),o.yaw||0,0,'YXZ');B.add(G);   // (tilt: inclinato all'indietro come il muso)
-  const w=o.w,h=o.h,round=o.shape==='round',sd=o.side||1;
-  if(round){
-    part(G,new THREE.CylinderGeometry(w/2+0.008,w/2+0.008,0.05,24,1,true).rotateX(Math.PI/2),LAMP.housing,0,0,-0.03);
-    part(G,new THREE.CircleGeometry(w/2+0.008,24),LAMP.housing,0,0,-0.055).rotation.y=Math.PI;
-    part(G,reflectorGeo(w/2,0.035),LAMP.reflector,0,0,-0.004);
-    part(G,new THREE.SphereGeometry(w*0.1,12,10),CM.head,0,0,-0.012);                         // lampadina
-    part(G,new THREE.CylinderGeometry(w*0.07,w*0.07,0.012,10).rotateX(Math.PI/2),LAMP.bezel,0,0,0.004);   // schermo davanti alla lampadina
-    part(G,new THREE.TorusGeometry(w/2,0.007,8,28),o.chrome?CM.chrome:LAMP.bezel,0,0,0.006);
-    const lens=part(G,new THREE.SphereGeometry(w/2,24,10,0,Math.PI*2,0,0.5),LAMP.lens,0,0,-0.006);lens.rotation.x=Math.PI/2;lens.scale.set(1,0.35,1);
-    // ottica a righe del vetro (prismi)
-    for(let i=-2;i<=2;i++) part(G,new THREE.BoxGeometry(w*0.85*Math.sqrt(1-Math.pow(i/3,2)),0.002,0.002),LAMP.lens,0,i*w*0.15,0.01);
-  }else if(o.style==='classic'){
-    // anni '70: rettangolare con la cornice cromata, parabola piatta a specchio, vetro rigato a prismi verticali,
-    // il filamento acceso dietro come una barretta (niente lampadina tonda in vista)
-    part(G,new THREE.BoxGeometry(w+0.02,h+0.02,0.04),LAMP.housing,0,0,-0.025);
-    part(G,new THREE.BoxGeometry(w,h,0.002),LAMP.reflector,0,0,-0.004);
-    part(G,new THREE.BoxGeometry(w*0.55,h*0.14,0.004),CM.head,0,0,-0.001);
-    part(G,new THREE.BoxGeometry(w,h,0.008),LAMP.lens,0,0,0.004);
-    const nr=Math.round(w/0.014);for(let i=1;i<nr;i++) part(G,new THREE.BoxGeometry(0.0025,h-0.006,0.004),LAMP.lens,-w/2+i*w/nr,0,0.009);
-    part(G,new THREE.BoxGeometry(w-0.006,0.0025,0.004),LAMP.lens,0,0,0.010);
-    const c=[[-w/2-0.004,-h/2-0.004],[-w/2-0.004,h/2+0.004],[w/2+0.004,h/2+0.004],[w/2+0.004,-h/2-0.004]];
-    for(let k=0;k<4;k++){const p=c[k],q=c[(k+1)%4];tube(G,o.chrome===false?LAMP.bezel:CM.chrome,[p[0],p[1],0.008],[q[0],q[1],0.008],0.006);part(G,new THREE.SphereGeometry(0.006,8,6),CM.chrome,p[0],p[1],0.008);}
-  }else if(o.style==='rugged'){
-    // fuoristrada: corpo squadrato con gli angoli smussati, matrice di LED quadrati 3×2, luce diurna in basso,
-    // griglia di protezione a maglie davanti con le quattro viti
-    const ch=Math.min(w,h)*0.18,S=new THREE.Shape();
-    S.moveTo(-w/2+ch,-h/2);S.lineTo(w/2-ch,-h/2);S.lineTo(w/2,-h/2+ch);S.lineTo(w/2,h/2-ch);S.lineTo(w/2-ch,h/2);S.lineTo(-w/2+ch,h/2);S.lineTo(-w/2,h/2-ch);S.lineTo(-w/2,-h/2+ch);S.closePath();
-    const hg=new THREE.ExtrudeGeometry(S,{depth:0.05,bevelEnabled:true,bevelThickness:0.006,bevelSize:0.006,bevelSegments:2});hg.translate(0,0,-0.052);
-    part(G,hg,CM.black,0,0,0);
-    part(G,new THREE.BoxGeometry(w*0.86,h*0.8,0.003),CM.darkMetal,0,0,0.0);
-    for(let i=0;i<3;i++) for(let j=0;j<2;j++){const cx=(i-1)*w*0.27,cy=h*0.1+(j-0.5)*h*0.3,cs=Math.min(w*0.17,h*0.22);
-      part(G,new THREE.BoxGeometry(cs+0.008,cs+0.008,0.008),LAMP.bezel,cx,cy,0.002);part(G,new THREE.BoxGeometry(cs,cs,0.004),CM.head,cx,cy,0.006);}
-    part(G,new THREE.BoxGeometry(w*0.78,0.008,0.006),CM.head,0,-h*0.32,0.004);
-    part(G,new THREE.BoxGeometry(w*0.86,h*0.8,0.004),LAMP.lens,0,0,0.01);
-    for(const xx of [-0.135,0.135]) tube(G,CM.black,[xx*w,-h*0.42,0.02],[xx*w,h*0.42,0.02],0.0035);
-    for(const yy of [-0.17,0.12,0.37]) tube(G,CM.black,[-w*0.45,yy*h,0.02],[w*0.45,yy*h,0.02],0.0035);
-    for(const sx of [-1,1]) for(const sy of [-1,1]) part(G,new THREE.CylinderGeometry(0.006,0.006,0.012,8).rotateX(Math.PI/2),CM.chrome,sx*(w/2-0.012),sy*(h/2-0.012),0.006);
-  }else if(o.style==='ledround'){
-    // tondo grande a LED (buggy): corpo a tazza nero, anello luminoso esterno, quattro lame LED a "X" con il
-    // proiettore quadrato al centro (fondo scuro: niente pupilla), ghiera nera e vetro bombato
-    const r=w/2;
-    part(G,new THREE.CylinderGeometry(r+0.012,r*0.85,0.06,28,1,true).rotateX(Math.PI/2),CM.black,0,0,-0.03);
-    part(G,new THREE.CircleGeometry(r,28),CM.darkMetal,0,0,-0.004);
-    part(G,new THREE.TorusGeometry(r*0.82,0.0055,8,36),CM.head,0,0,0.0);
-    for(const a of [Math.PI/4,-Math.PI/4]){const b=part(G,new THREE.BoxGeometry(r*1.15,0.009,0.005),CM.head,0,0,0.0);b.rotation.z=a;}
-    part(G,new THREE.BoxGeometry(r*0.42,r*0.42,0.012),LAMP.bezel,0,0,0.0);
-    part(G,new THREE.BoxGeometry(r*0.3,r*0.3,0.004),LAMP.projGlass||LAMP.lens,0,0,0.007);
-    part(G,new THREE.TorusGeometry(r+0.006,0.008,8,36),CM.black,0,0,0.004);
-    const R=r/Math.sin(0.45),lens=part(G,new THREE.SphereGeometry(R,24,6,0,Math.PI*2,0,0.45),LAMP.lens,0,0,0.006-R*Math.cos(0.45));lens.rotation.x=Math.PI/2;
-  }else if(o.style==='pod'){
-    // capsula LED sottile (buggy): corpo a pastiglia, fila di LED quadrati, vetro a filo
-    const r=h/2,S=new THREE.Shape();S.absarc(w/2-r,0,r,-Math.PI/2,Math.PI/2,false);S.absarc(-w/2+r,0,r,Math.PI/2,Math.PI*1.5,false);
-    const hg=new THREE.ExtrudeGeometry(S,{depth:0.035,bevelEnabled:true,bevelThickness:0.004,bevelSize:0.004,bevelSegments:2});hg.translate(0,0,-0.037);
-    part(G,hg,CM.black,0,0,0);
-    const n=4,cs=Math.min(h*0.45,(w-h)/n*0.7);
-    for(let i=0;i<n;i++){const cx=-(w-h)/2+(i+0.5)*(w-h)/n;part(G,new THREE.BoxGeometry(cs+0.006,cs+0.006,0.006),LAMP.bezel,cx,0,0.0);part(G,new THREE.BoxGeometry(cs,cs,0.004),CM.head,cx,0,0.003);}
-    part(G,new THREE.ShapeGeometry(S,12),LAMP.lens,0,0,0.006);
-  }else{
-    // gruppo ottico affilato: alto all'esterno, a punta verso la griglia (niente parabole tonde con la lampadina in
-    // mezzo, che sembravano occhi). Dentro, fondo scuro e due moduli LED rettangolari scalati lungo il taglio;
-    // luce diurna a "L" sul bordo alto e su quello esterno, freccia sottile sul bordo basso, vetro a filo.
-    const o=sd,C=[[-o*w*0.5,-h*0.08],[-o*w*0.44,h*0.2],[o*w*0.5,h*0.5],[o*w*0.43,-h*0.5]];
-    const shp=k=>{const s=new THREE.Shape();C.forEach(([a,b],i)=>i?s.lineTo(a*k,b*k):s.moveTo(a*k,b*k));s.closePath();return s;};
-    const hous=new THREE.ExtrudeGeometry(shp(1.06),{depth:0.036,bevelEnabled:false});hous.translate(0,0,-0.04);
-    part(G,hous,LAMP.housing,0,0,0);
-    part(G,new THREE.ShapeGeometry(shp(0.98)),CM.darkMetal,0,0,-0.003);                       // fondo interno
-    const edge=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-    const yIn=x=>{const t=(x-C[0][0])/(C[2][0]-C[0][0]);const top=edge(C[1],C[2],t)[1],bot=edge(C[0],C[3],t)[1];return [top,bot];};
-    for(const t of [0.42,0.72]){
-      const mx=C[0][0]+(C[2][0]-C[0][0])*t,[tp,bt]=yIn(mx),my=(tp+bt)/2-h*0.04,mw=w*0.15,mh=Math.min(h*0.24,(tp-bt)*0.4);
-      part(G,new THREE.BoxGeometry(mw+0.008,mh+0.008,0.018),LAMP.bezel,mx,my,-0.008);
-      part(G,new THREE.BoxGeometry(mw,mh,0.004),CM.head,mx,my,0.002);
-      part(G,new THREE.BoxGeometry(mw+0.004,0.003,0.003),LAMP.bezel,mx,my,0.005);          // lamella davanti al LED
-    }
-    // luce diurna a "L" (appena dentro il bordo) e freccia sul bordo basso
-    const ins=(p,q,d)=>[p[0]+(q[0]-p[0])*d,p[1]+(q[1]-p[1])*d];
-    const cx=(C[0][0]+C[2][0])/2,cy=0,toC=p=>ins(p,[cx,cy],0.14);
-    const d0=toC(C[1]),d1=toC(C[2]),d2=ins(toC(C[2]),toC(C[3]),0.6);
-    tube(G,CM.head,[d0[0],d0[1],0.001],[d1[0],d1[1],0.001],0.0045);tube(G,CM.head,[d1[0],d1[1],0.001],[d2[0],d2[1],0.001],0.0045);
-    part(G,new THREE.SphereGeometry(0.0045,8,6),CM.head,d1[0],d1[1],0.001);
-    const a0=toC(ins(C[3],C[0],0.1)),a1=toC(ins(C[3],C[0],0.45));tube(G,LAMP.amber,[a0[0],a0[1],0.001],[a1[0],a1[1],0.001],0.004);
-    // cornice nera sui quattro lati e vetro a filo
-    for(let k=0;k<4;k++){const p=C[k],q=C[(k+1)%4];tube(G,LAMP.bezel,[p[0]*1.03,p[1]*1.03,0.004],[q[0]*1.03,q[1]*1.03,0.004],0.005);}
-    part(G,new THREE.ShapeGeometry(shp(1.0)),LAMP.lens,0,0,0.007);
-  }
-  return G;
-}
-// fanale posteriore: led a strisce o tondi ('bars' | 'round' | 'vertical')
-function tailLamp(B,x,y,z,o){
-  const G=new THREE.Group();G.position.set(x,y,z);G.rotation.y=Math.PI+(o.yaw||0);B.add(G);
-  const w=o.w,h=o.h,sd=-(o.side||1);   // (girato di 180°: il lato esterno si inverte)
-  if(o.style==='round'){
-    part(G,new THREE.CylinderGeometry(w/2+0.006,w/2+0.006,0.04,24,1,true).rotateX(Math.PI/2),LAMP.housing,0,0,-0.025);
-    part(G,reflectorGeo(w/2,0.02),LAMP.reflector,0,0,-0.004);
-    part(G,new THREE.TorusGeometry(w*0.3,0.008,8,22),CM.tail,0,0,0.0);
-    part(G,new THREE.CylinderGeometry(w*0.12,w*0.12,0.006,14).rotateX(Math.PI/2),CM.tail,0,0,0.0);
-    part(G,new THREE.CylinderGeometry(w/2,w/2,0.012,24).rotateX(Math.PI/2),LAMP.redLens,0,0,0.008);
-    part(G,new THREE.TorusGeometry(w/2,0.006,8,26),CM.chrome,0,0,0.012);
-    return G;
-  }
-  if(o.style==='blade'){
-    // aggressivo: gruppo a cuneo come i fari davanti (alto all'esterno, a punta verso il centro), vetro fumé,
-    // tre lame LED a "V" coricata che puntano verso l'esterno, freccia e retromarcia in strisce sottili
-    const C=[[-sd*w*0.5,-h*0.15],[-sd*w*0.42,h*0.22],[sd*w*0.5,h*0.5],[sd*w*0.4,-h*0.5]];
-    const shp=k=>{const s=new THREE.Shape();C.forEach(([a,b],i)=>i?s.lineTo(a*k,b*k):s.moveTo(a*k,b*k));s.closePath();return s;};
-    const hg=new THREE.ExtrudeGeometry(shp(1.06),{depth:0.034,bevelEnabled:false});hg.translate(0,0,-0.036);part(G,hg,LAMP.housing,0,0,0);
-    part(G,new THREE.ShapeGeometry(shp(0.97)),CM.black,0,0,-0.003);
-    for(let i=0;i<3;i++){const cx=sd*(w*0.02+i*w*0.14),hh=h*(0.22+i*0.06),tip=cx+sd*w*0.07;
-      tube(G,CM.tail,[cx,hh,0.0],[tip,0.0,0.0],0.0042);tube(G,CM.tail,[tip,0.0,0.0],[cx,-hh,0.0],0.0042);part(G,new THREE.SphereGeometry(0.0042,6,4),CM.tail,tip,0,0);}
-    tube(G,LAMP.amber,[-sd*w*0.36,-h*0.05,0.0],[-sd*w*0.12,-h*0.3,0.0],0.0035);
-    tube(G,LAMP.white,[-sd*w*0.38,h*0.12,0.0],[-sd*w*0.16,h*0.25,0.0],0.0035);
-    for(let k=0;k<4;k++){const p=C[k],q=C[(k+1)%4];tube(G,LAMP.bezel,[p[0]*1.03,p[1]*1.03,0.004],[q[0]*1.03,q[1]*1.03,0.004],0.0045);}
-    part(G,new THREE.ShapeGeometry(shp(1.0)),LAMP.redLens,0,0,0.007);
-    return G;
-  }
-  if(o.style==='classic'){
-    // anni '70: tre settori (stop rosso all'esterno, freccia arancione, retromarcia bianca all'interno), vetro a
-    // righe orizzontali, cornice cromata
-    part(G,new THREE.BoxGeometry(w+0.012,h+0.012,0.035),LAMP.housing,0,0,-0.02);
-    const segs=[[0.5,LAMP.redLens,CM.tail],[0.27,LAMP.amber,LAMP.amber],[0.23,LAMP.white,LAMP.white]];let x0=sd*w/2;
-    for(const [f,lens,glow] of segs){const sw=w*f,cx=x0-sd*sw/2;x0-=sd*sw;
-      part(G,new THREE.BoxGeometry(sw*0.7,h*0.35,0.004),glow,cx,0,-0.002);
-      part(G,new THREE.BoxGeometry(sw-0.004,h,0.008),lens,cx,0,0.004);}
-    for(let i=1;i<5;i++) part(G,new THREE.BoxGeometry(w-0.006,0.0025,0.003),LAMP.redLens,0,-h/2+i*h/5,0.009);
-    const c=[[-w/2-0.004,-h/2-0.004],[-w/2-0.004,h/2+0.004],[w/2+0.004,h/2+0.004],[w/2+0.004,-h/2-0.004]];
-    for(let k=0;k<4;k++){const p=c[k],q=c[(k+1)%4];tube(G,CM.chrome,[p[0],p[1],0.008],[q[0],q[1],0.008],0.005);part(G,new THREE.SphereGeometry(0.005,8,6),CM.chrome,p[0],p[1],0.008);}
-    return G;
-  }
-  part(G,new THREE.BoxGeometry(w+0.016,h+0.016,0.04),LAMP.housing,0,0,-0.035);
-  part(G,new THREE.BoxGeometry(w,h,0.004),LAMP.reflector,0,0,-0.012);
-  if(o.style==='vertical'){
-    for(let i=0;i<4;i++) part(G,new THREE.BoxGeometry(w*0.7,0.008,0.006),CM.tail,0,h/2-0.02-i*h*0.16,-0.002);
-    part(G,new THREE.BoxGeometry(w*0.7,h*0.16,0.006),LAMP.white,0,-h/2+h*0.18,-0.002);
-    part(G,new THREE.BoxGeometry(w*0.7,h*0.1,0.006),LAMP.amber,0,-h/2+h*0.05,-0.002);
-  }else{
-    // tre strisce a LED orizzontali che finiscono in un "uncino", retromarcia e freccia sul lato interno
-    for(let i=0;i<3;i++){const yy=h/2-0.014-i*h*0.26;part(G,new THREE.BoxGeometry(w*0.62,0.007,0.006),CM.tail,sd*w*0.12,yy,-0.002);part(G,new THREE.BoxGeometry(0.007,h*0.18,0.006),CM.tail,sd*(w*0.43),yy-h*0.08,-0.002);}
-    part(G,new THREE.BoxGeometry(w*0.22,h*0.42,0.006),LAMP.white,-sd*w*0.34,-h*0.18,-0.002);
-    part(G,new THREE.BoxGeometry(w*0.22,h*0.22,0.006),LAMP.amber,-sd*w*0.34,h*0.26,-0.002);
-  }
-  part(G,new THREE.BoxGeometry(w,h,0.012),LAMP.redLens,0,0,0.006);
-  part(G,new THREE.BoxGeometry(w+0.012,0.006,0.008),LAMP.bezel,0,h/2+0.004,0.008);part(G,new THREE.BoxGeometry(w+0.012,0.006,0.008),LAMP.bezel,0,-h/2-0.004,0.008);
-  return G;
-}
 // barra LED da rally (al posto dei fari supplementari tondi): corpo in alluminio scuro con le alette di
 // raffreddamento dietro, celle LED quadrate a due file sfalsate, vetro e cornice; centro (x,y,z), lunghezza len
 function lightBar(B,x,y,z,len,h,frame){
@@ -16085,7 +16009,7 @@ function buildHatch(){
    B.userData.bodyTop=s=>{const h=bodyTopAt(B,0,s);return h>0?h:null;};
    B.userData.wsh={A0:[0.42,0.56],A1:[0.02,0.795],hb:0.4,ht:0.33};}
   // gruppi ottici modellati: corpo nero, vetro, proiettore e LED, fanali rossi, parabole, frecce
-  part(B,shellPart('wrc',[4,5,6,7,8,9,10]),[LAMP.housing,LAMP.lens,CM.head,CM.tail,LAMP.redLens,LAMP.reflector,LAMP.amber],0,0,0);
+  part(B,shellPart('wrc',[4,5,6,7,8,9,10,12]),[LAMP.housing,LAMP.lens,CM.head,CM.tail,LAMP.redLens,LAMP.reflector,LAMP.amber,LAMP.rev],0,0,0);
   sideDecal(B,logoCanvas('griptec'),0.24,-0.0,0.168,(bodyHalfAt(B,0,0.168)||0.46)+0.004);   // sulla minigonna (appoggiato alla plastica)
   // --- muso: fari sottili agli angoli con la fessura nera tra loro, grande griglia trapezoidale, alette, splitter
   surfRibbon(B,[[-0.2,0.41],[0.2,0.41]],0.032,gloss,1,0.0013);                            // fessura nera tra i fari
@@ -16200,7 +16124,7 @@ function buildClassic(){
    B.userData.bodyTop=s=>{const h=bodyTopAt(B,0,s);return h>0?h:null;};
    B.userData.wsh={A0:[0.4,0.515],A1:[0.12,0.776],hb:0.4,ht:0.36};}
   // fari, frecce, fanali, griglia e cornici cromate modellati nella scocca
-  part(B,shellPart('classic',[4,5,6,7,8,9,10,11]),[LAMP.housing,LAMP.lens,CM.head,CM.tail,LAMP.redLens,LAMP.reflector,LAMP.amber,CM.chrome],0,0,0);
+  part(B,shellPart('classic',[4,5,6,7,8,9,10,11,12]),[LAMP.housing,LAMP.lens,CM.head,CM.tail,LAMP.redLens,LAMP.reflector,LAMP.amber,CM.chrome,LAMP.rev],0,0,0);
   // paraurti cromati avvolgenti (tubolari piegati) con i rostri: girano davanti ai passaruota riportati, non dentro
   for(const z of [1,-1]){
     bentTube(B,CM.chrome,[[-0.505,0.22,z*1.135],[-0.485,0.22,z*1.2],[-0.3,0.22,z*1.218],[0.3,0.22,z*1.218],[0.485,0.22,z*1.2],[0.505,0.22,z*1.135]],0.032);
@@ -16276,7 +16200,7 @@ function buildRaid(){
    B.userData.bodyTop=s=>{const h=bodyTopAt(B,0,s);return h>0?h:null;};
    B.userData.wsh={A0:[0.47,0.735],A1:[0.275,1.058],hb:0.44,ht:0.44};}
   // fari, frecce, fanali, calandra e cornici modellati nella scocca
-  part(B,shellPart('raid',[4,5,6,7,8,9,10,11]),[LAMP.housing,LAMP.lens,CM.head,CM.tail,LAMP.redLens,LAMP.reflector,LAMP.amber,CM.chrome],0,0,0);
+  part(B,shellPart('raid',[4,5,6,7,8,9,10,11,12]),[LAMP.housing,LAMP.lens,CM.head,CM.tail,LAMP.redLens,LAMP.reflector,LAMP.amber,CM.chrome,LAMP.rev],0,0,0);
   // portapacchi con fari, ruota di scorta, snorkel, paratia anteriore
   for(const x of [-0.42,0.42]){
     tube(B,CM.black,[x,1.16,-0.95],[x,1.16,0.15],0.018);
@@ -16649,7 +16573,7 @@ function buildBuggy(){
   });
   part(B,lower,[liv,wallLiveryMat(lower,V),stdMat({color:0x15161a,roughness:0.85,metalness:0.04}),SHELL_SEAL],0,0,0);
   // fari, frecce, fanali e retromarcia modellati con i pannelli
-  part(B,shellPart('buggy',[4,5,6,7,8,9,10]),[LAMP.housing,LAMP.lens,CM.head,CM.tail,LAMP.redLens,LAMP.reflector,LAMP.amber],0,0,0);
+  part(B,shellPart('buggy',[4,5,6,7,8,9,10,12]),[LAMP.housing,LAMP.lens,CM.head,CM.tail,LAMP.redLens,LAMP.reflector,LAMP.amber,LAMP.rev],0,0,0);
   numberDecals(B,'12',0.06,0.35,0.458,0.11,'#ffffff','#111');                                 // sulla carena
   decal(B,logoCanvas('fulmine'),0.28,0,bodyTopAt(B,0,0.66)+0.003,0.66,'top',0.1);            // cofano
   decal(B,emblemCanvas('saetta'),0.05,0,0.68,-1.1645,'rear');                                 // tra i fanali
@@ -18491,7 +18415,7 @@ function follaRimonta(gen){
 // definitiva e appena prima di disegnare, si riaccendono i blocchi entrati in quadro (e le loro persone si mettono in posa)
 function humVista(){
   if(!HUM.banks.length) return;
-  {const A=window.__ALIENI;if(A&&(A.on||A.rpOn)) return;}   // (con gli alieni il pubblico è spento, crowdOff in alieni.js: non va riacceso)
+  {const A=window.__ALIENI;if(A&&(A.on||A.rpOn)&&!PUB_ARRIVO) return;}   // (con gli alieni il pubblico è spento, crowdOff in alieni.js: non va riacceso)
   camera.updateMatrixWorld();_hPM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_hF.setFromProjectionMatrix(_hPM);let nuovi=false;
   for(const b of HUM.banks){
     if(!b.sphere||b.group.visible) continue;
@@ -20221,6 +20145,8 @@ function buildSpectators(){
       for(const [p,j,l] of L){p.shield=true;const need=slots.get(j+','+p.side)+4;if(l>=need) continue;
         const w=wps[p.wi],n=w.heading+Math.PI/2,d=(need+rng()*3-l)*p.side,x=p.x+Math.cos(n)*d,y=p.yy+Math.sin(n)*d,gy=standY(x,y);
         p.x=p.hx=x;p.yy=p.hy=y;p.wx=x*S3;p.wz=y*S3;p.y=p.wy=gy;const s=shadows[p.sh];if(s){s[0]=x*S3;s[1]=gy+0.02;s[2]=y*S3;}}}}   // (transenna sugli 80 cm, bassa rispetto al pubblico in 3D)
+  if(PUB_ARRIVO){const qui=p=>p.zone!==1&&(p.world?pubQui(p.wx/S3,p.wz/S3):pubQui(p.x,p.yy));
+    HUM.list=HUM.list.filter(qui);people=people.filter(qui);crowd=crowd.filter(qui);const ok=new Set(people.map(p=>p.sh));shadows.forEach((q,i)=>{if(!ok.has(i)) q[1]=-999;});}
   CROWD_BLOCK=crowdBlocker(propsList);   // (ostacoli per chi scappa: vedi crowdPass)
   humBanchi();
   if(follaP&&!FOLLA.tipi){const g=HUM.gen;follaP.then(()=>follaRimonta(g));}
@@ -23067,7 +22993,7 @@ function crossingFrame(dt){
 // n = posizione nella carriera; c = percorso da caricare (di norma quello di quella posizione)
 function loadStage(n,c){
   seqStop();seqLoadFine();   // (sequenze di fine stage: si preparano intanto)
-  stage=n;course=c||COURSE_ORDER[(n-1)%COURSE_ORDER.length];
+  stage=n;course=c||COURSE_ORDER[(n-1)%COURSE_ORDER.length];PUB_ARRIVO=gameMode==='ta'&&alienTA();
   // (Costa Azzurra guidata a terra: quello che non si vede da nessun punto del percorso non si costruisce; in volo tutto)
   COSTA_CULL=course===MONTE&&!flyMode();
   // (terza run: ogni stage a terra o in volo, come scelto all'inizio)
@@ -23200,9 +23126,9 @@ function startGame(){if(overlay.classList.contains('hide')&&!titleOpen())return;
 const TA_KEY='rallyDriftTA_v2';   // v2: tracciati nuovi
 let taBest={};try{taBest=JSON.parse(localStorage.getItem(TA_KEY)||'{}')||{};}catch(e){taBest={};}
 // record e intermedi sono per pista e per auto: chiave 'pista|auto'
-const recKey=(c,car)=>c+'|'+(car||recCar());
+const recKey=(c,car)=>c+'|'+(car||recCar(c));
 // miglior tempo della pista fra tutte le auto: {t, car}
-function absBest(c){let b=null;const fm=flyMode(),al=alienTA();for(const k in taBest){const [kc,car]=k.split('|');if(+kc===+c&&/~v/.test(car)===fm&&/~a/.test(car)===al&&(!b||taBest[k]<b.t)) b={t:taBest[k],car};}return b;}
+function absBest(c){let b=null;const fm=flyMode(c),al=alienTA(c);for(const k in taBest){const [kc,car]=k.split('|');if(+kc===+c&&/~v/.test(car)===fm&&/~a/.test(car)===al&&(!b||taBest[k]<b.t)) b={t:taBest[k],car};}return b;}
 // ================= INTERMEDI =================
 // 4 rilevamenti lungo la tappa (20, 40, 60, 80% del percorso, mai dentro gallerie o su ponti), segnalati da
 // cartelli viola ai lati e da una linea a scacchi sull'asfalto. Per ogni pista si conservano i tempi
@@ -23315,7 +23241,7 @@ function updateHudMode(){
   bestEl.textContent=ta?(taBest[recKey(course)]?fmtTime(taBest[recKey(course)]):'--'):((b=>b?b.toFixed(2)+'s':'--')(runBest()));
 }
 function startTimeAttack(c){
-  mobileFS();hideTitle();initAudio();gameMode='ta';TA_CTX=true;stageTimes=[];
+  mobileFS();hideTitle();initAudio();gameMode='ta';TA_CTX=true;TA_C=c;stageTimes=[];
   overlay.classList.add('hide');oList.style.display='none';legend.style.display='none';oMenu.style.display='none';
   LOADUI.run(()=>{loadStage(1,c);
     running=true;beginCountdown();});
@@ -23424,6 +23350,7 @@ function beginFinish(){
     document.getElementById('fbTime').textContent=fmtTime(elapsed);
     document.getElementById('fbTotal').textContent=!prev?'Primo tempo con '+carName(recCar()):elapsed<prev?'🏆 Nuovo record '+carName(recCar())+'  −'+(prev-elapsed).toFixed(2)+'s':'Record '+fmtTime(prev)+'  +'+(elapsed-prev).toFixed(2)+'s';
   }else{
+    taNuova=tappaFatta(careerRun,course);
     document.getElementById('fbStage').textContent='Tappa '+stage+' completata';
     document.getElementById('fbTime').textContent=fmtTime(elapsed);
     document.getElementById('fbTotal').textContent='Totale '+fmtTime(sumTimes());
@@ -23473,6 +23400,8 @@ function showResultBoard(title,list,entry,pos,time){
   oBoard.innerHTML='<div class="oBoardHead">🏆 '+title+(pos&&pos<=10?' · '+pos+'° posto':'')+'</div>'+boardHTML(list,5,entry,pos,time);
   oBoard.style.display='';
 }
+const TA_SBLOCCO=['⏱ Pista sbloccata nel Time Attack','⏱ Pista sbloccata nel Time Attack, in volo','⏱ Pista sbloccata nel Time Attack, con gli alieni','⏱ Pista sbloccata nel Time Attack, in volo con gli alieni'];
+function sbloccoRiga(t){const u=document.createElement('div');u.textContent=t;u.className='sbloccoRiga';return u;}
 function showStageResult(){
   running=false;
   oReplay.style.display=rec.length>10?'':'none';
@@ -23497,7 +23426,7 @@ function showStageResult(){
   if(stage<TOTAL_STAGES){
     oSave.style.display='';   // (salva la partita per riprenderla dallo stage dopo)
     oT.textContent='Stage '+stage+' completato! 🏁';
-    oP.textContent='Tempo: '+fmtTime(elapsed)+'  •  Totale: '+fmtTime(sumTimes());
+    oP.textContent='Tempo: '+fmtTime(elapsed)+'  •  Totale: '+fmtTime(sumTimes());if(taNuova) oP.appendChild(sbloccoRiga(TA_SBLOCCO[careerRun-1]));
     oList.style.display='none';
     oB.textContent='Stage '+(stage+1)+' →';
     oB.onclick=nextStage;
@@ -23513,7 +23442,7 @@ function showStageResult(){
     oP.textContent='Tempo totale: '+total.toFixed(2)+'s';legend.style.display='none';oQuit.style.display='none';   // (09-12-2026: nel riepilogo della run i comandi non servono, e «Menu principale» c'è già come pulsante principale)
     const firstRun=isTestPilot()||pilotRuns()<careerRun?careerRun:0;
     if(firstRun){if(!isTestPilot()){runsDone[pilotName]=careerRun;saveRuns();refreshUnlock();}
-      if(firstRun<=3){const u=document.createElement('div');u.textContent=firstRun===1?'Sbloccati: Time Attack e la seconda run della Storia, tutta in volo':firstRun===2?'Sbloccate: la terza run, a terra, e la modalità volo nel Time Attack':'Sbloccate: la quarta run, in volo contro gli alieni, e la modalità volo nel Garage';u.style.cssText='margin-top:8px;color:var(--accent);font-weight:700;';oP.appendChild(u);}}
+      if(firstRun<=3) oP.appendChild(sbloccoRiga(firstRun===1?'Sbloccata: seconda run, tutta in volo':firstRun===2?'Sbloccata: terza run, a terra':'Sbloccate: la quarta run, in volo contro gli alieni, e la modalità volo nel Garage'));}
     oList.innerHTML=stageTimes.map((t,i)=>'<li><span>Stage '+(i+1)+'</span><span>'+t.toFixed(2)+'s</span></li>').join('');
     oList.style.display='block';
     const pos=addCareerResult(total);
@@ -25760,7 +25689,10 @@ function tunnelCamFrom(dx,dz,distW){
 // la Coupé '70 nel box di un rally storico, il Rally Raid al bivacco nel deserto al tramonto, il Buggy nell'officina sulla
 // spiaggia. Si costruisce solo l'ambiente dell'auto che si guarda; gli altri si preparano uno alla volta mentre il garage è
 // aperto e poi restano pronti (passare da un'auto all'altra è immediato, con una breve dissolvenza). Tutto disegnato dal gioco,
-// niente immagini da scaricare. Misure in metri, rispetto alla Rally1 lunga 4,2 m (A.unit le porta nella scala del gioco).
+// niente immagini da scaricare. Misure in metri (A.unit le porta nella scala del gioco). La scala viene dall'ALTEZZA delle auto,
+// che sono stilizzate, lunghe e basse (16-12-2026, l'utente: «la macchina sembra molto più piccola dei piloti»): con la Rally1 lunga
+// 4,2 m la Coupé era alta 0,96 m accanto a piloti di 1,80; a 5,67 m è alta 1,30 come una coupé vera, il Raid 1,81. L'origine
+// dell'auto sta verso il muso: WS_CZ (metri) la porta avanti, così l'auto è al centro della stanza.
 // Misure vere (06-12-2026, l'utente: «il garage è troppo ampio», poi «i muri che spariscono non convincono»): la telecamera
 // resta dentro il garage (bounds, in metri): dove un muro è più vicino della distanza voluta si avvicina e allarga l'obiettivo,
 // e l'auto resta inquadrata uguale, come nelle foto d'interni col grandangolo. maxY = quota più alta della telecamera.
@@ -25772,12 +25704,12 @@ function workshopModelBounds(root){
   return out;
 }
 const WORKSHOP={camera:null,unit:1,envs:{},env:null,root:null,materials:[],last:0,car:null,fade:0,prep:0};
-const WS_THEME={hatch:'service',classic:'heritage',raid:'bivouac',buggy:'beach'};
+const WS_CZ=.8,WS_THEME={hatch:'service',classic:'heritage',raid:'bivouac',buggy:'beach'};
 function makeWorkshop(){
   const A=WORKSHOP;if(A.camera) return;
   A.camera=new THREE.PerspectiveCamera(46,1,0.1,60);
   const reference=workshopModelBounds(carModels.hatch.root).getSize(new THREE.Vector3());
-  A.unit=Math.max(.45,Math.min(.85,Math.max(reference.x,reference.z)/4.2));
+  A.unit=Math.max(reference.x,reference.z)/5.67;
   // (dissolvenza al cambio di ambiente: un velo nero davanti alla telecamera)
   A.fadeQ=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0,depthTest:false,depthWrite:false,fog:false}));
   A.fadeQ.position.z=-.2;A.fadeQ.renderOrder=999;A.fadeQ.frustumCulled=false;A.camera.add(A.fadeQ);
@@ -25881,7 +25813,7 @@ function wsKit(){
   K.ring=(S,key,R,h,y0,draw,rep=3)=>{const t=K.tex(key,2048,256,draw,rep,1);const m=new THREE.Mesh(new THREE.CylinderGeometry(R,R,h,64,1,true),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.BackSide,fog:true,depthWrite:false}));m.position.y=y0+h/2;S.add(m);return m;};
   return K;
 }
-// chiude l'ambiente: scala, luce d'ambiente riflessa sull'auto, ombra di contatto; o = {floorY, maxY, fog:[near,far], key, shadowR, bounds:{x0,x1,z0,z1} dove la telecamera può stare}
+// chiude l'ambiente: scala, luce d'ambiente riflessa sull'auto, ombra di contatto; o = {antenna (accorciata sotto il telo), floorY, maxY, fog:[near,far], key, shadowR, bounds:{x0,x1,z0,z1} dove la telecamera può stare}
 // geometrie unite in una sola (meno chiamate di disegno): [geometria, matrice, gruppo di materiale]
 function wsKitMerge(parts){let n=0;const gs=parts.map(([geo,m,gi])=>{const g=geo.index?geo.toNonIndexed():geo.clone();if(m)g.applyMatrix4(m);n+=g.attributes.position.count;geo.dispose();return [g,gi];});
   const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2),out=new THREE.BufferGeometry();let o=0;
@@ -25908,7 +25840,7 @@ function wsWear(room){
 }
 function wsFinish(S,room,o){const A=WORKSHOP;
   wsWear(room);room.scale.setScalar(A.unit);S.add(room);if(S.fog){S.fog.near=o.fog[0]*A.unit;S.fog.far=o.fog[1]*A.unit;}
-  const E={scene:S,room,crew:o.crew||null,floorY:(o.floorY||0)*A.unit,maxY:(o.maxY||5.6)*A.unit,key:o.key,bounds:o.bounds||null};
+  const E={scene:S,room,crew:o.crew||null,floorY:(o.floorY||0)*A.unit,maxY:(o.maxY||5.6)*A.unit,key:o.key,bounds:o.bounds||null,antenna:o.antenna||1};
   if(o.key){const k=o.key,sr=(o.shadowR||6)*A.unit;if(o.shadowR>8&&!LITE) k.shadow.mapSize.set(2048,2048);k.shadow.camera.left=k.shadow.camera.bottom=-sr;k.shadow.camera.right=k.shadow.camera.top=sr;k.shadow.camera.near=.2;k.shadow.camera.far=40*A.unit;k.position.multiplyScalar(A.unit);k.shadow.camera.updateProjectionMatrix();}
   E.env=pmrem.fromScene(S,0,.1,60);
   const c=document.createElement('canvas');c.width=c.height=128;const sg=c.getContext('2d'),sh=sg.createRadialGradient(64,64,12,64,64,64);
@@ -26047,7 +25979,7 @@ WS_BUILD.service=function(K){
   {const fc=new THREE.Group();fc.position.set(-1.55,0,-1.3);fc.rotation.y=.15;I.add(fc);const fcM=K.std({color:0x2a2d31,roughness:.6});K.box(fc,fcM,0,.2,0,.6,.4,.42);
     for(const sx of [-.3,.3])for(const sz of [-.21,.21])K.box(fc,alu,sx,.2,sz,.03,.41,.03);for(const y of [.01,.39])K.box(fc,alu,0,y,0,.62,.025,.44);
     K.box(fc,blk,0,.41,.02,.34,.015,.24);const lap=K.box(fc,blk,0,.52,-.1,.34,.22,.015);lap.rotation.x=-.25;K.plane(fc,screen(3),0,.52,-.09,.3,.18,-.25);}
-  for(const z of [-1.55,1.55]){const w=K.box(I,K.std({color:0xf2c230,roughness:.6}),-1.0,.11,z+(z>0?.42:-.42),.18,.1,.16);w.rotation.x=z>0?.25:-.25;}
+  for(const s of [-1,1]){const w=K.box(I,K.std({color:0xf2c230,roughness:.6}),-.78,.11,-.38+s*.43,.18,.1,.16);w.rotation.x=s*.25;}   // (i cunei davanti e dietro la ruota posteriore)
   const stain=K.std({map:K.tex('svStain',128,128,(g,w,h,r)=>{K.blot(g,w,h,r,5,'10,10,12',.55,20,46);}),transparent:true,depthWrite:false,roughness:.3});
   for(const [x,z,s] of [[1.9,-2.9,1.1],[-2.3,2.4,.8],[2.7,1.9,.9]]) K.plane(I,stain,x,.003,z,s,s,-Math.PI/2);
   // ---- vita quotidiana: tazze, fogli e acqua sul banco, l'acqua in fardelli, scatole di ricambi, il bidone, la canalina del cavo a
@@ -26565,7 +26497,7 @@ WS_BUILD.bivouac=function(K){
   {K.rbox(R,dark,0,H0-.1,Z0+.04,6,.06,.08,.02);K.box(R,K.basic({color:0xfff4e0}),0,H0-.135,Z0+.06,5.9,.012,.05,0,false);for(const x of [-2,2]){const L=new THREE.PointLight(0xffecd0,.4,7,2);L.position.set(x,H0-.3,Z0+.5);R.add(L);}}
   // (lontano nessuna ombra: camion e tende, anche dietro la luce, spegnevano il sole sull'auto)
   R.updateMatrixWorld(true);const wp=new THREE.Vector3();R.traverse(o=>{if(o.isMesh&&o.castShadow){o.getWorldPosition(wp);if(Math.hypot(wp.x,wp.z)>8) o.castShadow=false;}});
-  return wsFinish(S,R,{floorY:.014,maxY:2.35,fog:[22,120],key,shadowR:8.5,bounds:{x0:-3.55,x1:3.75,z0:-2.4,z1:5.4},
+  return wsFinish(S,R,{floorY:.014,maxY:2.35,antenna:.6,fog:[22,120],key,shadowR:8.5,bounds:{x0:-3.55,x1:3.75,z0:-2.4,z1:5.4},
     // (al tavolo da campo: il navigatore segna il road-book, il pilota di fronte beve)
     crew:[{who:1,clip:'seduto_roadbook',x:-4.3,y:.014,z:.4,ry:-Math.PI/2,lift:-.034,posto:{sedile:.426,piano:[.74,.74]}},{who:0,clip:'seduto_beve',x:-5.85,y:.014,z:.4,ry:Math.PI/2,lift:-.034,posto:{sedile:.426}}]});
 };
@@ -28102,12 +28034,12 @@ function finScreen(S,n){const sc=S.finPod.userData.screen,c=sc.c.getContext('2d'
     if(n>T.length){c.fillStyle='rgba(255,207,92,.18)';c.fillRect(0,h-78,w,78);c.textAlign='center';c.font='900 52px "Arial Black", Impact, sans-serif';c.fillStyle='#ffcf5c';c.fillText(fmtTime(sumTimes()),w/2,h-38);}}
   c.globalAlpha=.12;c.fillStyle='#000';for(let y=0;y<h;y+=4) c.fillRect(0,y,w,1);for(let x=0;x<w;x+=4) c.fillRect(x,0,1,h);c.globalAlpha=1;   // (la grana dei LED)
   sc.t.needsUpdate=true;}
-function finDom(on){const e=document.getElementById('finTitolo');if(e&&!on) e.remove();}
-function finTitolo(a,b){const old=document.getElementById('finTitolo');if(old) old.remove();const e=document.createElement('div');e.id='finTitolo';
-  e.style.cssText='position:fixed;left:50%;top:9%;transform:translateX(-50%) scale(.9);opacity:0;transition:opacity .6s,transform .6s;text-align:center;padding:.6em 1.4em;border-radius:.6em;background:rgba(9,17,20,.8);border-top:3px solid #ffcf5c;z-index:40;pointer-events:none;max-width:80vw';
-  const t=document.createElement('div');t.textContent=a;t.style.cssText='font:600 clamp(28px,4.2vw,64px) "Teko",sans-serif;color:#ffcf5c;letter-spacing:1px;line-height:1';e.appendChild(t);
-  if(b){const s=document.createElement('div');s.textContent=b;s.style.cssText='font:500 clamp(14px,1.5vw,22px) "Saira Semi Condensed",sans-serif;color:#eef2ec;margin-top:.2em';e.appendChild(s);}
-  document.body.appendChild(e);requestAnimationFrame(()=>{e.style.opacity=1;e.style.transform='translateX(-50%) scale(1)';});}
+function finDom(on){if(!on) for(const e of document.querySelectorAll('.sblocco,.sbRaggi')) e.remove();}
+// cartello di fine run: entra al centro (con il lucchetto che si apre, se c'è uno sblocco) e dopo «su» ms sale in alto
+function finTitolo(a,b,su=4600){finDom(false);const r=document.createElement('div'),e=document.createElement('div');r.className='sbRaggi';e.id='finTitolo';e.className='sblocco';e.appendChild(document.createElement('i'));
+  if(/sblocc|tornato/i.test(a+(b||''))) e.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="arco" d="M6.8 11V8a5.2 5.2 0 0 1 10.4 0v3"/><rect x="4" y="11" width="16" height="12" rx="2.4" fill="#ffcf5c33"/><path d="M12 16v3"/></svg>');
+  for(const [k,t] of [['b',a],['span',b]]) if(t){const q=document.createElement(k);q.textContent=t;e.appendChild(q);}
+  document.body.append(r,e);setTimeout(()=>{e.classList.add('su');r.classList.add('su');},su);}
 // particelle proprie della cerimonia (nel gruppo della sequenza, metri): scintille additive (si vedono di giorno), coriandoli che
 // scendono ondeggiando e si posano, gocce di spumante
 const FIN_COLS=[[1,.81,.36],[1,.35,.27],[.35,.78,1],[.55,1,.55],[1,.47,.86],[1,1,1]];
@@ -28480,7 +28412,7 @@ function renderWorkshop(){
   const left=document.getElementById('titleGarage').getBoundingClientRect().right,card=document.getElementById('carCard').getBoundingClientRect();
   const right=card.width&&card.left>left+50?card.left:w;
   const fraction=w>700?Math.max(.25,(right-left)/w):1;
-  const fit=3.1/(fraction*2*Math.tan(23*Math.PI/180)*C.aspect),D=T.zoom?Math.max(3.3,Math.min(8,T.dist)):Math.max(4.8,Math.min(8,fit));T.D=D;
+  const fit=3.1/(fraction*2*Math.tan(23*Math.PI/180)*C.aspect),D=T.zoom?Math.max(3.3,Math.min(8,T.dist)):Math.max(5.3,Math.min(8,fit));T.D=D;
   const hover=HOVER.fold*.3*A.unit,pitch=Math.max(.06,Math.min(.6,T.pitch)),base=E.floorY;
   let distance=Math.min(D,10*A.unit),fov=46;if(T.zoom)T.dist=distance;
   // (dentro il garage: se il muro è più vicino, la telecamera si ferma prima e l'obiettivo si allarga quanto basta)
@@ -28489,8 +28421,8 @@ function renderWorkshop(){
     if(dz>1e-3) lim=Math.min(lim,b.z1*u/dz);else if(dz<-1e-3) lim=Math.min(lim,b.z0*u/dz);
     if(lim<distance){fov=Math.min(78,2*Math.atan(Math.tan(23*Math.PI/180)*distance/lim)*180/Math.PI);distance=lim;}}
   C.fov=fov;
-  C.position.set(Math.cos(T.yaw)*Math.cos(pitch)*distance,base+Math.min(E.maxY,.8+hover+Math.sin(pitch)*distance),Math.sin(T.yaw)*Math.cos(pitch)*distance);
-  C.lookAt(0,base+.8+hover,0);
+  C.position.set(Math.cos(T.yaw)*Math.cos(pitch)*distance,base+Math.min(E.maxY,.62+hover+Math.sin(pitch)*distance),Math.sin(T.yaw)*Math.cos(pitch)*distance);
+  C.lookAt(0,base+.62+hover,0);
   if(w>700){const center=(left+right)/2/w;C.setViewOffset(w,h,-(center-.5)*w,0,w,h);}else C.clearViewOffset();
   C.updateProjectionMatrix();
   // (dissolvenza dopo il cambio di ambiente)
@@ -28502,10 +28434,11 @@ function renderWorkshop(){
   const sprites=[];carGroup.children.forEach(q=>{if(q.isSprite){sprites.push([q,q.visible]);q.visible=false;}});
   const shadowAuto=renderer.shadowMap.autoUpdate,shadowNeeds=renderer.shadowMap.needsUpdate;
   // (i piloti scendono dall'auto e lavorano nell'officina: wsCrewFrame)
+  const whips=carModels[curCarId].body.userData.whips||[],whipH=k=>{for(const W of whips) W.segs[0].parent.scale.y=k;};
   const crewM=crewMeshesOf(root),crewV=crewM.map(q=>q.visible);wsCrewFrame(E,root,dt);
   try{
-    for(const q of crewM) q.visible=false;crewSeatsEmpty(root,true);   // (scesi: sul sedile restano le cinture)
-    E.scene.add(carGroup);carGroup.position.set(0,CAR_BASE_Y+base+hover,0);carGroup.quaternion.identity();carGroup.updateMatrixWorld(true);
+    for(const q of crewM) q.visible=false;crewSeatsEmpty(root,true);whipH(E.antenna);   // (scesi: sul sedile restano le cinture)
+    E.scene.add(carGroup);carGroup.position.set(0,CAR_BASE_Y+base+hover,WS_CZ*A.unit);carGroup.quaternion.identity();carGroup.updateMatrixWorld(true);
     GRIME.u.uDirt.value=GRIME.u.uSnow.value=0;GRIME.u.uCarInv.value.copy(root.matrixWorld).invert();
     // (ombre rifatte solo quando l'auto cambia: altra auto o vernice, ruote che si piegano o si riaprono, quota; poi ancora due
     //  fotogrammi. Prima si rifacevano solo al cambio d'auto e in volo: spenta la modalità volo l'auto scendeva sulle ruote ma
@@ -28517,7 +28450,7 @@ function renderWorkshop(){
     parent.add(carGroup);carGroup.position.copy(pos);carGroup.quaternion.copy(quat);carGroup.updateMatrixWorld(true);
     GRIME.u.uDirt.value=dirt;GRIME.u.uSnow.value=snow;GRIME.u.uCarInv.value.copy(inv);
     for(const [q,visible]of sprites)q.visible=visible;
-    crewM.forEach((q,i)=>q.visible=crewV[i]);crewSeatsEmpty(root,false);
+    crewM.forEach((q,i)=>q.visible=crewV[i]);crewSeatsEmpty(root,false);whipH(1);
     renderer.shadowMap.autoUpdate=shadowAuto;renderer.shadowMap.needsUpdate=shadowNeeds;
   }
 }
@@ -28973,20 +28906,24 @@ function renderMain(cam){
 }
 // --- aloni dei fari e dei fanalini ---
 const TAIL_POS={hatch:{x:0.37,y:0.5,z:-1.14},classic:{x:0.345,y:0.429,z:-1.18},raid:{x:0.436,y:0.57,z:-1.2},buggy:{x:0.155,y:0.68,z:-1.18}};
+const REV_POS={hatch:{x:0.376,y:0.461,z:-1.15},classic:{x:0.325,y:0.436,z:-1.16},raid:{x:0.436,y:0.478,z:-1.2},buggy:{x:0.06,y:0.68,z:-1.17,s:0.16}};   // (s: misura dell'alone)
 const lampGlows=[];
-for(const kind of ['head','tail']) for(const side of [-1,1]){
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:FX_TEX.glow,color:kind==='head'?0xfff0d0:0xff2a1a,transparent:true,opacity:0,
+for(const kind of ['head','tail','rev']) for(const side of [-1,1]){
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:FX_TEX.glow,color:kind==='head'?0xfff0d0:kind==='rev'?0xf2f6ff:0xff2a1a,transparent:true,opacity:0,
     blending:THREE.AdditiveBlending,depthWrite:false}));
   sp.renderOrder=4;carGroup.add(sp);lampGlows.push({sp,kind,side});
 }
 function placeLampGlows(id){
-  const h=HEAD_POS[id]||HEAD_POS.hatch,t=TAIL_POS[id]||TAIL_POS.hatch;
+  const h=HEAD_POS[id]||HEAD_POS.hatch,t=TAIL_POS[id]||TAIL_POS.hatch,r=REV_POS[id]||REV_POS.hatch;
   for(const l of lampGlows){
     if(l.kind==='head') l.sp.position.set(l.side*h.x,h.y+MODEL_Y,h.z+0.06);
+    else if(l.kind==='rev') {l.sp.position.set(l.side*r.x,r.y+MODEL_Y+0.025,r.z-0.09);l.s=r.s||0.32;}
     else l.sp.position.set(l.side*t.x,t.y+MODEL_Y,t.z-0.06);
   }
 }
-let glowCar='',tailB=0;
+let glowCar='',tailB=0,revB=0;
+// retromarcia inserita (non «si va all'indietro»: in testacoda le luci non si accendono); nel replay come registrata
+const inRetro=()=>replayMode?HUD.rev:running&&!demoMode&&!CRASH.on&&(flying()?car.speed<-2&&ctl.brk>0.1:!!FIS3.auto&&FIS3.auto.gear<0);
 const TAIL_MATS=[CM.tail],HEAD_MATS=[CM.head];   // (vetri dei fanalini e dei fari: quelli comuni e quelli dei modelli caricati)
 function updateLampGlows(){
   if(glowCar!==curCarId){glowCar=curCarId;placeLampGlows(curCarId);}
@@ -28998,7 +28935,10 @@ function updateLampGlows(){
   const facing=_fxW.dot(_fxV);
   // fanalini: due livelli, sempre accesi in marcia (di giorno meno, di notte di più) e molto più forti in frenata;
   // lo stop si accende e si spegne in un attimo, non di colpo
-  const brake=(replayMode?HUD.brk:ctl.brk)>0.1;tailB+=((brake?1:0)-tailB)*0.4;
+  // (in retromarcia i pedali si scambiano: il freno dà gas all'indietro e il gas frena)
+  const rev=inRetro(),brake=(rev?(replayMode?throttleS:ctl.thr):replayMode?HUD.brk:ctl.brk)>0.1;revB+=((rev?1:0)-revB)*0.4;if(revB<0.01) revB=0;
+  LAMP.rev.emissiveIntensity=revB*(on>0.3?2.6:3.4);
+  tailB+=((brake?1:0)-tailB)*0.4;
   const tI=(on>0.3?1.7:1.15)+tailB*3.2;for(const m of TAIL_MATS) m.emissiveIntensity=tI*(m.userData.tailK||1);
   // fari: anche loro due livelli, luci diurne sempre accese in marcia e fari pieni quando fa buio o in galleria
   // (on sale e scende piano col crepuscolo e all'ingresso delle gallerie)
@@ -29006,6 +28946,7 @@ function updateLampGlows(){
   for(const l of lampGlows){
     let a,s;
     if(l.kind==='head'){a=Math.max(on*0.9,0.2)*Math.max(0,facing);s=(0.35+0.2*on)+(0.4+0.55*on)*Math.max(0,facing);}
+    else if(l.kind==='rev'){a=revB*(0.3+0.6*Math.max(0,-facing));s=l.s;}
     else{const k=Math.max(0,-facing);a=(Math.max(on*0.55,0.16)+tailB*0.6)*(0.35+0.65*k);s=0.5+0.35*tailB;}
     l.sp.material.opacity=Math.min(1,a);l.sp.scale.set(s,s,1);l.sp.visible=a>0.01;
   }
@@ -29104,10 +29045,10 @@ const CAMS=[{id:'chase',label:'Inseguimento'},{id:'close',label:'Inseguimento ra
   {id:'heli',label:'Aerea'},{id:'hood',label:'Cofano'},{id:'cockpit',label:'Abitacolo'}];
 let camMode='chase';
 try{const c=localStorage.getItem('rallyDriftCam');if(CAMS.some(x=>x.id===c)) camMode=c;}catch(e){}
-function cycleCamera(){
-  const i=CAMS.findIndex(c=>c.id===camMode);camMode=CAMS[(i+1)%CAMS.length].id;
+function cycleCamera(d=1){
+  const i=CAMS.findIndex(c=>c.id===camMode);camMode=CAMS[(i+d+CAMS.length)%CAMS.length].id;
   try{localStorage.setItem('rallyDriftCam',camMode);}catch(e){}
-  fsMsg('🎥 '+CAMS.find(c=>c.id===camMode).label,1200);
+  if(!pauseOpen()) fsMsg('🎥 '+CAMS.find(c=>c.id===camMode).label,1200);
 }
 // punto del muso per le camere a bordo (coordinate dell'auto: +z avanti, y su)
 // [altezza, avanzamento] della camera "cofano": appena sopra il tetto, in cima al parabrezza (vista oltre il cofano)
@@ -29182,7 +29123,7 @@ function recFrame(dt){
   const m=carModels[curCarId];
   rec.push([recT,car.x,car.y,car.angle,car.speed,VB.y,VB.p,VB.r,steerAng,rpm,throttleS,slipAmt,carAirY,
     m?m.wheels.map(w=>w.susX||0):[0,0,0,0],carVisElev,car.vy,
-    HUD.tyres.slice(),ctl.brk,ctl.hb?1:0,HUD.air.slice(),   // (HUD: gomme, freno, freno a mano, ruote sollevate)
+    HUD.tyres.slice(),ctl.brk,(ctl.hb?1:0)+(inRetro()?2:0),HUD.air.slice(),   // (HUD: gomme, freno, freno a mano + 2 in retromarcia, ruote sollevate)
     0,CRASH.on?[CRASH.q.x,CRASH.q.y,CRASH.q.z,CRASH.q.w,CRASH.p.x,CRASH.p.y,CRASH.p.z]:0,   // due ruote, ribaltamento
     // auto volante: ruote ripiegate e posa vera dell'auto (nel tubo e nelle conche non si ricava dagli altri dati)
     flying()?[HOVER.fold,carGroup.position.x,carGroup.position.y,carGroup.position.z,carGroup.quaternion.x,carGroup.quaternion.y,carGroup.quaternion.z,carGroup.quaternion.w]:0,
@@ -29225,7 +29166,7 @@ function applyRecFrame(a,b,t){
   car.x=L(1);car.y=L(2);car.angle=a[3]+da*t;car.speed=L(4);car.vy=L(15);
   VB.y=L(5);VB.p=L(6);VB.r=L(7);steerAng=L(8);rpm=L(9);throttleS=L(10);slipAmt=L(11);carAirY=L(12);carVisElev=L(14);
   const m=carModels[curCarId];if(m) m.wheels.forEach((w,i)=>{w.susX=a[13][i]+(b[13][i]-a[13][i])*t;});
-  if(a[16]){for(let i=0;i<4;i++){HUD.tyres[i]=a[16][i]+(b[16][i]-a[16][i])*t;HUD.air[i]=a[19][i];}HUD.brk=L(17);HUD.hb=a[18]>0;}
+  if(a[16]){for(let i=0;i<4;i++){HUD.tyres[i]=a[16][i]+(b[16][i]-a[16][i])*t;HUD.air[i]=a[19][i];}HUD.brk=L(17);HUD.hb=(a[18]&1)>0;HUD.rev=a[18]>1;}
   CARVIS.tip=(a[20]||0)+((b[20]||0)-(a[20]||0))*t;
   if(a[21]){
     const qa=a[21],qb=b[21]||qa;
@@ -29483,7 +29424,7 @@ document.body.appendChild(replayEl);
 const hudTimeBox=document.getElementById('hudTimeBox'),htLbl=document.getElementById('htLbl'),htVal=document.getElementById('htVal'),htSub=document.getElementById('htSub');
 const gaugeCv=document.getElementById('hudGauge'),tyreCv=document.getElementById('hudTyres');
 const gctx=gaugeCv.getContext('2d'),tctx=tyreCv.getContext('2d');
-const HUD={thr:0,brk:0,hb:false,tyres:[1,1,1,1],wet:[0,0,0,0],air:[0,0,0,0]};
+const HUD={thr:0,brk:0,hb:false,rev:false,tyres:[1,1,1,1],wet:[0,0,0,0],air:[0,0,0,0]};
 const KMH=0.727;      // unità pista/s → km/h (l'auto è lunga ~20 unità ≈ 4 m)
 const RPM_MAX=8000;
 const fmtClock=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(2);};
@@ -30119,51 +30060,55 @@ window.addEventListener('blur',()=>{keys={};if(running&&!paused) openPause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused) openPause();});
 
 // --- menu pausa ---
-// Due pagine: azioni (riprendi, ricomincia, opzioni, menu principale) e Opzioni (volumi, telecamera,
-// risoluzione, schermo intero, comandi). Le Opzioni si aprono anche da sole sopra il riquadro di fine
-// tappa (pauseFrom='overlay'): lì "Indietro" torna al risultato. Ricomincia e Menu principale chiedono conferma.
-const pauseEl=document.getElementById('pauseMenu'),pauseList=document.getElementById('pauseList'),pauseOptsEl=document.getElementById('pauseOpts');
+// Le stesse pagine del menu principale, sopra la gara ferma: azioni (riprendi, ricomincia, cambia stage, opzioni, menu principale),
+// Opzioni divise in Audio, Comandi, Grafica e Visuale, elenco delle piste del Time Attack. Grafica, Audio e logo sono copie di quelli
+// del menu principale: una voce aggiunta lì compare anche qui. Le Opzioni si aprono anche da sole sopra il riquadro di fine tappa
+// (pauseFrom='overlay'): lì «Indietro» torna al risultato. Ricomincia e Menu principale chiedono conferma.
+const pauseEl=document.getElementById('pauseMenu'),pauseList=document.getElementById('pauseList'),pausePreview=document.getElementById('pausePreview');
+for(const [da,id] of [['titleGraphics','pauseGraphics'],['titleAudio','pauseAudio']]){const e=document.getElementById(da).cloneNode(true);e.id=id;e.classList.remove('titleMenu');pausePreview.before(e);}
+const PAUSE_LISTS={pause:pauseList,options:document.getElementById('pauseOptions'),graphics:document.getElementById('pauseGraphics'),audio:document.getElementById('pauseAudio'),view:document.getElementById('pauseView'),ta:document.getElementById('pauseTA')};
+const PAUSE_HEAD={pause:'Pausa',options:'Opzioni',graphics:'Grafica',audio:'Audio',view:'Visuale',ta:'Cambia stage'};
 const pauseOpen=()=>!pauseEl.classList.contains('hide');
-let pausePage='main',pauseFrom='pause';
-const pauseStagesEl=document.getElementById('pauseStages');
-const pauseBtns=()=>[...(pausePage==='opts'?pauseOptsEl:pausePage==='stages'?pauseStagesEl:pauseList).querySelectorAll('button')].filter(b=>b.style.display!=='none'&&!b.hidden);
-// Time Attack: elenco delle piste per cambiare stage direttamente dalla pausa
-function fillPauseStages(){
-  let h='';
-  for(const c of COURSE_ORDER){
-    const s=SURFACES[(c-1)%SURFACES.length];
-    h+='<button data-act="pickc" data-c="'+c+'"'+(c===course?' style="opacity:.6"':'')+'>'+COURSES[c].name+' <small style="opacity:.7;font-weight:normal">· '+s.name+(taBest[recKey(c)]?' · 🏆 '+fmtTime(taBest[recKey(c)]):'')+'</small></button>';
-  }
-  pauseStagesEl.innerHTML=h+'<button data-act="back">← Indietro</button>';
-}
-let pauseSel=0;
-function renderPauseSel(){pauseBtns().forEach((b,i)=>b.classList.toggle('sel',i===pauseSel));}
+let pausePage='pause',pauseFrom='pause',pauseSel=0;
+const pauseBtns=()=>[...PAUSE_LISTS[pausePage].querySelectorAll('button')].filter(b=>!b.hidden);
+function renderPauseSel(){const B=pauseBtns();B.forEach((b,i)=>b.classList.toggle('sel',i===pauseSel));
+  if(pausePage==='ta'&&B[pauseSel]) previewCourse(+B[pauseSel].dataset.c||0,pausePreview);}
 // conferma: il primo tocco chiede "Sicuro?", il secondo (entro 4 s) esegue
 let pConfirm=null,pConfirmT=null;
-const P_LABEL={restart:'↻ Ricomincia stage',quit:'⏏ Menu principale'};
 function resetPConfirm(){
-  pConfirm=null;clearTimeout(pConfirmT);
-  for(const b of pauseList.querySelectorAll('button')) if(P_LABEL[b.dataset.act]){b.textContent=P_LABEL[b.dataset.act];b.classList.remove('warn2');}
+  if(!pConfirm) return;clearTimeout(pConfirmT);
+  const b=pauseList.querySelector('[data-act="'+pConfirm.act+'"]');
+  b.querySelector('.navTitle').textContent=pConfirm.t;b.querySelector('.navDesc').textContent=pConfirm.d;b.classList.remove('warn2');pConfirm=null;
 }
+const P_TESTI={restart:['Ricomincia stage','Da capo, con il tempo a zero'],quit:['Menu principale','Lo stage in corso si interrompe']};
 function askConfirm(act){
-  if(pConfirm===act){resetPConfirm();return true;}
-  resetPConfirm();pConfirm=act;
+  if(pConfirm&&pConfirm.act===act){resetPConfirm();return true;}
+  resetPConfirm();pConfirm={act,t:P_TESTI[act][0],d:P_TESTI[act][1]};
   const b=pauseList.querySelector('[data-act="'+act+'"]');
-  if(b){b.textContent='⚠ Sicuro? Premi di nuovo';b.classList.add('warn2');}
+  b.querySelector('.navTitle').textContent='⚠ Sicuro?';b.querySelector('.navDesc').textContent='Premi di nuovo per confermare';b.classList.add('warn2');
   pConfirmT=setTimeout(resetPConfirm,4000);
   return false;
 }
 function updatePauseLabels(){
-  const c=document.getElementById('pCam');if(c) c.textContent='🎥 Telecamera: '+CAMS.find(x=>x.id===camMode).label;
+  document.getElementById('pCam').textContent='🎥 Telecamera: '+CAMS.find(x=>x.id===camMode).label;
+  for(const b of PAUSE_LISTS.view.querySelectorAll('[data-act="cock"]')) b.hidden=camMode!=='cockpit';
+  document.getElementById('pNota').style.display=camMode==='cockpit'?'none':'';
   document.getElementById('pBack').textContent=pauseFrom==='overlay'?'← Torna al risultato':'← Indietro';
   updateDisplayLabels();updateMuteLabel();updateCockpitLabels();
 }
-function showPausePage(p){
-  pausePage=p;pauseSel=0;resetPConfirm();
-  pauseList.style.display=p==='main'?'':'none';pauseOptsEl.style.display=p==='opts'?'':'none';pauseStagesEl.style.display=p==='stages'?'':'none';
-  document.getElementById('pInfo').style.display=p==='main'?'':'none';
-  document.getElementById('pTitle').textContent=p==='main'?'Pausa':p==='stages'?'Cambia stage':'Opzioni';
-  updatePauseLabels();renderPauseSel();
+// (da: la voce su cui si torna, quando si chiude un sottomenu, o la pista già scelta)
+function showPausePage(p,da){
+  resetPConfirm();pausePage=p;pauseEl.dataset.view=p;
+  for(const k in PAUSE_LISTS) PAUSE_LISTS[k].style.display=k===p?'':'none';
+  const main=p==='pause';document.getElementById('pInfo').style.display=main?'':'none';pausePreview.hidden=p!=='ta';
+  document.getElementById('pTitle').textContent=PAUSE_HEAD[p];
+  if(main) updateHints();else kbHint.style.display=padHint.style.display='none';
+  updatePauseLabels();pauseSel=Math.max(0,pauseBtns().findIndex(b=>da&&(b.dataset.act===da||+b.dataset.c===da)));renderPauseSel();
+  pauseEl.scrollTop=0;pauseBtns()[pauseSel]?.scrollIntoView({block:'nearest'});
+}
+function pauseShow(p){
+  if(!pauseEl.querySelector('.brandLockup')){const l=document.getElementById('brandLockup').cloneNode(true);l.removeAttribute('id');for(const e of l.querySelectorAll('[id]')) e.removeAttribute('id');pauseEl.prepend(l);}
+  pauseEl.classList.toggle('sopra',pauseFrom==='overlay');pauseEl.classList.remove('hide');showPausePage(p);
 }
 function openPause(){
   if(!running||paused||settingsOpen()) return;
@@ -30172,21 +30117,17 @@ function openPause(){
   document.getElementById('pTag').textContent=(ta?'Time Attack · ':'Storia · ')+COURSES[course].name;
   document.getElementById('psTime').textContent=fmtTime(elapsed);
   document.getElementById('psStageL').textContent=ta?'Pista':'Stage';
-  document.getElementById('psStage').textContent=ta?String(course):stage+'/'+TOTAL_STAGES;
+  document.getElementById('psStage').textContent=(ta?COURSE_ORDER.indexOf(course)+1:stage)+'/'+TOTAL_STAGES;
   const prog=Math.min(100,Math.floor(lastIdx/Math.max(1,finishIdx)*100));
   document.getElementById('psProg').textContent=prog+'%';
   document.getElementById('psBar').style.width=prog+'%';
-  document.getElementById('pStages').style.display=ta?'':'none';
-  updateHints();showPausePage('main');
-  pauseEl.classList.remove('hide');
+  document.getElementById('pStages').hidden=!ta;pauseList.classList.toggle('ta',ta);
+  pauseShow('pause');
 }
 // Opzioni da sole (riquadro di fine tappa o di inizio): niente pausa da gestire
 function openOptions(){
   if(pauseOpen()||settingsOpen()) return;
-  pauseFrom='overlay';keys={};
-  document.getElementById('pTag').textContent='';
-  updateHints();showPausePage('opts');
-  pauseEl.classList.remove('hide');
+  pauseFrom='overlay';keys={};pauseShow('options');
   padPrev.a=true;padPrev.menu=true;
 }
 function closePause(){
@@ -30195,18 +30136,24 @@ function closePause(){
   keys={};padPrev.menu=true;padPrev.a=true;navPrev.ok=true;
   if(pauseFrom==='overlay') navApply('overlay');
 }
-// Esc / B: dalle Opzioni si torna indietro, altrimenti si riprende
-function pauseBack(){if((pausePage==='opts'||pausePage==='stages')&&pauseFrom==='pause') showPausePage('main');else closePause();}
+// Esc / B: si risale di una pagina; dalla prima si riprende la gara
+function pauseBack(){
+  if(pausePage==='graphics'||pausePage==='audio'||pausePage==='view') showPausePage('options',pausePage);
+  else if(pausePage!=='pause'&&pauseFrom==='pause') showPausePage('pause',pausePage==='ta'?'stages':pausePage);
+  else closePause();
+}
 function pauseAction(act){
+  const b=pauseBtns()[pauseSel];
   if(act!=='restart'&&act!=='quit') resetPConfirm();
   if(act==='resume') closePause();
-  else if(act==='opts') showPausePage('opts');
-  else if(act==='stages'){fillPauseStages();showPausePage('stages');}
-  else if(act==='pickc'){const b=pauseBtns()[pauseSel],c=b?+b.dataset.c:0;if(c){closePause();startTimeAttack(c);}}
+  else if(act==='options'||act==='graphics'||act==='view') showPausePage(act);
+  else if(act==='audio'){initAudio();showPausePage('audio');}
+  else if(act==='stages'){taPreviewC=0;PAUSE_LISTS.ta.innerHTML=taList().map(c=>courseRow(c)).join('')+'<button data-act="back">← Indietro</button>';showPausePage('ta',course);}
+  else if(act==='course'){closePause();startTimeAttack(+b.dataset.c);}
   else if(act==='back') pauseBack();
   else if(act==='cam'){cycleCamera();updatePauseLabels();}
   else if(act==='cock'){   // clic / Invio: un passo avanti, dal massimo si riparte dal minimo
-    const b=pauseBtns()[pauseSel];if(!b) return;const k=b.dataset.k,[lo,hi]=COCK_LIM[k];
+    const k=b.dataset.k,[lo,hi]=COCK_LIM[k];
     if(COCK_CFG[k]>=hi-1e-6){COCK_CFG[k]=lo;adjustCockpit(k,0);}else adjustCockpit(k,k==='fov'?2:1);
   }
   else if(act==='restart'){
@@ -30215,28 +30162,38 @@ function pauseAction(act){
     stageTimes.length=Math.min(stageTimes.length,stage-1); // la tappa ripetuta non conta due volte
     LOADUI.run(()=>{loadStage(stage,course);running=true;beginCountdown();});
   }
+  else if(act==='quit'){if(!askConfirm('quit')) return;closePause();running=false;LOADUI.run(showTitle);}
+  else settingAction(act,b);
+}
+// voci comuni alle Opzioni del menu principale e della pausa (b = il pulsante premuto)
+function settingAction(act,b){
+  if(act==='vol'){initAudio();if(b) b.dataset.k==='music'?toggleMusic():toggleSfx();}
   else if(act==='controls') openSettings();
   else if(act==='video') cycleVideo();
   else if(act==='fs') toggleFullscreen();
-  else if(act==='vol'){const b=pauseBtns()[pauseSel];if(b){initAudio();b.dataset.k==='music'?toggleMusic():toggleSfx();}}
-  else if(act==='quit'){if(!askConfirm('quit')) return;closePause();running=false;LOADUI.run(showTitle);}
+  else if(act==='rays') toggleRays();
+  else if(act==='bloom') toggleBloom();
+  else if(act==='refl') toggleRefl();
+  else if(act==='csm') toggleCsm();
 }
-// ◀▶ su una barra del volume: ±10%
+// ◀▶ su una barra: volume ±10%, sedile e campo visivo di un passo
 function adjustVolRow(b,d){
   if(b&&b.dataset.act==='cock'){adjustCockpit(b.dataset.k,d*(b.dataset.k==='fov'?2:1));return true;}
   if(b&&b.dataset.act==='vol'){initAudio();setVolume(b.dataset.k,volOf(b.dataset.k)+d*0.1);return true;}return false;}
-function movePause(d){const n=pauseBtns().length;pauseSel=(pauseSel+d+n)%n;renderPauseSel();pauseBtns()[pauseSel]?.scrollIntoView({block:'nearest'});}
-// ◀▶ nella pausa: sulle barre regolano, altrove si va alla voce vicina (come negli altri menu)
-function pauseSide(d){const B=pauseBtns();if(adjustVolRow(B[pauseSel],d)) return;const i=navBest(B,pauseSel,d,0);if(i>=0){pauseSel=i;renderPauseSel();B[i].scrollIntoView({block:'nearest'});}}
+// frecce: alla voce più vicina come sta sullo schermo (navBest, come nel menu principale); ◀▶ regolano barre e telecamera
+function pauseNav(dx,dy){const B=pauseBtns();
+  if(dx&&adjustVolRow(B[pauseSel],dx)) return;
+  if(dx&&B[pauseSel]?.dataset.act==='cam'){cycleCamera(dx);updatePauseLabels();return;}
+  const i=navBest(B,pauseSel,dx,dy);if(i>=0){pauseSel=i;renderPauseSel();B[i].scrollIntoView({block:'nearest'});}}
 function pauseKey(e){
-  if(['ArrowUp','KeyW'].includes(e.code)){e.preventDefault();movePause(-1);}
-  else if(['ArrowDown','KeyS'].includes(e.code)){e.preventDefault();movePause(1);}
-  else if(['ArrowLeft','KeyA','ArrowRight','KeyD'].includes(e.code)){e.preventDefault();pauseSide(/Right|KeyD/.test(e.code)?1:-1);}
+  if(['ArrowUp','KeyW'].includes(e.code)){e.preventDefault();pauseNav(0,-1);}
+  else if(['ArrowDown','KeyS'].includes(e.code)){e.preventDefault();pauseNav(0,1);}
+  else if(['ArrowLeft','KeyA','ArrowRight','KeyD'].includes(e.code)){e.preventDefault();pauseNav(/Right|KeyD/.test(e.code)?1:-1,0);}
   else if(['Enter','Space','NumpadEnter'].includes(e.code)){e.preventDefault();if(!e.repeat) pauseAction(pauseBtns()[pauseSel].dataset.act);}
 }
-for(const L of [pauseList,pauseOptsEl,pauseStagesEl]){
+for(const k in PAUSE_LISTS){const L=PAUSE_LISTS[k];
   L.addEventListener('click',e=>{if(e.target.closest('.vBar')) return;const b=e.target.closest('button');if(b){b.blur();pauseSel=pauseBtns().indexOf(b);pauseAction(b.dataset.act);}});
-  L.addEventListener('mouseover',e=>{const b=e.target.closest('button');if(b){pauseSel=pauseBtns().indexOf(b);renderPauseSel();}});
+  L.addEventListener('pointermove',e=>{const b=e.target.closest('button'),i=b?pauseBtns().indexOf(b):-1;if(i>=0&&i!==pauseSel){pauseSel=i;renderPauseSel();}});
 }
 // --- schermata iniziale a tutto schermo ---
 const titleEl=document.getElementById('title'),titleMain=document.getElementById('titleMain'),titleOpts=document.getElementById('titleOptions');
@@ -30331,11 +30288,20 @@ const RUNS_KEY='dmRuns';let runsDone={};try{runsDone=JSON.parse(localStorage.get
 const isTestPilot=()=>pilotName.trim().toLowerCase()==='karmatest';
 const pilotRuns=()=>isTestPilot()?99:runsDone[pilotName]||0;   // (il pilota di prova «karmatest» ha tutto sbloccato da subito, anche le run che verranno, es. la quarta)
 function saveRuns(){try{localStorage.setItem(RUNS_KEY,JSON.stringify(runsDone));}catch(e){}}
+// stage completati da ogni pilota, run per run: {pilota:{run:[piste]}} (aprono la pista nel Time Attack, vedi taOk)
+const TAPPE_KEY='dmTappe';let tappe={},taNuova=false;try{tappe=JSON.parse(localStorage.getItem(TAPPE_KEY)||'{}')||{};}catch(e){}
+// segna lo stage; risponde sì se così la pista si è appena sbloccata
+function tappaFatta(run,c){if(taOk(run,c)) return false;const P=tappe[pilotName]||(tappe[pilotName]={});(P[run]||(P[run]=[])).push(c);
+  try{localStorage.setItem(TAPPE_KEY,JSON.stringify(tappe));}catch(e){}return true;}
+// chi aveva già una run a metà prima di questa regola: gli stage si ricavano dalle partite salvate e dalle classifiche
+function tappeRicava(){if(!pilotName||isTestPilot()||tappe[pilotName]) return;tappe[pilotName]={};
+  for(const v of pilotSaves()) for(const c of COURSE_ORDER.slice(0,v.stage)) tappaFatta(v.run||1,c);
+  for(const c in board.cars) for(const a in board.cars[c]) if(!/~a/.test(a)&&board.cars[c][a].some(e=>e.n===pilotName)) tappaFatta(isFlyId(a)?2:1,+c);}
 function refreshUnlock(){
   if(pilotName){const n=board.career2.some(e=>e.n===pilotName)?2:board.career.some(e=>e.n===pilotName)?1:0;if(n>pilotRuns()){runsDone[pilotName]=n;saveRuns();}}
-  FLY_UNLOCK=pilotRuns()>=1;FLY_TA=pilotRuns()>=2;FLY_FREE=pilotRuns()>=3;
-  const b=titleMain.querySelector('[data-act="ta"]');b.classList.toggle('locked',!FLY_UNLOCK);b.disabled=!FLY_UNLOCK;
-  b.querySelector('.navDesc').textContent=FLY_UNLOCK?'Scegli la pista. Batti il tempo.':'🔒 Finisci la Storia per sbloccarlo';
+  tappeRicava();FLY_UNLOCK=pilotRuns()>=1;FLY_FREE=pilotRuns()>=3;const ta=taAny(1);
+  const b=titleMain.querySelector('[data-act="ta"]');b.classList.toggle('locked',!ta);b.disabled=!ta;
+  b.querySelector('.navDesc').textContent=ta?'Scegli la pista. Batti il tempo.':'🔒 Completa uno stage della Storia';
   document.getElementById('runBtn2').hidden=!FLY_UNLOCK;document.getElementById('runBtn3').hidden=pilotRuns()<2;document.getElementById('runBtn4').hidden=pilotRuns()<3;
 }
 const JUKE_COURSES=()=>COURSE_ORDER.filter(c=>MUSIC_TRACKS[c]);
@@ -30604,7 +30570,7 @@ function openCars(ctx){
   SHOWCAM.yaw=.85;SHOWCAM.pitch=.24;SHOWCAM.zoom=false;SHOWCAM.last=performance.now();
   const ids=CARS.map(c=>c.id);if(!ids.includes(savedCarId)) savedCarId=ids[0];
   titleGarage.innerHTML=ids.map(id=>'<button data-act="car" data-car="'+id+'">'+carName(id)+'</button>').join('')+'<button data-act="back">'+(ctx.bonus?'Continua →':'← Indietro')+'</button>';
-  FLY_FORCE=ctx.bonus?true:ctx.mode==='career'?(ctx.run===2||ctx.run===4):null;TA_CTX=ctx.mode==='ta';
+  FLY_FORCE=ctx.bonus?true:ctx.mode==='career'?(ctx.run===2||ctx.run===4):null;TA_CTX=ctx.mode==='ta';TA_C=TA_CTX?ctx.course:0;
   carCtx=ctx;titleSub='car';titleSel=Math.max(0,ids.indexOf(savedCarId));demoTime=0;renderTitleSel();
 }
 function startWithCar(){
@@ -30681,7 +30647,7 @@ let boardIdx=0;   // 0 = carriera completa, poi le piste nell'ordine della carri
 // secondo selettore: l'auto (prima la propria), oppure "Tutte le auto" (classifica assoluta)
 let boardCarIdx=0;
 const boardCarIds=()=>{const g=CARS.map(c=>c.id);if(!FLY_UNLOCK) return g.concat(['all']);
-  return g.concat(['all'],g.map(i=>i+'~v'),['allv'],!boardIdx&&pilotRuns()>=2?['all3']:[],!boardIdx&&pilotRuns()>=3?['all4']:[],boardIdx&&pilotRuns()>=3?['alla']:[],boardIdx&&pilotRuns()>=4?['allav']:[]);};
+  return g.concat(['all'],g.map(i=>i+'~v'),['allv'],!boardIdx&&pilotRuns()>=2?['all3']:[],!boardIdx&&pilotRuns()>=3?['all4']:[],boardIdx&&taAny(3)?['alla']:[],boardIdx&&taAny(4)?['allav']:[]);};
 const boardAllName=a=>a==='alla'?'Alieni a terra':a==='allav'?'Alieni in volo':a==='all4'?'Quarta run':a==='all3'?'Terza run':a==='allv'?(boardIdx?'Tutte in volo':'Seconda run'):!FLY_UNLOCK?'Tutte le auto':boardIdx?'Tutte a terra':'Prima run';
 function renderBoard(){
   const c=boardIdx?COURSE_ORDER[boardIdx-1]:0,ids=boardCarIds(),car=ids[boardCarIdx%ids.length];
@@ -30701,11 +30667,12 @@ function courseRow(c,label){
   return '<button data-act="course" data-c="'+c+'"><span>'+(label||COURSES[c].name)+'<br><small>'+s.name+' · '+L.label+(WEATHER[c]?(WEATHER[c].snow?' · ❄ Neve':WEATHER[c].sand?' · 💨 Vento di sabbia':' · 🌧 Pioggia'):'')+'</small></span><span>'+((b=>b?'🏆 '+fmtTime(b.t)+'<br><small>'+carName(b.car)+'</small>':'--')(absBest(c)))+'</span></button>';
 }
 function renderTAList(){
-  // gli stage della Storia, nel loro ordine (solo il nome della pista)
-  titleTA.innerHTML=(pilotRuns()>=3?'<button data-act="taAlieni"><span>🛸 Alieni: '+(TA_ALIENS?'sì':'no')+'<br><small>'+(pilotRuns()>=4?'a terra e in volo':'a terra')+' · record e classifiche a parte</small></span><span></span></button>':'')+COURSE_ORDER.map(c=>courseRow(c)).join('')+'<button data-act="back">← Indietro</button>';
+  // gli stage della Storia già completati, nel loro ordine (solo il nome della pista)
+  TA_C=0;const L=taList();
+  titleTA.innerHTML=(taAny(3)?'<button data-act="taAlieni"><span>🛸 Alieni: '+(TA_ALIENS?'sì':'no')+'<br><small>'+(taAny(4)?'a terra e in volo':'a terra')+' · record e classifiche a parte</small></span><span></span></button>':'')+L.map(c=>courseRow(c)).join('')+(L.length<COURSE_ORDER.length?'<div class="taNota">🔒 Le altre piste si sbloccano completando gli stage della Storia</div>':'')+'<button data-act="back">← Indietro</button>';
 }
 let taPreviewC=0;
-function previewCourse(c){
+function previewCourse(c,box=coursePreview){
   if(!c||c===taPreviewC) return;
   taPreviewC=c;
   const R=REAL[c],legs=R&&R.legs,s=SURFACES[c-1],L=LIGHTS[STAGE_LIGHT[c-1]],wx=WEATHER[c]||{};
@@ -30722,10 +30689,10 @@ function previewCourse(c){
   }
   const land=R&&R.scene==='desert'?'#83623b':R&&R.base==='snow'?'#6a8392':R&&R.scene==='city'?'#47556a':'#365d45';
   const idx=COURSE_ORDER.indexOf(c);
-  coursePreview.innerHTML='<div class="courseArt" style="--land:'+land+'"><img class="coursePhoto" src="anteprime-stage/stage-'+c+'.webp" alt="Anteprima di '+escapeHTML(COURSES[c].name)+'" width="1024" height="576" decoding="async"><div class="courseKicker">'+(idx>=0?'STAGE '+String(idx+1).padStart(2,'0')+' / '+COURSE_ORDER.length:'EXTRA')+'</div><h2>'+escapeHTML(COURSES[c].name)+'</h2></div>'+(profile?'<div class="courseProfile">'+profile+'</div>':'')+
+  box.innerHTML='<div class="courseArt" style="--land:'+land+'"><img class="coursePhoto" src="anteprime-stage/stage-'+c+'.webp" alt="Anteprima di '+escapeHTML(COURSES[c].name)+'" width="1024" height="576" decoding="async"><div class="courseKicker">'+(idx>=0?'STAGE '+String(idx+1).padStart(2,'0')+' / '+COURSE_ORDER.length:'EXTRA')+'</div><h2>'+escapeHTML(COURSES[c].name)+'</h2></div>'+(profile?'<div class="courseProfile">'+profile+'</div>':'')+
     '<div class="courseDetails"><div class="courseMeta"><div><small>Fondo</small><b>'+(s?s.name:'Volo')+'</b></div><div><small>Meteo</small><b>'+weatherLabel+'</b></div><div><small>'+(km?'Distanza':'Ora del giorno')+'</small><b>'+(km?km.toFixed(1)+' km':L?L.label:'—')+'</b></div></div>'+
     '<div class="courseRecord"><div><small>Record della pista</small><strong>'+(best?fmtTime(best.t):'—')+'</strong></div><span>'+(best?carName(best.car):'Il primo tempo può essere il tuo')+'</span></div>'+
-    '<p class="courseHelp">'+(legs?'Profilo altimetrico · ':'')+(L?L.label+' · ':'')+'Conferma la pista per scegliere l’auto</p></div>';
+    '<p class="courseHelp">'+(legs?'Profilo altimetrico · ':'')+(L?L.label+' · ':'')+''+(box===coursePreview?'Conferma la pista per scegliere l’auto':'Conferma la pista per correrla')+'</p></div>';
 }
 const titleList=()=>TITLE_LISTS[titleSub];
 const titleBtns=()=>[...titleList().querySelectorAll('button')].filter(b=>b.style.display!=='none'&&!b.hidden);
@@ -30954,7 +30921,7 @@ function titleAction(act){
     if(k!==null&&k===JUKE.key) jukeToggle();else jukePlayKey(k);}   // (sul brano che suona: pausa / riprende)
   else if(act==='lang'){langReturn=titleSub==='splash'?'splash':titleSub==='name'?'name':'main';titleSub='lang';renderLangList();titleSel=Math.max(0,LANGS.findIndex(l=>l.id===LANG));renderTitleSel();}
   else if(act==='setlang'){const b=titleBtns()[titleSel];if(b&&b.dataset.l){setLang(b.dataset.l);renderLangList();renderTitleSel();}}
-  else if(act==='ta'){if(!FLY_UNLOCK) return;TA_CTX=true;titleSub='ta';titleSel=0;taPreviewC=0;renderTAList();renderTitleSel();}
+  else if(act==='ta'){if(!taAny(1)) return;TA_CTX=true;titleSub='ta';titleSel=0;taPreviewC=0;renderTAList();renderTitleSel();}
   else if(act==='talist'){TA_CTX=true;titleSub='ta';titleSel=0;taPreviewC=0;renderTAList();renderTitleSel();}
   else if(act==='taAlieni'){TA_ALIENS=!TA_ALIENS;try{localStorage.setItem('dmTaAlieni',TA_ALIENS?'1':'0');}catch(e){}const k=titleSel;renderTAList();titleSel=k;renderTitleSel();}
   else if(act==='course'){const b=titleBtns()[titleSel];beginFlow({mode:'ta',course:+b.dataset.c});}
@@ -30972,19 +30939,12 @@ function titleAction(act){
   else if(act==='favCar') cycleFav(1);
   else if(act==='vkbd') vkOpen();
   else if(act==='back') titleBack();
-  else if(act==='vol'){initAudio();const b=titleBtns()[titleSel];if(b) b.dataset.k==='music'?toggleMusic():toggleSfx();}
-  else if(act==='controls') openSettings();
   else if(act==='resetrec') resetRecord();
   else if(act==='graphics'){titleSub='graphics';titleSel=0;renderTitleSel();}
   else if(act==='audio'){initAudio();titleSub='audio';titleSel=0;renderTitleSel();}
   else if(act==='update'){if(IS_APP) chrome.webview.postMessage('riavvia');}
   else if(act==='favColor') cycleFavColor(1);
-  else if(act==='video') cycleVideo();
-  else if(act==='rays') toggleRays();
-  else if(act==='bloom') toggleBloom();
-  else if(act==='refl') toggleRefl();
-  else if(act==='csm') toggleCsm();
-  else if(act==='fs') toggleFullscreen();
+  else settingAction(act,titleBtns()[titleSel]);
 }
 // azzeramento del record con conferma: la prima pressione chiede conferma, la seconda (entro 4 s) azzera
 const resetRecBtn=document.getElementById('resetRecBtn');let resetPending=false,resetTimer=null;
@@ -31191,10 +31151,10 @@ function padPauseInput(gp){
   if(!pauseOpen()||settingsOpen()||capture){padPrev.a=on(0);padPrev.b=on(1);return;}
   const ay=gp.axes[1]||0,ax=gp.axes[0]||0;
   const up=on(12)||ay<-0.6,down=on(13)||ay>0.6,left=on(14)||ax<-0.6,right=on(15)||ax>0.6;
-  if(up&&!padPrev.up) movePause(-1);
-  if(down&&!padPrev.down) movePause(1);
-  if(left&&!padPrev.left) pauseSide(-1);
-  if(right&&!padPrev.right) pauseSide(1);
+  if(up&&!padPrev.up) pauseNav(0,-1);
+  if(down&&!padPrev.down) pauseNav(0,1);
+  if(left&&!padPrev.left) pauseNav(-1,0);
+  if(right&&!padPrev.right) pauseNav(1,0);
   padPrev.up=up;padPrev.down=down;padPrev.left=left;padPrev.right=right;
   if(on(0)&&!padPrev.a){padPrev.menu=true;pauseAction(pauseBtns()[pauseSel].dataset.act);}
   if(on(1)&&!padPrev.b) pauseBack();
@@ -31733,7 +31693,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.408');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.409');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}

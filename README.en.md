@@ -111,7 +111,7 @@ then go to `http://localhost:8000`. In the browser the music starts at the first
 | Item | What it does |
 |---|---|
 | **Story** | The career: the 15 stages one after another, with the total time. Finishing the first run unlocks **flight mode** and a second run (in flight); after the second, in the third run you choose stage by stage whether to race on the ground or in flight. At the end of each stage you can **save the game** with a name and continue it later from *Load game*. |
-| **Time Attack** | Unlocked by finishing the Story: one stage of your choice, to beat the record. |
+| **Time Attack** | Opens stage by stage: every stage completed in the Story can be replayed right away, to beat the record. This goes for every run: on the ground, in flight, with the aliens. |
 | **Garage** | The car on its turntable: rotate it, zoom in and change the paint. |
 | **Leaderboards** | The top 10 times of every stage, per car and overall, plus the Story ones. |
 | **Options** | Driver, music and effects volume, controls, graphics, full screen, record reset. |

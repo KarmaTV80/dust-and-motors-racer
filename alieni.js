@@ -74,8 +74,9 @@ const boot=()=>{
   // (sfxImpact è chiamato a ogni urto: con «gli urti tolgono salute» acceso toglie salute in proporzione alla forza)
   E(`sfxImpact=(function(o){window.__ALIENI_IMPACT=o;return function(s,k){if(window.__ALIENI&&window.__ALIENI.on) window.__ALIENI.bumpHit(s,k);return o.apply(this,arguments);};})(sfxImpact)`);
   // (durante l'inseguimento il tasto telecamera alterna solo le due inquadrature da cui si vedono navicelle e colpi)
-  // (negli stage con gli alieni niente pubblico né voci del pubblico: uccelli, elicottero e costa continuano)
-  E(`updateSpectators=(function(o){return function(dt){const A=window.__ALIENI;if(A&&(A.on||A.rpOn)){faunaUpdate(dt);coastUpdate(dt);A.crowdOff();return;}return o(dt);};})(updateSpectators)`);
+  // (negli stage con gli alieni niente pubblico né voci del pubblico: uccelli, elicottero e costa continuano; nel Time Attack c'è solo
+  //  quello dell'arrivo, vedi PUB_ARRIVO nel gioco)
+  E(`updateSpectators=(function(o){return function(dt){const A=window.__ALIENI;if(A&&(A.on||A.rpOn)&&!PUB_ARRIVO){faunaUpdate(dt);coastUpdate(dt);A.crowdOff();return;}return o(dt);};})(updateSpectators)`);
   // (al traguardo niente rallentamento né riquadro di fine tappa: si entra nel portale e si passa allo stage dopo)
   E(`beginFinish=(function(o){return function(){const A=window.__ALIENI;if(A&&A.on){if(A.isLast()&&careerRun===3&&gameMode==='career'){stageDone=true;stageTimes.push(elapsed);A.raggioStart();return;}if(A.isLast()){A.careerEnd();return o();}stageDone=true;stageTimes.push(elapsed);A.portalFinish();return;}return o();};})(beginFinish)`);
   // (inquadratura della partenza lanciata: dopo la camera del gioco, prima del disegno)
@@ -84,7 +85,7 @@ const boot=()=>{
   E(`finSeq=(function(o){return function(posti,sblocco){const s=o(posti,sblocco);const A=window.__ALIENI;if(sblocco===2&&A&&A.finScene) A.finScene(s);return s;};})(finSeq)`);
   E(`finAct=(function(o){return function(S,a){const A=window.__ALIENI;if(/^al_/.test(a)&&A){S.finFase='alieni';A.finAct(S,a);return;}return o(S,a);};})(finAct)`);
   // (dopo il boato della scena niente più applausi né cori: il pubblico è scappato; e nelle tappe con gli alieni il pubblico non c'è)
-  E(`crowdAudio=(function(o){return function(dt){const A=window.__ALIENI;if(A&&(A.crowdMute||A.on||A.rpOn)){if(crowdAud&&audioCtx) for(const g of [crowdAud.cheer,crowdAud.applause]) if(g&&g.gain.value>0.001) g.gain.setTargetAtTime(0,audioCtx.currentTime,0.3);return;}return o(dt);};})(crowdAudio)`);
+  E(`crowdAudio=(function(o){return function(dt){const A=window.__ALIENI;if(A&&(A.crowdMute||(A.on||A.rpOn)&&!PUB_ARRIVO)){if(crowdAud&&audioCtx) for(const g of [crowdAud.cheer,crowdAud.applause]) if(g&&g.gain.value>0.001) g.gain.setTargetAtTime(0,audioCtx.currentTime,0.3);return;}return o(dt);};})(crowdAudio)`);
   // (nella fuga della scena lo sterzo lo decide la traiettoria: ruote, volante e mani del pilota la seguono)
   E(`animateCar=(function(o){return function(dt){const A=window.__ALIENI;if(A&&A.steerOv!=null) steerAng=A.steerOv;return o(dt);};})(animateCar)`);
   E(`finFrame=(function(o){return function(S,dt){o(S,dt);const A=window.__ALIENI;if(A&&S.alT0!=null) A.finFrame(S,dt);};})(finFrame)`);

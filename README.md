@@ -111,7 +111,7 @@ e poi `http://localhost:8000`. Nel browser la musica parte al primo tasto o tocc
 | Voce | Cosa fa |
 |---|---|
 | **Storia** | La carriera: i 15 stage uno dopo l'altro, con il tempo totale. Finita la prima run si sbloccano la **modalità volo** e la seconda run (in volo); finita la seconda, nella terza si sceglie stage per stage se correre a terra o in volo. A fine stage si può **salvare la partita** con un nome e riprenderla da *Carica partita*. |
-| **Time Attack** | Si sblocca finendo la Storia: uno stage a scelta, per battere il record. |
+| **Time Attack** | Si apre stage per stage: ogni stage completato nella Storia si può subito riprovare, per battere il record. Vale per ogni run: a terra, in volo, con gli alieni. |
 | **Garage** | L'auto sulla pedana: si gira, si avvicina e si cambia la vernice. |
 | **Classifiche** | I 10 migliori tempi di ogni pista, per ogni auto e assoluti, e quelli della Storia. |
 | **Opzioni** | Pilota, volume di musica ed effetti, comandi, grafica, schermo intero, azzeramento dei record. |
