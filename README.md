@@ -236,6 +236,7 @@ API. Il programma per Windows è un piccolo eseguibile .NET con WebView2, che ap
   - Piramidi di Cheope e Chefren: **pierre391** (Sketchfab), CC BY 4.0, modificate.
   - Leone di pietra: **Thomas Flynn** (noe-3d.at), CC0.
   - Auto di contorno, treni e barche: **[Quaternius](https://quaternius.com)**, CC0.
+  - Movimenti di piloti e pubblico: **[Adobe Mixamo](https://www.mixamo.com)**.
   - Aereo di linea: **weirdybeardyman** (OpenGameArt), CC0. Elicottero: **kazuma**, CC0.
 - **Suoni** – Scoppiettii degli scarichi, dalla registrazione "car antilag" di **modusmogulus** (Freesound), CC0.
 - **Musiche** – Musiche originali del gioco, create con [Suno](https://suno.com).

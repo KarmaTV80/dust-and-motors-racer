@@ -236,6 +236,7 @@ Gamepad API. The Windows program is a small .NET executable with WebView2 that o
   - Pyramids of Khufu and Khafre: **pierre391** (Sketchfab), CC BY 4.0, modified.
   - Stone lion: **Thomas Flynn** (noe-3d.at), CC0.
   - Traffic cars, trains and boats: **[Quaternius](https://quaternius.com)**, CC0.
+  - Driver and crowd animations: **[Adobe Mixamo](https://www.mixamo.com)**.
   - Airliner: **weirdybeardyman** (OpenGameArt), CC0. Helicopter: **kazuma**, CC0.
 - **Sound** – Exhaust pops, from the "car antilag" recording by **modusmogulus** (Freesound), CC0.
 - **Music** – Original game music, made with [Suno](https://suno.com).
