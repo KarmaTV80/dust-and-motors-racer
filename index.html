@@ -583,9 +583,7 @@
     .jpHead{margin-bottom:6px;}.jukePlayer #titleJukebox{max-height:calc(100vh - 110px);}.title .jukePlayer #titleJukebox button.jkRow{padding:5px 6px;}.jkT b{font-size:13px;}.jkT small{font-size:10.5px;}
     .jpTitle{font-size:24px;}.jpBar{margin-top:10px;}.jpBtns{margin-top:8px;}.jpBtn{width:36px;height:36px;}.jpBtn.jpPlay{width:44px;height:44px;}.jpHint{display:none;}}
   .coursePreview{position:absolute;right:6vw;top:48%;transform:translateY(-50%);width:min(570px,48vw);color:#edf1ed;background:rgba(8,16,16,.94);border:1px solid rgba(255,255,255,.15);border-radius:10px;overflow:hidden;box-shadow:0 18px 70px rgba(0,0,0,.35);}
-  .coursePreview[hidden],.garagePaint[hidden],#titleRun [hidden],#bonusBanner[hidden]{display:none!important;}
-  #bonusBanner{position:absolute;left:50%;top:clamp(10px,4dvh,44px);transform:translateX(-50%);z-index:4;width:min(520px,calc(100vw - 32px));box-sizing:border-box;display:flex;flex-direction:column;gap:3px;padding:12px 18px;text-align:center;font-size:14px;color:#eef2ec;background:rgba(9,17,20,.92);border:1px solid rgba(255,207,92,.45);border-top:2px solid var(--accent);border-radius:9px;}
-  #bonusBanner b{color:var(--accent);font-size:18px;}
+  .coursePreview[hidden],.garagePaint[hidden],#titleRun [hidden],#bonusBanner[hidden],#bonusRaggi[hidden]{display:none!important;}
   body.seqCine #hudTimeBox,body.seqCine #hudPen,body.seqCine #hudDelta,body.seqCine #hudRecBox,body.seqCine #hudGauge,body.seqCine #hudTyres,body.seqCine #paceNote,body.seqCine .hud,body.seqCine #warn{visibility:hidden!important;}
   #titleMain>.locked{filter:saturate(.2) brightness(.55);pointer-events:none;}
   .courseArt{position:relative;height:220px;padding:25px 28px;background:radial-gradient(ellipse at 70% 80%,var(--land),transparent 72%),linear-gradient(135deg,#172824,#0a1518);overflow:hidden;}
@@ -998,10 +996,10 @@
 @media(max-height:760px){#pauseMenu[data-view="pause"]>.brandLockup{display:none;}}
 @media(max-height:600px){#pauseMenu[data-view="pause"]{padding:14px 22px 40px;}#pauseMenu .pauseHint,#pauseMenu .pInfo .pTag{display:none;}.pInfo{padding:9px 12px;margin-bottom:9px;}}
 @media(max-width:650px){#pauseList.ta>[data-act="resume"]{min-height:80px!important;}}
-/* ---- sblocco: cartello al centro con il lucchetto che si apre; dopo qualche secondo sale in alto e lascia libera la scena ---- */
+/* ---- bonus nel garage a fine prima run: cartello al centro con il lucchetto che si apre; dopo qualche secondo sale in alto ---- */
 .sblocco{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;box-sizing:border-box;width:max-content;max-width:min(860px,90vw);padding:clamp(18px,3.4vh,36px) clamp(26px,4vw,64px);text-align:center;color:#eef2ec;
-  background:linear-gradient(140deg,#20312dfa,#091412fa);border:1px solid #ffcf5c73;border-top:4px solid var(--accent);border-radius:16px;box-shadow:0 24px 90px #000a,0 0 70px #ffcf5c40;animation:sbEntra .75s cubic-bezier(.2,1.5,.4,1) both;transition:top .8s cubic-bezier(.6,0,.2,1),transform .8s cubic-bezier(.6,0,.2,1);}
-.sblocco.su{top:4vh;transform:translate(-50%,0) scale(.56);transform-origin:50% 0;}
+  background:linear-gradient(140deg,#20312dfa,#091412fa);border:1px solid #ffcf5c73;border-top:4px solid var(--accent);border-radius:16px;box-shadow:0 24px 90px #000a,0 0 70px #ffcf5c40;animation:sbCentro .75s cubic-bezier(.2,1.5,.4,1) backwards;transition:top .8s cubic-bezier(.6,0,.2,1),transform .8s cubic-bezier(.6,0,.2,1);}
+.sblocco.su{top:2.5vh;transform:translate(-50%,0) scale(.42);transform-origin:50% 0;}
 .sbRaggi{position:fixed;inset:0;z-index:39;pointer-events:none;overflow:hidden;animation:sbSfuma .8s .2s both;transition:opacity .6s;}
 .sbRaggi.su{opacity:0!important;animation:none;}
 .sbRaggi::before{content:'';position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax;background:repeating-conic-gradient(#ffcf5c3d 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 46%);mask:radial-gradient(circle,#000 8%,transparent 46%);animation:sbGira 26s linear infinite;}
@@ -1010,7 +1008,8 @@
 .sblocco svg{display:block;margin:0 auto 8px;width:clamp(54px,9vh,92px);height:auto;overflow:visible;color:var(--accent);filter:drop-shadow(0 0 16px #ffcf5c99);animation:sbScuote .55s .55s both;}
 .sblocco svg .arco{transform-origin:17.2px 11px;animation:sbApre .5s 1.05s cubic-bezier(.3,1.8,.5,1) both;}
 .sblocco b{display:block;font:600 clamp(34px,5.4vw,82px)/1 'Teko','Saira Semi Condensed',sans-serif;letter-spacing:1px;color:var(--accent);animation:sbTesto .5s .35s both;}
-.sblocco span{display:block;margin-top:.35em;font:600 clamp(16px,1.9vw,28px)/1.25 'Saira Semi Condensed','Segoe UI',sans-serif;animation:sbTesto .5s .7s both;}
+.sblocco span{display:block;margin-top:.3em;font:600 clamp(16px,1.9vw,28px)/1.25 'Saira Semi Condensed','Segoe UI',sans-serif;animation:sbTesto .5s .7s both;}
+@keyframes sbCentro{0%{opacity:0;transform:translate(-50%,-50%) scale(.35);}55%{opacity:1;}100%{opacity:1;transform:translate(-50%,-50%) scale(1);}}
 @keyframes sbEntra{0%{opacity:0;scale:.35;}55%{opacity:1;}100%{opacity:1;scale:1;}}
 @keyframes sbGira{to{rotate:360deg;}}
 @keyframes sbSfuma{from{opacity:0;}to{opacity:1;}}
@@ -1018,13 +1017,10 @@
 @keyframes sbScuote{0%,100%{rotate:0deg;}20%{rotate:-13deg;}40%{rotate:12deg;}60%{rotate:-9deg;}80%{rotate:6deg;}}
 @keyframes sbApre{from{transform:none;}to{transform:translateY(-3px) rotate(28deg);}}
 @keyframes sbTesto{from{opacity:0;translate:0 22px;}to{opacity:1;translate:0 0;}}
-/* (la stessa entrata per il riquadro del bonus nel garage: si legge al centro, poi va al suo posto in alto) */
-#bonusBanner{animation:sbBonus 4.8s both;}
-@keyframes sbBonus{0%{opacity:0;top:50%;transform:translate(-50%,-50%) scale(.5);}9%{opacity:1;top:50%;transform:translate(-50%,-50%) scale(1.95);}14%,78%{top:50%;transform:translate(-50%,-50%) scale(1.75);box-shadow:0 24px 90px #000a,0 0 70px #ffcf5c66;}100%{opacity:1;transform:translate(-50%,0) scale(1);}}
 /* (riga dello stage sbloccato nel riquadro del risultato) */
 .sbloccoRiga{position:relative;overflow:hidden;margin-top:12px;padding:11px 16px;border:1px solid #ffcf5c73;border-radius:8px;background:#ffcf5c1f;color:var(--accent);font:700 18px/1.25 'Saira Semi Condensed','Segoe UI',sans-serif;text-align:center;animation:sbEntra .6s .35s cubic-bezier(.2,1.5,.4,1) both;}
 .sbloccoRiga::after{content:'';position:absolute;top:0;bottom:0;width:30%;left:-60%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,#fff5cf66,transparent);animation:sbLuce 2.6s 1s ease-in-out 3;}
-@media(prefers-reduced-motion:reduce){.sblocco,.sblocco *,.sbRaggi,.sbRaggi::before,.sblocco>i::after,.sbloccoRiga,.sbloccoRiga::after,#bonusBanner{animation:none!important;}}
+@media(prefers-reduced-motion:reduce){.sblocco,.sblocco *,.sbRaggi,.sbRaggi::before,.sblocco>i::after,.sbloccoRiga,.sbloccoRiga::after{animation:none!important;}}
 </style>
 </head>
 <body>
@@ -1169,7 +1165,8 @@ window.LOADUI=(()=>{
     <button data-act="back">← Indietro</button>
   </div>
   <div class="menuList titleMenu" id="titleLoad" style="display:none;max-height:64vh;overflow-y:auto;"></div>
-  <div id="bonusBanner" hidden><b>Gioco completato: bonus sbloccato!</b><span>Tutte le auto in modalità volo sono tue.</span><span>Ora, nella Storia, affronterai gli stage con le auto volanti.</span></div>
+  <div class="sbRaggi" id="bonusRaggi" hidden></div>
+  <div class="sblocco" id="bonusBanner" hidden><i></i><svg viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="arco" d="M6.8 11V8a5.2 5.2 0 0 1 10.4 0v3"/><rect x="4" y="11" width="16" height="12" rx="2.4" fill="#ffcf5c33"/><path d="M12 16v3"/></svg><b>Gioco completato: bonus sbloccato!</b><span>Tutte le auto in modalità volo sono tue.</span><span>Ora, nella Storia, affronterai gli stage con le auto volanti.</span></div>
   <div class="menuList titleMenu" id="titleTA" style="display:none;"></div>
   <div class="boardPanel" id="boardPanel" style="display:none;">
     <div class="bpHead" id="boardHead">🏆 Classifica</div>
@@ -1244,7 +1241,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.409 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.410 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -1885,7 +1882,11 @@ try{
 }catch(e){}
 if(bestTotal)bestEl.textContent=bestTotal.toFixed(2)+'s';
 
-const TOTAL_STAGES=15, STEP=10, BASE_HALF=55, S3=0.12, SVC_Q=0.64;   // (SVC_Q: metri veri -> misure del gioco, auto ~2,6 di lunghezza)
+// LA SCALA (17-12-2026, l'utente: «tutti gli elementi devono avere una proporzione tra di loro»): unità mondo per metro, UNA per tutto
+// il gioco — fisica di guida (M_PER_W), piloti fuori dall'auto e palchi (SEQ_WU), pubblico (FOLLA.K), garage (A.unit), soccorsi. Prima erano tre:
+// 0,55 in gara, 0,82 nei garage, 0,64 nella fisica. Accanto a un pilota di 1,80 m col casco la Rally1 è alta 1,28 m, la Coupé 1,24,
+// il Raid 1,73, il Buggy 1,5. Chi aggiunge persone o ambienti accanto alle auto usa questa, mai un numero suo.
+const TOTAL_STAGES=15, STEP=10, BASE_HALF=55, S3=0.12, METRO=.64;
 // larghezza della carreggiata per fondo (dimezzata: strade da rally vere, una corsia e poco più)
 const TRACK_WIDTH={asphalt:0.35,wet:0.36,snow:0.41,mud:0.42,sand:0.43};
 const MIN_HALF=9;   // semicarreggiata minima (unità pista): l'auto ci passa sempre con un po' di margine
@@ -8311,10 +8312,10 @@ function realLandmark(grp,b,g0,g1,K){
     for(let q=0;q<9;q++){const h=Math.sin(q*12.9+b.x)*0.5+0.5,k=Math.cos(q*7.3+b.y)*0.5+0.5;bb(0x4a4642,null,(h-0.5)*W*0.8,(k-0.5)*D*0.7,0.6+h*1.4,0.5+k,0.012,Yr);}   // (macchie d'olio)
     bb(0xe8e2cf,null,0,-D/2+0.25,W*0.9,0.18,0.012,Yr);                                     // (striscia al bordo strada)
     return {brand,cols,solid};};
-  // (le parti dei piazzali si disegnano in scala con l'auto del gioco, lunga ~2,6: SVC_Q riduce le misure "in metri"
+  // (le parti dei piazzali si disegnano in scala con l'auto del gioco, lunga ~2,6: METRO riduce le misure "in metri"
   // attorno al centro del piazzale, quota compresa; l'auto parcheggiata lungo la strada, o di muso verso il fondo con
   // rot; sul ponte sollevatore senza collisione a terra)
-  const svcQ=(Yr,s0)=>{const Q=SVC_Q,yq=y=>Yr+(y-Yr)*Q,Z={
+  const svcQ=(Yr,s0)=>{const Q=METRO,yq=y=>Yr+(y-Yr)*Q,Z={
     b:(col,k,u,v,w,d,h,y,ry)=>bb(col,k,u*Q,v*Q,w*Q,d*Q,h*Q,yq(y),ry),
     c:(col,k,u,v,r0,r1,h,y,seg)=>bc(col,k,u*Q,v*Q,r0*Q,r1*Q,h*Q,yq(y),seg),
     q:(geo,col,k,u,v,y,ry)=>bq(geo.scale(Q,Q,Q),col,k,u*Q,v*Q,yq(y),ry),
@@ -8478,7 +8479,7 @@ function realLandmark(grp,b,g0,g1,K){
       // (due distributori troppo vicini: resta il primo)
       if(svcGone()) break;
       b.built=true;
-      const {brand,cols,solid:s0}=svcBase(Yr,yl),Z=svcQ(Yr,s0),Wq=W/SVC_Q,Dq=D/SVC_Q;
+      const {brand,cols,solid:s0}=svcBase(Yr,yl),Z=svcQ(Yr,s0),Wq=W/METRO,Dq=D/METRO;
       const cu=-Wq*0.12,cv=-Dq*0.08,CW=Math.min(10,Wq*0.56),CD=Math.min(7,Dq*0.55);
       for(const [a,e] of [[-1,-1],[1,-1],[-1,1],[1,1]]){Z.b(0xd9d6cf,'stone',cu+a*CW*0.38,cv+e*CD*0.36,0.36,0.36,4.6,Yr);Z.s(cu+a*CW*0.38,cv+e*CD*0.36,0.3);}
       Z.b(0xf2f0ea,null,cu,cv,CW,CD,0.55,Yr+4.6);Z.b(brand,null,cu,cv,CW+0.08,CD+0.08,0.28,Yr+4.75);   // tetto e fascia del marchio
@@ -8502,7 +8503,7 @@ function realLandmark(grp,b,g0,g1,K){
       // l'insegna sulla fascia, un ponte sollevatore a due colonne sul piazzale con l'auto alzata, pile di gomme, fusti
       // d'olio, un'auto in attesa e un rottame accostato al muro. Solidi: capannone, ponte, gomme, fusti, auto
       const Yr=wps[b.i].elev+0.06,yl=low(0,0,W/2,D/2);if(svcGone()) break;b.built=true;
-      const {brand,cols,solid:s0}=svcBase(Yr,yl),Z=svcQ(Yr,s0),Wq=W/SVC_Q,Dq=D/SVC_Q,BW=Math.min(14,Wq*0.78),BD=6.4,sv=Dq/2-BD/2-0.3,fv=sv-BD/2,wall=[0xd6cdb8,0xc9bfa6,0xb8b2a4][Math.floor(Math.abs(Math.sin(b.x*1.7))*3)];
+      const {brand,cols,solid:s0}=svcBase(Yr,yl),Z=svcQ(Yr,s0),Wq=W/METRO,Dq=D/METRO,BW=Math.min(14,Wq*0.78),BD=6.4,sv=Dq/2-BD/2-0.3,fv=sv-BD/2,wall=[0xd6cdb8,0xc9bfa6,0xb8b2a4][Math.floor(Math.abs(Math.sin(b.x*1.7))*3)];
       Z.b(wall,'stone',0,sv,BW,BD,5,Yr);Z.b(0x6a6660,null,0,sv,BW+0.3,BD+0.3,0.25,Yr+5);                 // capannone e cornicione
       Z.b(0x8a8478,'stone',0,fv-0.02,BW+0.04,0.06,0.6,Yr);                                       // (zoccolo sporco)
       Z.b(brand,null,0,fv-0.08,BW*0.7,0.12,0.8,Yr+4.0);Z.b(0xfafafa,null,0,fv-0.15,BW*0.42,0.04,0.36,Yr+4.22);   // insegna
@@ -8523,7 +8524,7 @@ function realLandmark(grp,b,g0,g1,K){
       // il portale a spazzole rotanti blu, le colonnine dell'aspirapolvere, le pozzanghere sul cemento. Solidi: setti,
       // pilastri, portale, colonnine, auto
       const Yr=wps[b.i].elev+0.06,yl=low(0,0,W/2,D/2);if(svcGone()) break;b.built=true;
-      const {brand,cols,solid:s0}=svcBase(Yr,yl),Z=svcQ(Yr,s0),Wq=W/SVC_Q,Dq=D/SVC_Q,bv=Dq/2-2.8,bu0=-Wq*0.46,BL=4.2;
+      const {brand,cols,solid:s0}=svcBase(Yr,yl),Z=svcQ(Yr,s0),Wq=W/METRO,Dq=D/METRO,bv=Dq/2-2.8,bu0=-Wq*0.46,BL=4.2;
       for(let q=0;q<7;q++){const h=Math.sin(q*5.1+b.y)*0.5+0.5;Z.b(0x5c5e5e,null,(h-0.5)*Wq*0.7,-Dq*0.1+Math.cos(q*3.3)*Dq*0.2,1.2+h*2,0.8+h,0.014,Yr);}   // (bagnato)
       Z.b(0x8e9aa2,'stone',bu0+BL,bv+2.55,BL*2+0.3,0.25,3.3,Yr);                                 // muro di fondo
       for(let k=0;k<=2;k++){const u=bu0+k*BL;Z.b(0xd8dcdc,'stone',u,bv,0.22,5.2,2.2,Yr);Z.b(0x6a7076,null,u,bv-2.6,0.2,0.2,3.6,Yr);
@@ -16082,7 +16083,7 @@ function buildHatch(){
   decal(B,logoCanvas('nova'),0.52,0,0.74,-1.05,'top',-0.06);                          // ala dell'alettone
   // (piloti in scala 0,88: l'abitacolo della WRC è basso, a grandezza piena toccavano roll-bar e tetto)
 
-  cabin(B,{wheel:'wrc',brand:'hayate',headY:0.64,headZ:-0.12,drvX:0.2,helmY:0.637,bodyS:0.42,helmS:0.47,handS:0.86,armK:0.98,crew:crewCols(V.base,V.c1,V.c2,['fulmine','nova','turbolux','veloxa','griptec','kraken','cronos','sparko'],[7,17]),dashY:0.52,dashZ:0.3,inW:0.34,seatW:0.124,harnY:0.59,dashMat:carbonPanel(),conMat:carbonPanel(),floorY:0.22,roofY:0.796,arches:[-0.72,0.72].map(z=>({z,y:0.225,r:0.262,x:0.26})),hoopZ:-0.36,aZ0:0.34,aZ1:0.05,cage:paintMat(0xc6c9cf,{metalness:0.7,roughness:0.35})});
+  cabin(B,{wheel:'wrc',brand:'hayate',headY:0.64,headZ:-0.12,drvX:0.2,helmY:0.645,bodyS:0.48,helmS:0.5,handS:0.92,armK:0.9,crew:crewCols(V.base,V.c1,V.c2,['fulmine','nova','turbolux','veloxa','griptec','kraken','cronos','sparko'],[7,17]),dashY:0.52,dashZ:0.3,inW:0.34,seatW:0.124,harnY:0.59,dashMat:carbonPanel(),conMat:carbonPanel(),floorY:0.22,roofY:0.796,arches:[-0.72,0.72].map(z=>({z,y:0.225,r:0.262,x:0.26})),hoopZ:-0.36,aZ0:0.34,aZ1:0.05,cage:paintMat(0xc6c9cf,{metalness:0.7,roughness:0.35})});
   mirrors(B,paint,0.55,0.6,0.37,0.535);   // (attacco sul bordo della porta, a lato della base del montante)
   wipers(B,{x:[0.32,-0.02],z:0.432,R:0.35,L:0.28,style:'beam'});   // (vetro: mezza larghezza ~0,37-0,42, 0,46 in pendenza)
   addWheels(m,[0.72,-0.72].flatMap(z=>[-1,1].map(s=>({x:s*0.475,z,r:WR,w:0.2,rim:rimMatOf(V),spokes:5,model:'wrc'}))));
@@ -16146,7 +16147,7 @@ function buildClassic(){
 
   // --- dettagli ---
   const red=V.pat==='orig'?'#d93b35':V.c2;
-  cabin(B,{wheel:'classic',brand:'aurelia',headY:0.64,headZ:-0.2,drvX:0.2,bodyS:0.45,helmS:0.51,handS:0.92,armK:1.1,crew:crewCols(red,V.c1,'#f2f2f2',['solaris','zefiro','aurelia','solaris','roccia','cronos','kestrel','zefiro'],[21,12],['B Rh+','0 Rh-']),dashY:0.5,dashZ:0.25,inW:0.37,seatW:0.148,harnY:0.59,aux:true,dashMat:INT.brushed,floorY:0.22,roofY:0.78,arches:[-0.74,0.74].map(z=>({z,y:0.205,r:0.236,x:0.24})),hoopZ:-0.44,aZ0:0.32,aZ1:0.1,cage:paintMat(hexN(V.c1),{metalness:0.5,roughness:0.4})});
+  cabin(B,{wheel:'classic',brand:'aurelia',headY:0.64,headZ:-0.2,drvX:0.2,bodyS:0.5,helmS:0.53,handS:0.96,armK:1.02,crew:crewCols(red,V.c1,'#f2f2f2',['solaris','zefiro','aurelia','solaris','roccia','cronos','kestrel','zefiro'],[21,12],['B Rh+','0 Rh-']),dashY:0.5,dashZ:0.25,inW:0.37,seatW:0.148,harnY:0.59,aux:true,dashMat:INT.brushed,floorY:0.22,roofY:0.78,arches:[-0.74,0.74].map(z=>({z,y:0.205,r:0.236,x:0.24})),hoopZ:-0.44,aZ0:0.32,aZ1:0.1,cage:paintMat(hexN(V.c1),{metalness:0.5,roughness:0.4})});
   mirrors(B,paint,0.53,0.57,0.33,0.5);   // (in tinta come sulla 131; attacco sulla porta, sotto lo spigolo della cintura: più su c'è già il vetro)
   wipers(B,{x:[0.32,-0.02],z:0.376,R:0.33,L:0.26,style:'bridge',cr:true});   // (vetro: mezza larghezza ~0,37-0,44, 0,38 in pendenza)
   // cinghie di fermo del cofano, appoggiate alla lamiera
@@ -16289,7 +16290,7 @@ function buildRaid(){
    const cv=part(B,new THREE.CircleGeometry(SR,40),stdMat({map:tex,roughness:0.75,metalness:0.1}),-0.07,0.62,SZ-SD);cv.rotation.y=Math.PI;}
 
   // --- dettagli ---
-  cabin(B,{wheel:'raid',brand:'roccia',headY:0.88,headZ:-0.12,drvX:0.22,bodyS:0.47,helmS:0.53,handS:0.95,armK:1.2,crew:crewCols(V.base,V.c1,V.c2,['fulmine','turbolux','nova','magma','roccia','kraken','griptec','cronos'],[31,13],['A Rh-','0 Rh+']),dashY:0.74,dashZ:0.34,bulkY:0.72,inW:0.44,seatW:0.17,harnY:0.83,floorY:0.38,roofY:1.1,tubZ0:-0.84,arches:[-0.78,0.78].map(z=>({z,y:0.28,r:0.33,x:0.26})),wheelY:0.757,wheelTilt:0.25,gaugeMax:-0.006,seatLen:0.25,hoopZ:-0.42,aZ0:0.38,aZ1:0.2,cage:paintMat(0x23262b,{metalness:0.5,roughness:0.45})});
+  cabin(B,{wheel:'raid',brand:'roccia',headY:0.88,helmY:0.9,headZ:-0.12,drvX:0.22,bodyS:0.56,helmS:0.58,handS:1.02,armK:1.05,crew:crewCols(V.base,V.c1,V.c2,['fulmine','turbolux','nova','magma','roccia','kraken','griptec','cronos'],[31,13],['A Rh-','0 Rh+']),dashY:0.74,dashZ:0.34,bulkY:0.72,inW:0.44,seatW:0.17,harnY:0.83,floorY:0.38,roofY:1.1,tubZ0:-0.84,arches:[-0.78,0.78].map(z=>({z,y:0.28,r:0.33,x:0.26})),wheelY:0.757,wheelTilt:0.25,gaugeMax:-0.006,seatLen:0.25,hoopZ:-0.42,aZ0:0.38,aZ1:0.2,cage:paintMat(0x23262b,{metalness:0.5,roughness:0.45})});
   mirrors(B,paint,0.57,0.82,0.31,0.71);   // (sulla porta, sotto lo spigolo della cintura: più su c'è il vetro; dietro allo snorkel, senza toccarlo)
   wipers(B,{x:[0.38,-0.03],z:0.458,R:0.34,L:0.27,style:'bridge'});   // (vetro: mezza larghezza ~0,45, 0,38 in pendenza)
   const orange=stdMat({color:0xff7a1a,roughness:0.6}),alu=stdMat({color:0xb8bcc2,metalness:0.8,roughness:0.35});
@@ -18156,7 +18157,7 @@ function humUpdate(dt){
 // matrice) e per istanza c'è solo quale fotogramma (aAnim: fotogramma, fotogramma della clip di prima, quanto ne resta: dissolvenza).
 // Giudici (giudice, giudice_b: pettorina arancione, clip dello starter, della bandiera a scacchi e della cartellina) e soccorritori
 // (clip «spinge») sono persone nuove anche loro. Se i file non si caricano (file://, errore) resta il pubblico di prima, coi manichini.
-const FOLLA={dir:'folla/',fps:20,mosse:null,cella:256,tipi:null,clima:null,prom:null,K:0.98/1.78,KA:0.98/1.70,lod:14};   // (K: unità mondo per metro, la stessa dei piloti, SEQ_WU; KA: scala degli oggetti in mano)   // (lod: oltre ~22 m la copia leggera, vedi follaFrame)
+const FOLLA={dir:'folla/',fps:20,mosse:null,cella:256,tipi:null,clima:null,prom:null,K:METRO,KA:METRO*1.78/1.70,lod:14};   // (K: unità mondo per metro; KA: scala degli oggetti in mano)   // (lod: oltre ~22 m la copia leggera, vedi follaFrame)
 const FOLLA_CLIMA={snow:'_neve',rain:'_pioggia',hot:'_caldo',evening:'_sera',cool:'_fresco',mild:''};
 const FOLLA_NOMI=['uomo','uomo_b','uomo_c','uomo_d','uomo_e','uomo_f','donna','donna_b','donna_c','donna_d','donna_e','donna_f','giudice','giudice_b'];
 const FOLLA_GIUDICE={starter:12,checker:12,timer:13};   // (gli ultimi due tipi: i giudici)
@@ -20341,14 +20342,21 @@ function startParty(){
   // (i posti intorno all'auto restano dentro le barriere)
   const cw=wps[lastIdx],cn=cw.heading+Math.PI/2,cnx=Math.cos(cn),cny=Math.sin(cn),lim=cw.half+5;
   const fin=finRun()?finCrowdSpots():null;   // (fine della run: il pubblico si raduna davanti al palco della cerimonia)
+  // (il posto libero più vicino a quello sul cerchio: si gira attorno all'auto, poi più in fuori, finché la scena si vede)
+  SEQ.scelta=null;let vista=null;const presi=[];
+  if(!fin&&!demoMode&&!replayMode&&!flying()){let defs=null;const M=carModels[curCarId];if(M) M.root.traverse(o=>{if(!defs&&o.userData.crewDefs) defs=o.userData.crewDefs;});
+    if(defs) SEQ.scelta=seqScegli(defs,defs.filter(Boolean).length);if(SEQ.scelta) vista=seqVista(SEQ.scelta);}
+  const libero=(x,y)=>{if(!vista) return true;const dx=x-car.x,dy=y-car.y,c=Math.cos(car.angle),n=Math.sin(car.angle),k=S3/METRO;return vista((dx*n-dy*c)*k,(dx*c+dy*n)*k)&&!presi.some(q=>Math.hypot(q[0]-x,q[1]-y)<.62*METRO/S3);};
   sel.forEach((p,k)=>{
     const ring=k<n1?0:1,idx=ring?k-n1:k,cnt=ring?Math.max(1,sel.length-n1):n1;
     let a=idx/cnt*Math.PI*2+ring*(Math.PI/cnt)+(Math.random()-0.5)*0.08;
-    const rad=(ring?24:16.5)+Math.random()*2.5;
+    const rad=(ring?28:19)+Math.random()*2.5;
     let tx=car.x+Math.cos(a)*rad,ty=car.y+Math.sin(a)*rad;
     // (fine della run: i posti sono davanti al palco, in un blocco e due ali, e tutti guardano il palco; niente bandiere)
     if(fin&&k<fin.spots.length){tx=fin.spots[k][0]+(Math.random()-0.5)*0.8;ty=fin.spots[k][2]+(Math.random()-0.5)*0.8;p.lookW=fin.look;}
     {const lat=(tx-cw.x)*cnx+(ty-cw.y)*cny,cl=Math.max(-lim,Math.min(lim,lat));tx+=cnx*(cl-lat);ty+=cny*(cl-lat);}
+    if(vista){const a0=a;let ok=libero(tx,ty);for(let q=1;q<160&&!ok;q++){const R2=rad*(1+Math.floor(q/40)*.22),b=a0+(q%2?1:-1)*Math.ceil((q%40)/2)*.16,X=car.x+Math.cos(b)*R2,Y=car.y+Math.sin(b)*R2,lt=(X-cw.x)*cnx+(Y-cw.y)*cny;
+      if(Math.abs(lt)<=lim&&libero(X,Y)){tx=X;ty=Y;ok=true;}}presi.push([tx,ty]);}
     p.tx=tx;p.ty=ty;p.ring=ring;p.ringIdx=idx;
     const s=p.side||1,w0=wps[p.wi!==undefined?p.wi:gi],n0=w0.heading+Math.PI/2;
     p.path=[[w0.x+Math.cos(n0)*(w0.half+12.5)*s,w0.y+Math.sin(n0)*(w0.half+12.5)*s],gapPt(s,12.5),gapPt(s,4)];
@@ -23781,7 +23789,7 @@ function hoverWash(hv,dt){
 // e il resto del gioco (urti, recuperi, replay, telecamere, suoni) legge e scrive lo stato di sempre.
 // La vecchia fisica (modello a bicicletta 2D con aderenza da gioco, scocca e ribaltamento a parte) è conservata come
 // storico in salvataggi/storico_fisica-vecchia_0.389.
-const M_PER_W=1/0.64;   // metri per unità mondo (1 m = 0,64 unità mondo; 1 unità pista = 0,12 mondo ≈ 0,19 m)
+const M_PER_W=1/METRO;   // metri per unità mondo (1 m = 0,64 unità mondo; 1 unità pista = 0,12 mondo ≈ 0,19 m)
 const GRIP3=2.5,GRAV3=9.81;
 const ENG3={idle:750,max:6700};   // (giri del motore di fisica3d.js: il suono li porta su IDLE_RPM…RED_RPM)
 // freno a mano: salita e discesa della forza (s), coppia per ruota posteriore (Nm, Hatch). Prova sulla ghiaia a 55 km/h in curva,
@@ -24989,7 +24997,7 @@ function startRescue(){
   const rng=mulberry32(4711+Math.floor(Math.random()*9999));
   spots.forEach(([side,along],k)=>{
     if(!HUM.rescue||!HUM.free.length) return;
-    const lat=side*(k===3?13:9.5);
+    const lat=side*(k===3?13.4:9.9);   // (le mani arrivano alla scocca, nella scala METRO)
     const tx=cx+sx*lat+fx*along,ty=cy+sz*lat+fz*along;
     // arrivano da bordo strada (dal lato più vicino al loro posto), qualche decina di metri più in là
     const rs=(k%2?1:-1)*(Math.random()<0.7?1:-1),dist=w.half+17+Math.random()*10,alongS=(Math.random()-0.5)*26;
@@ -25689,10 +25697,8 @@ function tunnelCamFrom(dx,dz,distW){
 // la Coupé '70 nel box di un rally storico, il Rally Raid al bivacco nel deserto al tramonto, il Buggy nell'officina sulla
 // spiaggia. Si costruisce solo l'ambiente dell'auto che si guarda; gli altri si preparano uno alla volta mentre il garage è
 // aperto e poi restano pronti (passare da un'auto all'altra è immediato, con una breve dissolvenza). Tutto disegnato dal gioco,
-// niente immagini da scaricare. Misure in metri (A.unit le porta nella scala del gioco). La scala viene dall'ALTEZZA delle auto,
-// che sono stilizzate, lunghe e basse (16-12-2026, l'utente: «la macchina sembra molto più piccola dei piloti»): con la Rally1 lunga
-// 4,2 m la Coupé era alta 0,96 m accanto a piloti di 1,80; a 5,67 m è alta 1,30 come una coupé vera, il Raid 1,81. L'origine
-// dell'auto sta verso il muso: WS_CZ (metri) la porta avanti, così l'auto è al centro della stanza.
+// niente immagini da scaricare. Misure in metri, nella scala unica del gioco (METRO). L'origine dell'auto sta verso il muso: WS_CZ
+// (metri) la porta avanti, al centro della stanza.
 // Misure vere (06-12-2026, l'utente: «il garage è troppo ampio», poi «i muri che spariscono non convincono»): la telecamera
 // resta dentro il garage (bounds, in metri): dove un muro è più vicino della distanza voluta si avvicina e allarga l'obiettivo,
 // e l'auto resta inquadrata uguale, come nelle foto d'interni col grandangolo. maxY = quota più alta della telecamera.
@@ -25703,13 +25709,11 @@ function workshopModelBounds(root){
     if(q.geometry.boundingBox){m.multiplyMatrices(inv,q.matrixWorld);out.union(q.geometry.boundingBox.clone().applyMatrix4(m));}});
   return out;
 }
-const WORKSHOP={camera:null,unit:1,envs:{},env:null,root:null,materials:[],last:0,car:null,fade:0,prep:0};
-const WS_CZ=.8,WS_THEME={hatch:'service',classic:'heritage',raid:'bivouac',buggy:'beach'};
+const WORKSHOP={camera:null,unit:METRO,envs:{},env:null,root:null,materials:[],last:0,car:null,fade:0,prep:0};
+const WS_CZ=.77,WS_THEME={hatch:'service',classic:'heritage',raid:'bivouac',buggy:'beach'};
 function makeWorkshop(){
   const A=WORKSHOP;if(A.camera) return;
   A.camera=new THREE.PerspectiveCamera(46,1,0.1,60);
-  const reference=workshopModelBounds(carModels.hatch.root).getSize(new THREE.Vector3());
-  A.unit=Math.max(reference.x,reference.z)/5.67;
   // (dissolvenza al cambio di ambiente: un velo nero davanti alla telecamera)
   A.fadeQ=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0,depthTest:false,depthWrite:false,fog:false}));
   A.fadeQ.position.z=-.2;A.fadeQ.renderOrder=999;A.fadeQ.frustumCulled=false;A.camera.add(A.fadeQ);
@@ -25813,7 +25817,7 @@ function wsKit(){
   K.ring=(S,key,R,h,y0,draw,rep=3)=>{const t=K.tex(key,2048,256,draw,rep,1);const m=new THREE.Mesh(new THREE.CylinderGeometry(R,R,h,64,1,true),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.BackSide,fog:true,depthWrite:false}));m.position.y=y0+h/2;S.add(m);return m;};
   return K;
 }
-// chiude l'ambiente: scala, luce d'ambiente riflessa sull'auto, ombra di contatto; o = {antenna (accorciata sotto il telo), floorY, maxY, fog:[near,far], key, shadowR, bounds:{x0,x1,z0,z1} dove la telecamera può stare}
+// chiude l'ambiente: scala, luce d'ambiente riflessa sull'auto, ombra di contatto; o = {larga (quanto si allarga in pianta, wsAllarga), antenna (accorciata sotto il telo), floorY, maxY, fog:[near,far], key, shadowR, bounds:{x0,x1,z0,z1} dove la telecamera può stare}
 // geometrie unite in una sola (meno chiamate di disegno): [geometria, matrice, gruppo di materiale]
 function wsKitMerge(parts){let n=0;const gs=parts.map(([geo,m,gi])=>{const g=geo.index?geo.toNonIndexed():geo.clone();if(m)g.applyMatrix4(m);n+=g.attributes.position.count;geo.dispose();return [g,gi];});
   const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2),out=new THREE.BufferGeometry();let o=0;
@@ -25838,7 +25842,28 @@ function wsWear(room){
     const g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);g.scale((sx+.14)*1.3,1,(sz+.14)*1.3);g.translate((b.min.x+b.max.x)/2,b.min.y+.003+parts.length*1e-6,(b.min.z+b.max.z)/2);parts.push([g,null]);});
   if(parts.length){const geo=wsKitMerge(parts),q=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:a,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));q.renderOrder=-1;room.add(q);}
 }
-function wsFinish(S,room,o){const A=WORKSHOP;
+// Stanze più larghe attorno alle auto (17-12-2026): pareti, pavimenti e travi si allungano di s in pianta, i mobili restano della
+// loro misura e si spostano con loro (userData.parete: un pannello di parete piccolo, che si allunga anche lui). Gli oggetti che si toccano (banco e morsa, tavolo, portatile e sedia, rastrelliera e gomme)
+// si spostano insieme, come un pezzo solo, e con loro i piloti.
+function wsAllarga(room,s,crew){room.updateMatrixWorld(true);const pezzi=[],grandi=[],v=new THREE.Vector3(),q=new THREE.Quaternion();
+  const raccogli=n=>{if(n.isLight&&!n.isDirectionalLight){pezzi.push({n:[n],b:new THREE.Box3(n.getWorldPosition(new THREE.Vector3()),n.getWorldPosition(new THREE.Vector3())).expandByScalar(.02)});return;}
+    const b=new THREE.Box3().setFromObject(n);if(b.isEmpty()) return;const L=Math.max(b.max.x-b.min.x,b.max.z-b.min.z);
+    if(L<2.7&&n!==room&&!n.userData.parete){pezzi.push({n:[n],b});return;}
+    if(n.isMesh) grandi.push(n);for(const c of [...n.children]) raccogli(c);};
+  raccogli(room);const persone=(crew||[]).map(c=>({n:[],crew:c,b:new THREE.Box3(new THREE.Vector3(c.x-.3,c.y,c.z-.3),new THREE.Vector3(c.x+.3,c.y+1.5,c.z+.3))}));pezzi.push(...persone);
+  // gruppi che si toccano (oltre 4,6 m non si uniscono più: una fila di armadi lungo tutta la parete si divide)
+  for(let fatto=true;fatto;){fatto=false;for(let i=0;i<pezzi.length;i++) for(let j=i+1;j<pezzi.length;j++){const a=pezzi[i].b,c=pezzi[j].b,m=.09;
+      if(a.max.x+m<c.min.x||a.min.x-m>c.max.x||a.max.z+m<c.min.z||a.min.z-m>c.max.z||a.max.y+m<c.min.y||a.min.y-m>c.max.y) continue;
+      const u=pezzi[i].b.clone().union(pezzi[j].b);if(Math.max(u.max.x-u.min.x,u.max.z-u.min.z)>4.6) continue;
+      pezzi[i].b=u;pezzi[i].n.push(...pezzi[j].n);pezzi[i].cs=[...(pezzi[i].cs||(pezzi[i].crew?[pezzi[i].crew]:[])),...(pezzi[j].cs||(pezzi[j].crew?[pezzi[j].crew]:[]))];pezzi.splice(j,1);j--;fatto=true;}}
+  for(const p of pezzi){p.b.getCenter(v);const dx=v.x*(s-1),dz=v.z*(s-1);for(const c of p.cs||(p.crew?[p.crew]:[])){c.x+=dx;c.z+=dz;}
+    for(const n of p.n){const w=n.getWorldPosition(new THREE.Vector3());w.x+=dx;w.z+=dz;n.position.copy(n.parent.worldToLocal(w));}}
+  // pezzi grandi: i vertici si allontanano dal centro (ogni istanza, se sono ripetuti, si sposta intera)
+  for(const m of grandi){if(m.isInstancedMesh){const M=new THREE.Matrix4(),inv=m.matrixWorld.clone().invert();for(let i=0;i<m.count;i++){m.getMatrixAt(i,M);M.premultiply(m.matrixWorld);M.elements[12]*=s;M.elements[14]*=s;M.premultiply(inv);m.setMatrixAt(i,M);}m.instanceMatrix.needsUpdate=true;continue;}
+    const g=m.geometry=m.geometry.clone(),P=g.attributes.position,inv=m.matrixWorld.clone().invert();for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m.matrixWorld);v.x*=s;v.z*=s;v.applyMatrix4(inv);P.setXYZ(i,v.x,v.y,v.z);}
+    P.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();}}
+function wsFinish(S,room,o){const A=WORKSHOP,larga=o.larga||1;
+  if(larga>1){wsAllarga(room,larga,o.crew);for(const k in o.bounds) o.bounds[k]*=larga;o.shadowR=(o.shadowR||6)*larga;}
   wsWear(room);room.scale.setScalar(A.unit);S.add(room);if(S.fog){S.fog.near=o.fog[0]*A.unit;S.fog.far=o.fog[1]*A.unit;}
   const E={scene:S,room,crew:o.crew||null,floorY:(o.floorY||0)*A.unit,maxY:(o.maxY||5.6)*A.unit,key:o.key,bounds:o.bounds||null,antenna:o.antenna||1};
   if(o.key){const k=o.key,sr=(o.shadowR||6)*A.unit;if(o.shadowR>8&&!LITE) k.shadow.mapSize.set(2048,2048);k.shadow.camera.left=k.shadow.camera.bottom=-sr;k.shadow.camera.right=k.shadow.camera.top=sr;k.shadow.camera.near=.2;k.shadow.camera.far=40*A.unit;k.position.multiplyScalar(A.unit);k.shadow.camera.updateProjectionMatrix();}
@@ -25979,7 +26004,7 @@ WS_BUILD.service=function(K){
   {const fc=new THREE.Group();fc.position.set(-1.55,0,-1.3);fc.rotation.y=.15;I.add(fc);const fcM=K.std({color:0x2a2d31,roughness:.6});K.box(fc,fcM,0,.2,0,.6,.4,.42);
     for(const sx of [-.3,.3])for(const sz of [-.21,.21])K.box(fc,alu,sx,.2,sz,.03,.41,.03);for(const y of [.01,.39])K.box(fc,alu,0,y,0,.62,.025,.44);
     K.box(fc,blk,0,.41,.02,.34,.015,.24);const lap=K.box(fc,blk,0,.52,-.1,.34,.22,.015);lap.rotation.x=-.25;K.plane(fc,screen(3),0,.52,-.09,.3,.18,-.25);}
-  for(const s of [-1,1]){const w=K.box(I,K.std({color:0xf2c230,roughness:.6}),-.78,.11,-.38+s*.43,.18,.1,.16);w.rotation.x=s*.25;}   // (i cunei davanti e dietro la ruota posteriore)
+  for(const s of [-1,1]){const w=K.box(I,K.std({color:0xf2c230,roughness:.6}),-.745,.11,-.363+s*.41,.18,.1,.16);w.rotation.x=s*.25;}   // (i cunei davanti e dietro la ruota posteriore)
   const stain=K.std({map:K.tex('svStain',128,128,(g,w,h,r)=>{K.blot(g,w,h,r,5,'10,10,12',.55,20,46);}),transparent:true,depthWrite:false,roughness:.3});
   for(const [x,z,s] of [[1.9,-2.9,1.1],[-2.3,2.4,.8],[2.7,1.9,.9]]) K.plane(I,stain,x,.003,z,s,s,-Math.PI/2);
   // ---- vita quotidiana: tazze, fogli e acqua sul banco, l'acqua in fardelli, scatole di ricambi, il bidone, la canalina del cavo a
@@ -26021,7 +26046,7 @@ WS_BUILD.service=function(K){
   for(const x of [-1.4,1.4])for(const z of [-1.8,1.2]){const p=new THREE.PointLight(0xf2f6ff,.48,7,2);p.position.set(x,2.6,z);R.add(p);}
   // (fuori dalla tenda nessuna ombra: le tende di fronte e i furgoni, anche se dietro la luce, oscuravano l'auto)
   R.updateMatrixWorld(true);const wp=new THREE.Vector3();R.traverse(o=>{if(o.isMesh&&o.castShadow&&(o.getWorldPosition(wp).z>Z1+1.5||Math.abs(wp.x)>X+1.5)) o.castShadow=false;});
-  return wsFinish(S,R,{floorY:.066,maxY:2.75,fog:[40,110],key,shadowR:7,bounds:{x0:-3.2,x1:2.6,z0:-3.25,z1:3.3},
+  return wsFinish(S,R,{floorY:.066,maxY:2.75,larga:1.3,fog:[40,110],key,shadowR:7,bounds:{x0:-3.2,x1:2.6,z0:-3.25,z1:3.3},
     // (i due dell'equipaggio sul lato del banco, oltre il limite della telecamera)
     crew:[{who:0,clip:'seduto_pc',x:3.03,y:.066,z:-1.9,ry:Math.PI/2,lift:.01,handDy:.005,posto:{sedile:.469,piano:[.778,.792]}},{who:1,clip:'caffe',x:3.22,y:.066,z:1.15,ry:Math.PI/2}]});
 };
@@ -26214,7 +26239,7 @@ WS_BUILD.heritage=function(K){
   const rim=new THREE.DirectionalLight(0xffe6c2,.4);rim.position.set(6,3,-9);S.add(rim);
   // (il cortile non fa ombra: il muro di pietra, anche se sta dietro la luce, spegneva il sole)
   R.updateMatrixWorld(true);const wp=new THREE.Vector3();R.traverse(o=>{if(o.isMesh&&o.castShadow&&o.getWorldPosition(wp).z>Z+1.2) o.castShadow=false;});
-  return wsFinish(S,R,{floorY:0,maxY:3.3,fog:[35,90],key,shadowR:8,bounds:{x0:-3.75,x1:3.75,z0:-3.4,z1:4.3},
+  return wsFinish(S,R,{floorY:0,maxY:3.3,larga:1.15,fog:[35,90],key,shadowR:8,bounds:{x0:-3.75,x1:3.75,z0:-3.4,z1:4.3},
     // (al banco di fondo: il pilota lima un pezzo nella morsa, il navigatore appoggiato al banco col caffè gli parla)
     crew:[{who:0,clip:'morsa',x:-.1,y:0,z:-3.6,ry:Math.PI},{who:1,clip:'appoggiato',x:-1.0,y:0,z:-3.82,ry:Math.PI/2}]});
 };
@@ -26497,7 +26522,7 @@ WS_BUILD.bivouac=function(K){
   {K.rbox(R,dark,0,H0-.1,Z0+.04,6,.06,.08,.02);K.box(R,K.basic({color:0xfff4e0}),0,H0-.135,Z0+.06,5.9,.012,.05,0,false);for(const x of [-2,2]){const L=new THREE.PointLight(0xffecd0,.4,7,2);L.position.set(x,H0-.3,Z0+.5);R.add(L);}}
   // (lontano nessuna ombra: camion e tende, anche dietro la luce, spegnevano il sole sull'auto)
   R.updateMatrixWorld(true);const wp=new THREE.Vector3();R.traverse(o=>{if(o.isMesh&&o.castShadow){o.getWorldPosition(wp);if(Math.hypot(wp.x,wp.z)>8) o.castShadow=false;}});
-  return wsFinish(S,R,{floorY:.014,maxY:2.35,antenna:.6,fog:[22,120],key,shadowR:8.5,bounds:{x0:-3.55,x1:3.75,z0:-2.4,z1:5.4},
+  return wsFinish(S,R,{floorY:.014,maxY:2.35,antenna:.65,larga:1.2,fog:[22,120],key,shadowR:8.5,bounds:{x0:-3.55,x1:3.75,z0:-2.4,z1:5.4},
     // (al tavolo da campo: il navigatore segna il road-book, il pilota di fronte beve)
     crew:[{who:1,clip:'seduto_roadbook',x:-4.3,y:.014,z:.4,ry:-Math.PI/2,lift:-.034,posto:{sedile:.426,piano:[.74,.74]}},{who:0,clip:'seduto_beve',x:-5.85,y:.014,z:.4,ry:Math.PI/2,lift:-.034,posto:{sedile:.426}}]});
 };
@@ -26585,6 +26610,7 @@ WS_BUILD.beach=function(K){
   for(let k=0;k<4;k++){const z=ZB+.8+k*1.55,h=roofY(z)-.1;if(k===2){K.plane(I,panels[(k+1)%4],-W,.5,z,1.57,1.0,0,Math.PI/2).castShadow=true;K.plane(I,panels[(k+1)%4],-W,h-.25,z,1.57,.5,0,Math.PI/2);
       K.box(I,post,-W+.04,1.02,z,.1,.06,1.5);K.box(I,post,-W+.04,h-.52,z,.1,.06,1.5);for(const s of [-1,1])K.box(I,post,-W+.04,(h-.52+1.02)/2,z+s*.72,.1,h-1.54,.06);continue;}
     K.plane(I,panels[(k+1)%4],-W,h/2,z,1.57,h,0,Math.PI/2).castShadow=true;}
+  for(const m of I.children) if(m.isMesh&&(Math.abs(m.position.x+W)<.1||Math.abs(m.position.z-ZB)<.02)) m.userData.parete=true;   // (lamiere e finestra: pareti, vedi wsAllarga)
   const reed=K.std({color:0xffffff,roughness:.95,side:THREE.DoubleSide,map:K.tex('bcReed',256,128,(g,w,h,r)=>{for(let x=0;x<w;x+=5){const v=170+Math.floor(r()*40);g.fillStyle=`rgb(${v},${v*.85|0},${v*.55|0})`;g.fillRect(x,0,4,h);}g.fillStyle='#6a4a2a';g.fillRect(0,h*.3,w,3);g.fillRect(0,h*.75,w,3);})});
   K.plane(I,reed,W,1.0,ZB+1.6,3.2,2.0,0,-Math.PI/2);for(const z of [ZB+.05,ZB+3.15])K.box(I,post,W,1.0,z,.08,2.0,.08);
   for(const [x,z] of [[-W,ZB],[W,ZB],[-W,ZF],[W,ZF],[-W,-.3]]){const h=roofY(z);K.box(I,post,x,h/2,z,.14,h,.14);}
@@ -26687,7 +26713,7 @@ WS_BUILD.beach=function(K){
   const key=wsKeyLight(S,0xfff0da,1.35,5,14,6);
   const fill=new THREE.DirectionalLight(0xffe6c0,.24);fill.position.set(-5,3,8);S.add(fill);
   R.updateMatrixWorld(true);const wp=new THREE.Vector3();R.traverse(o=>{if(o.isMesh&&o.castShadow){o.getWorldPosition(wp);if(Math.hypot(wp.x,wp.z)>9) o.castShadow=false;}});
-  return wsFinish(S,R,{floorY:.1,maxY:2.25,fog:[45,130],key,shadowR:7,bounds:{x0:-3.15,x1:2.55,z0:-2.55,z1:5.2},
+  return wsFinish(S,R,{floorY:.1,maxY:2.25,larga:1.25,fog:[45,130],key,shadowR:7,bounds:{x0:-3.15,x1:2.55,z0:-2.55,z1:5.2},
     // (il pilota seduto sulla metà davanti del frigo portatile, le gambe che scendono oltre il bordo)
     crew:[{who:0,clip:'seduto_beve',x:3.43,y:.1,z:.575,ry:-Math.PI/2-.2,lift:.005,posto:{sedile:.445}}]});
 };
@@ -27256,10 +27282,8 @@ function crewCR(a,b,c,d,u){if(typeof b==='number'){const u2=u*u,u3=u2*u;return .
 // cam {p, g (dove guarda), p2, g2 (se si muove), fov}, att {attore: {clip, x, z, ry, t0 (da che secondo; senza, la movenza
 // continua), verso [x,z] (ci cammina, con la clip ciclica) e poi (movenza all'arrivo)}}. fine 'ripeti' = resta sull'ultima.
 // Chi la ospita (host): parent (gruppo in metri), defs (tute), cam(p,g,fov), caption(testo), onEnd, onStop, loop.
-// Statura: accanto all'auto i piloti sono alti come il pubblico del gioco (0,98 unità mondo), non 1,78 m «veri» in scala con la
-// lunghezza dell'auto: l'auto è stilizzata e bassa, e a misura vera il tetto arrivava alla vita. SEQ_WU = unità mondo per metro
-// di sequenza: nell'editor è l'auto a essere ingrandita di 1/SEQ_WU.
-const SEQ={on:false,lib:{},got:{}},SEQ_WU=.98/CREW_H;
+// SEQ_WU = unità mondo per metro di sequenza, la scala unica del gioco (METRO): nell'editor è l'auto a essere ingrandita di 1/SEQ_WU.
+const SEQ={on:false,lib:{},got:{}},SEQ_WU=METRO;
 // ---------- I PILOTI CANTANO IL TEMA DEL MENU (dalla 0.401; scheletro completo e regia dalla 0.402) ----------
 // Dati: canto/tema.json (strumenti/canto: analizza.py frasi e volume della voce, struttura.py/sezioni_mano.py sezioni, accenti ed
 // energia; le frasi si correggono nell'editor ?canto, canto.js) e canto/mosse/*.json (motion capture CMU sullo scheletro
@@ -28034,12 +28058,13 @@ function finScreen(S,n){const sc=S.finPod.userData.screen,c=sc.c.getContext('2d'
     if(n>T.length){c.fillStyle='rgba(255,207,92,.18)';c.fillRect(0,h-78,w,78);c.textAlign='center';c.font='900 52px "Arial Black", Impact, sans-serif';c.fillStyle='#ffcf5c';c.fillText(fmtTime(sumTimes()),w/2,h-38);}}
   c.globalAlpha=.12;c.fillStyle='#000';for(let y=0;y<h;y+=4) c.fillRect(0,y,w,1);for(let x=0;x<w;x+=4) c.fillRect(x,0,1,h);c.globalAlpha=1;   // (la grana dei LED)
   sc.t.needsUpdate=true;}
-function finDom(on){if(!on) for(const e of document.querySelectorAll('.sblocco,.sbRaggi')) e.remove();}
-// cartello di fine run: entra al centro (con il lucchetto che si apre, se c'è uno sblocco) e dopo «su» ms sale in alto
-function finTitolo(a,b,su=4600){finDom(false);const r=document.createElement('div'),e=document.createElement('div');r.className='sbRaggi';e.id='finTitolo';e.className='sblocco';e.appendChild(document.createElement('i'));
-  if(/sblocc|tornato/i.test(a+(b||''))) e.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="arco" d="M6.8 11V8a5.2 5.2 0 0 1 10.4 0v3"/><rect x="4" y="11" width="16" height="12" rx="2.4" fill="#ffcf5c33"/><path d="M12 16v3"/></svg>');
-  for(const [k,t] of [['b',a],['span',b]]) if(t){const q=document.createElement(k);q.textContent=t;e.appendChild(q);}
-  document.body.append(r,e);setTimeout(()=>{e.classList.add('su');r.classList.add('su');},su);}
+function finDom(on){const e=document.getElementById('finTitolo');if(e&&!on) e.remove();}
+// (in alto: non copre la scena, 17-12-2026. Il cartello grande al centro è quello del garage, vedi openBonus)
+function finTitolo(a,b){const old=document.getElementById('finTitolo');if(old) old.remove();const e=document.createElement('div');e.id='finTitolo';
+  e.style.cssText='position:fixed;left:50%;top:9%;transform:translateX(-50%) scale(.9);opacity:0;transition:opacity .6s,transform .6s;text-align:center;padding:.6em 1.4em;border-radius:.6em;background:rgba(9,17,20,.8);border-top:3px solid #ffcf5c;z-index:40;pointer-events:none;max-width:80vw';
+  const t=document.createElement('div');t.textContent=a;t.style.cssText='font:600 clamp(28px,4.2vw,64px) "Teko",sans-serif;color:#ffcf5c;letter-spacing:1px;line-height:1';e.appendChild(t);
+  if(b){const s=document.createElement('div');s.textContent=b;s.style.cssText='font:500 clamp(14px,1.5vw,22px) "Saira Semi Condensed",sans-serif;color:#eef2ec;margin-top:.2em';e.appendChild(s);}
+  document.body.appendChild(e);requestAnimationFrame(()=>{e.style.opacity=1;e.style.transform='translateX(-50%) scale(1)';});}
 // particelle proprie della cerimonia (nel gruppo della sequenza, metri): scintille additive (si vedono di giorno), coriandoli che
 // scendono ondeggiando e si posano, gocce di spumante
 const FIN_COLS=[[1,.81,.36],[1,.35,.27],[.35,.78,1],[.55,1,.55],[1,.47,.86],[1,1,1]];
@@ -28339,12 +28364,20 @@ function finCrewIn(S){if(!S.host) return;S.host.hideOn=false;const M=carModels[c
   if(audioCtx&&!sfxMuted){try{thump(130,55,.14,.3);setTimeout(()=>{try{thump(120,50,.14,.26);}catch(e){}},240);}catch(e){}}}
 function seqLoadFine(){if(!SEQ.fineIdx) SEQ.fineIdx=fetch('sequenze/indice.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
   return SEQ.fineIdx.then(L=>Promise.all([seqRigLoad(Object.keys(SEQ_RIG).filter(n=>/^mc_/.test(n))),...L.filter(c=>/^arrivo/.test(c.nome)).map(c=>seqLoad(c.nome))]));}
+// (la scena si sceglie quando parte la festa: il pubblico che corre attorno all'auto lascia libera la sua inquadratura, vedi startParty)
+function seqScegli(defs,posti){const ok=Object.values(SEQ.lib).filter(q=>q&&/^arrivo/.test(q.nome)&&q.attori.length===posti&&q.attori.every(a=>defs[a.who]));if(!ok.length) return null;
+  const pool=ok.length>1?ok.filter(q=>q.nome!==SEQ.lastFine):ok,q=pool[Math.floor(Math.random()*pool.length)];SEQ.lastFine=q.nome;return q;}
+// posti occupati dalla scena, in metri nello spazio dell'auto: attorno agli attori e fra la telecamera e loro (dove la vista passa
+// più alta delle teste si può stare)
+function seqVista(q){const att=[],linee=[];for(const i of q.inq){const A=Object.values(i.att||{});for(const a of A){att.push([a.x,a.z]);if(a.verso) att.push(a.verso,[(a.x+a.verso[0])/2,(a.z+a.verso[1])/2]);}
+    for(const c of [i.cam.p,i.cam.p2||i.cam.p]) for(const b of [...A.map(a=>a.verso||[a.x,a.z]),[i.cam.g[0],i.cam.g[2]]]) linee.push([c[0],c[2],c[1],b[0],b[1]]);}
+  return (x,z)=>{for(const a of att) if(Math.hypot(x-a[0],z-a[1])<.95) return false;
+    for(const [cx,cz,cy,bx,bz] of linee){const dx=bx-cx,dz=bz-cz,L=dx*dx+dz*dz||1,t=((x-cx)*dx+(z-cz)*dz)/L;if(t<-.25||t>1) continue;if(cy+(1.2-cy)*Math.max(0,t)>2.15) continue;
+      if(Math.hypot(x-cx-dx*t,z-cz-dz*t)<.75) return false;}return true;};}
 function seqFinish(){if(demoMode||replayMode||(flying()&&!finRun())) return;const h=seqWorldHost(),posti=h.defs.filter(Boolean).length;
   if(finRun()){if(!FIN_POD.placed) finPlace();const seq=finSeq(posti,isTestPilot()||pilotRuns()<careerRun?careerRun:0);h.hideOn=true;seqStart(seq,h);h.hide();
     SEQ.finPod=finPodium();h.parent.add(SEQ.finPod);SEQ.finFx=finFxMake(h.parent);SEQ.finN=-1;finAct(SEQ,'salita');finishEl.classList.remove('show');SEQ.skip=0;SEQ.padHeld=true;SEQ.noSkip=true;seqSkipHint(true);return;}   // (09-12-2026: la cerimonia di fine run non si salta)
-  const ok=Object.values(SEQ.lib).filter(q=>q&&/^arrivo/.test(q.nome)&&q.attori.length===posti&&q.attori.every(a=>h.defs[a.who]));
-  if(!ok.length){h.onStop();return;}
-  const pool=ok.length>1?ok.filter(q=>q.nome!==SEQ.lastFine):ok,seq=pool[Math.floor(Math.random()*pool.length)];SEQ.lastFine=seq.nome;
+  const seq=SEQ.scelta||seqScegli(h.defs,posti);SEQ.scelta=null;if(!seq){h.onStop();return;}
   h.hideOn=seq.vuota!==false;seqStart(seq,h);if(h.hideOn) h.hide();
   // (niente sovrapposizioni: la scritta del tempo della tappa sparisce quando comincia la sequenza, il risultato arriva quando
   //  la sequenza è finita; un tasto, un clic o un pulsante del joypad la saltano. Il pulsante già premuto all'arrivo, come il
@@ -30565,7 +30598,7 @@ function beginFlow(ctx){if(!pilotName) openName(ctx);else openCars(ctx);}
 // Storia: la prima volta si parte e basta; finita, si sceglie la run (la seconda è solo in volo)
 function openStory(){const n=pilotSaves().length;document.getElementById('loadBtn').hidden=!n;if(pilotRuns()<1&&!n){beginFlow({mode:'career',run:1});return;}titleSub='run';titleSel=n&&pilotRuns()<1?1:Math.min(3,pilotRuns());renderTitleSel();}
 // terza run: per ogni stage si sceglie all'inizio se farlo a terra o in volo
-function openBonus(){openCars({mode:'show',bonus:true});}
+function openBonus(){const L=['bonusBanner','bonusRaggi'].map(id=>document.getElementById(id));for(const e of L) e.classList.remove('su');openCars({mode:'show',bonus:true});clearTimeout(openBonus.t);openBonus.t=setTimeout(()=>{for(const e of L) e.classList.add('su');},4800);}
 function openCars(ctx){
   SHOWCAM.yaw=.85;SHOWCAM.pitch=.24;SHOWCAM.zoom=false;SHOWCAM.last=performance.now();
   const ids=CARS.map(c=>c.id);if(!ids.includes(savedCarId)) savedCarId=ids[0];
@@ -30702,7 +30735,7 @@ function renderTitleSel(){
   titleEl.dataset.view=titleSub;
   titleEl.classList.toggle('introMode',titleSub==='splash'||titleSub==='name'||(titleSub==='lang'&&langReturn!=='main'));
   for(const k in TITLE_LISTS) TITLE_LISTS[k].style.display=titleSub===k?'':'none';
-  document.getElementById('bonusBanner').hidden=!(titleSub==='car'&&carCtx.bonus);
+  for(const id of ['bonusBanner','bonusRaggi']) document.getElementById(id).hidden=!(titleSub==='car'&&carCtx.bonus);
   carCard.style.display=titleSub==='car'?'':'none';garagePaint.hidden=titleSub!=='car';coursePreview.hidden=titleSub!=='ta';jukePlayerShow(titleSub==='jukebox');
   boardTable.style.display=titleSub==='board'?'':'none';document.getElementById('boardPanel').style.display=titleSub==='board'?'flex':'none';titleEl.classList.toggle('boardOpen',titleSub==='board');
   titleRecordEl.style.display=titleSub==='main'?'':'none';
@@ -31693,7 +31726,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.409');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.410');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
