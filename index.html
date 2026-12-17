@@ -1305,7 +1305,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.411 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.412 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -22562,7 +22562,7 @@ function paceIcon(n){
 }
 function paceFrame(){
   if(!PACE.el) PACE.el=document.getElementById('paceNote');
-  const on=running&&!demoMode&&!replayMode&&!stageDone;PACE.el.style.display=on?'flex':'none';
+  const on=running&&!demoMode&&!replayMode&&!stageDone;if(on!==PACE.on){PACE.on=on;PACE.el.style.display=on?'flex':'none';}
   if(!on||lastIdx===PACE.i) return;
   if(lastIdx<PACE.i-3){PACE.cur=null;PACE.from=0;}   // (nuova prova, o auto rimessa in strada più indietro)
   PACE.i=lastIdx;
@@ -24419,7 +24419,6 @@ function update(dt){
    if(n.dist>lim){const nx=(w.x-car.x)/n.dist,ny=(w.y-car.y)/n.dist;car.x+=nx*(n.dist-lim);car.y+=ny*(n.dist-lim);collide(nx,ny,0.1,0.7);}}
   tunnelT+=((wps[lastIdx].tunnel?(wps[lastIdx].tunLight||1):0)-tunnelT)*Math.min(1,dt*3);
   progEl.textContent=Math.max(0,Math.min(100,Math.floor((lastIdx-START_I)/(finishIdx-START_I)*100)))+'%';
-  paceFrame();
   warn.classList.toggle('show',offTrack&&running);
   offTrackRules(dt);
   engineFailFrame(dt);
@@ -30022,6 +30021,7 @@ function loop(now){
   else if(paused){slipAmt=0;updateEngine(dt,0);}   // menu aperto: gara ferma, motore al minimo
   else if(running){update(dt);triggerRumble(dt);if(countdownT<=0) recFrame(dt);}
   else{car.speed*=0.9;slipAmt=0;updateEngine(dt,false);}
+  paceFrame();   // (a ogni fotogramma, non solo in gara: è lei a spegnere la nota quando si esce dalla prova)
   tachFill.style.width=(rpm/RED_RPM*100).toFixed(1)+'%';
   syncSfxState();
   animateGates(dt);
@@ -31806,7 +31806,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.411');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.412');document.body.appendChild(al);}
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
