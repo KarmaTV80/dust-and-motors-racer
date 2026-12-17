@@ -241,7 +241,8 @@ Gamepad API. The Windows program is a small .NET executable with WebView2 that o
 - **Sound** – Exhaust pops, from the "car antilag" recording by **modusmogulus** (Freesound), CC0.
 - **Music** – Original game music, made with [Suno](https://suno.com).
 - **Software and fonts** – [three.js](https://threejs.org/) (MIT); Russo One, Saira Semi Condensed and Teko
-  (Google Fonts, SIL Open Font License).
+  (Google Fonts, SIL Open Font License). The “Dust & Motors” lettering and the
+  Karma TV logo are drawn with the PEPSI typeface by **Jakub Degórski** (free for non-commercial use).
 
 ---
 

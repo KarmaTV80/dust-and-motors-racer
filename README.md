@@ -241,7 +241,8 @@ API. Il programma per Windows è un piccolo eseguibile .NET con WebView2, che ap
 - **Suoni** – Scoppiettii degli scarichi, dalla registrazione "car antilag" di **modusmogulus** (Freesound), CC0.
 - **Musiche** – Musiche originali del gioco, create con [Suno](https://suno.com).
 - **Software e caratteri** – [three.js](https://threejs.org/) (MIT); Russo One, Saira Semi Condensed e Teko
-  (Google Fonts, SIL Open Font License).
+  (Google Fonts, SIL Open Font License). Scritta «Dust & Motors» e logo Karma TV
+  disegnati con i caratteri PEPSI di **Jakub Degórski** (gratuiti per uso non commerciale).
 
 ---
 

@@ -1,7 +1,7 @@
 // Dust & Motors: service worker per giocare anche senza connessione.
 // Il gioco (index.html) viene preso dalla rete quando c'è, così gli aggiornamenti arrivano subito;
 // offline si usa la copia salvata. Motore 3D, font e icone si salvano al primo avvio e poi restano.
-const CACHE = 'dust-motors-v5';   // v5: tolti gli stage di prova e i loro file
+const CACHE = 'dust-motors-v6';   // v6: foto e simbolo delle schermate di caricamento
 const CORE = [
   './',
   './index.html',
@@ -27,7 +27,25 @@ const CORE = [
   './anteprime-stage/stage-14.webp',
   './anteprime-stage/stage-26.webp',
   './anteprime-stage/stage-27.webp',
-  './anteprime-stage/stage-15.webp'
+  './anteprime-stage/stage-15.webp',
+  './caricamento/copertina.webp',
+  './caricamento/logo.webp',
+  './caricamento/karma.webp',
+  './caricamento/stage-16.webp',
+  './caricamento/stage-17.webp',
+  './caricamento/stage-18.webp',
+  './caricamento/stage-19.webp',
+  './caricamento/stage-20.webp',
+  './caricamento/stage-21.webp',
+  './caricamento/stage-22.webp',
+  './caricamento/stage-23.webp',
+  './caricamento/stage-24.webp',
+  './caricamento/stage-25.webp',
+  './caricamento/stage-28.webp',
+  './caricamento/stage-14.webp',
+  './caricamento/stage-26.webp',
+  './caricamento/stage-27.webp',
+  './caricamento/stage-15.webp'
 ];
 
 self.addEventListener('install', e => {

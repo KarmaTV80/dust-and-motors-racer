@@ -200,14 +200,14 @@ function careerStage(){if(!N||!CH.ships.length){setTimeout(careerStage,300);retu
   chaseReset(TUN.on,null);}   // (arrivati dal tunnel — portale o auto distrutta —: partenza lanciata dal portale; primo stage o partita ripresa: normale)
 function careerNext(){E(`(()=>{saves=saves.filter(s=>!(s.auto&&s.pilot===pilotName&&s.run===careerRun));
   saves.push({id:Date.now()+'-'+Math.floor(Math.random()*1e6),name:(careerRun===4?'Quarta':'Terza')+' run · stage '+stage+' (automatico)',pilot:pilotName,run:careerRun,stage,times:stageTimes.slice(),car:curCarId,d:Date.now(),auto:true});writeSaves();
-  LOADUI.run(()=>{loadStage(stage+1);running=true;beginCountdown();});})()`);savedNote();}
+  LOADUI.run(()=>{loadStage(stage+1);running=true;beginCountdown();},stage+1,COURSE_ORDER[stage%COURSE_ORDER.length]);})()`);savedNote();}
 // riquadro in basso «Partita salvata» (09-12-2026: fra uno stage e l'altro della terza e quarta run non c'è il riquadro di fine
 // tappa e la partita si salva da sola): sopra il tunnel, 3 s
 function savedNote(){let e=document.getElementById('alSaved');if(!e){e=document.createElement('div');e.id='alSaved';
     e.style.cssText='position:fixed;left:50%;bottom:6%;transform:translateX(-50%);z-index:2147483300;pointer-events:none;padding:.45em 1.1em;border-radius:.5em;background:rgba(9,17,20,.82);border-top:3px solid #ffcf5c;color:#eef2ec;font:600 clamp(15px,1.6vw,22px) "Saira Semi Condensed",sans-serif;opacity:0;transition:opacity .4s';
     e.innerHTML='💾 <span>Partita salvata</span>';document.body.appendChild(e);}
   e.style.opacity='1';clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity='0';},3000);}
-function careerRestart(){CH.dead=0;E('LOADUI.run(()=>{loadStage(stage);running=true;beginCountdown();})');}
+function careerRestart(){CH.dead=0;E('LOADUI.run(()=>{loadStage(stage);running=true;beginCountdown();},stage,course)');}
 function careerEnd(){CH.career=false;CH.last=false;stop();}
 // ================= FINE TERZA RUN: «IL RAGGIO CHE RIDÀ IL VOLO» (09-12-2026, scelta A dell'utente) =================
 // Al posto della cerimonia (che alla fine della terza run non c'è più): l'auto taglia l'ultimo traguardo e frena, le due
@@ -552,12 +552,16 @@ function finScene(seq){const C=G.finPC,L=seq.inq,last=L[L.length-1];if(last&&las
   const two=Object.keys(last&&last.att||{}).length>1,X=two?.7:0,ry=Math.PI,pA=C(-X,0,.15),pB=C(X,0,.15),hold=k=>({R:k});
   const at=(c,p,h)=>({clip:c,x:p[0],z:p[2],ry,hold:h}),look=two?{pilota:at('guarda_su',pA,hold('spumante')),navigatrice:at('guarda_su',pB,hold('trofeo'))}:{pilota:at('guarda_su',pA,hold('spumante'))};
   const fermi=last&&last.att;
+  // portale d'arrivo: la telecamera che guarda il cielo sopra il palco sta sempre davanti a lui, di almeno 2,2 m, e quella della fuga
+  // abbastanza più avanti da avere il suo pilone fuori dalla linea verso l'auto. L'auto si ferma più
+  // o meno lontano dal traguardo secondo la velocità: con un posto fisso lo striscione a volte copriva le navicelle (17-12-2026)
+  const cg=G.carGroup,w=G.wps[G.finishIdx],pz=(q=>13-((w.x*G.S3-q.x)*Math.sin(cg.rotation.y)+(w.y*G.S3-q.z)*Math.cos(cg.rotation.y))/G.SEQ_WU-2.2)(cg.position),oltre=z=>Math.min(z,pz);
   // (09-12-2026: l'auto arriva e si ferma, poi STACCO ravvicinato sui piloti che camminano verso il podio — in coordinate
   //  dell'auto: +z avanti verso il palco, il pilota scende a x≈2,6 e sale dalla scala di destra a x≈3,75)
-  L.push({dur:3.5,azione:'al_stelle',cam:{p:C(2.5,1.5,9.5),p2:C(2.2,1.6,9.2),g:C(-6,18,-30),g2:C(-4,22,-30),fov:55},att:fermi});
-  L.push({dur:4,azione:'al_discesa',cam:{p:C(1.5,3,16.6),p2:C(.6,3.3,16.2),g:C(2,24,-30),g2:C(1,22,-28),fov:56},att:look});   // (dietro l'auto, sopra la strada: di lato c'erano gli allestimenti. Davanti al portale d'arrivo: da dietro, lo striscione copriva le navicelle)
+  L.push({dur:3.5,azione:'al_stelle',cam:{p:C(2.5,1.5,oltre(9.5)),p2:C(2.2,1.6,oltre(9.2)),g:C(-6,18,-30),g2:C(-4,22,-30),fov:55},att:fermi});
+  L.push({dur:4,azione:'al_discesa',cam:{p:C(1.5,3,oltre(16.6)),p2:C(.6,3.3,oltre(16.2)),g:C(2,24,-30),g2:C(1,22,-28),fov:56},att:look});   // (dietro l'auto, sopra la strada: di lato c'erano gli allestimenti)
   L.push({dur:4,azione:'al_scansione',cam:{p:C(-12,7,9),p2:C(-11,7.5,8),g:C(0,14,-10),g2:C(0,12,-8),fov:60},att:look});   // (di lato e in alto: da davanti si stava dentro il fascio)
-  L.push({dur:6,azione:'al_fuga',cam:{p:C(-9,3.2,19),p2:C(-8,3,18),g:C(0,1.2,8),g2:C(0,1,11),fov:56},att:look});
+  L.push({dur:6,azione:'al_fuga',cam:{p:C(-9,3.2,pz<19?pz-5:19),p2:C(-8,3,pz<19?pz-5:18),g:C(0,1.2,8),g2:C(0,1,11),fov:56},att:look});
   L.push({dur:2.6,azione:'al_dentro',cam:{p:C(0,3,22),g:C(0,1,13),fov:58},att:{}});
   L.push({dur:6,azione:'al_esterna',cam:{p:C(0,3,22),g:C(0,1,13),fov:58},att:{}});
   L.push({dur:6,azione:'al_portale',cam:{p:C(0,3,22),g:C(0,1,13),fov:58},att:{}});
@@ -570,7 +574,7 @@ function finScene(seq){const C=G.finPC,L=seq.inq,last=L[L.length-1];if(last&&las
 function finActAlien(S,a){const t=a.slice(3);if(t!=='stelle'&&t!=='discesa') crowdVanishStuck();
   if(t==='stelle'){S.alT0=S.T;sceneStart(S);}
   if(t==='discesa'){cardsHide(true);window.__ALIENI.crowdMute=true;}
-  if(t==='fuga') fugaStart(S);
+  if(t==='fuga'){fugaStart(S);if(G.crowdShadow) G.crowdShadow.visible=false;}   // (il pubblico è scappato: via anche le ombre a terra; le riaccende crowdHideAll)
   if(t==='dentro') partenzaStart(S);
   if(t==='portale') portaleStart(S);}
 // percorsi della prima parte nello spazio del palco (x di lato, y su, z verso l'auto), t = secondi dall'inizio della scena
@@ -845,7 +849,7 @@ function sceneTest(run){run=run||2;stop();clearAll();SC.on=false;
   // (pilota di prova: la cerimonia vera, ma senza salvare risultati né sbloccare la terza run al pilota vero)
   if(G.pilot.trim().toLowerCase()!=='karmatest'){CH.pilot0=G.pilot;G.setPilot('karmatest');}
   E(`(()=>{gameMode='career';careerRun=${run};FLY_FORCE=${run===2};stageTimes=Array.from({length:TOTAL_STAGES-1},()=>150+Math.random()*80);hideTitle();overlay.classList.add('hide');
-    LOADUI.run(()=>{loadStage(TOTAL_STAGES);running=true;beginCountdown();});})()`);
+    LOADUI.run(()=>{loadStage(TOTAL_STAGES);running=true;beginCountdown();},TOTAL_STAGES,COURSE_ORDER[TOTAL_STAGES-1]);})()`);
   const wait=()=>{if(G.running&&G.countdownT<=0&&G.course===G.COURSE_ORDER[G.TOTAL_STAGES-1]){setTimeout(()=>E('(()=>{if(finishing||stageDone||partyOn||SEQ.on) return;const i=finishIdx-14,w=wps[i];car.x=w.x;car.y=w.y;car.angle=w.heading;car.vy=0;car.speed=60;lastIdx=i;VB.init=false;})()'),300);}else setTimeout(wait,200);};setTimeout(wait,500);}
 
 // ---- suoni della scena (canale proprio verso l'uscita generale: a gara finita gli effetti del gioco possono essere spenti) ----
