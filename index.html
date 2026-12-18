@@ -1092,6 +1092,7 @@ window.MARCHIO=(()=>{const D="M0.0739 -1L0.7575 -0.9993Q1.0839 -0.9806 1.0348 -0
 // pagina è ferma. Quella parte è una stima; i modelli 3D scaricati all'avvio danno invece l'avanzamento vero
 window.LOADUI=(()=>{
   const TXT={it:'Caricamento…',en:'Loading…',es:'Cargando…',fr:'Chargement…',de:'Wird geladen…',pt:'Carregando…',ru:'Загрузка…',zh:'加载中…',ja:'読み込み中…'};
+  const RETE={it:'Connessione assente o lenta: riprovo…',en:'No connection or slow network: retrying…',es:'Sin conexión o conexión lenta: reintentando…',fr:'Connexion absente ou lente : nouvel essai…',de:'Keine oder langsame Verbindung: neuer Versuch…',pt:'Sem conexão ou conexão lenta: tentando de novo…',ru:'Нет связи или медленная сеть: повтор…',zh:'无网络或网络缓慢：正在重试…',ja:'接続がないか低速です：再試行中…'};
   const el=document.getElementById('loadScreen'),bar=document.getElementById('loadBar'),txt=document.getElementById('loadTxt'),foto=document.getElementById('loadFoto'),Q=id=>document.getElementById(id);Q('loadMarchio').innerHTML=MARCHIO.svg();
   let busy=false,models=0,total=0,scriptDone=false,ended=false,boot=true,pending=null;
   const lang=()=>{let l=null;try{l=localStorage.getItem('rallyDriftLang');}catch(e){}
@@ -1114,13 +1115,21 @@ window.LOADUI=(()=>{
     let via=false;const vai=()=>{if(via) return;via=true;foto.classList.add('ok');frames(2,()=>setTimeout(()=>{try{cb();}finally{frames(3,()=>{busy=false;hide();});}},0));};
     (foto.decode?foto.decode():Promise.resolve()).then(vai,vai);setTimeout(vai,800);};
   const bootCheck=()=>{if(scriptDone&&models>=total) bootEnd();};
+  const rete=()=>{if(!scriptDone) txt.textContent=RETE[lang()];};
+  // file di codice senza cui il gioco non va: se non arriva si ritenta, ogni volta un po' più tardi (al massimo 5 s), finché c'è
+  const script=(src,ok)=>new Promise(fatto=>{let n=0;const prova=()=>{const s=document.createElement('script'),no=()=>{s.remove();if(++n>2) rete();setTimeout(prova,Math.min(5000,400*2**n));};
+    s.src=src;s.onload=()=>ok()?fatto():no();s.onerror=no;document.head.appendChild(s);};prova();});
+  // (motore 3D non scaricato: il modulo non si può ripetere, appena il sito risponde si ricarica la pagina)
+  const senzaMotore=()=>{rete();fetch('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js').then(r=>{if(!r.ok) throw 0;setTimeout(()=>location.reload(),1500);}).catch(()=>setTimeout(senzaMotore,4000));};
   show();set(0.5,5);busy=true;
-  setTimeout(bootEnd,40000);   // (mai bloccati qui se un file non risponde)
+  // (mai bloccati qui se un modello o una foto non risponde: 40 s, purché il gioco sia partito)
+  setTimeout(function tardi(){if(scriptDone) bootEnd();else setTimeout(tardi,2000);},40000);
   return {
     // avanzamento vero dei modelli 3D (LoadingManager di three.js)
     progress(l,t){models=l;total=t;if(!ended){if(scriptDone) set(0.6+0.4*(t?l/t:1),0.3);bootCheck();}},
     // fine del codice del gioco: il menu è pronto, restano i modelli
-    bootReady(){scriptDone=true;set(0.6+0.4*(total?models/total:1),0.3);bootCheck();},
+    script,senzaMotore,fisica:script('fisica3d.js?v=0.392b',()=>window.VFAuto),   // (fisica dell'auto, vedi «FISICA 3D»)
+    bootReady(){scriptDone=true;txt.textContent=TXT[lang()];set(0.6+0.4*(total?models/total:1),0.3);bootCheck();},
     run
   };
 })();
@@ -1305,7 +1314,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.412 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.413 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -1407,9 +1416,8 @@ window.LOADUI=(()=>{
 </div>
 <!-- three.js r160 (moduli): il gioco qui sotto parte quando la libreria è pronta, con lo strato di compatibilità
      che tiene l'aspetto di prima (colori e luci "vecchio stile", coordinate delle texture come la r128) -->
-<script src="fisica3d.js?v=0.392b"></script><!-- fisica dell'auto (window.VFAuto): vedi «FISICA 3D» più avanti -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
-<script type="module">
+<script type="module" onerror="LOADUI.senzaMotore()">
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 // colori come prima: niente conversioni automatiche, uscita lineare, luci con le intensità di una volta
@@ -1435,6 +1443,7 @@ class InstancedMesh extends T.InstancedMesh{constructor(g,m,n){super(g,m,n);
  C.common+='\n#define mapTexelToLinear( t ) ( t )\n#define emissiveMapTexelToLinear( t ) ( t )\n#define envMapTexelToLinear( t ) ( t )\n';}
 T.DefaultLoadingManager.onProgress=(u,l,t)=>LOADUI.progress(l,t);   // (la barra di caricamento all'avvio)
 window.THREE=Object.assign({},T,{WebGLRenderer,InstancedMesh,GLTFLoader});
+await LOADUI.fisica;   // (senza la fisica l'auto resterebbe ferma al via: il gioco non parte finché non c'è)
 const s=document.createElement('script');s.textContent=document.getElementById('gameSrc').textContent;document.body.appendChild(s);
 </script>
 <script type="text/plain" id="gameSrc">
@@ -1772,6 +1781,10 @@ Suoni|Sounds|Sonidos|Sons|Sounds|Sons|Звуки|音效|サウンド
 Software e caratteri|Software and fonts|Software y tipografías|Logiciels et polices|Software und Schriften|Software e fontes|Программы и шрифты|软件与字体|ソフトウェアとフォント
 Dust & Motors usa anche il lavoro di altri, messo a disposizione con licenze libere. Grazie a tutti.|Dust & Motors also uses the work of others, shared under open licences. Thank you all.|Dust & Motors también usa el trabajo de otros, compartido con licencias libres. Gracias a todos.|Dust & Motors utilise aussi le travail d'autres personnes, partagé sous licences libres. Merci à tous.|Dust & Motors nutzt auch die Arbeit anderer, veröffentlicht unter freien Lizenzen. Danke an alle.|Dust & Motors também usa o trabalho de outras pessoas, partilhado com licenças livres. Obrigado a todos.|Dust & Motors использует и работу других авторов, опубликованную под свободными лицензиями. Спасибо всем.|Dust & Motors 也使用了他人以开放许可分享的作品。感谢大家。|Dust & Motors はオープンライセンスで公開された他の方々の作品も使っています。皆さんに感謝します。
 Circuito di Monaco, porto e costa|Monaco circuit, harbour and coast|Circuito de Mónaco, puerto y costa|Circuit de Monaco, port et côte|Circuit von Monaco, Hafen und Küste|Circuito do Mónaco, porto e costa|Трасса Монако, порт и побережье|摩纳哥赛道、港口与海岸|モナコのサーキット、港と海岸
+Fondo|Surface|Superficie|Surface|Belag|Piso|Покрытие|路面|路面
+Meteo|Weather|Clima|Météo|Wetter|Clima|Погода|天气|天候
+Distanza|Distance|Distancia|Distance|Distanz|Distância|Дистанция|距离|距離
+Sereno|Clear|Despejado|Dégagé|Klar|Céu limpo|Ясно|晴|晴れ
 Vento di sabbia|Sandy wind|Viento de arena|Vent de sable|Sandwind|Vento de areia|Песчаный ветер|风沙|砂嵐
 Asfalto costiero|Coastal asphalt|Asfalto costero|Asphalte côtier|Küstenasphalt|Asfalto costeiro|Прибрежный асфальт|海岸柏油|海岸アスファルト
 Tramonto sul Pacifico|Sunset over the Pacific|Atardecer en el Pacífico|Coucher de soleil sur le Pacifique|Sonnenuntergang am Pazifik|Pôr do sol no Pacífico|Закат над Тихим океаном|太平洋日落|太平洋の夕日
@@ -15307,9 +15320,9 @@ function helmTex(c,logo,size){
   return tx;
 }
 let VISOR_M=null;
-function visorMat(){if(VISOR_M) return VISOR_M;const cv=document.createElement('canvas');cv.width=256;cv.height=64;const g=cv.getContext('2d'),q=g.createLinearGradient(0,0,0,64);q.addColorStop(0,'#20262e');q.addColorStop(0.35,'#0b0d10');q.addColorStop(1,'#14181d');g.fillStyle=q;g.fillRect(0,0,256,64);
+function visorMat(){if(VISOR_M) return VISOR_M;const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const g=cv.getContext('2d');g.scale(4,4);const q=g.createLinearGradient(0,0,0,64);q.addColorStop(0,'#20262e');q.addColorStop(0.35,'#0b0d10');q.addColorStop(1,'#14181d');g.fillStyle=q;g.fillRect(0,0,256,64);
   g.fillStyle='#e9ebee';g.fillRect(0,0,256,13);g.fillStyle='#14161a';g.font='bold 10px Arial';g.textAlign='center';g.textBaseline='middle';MARCHIO.scrivi(g,'DUST & MOTORS',128,7);
-  VISOR_M=physMat({map:new THREE.CanvasTexture(cv),metalness:0.3,roughness:0.08,clearcoat:1,clearcoatRoughness:0.03});return VISOR_M;}
+  const tx=new THREE.CanvasTexture(cv);tx.anisotropy=8;VISOR_M=physMat({map:tx,metalness:0.3,roughness:0.08,clearcoat:1,clearcoatRoughness:0.03});return VISOR_M;}
 function gloveTex(c){
   // u = angolo attorno alla mano o al dito (metà = palmo, bordi = dorso), v = quota: confini netti tra palmo e dorso
   const cv=document.createElement('canvas');cv.width=512;cv.height=256;const g=cv.getContext('2d'),W=512,H=256,X=a=>(a/360+0.5)*W,Y=y=>(1-(y+0.13)/0.185)*H;
@@ -18107,7 +18120,9 @@ function standY(x,y){
 // Prima, con le pareti dello stesso giro (triangoli verticali di oggetti opachi: guard-rail, barriere, muri, pali), chi sta a meno
 // di 0,26 (~40 cm) da una parete all'altezza del corpo si sposta quel tanto che basta, dal lato dove già sta («il pubblico attraversa
 // il guard-rail», Costa Azzurra): un braccio o mezzo corpo dentro la lamiera.
-function crowdAppoggio(){
+// (della griglia restano le celle attorno al traguardo, FESTA_G: chi corre a festeggiare sale su marciapiedi e cordoli, vedi festaY)
+let FESTA_G=null;
+function crowdAppoggio(){FESTA_G=null;
   const L=HUM.list.filter(p=>!p.world);if(!L.length) return;
   const box=new THREE.Box3();for(const p of L) box.expandByPoint(_hv.set(p.wx,p.wy,p.wz));box.expandByScalar(1);
   const salta=new Set();for(const b of HUM.banks) b.group.traverse(q=>salta.add(q));if(carGroup) carGroup.traverse(q=>salta.add(q));
@@ -18151,6 +18166,10 @@ function crowdAppoggio(){
     for(let k=0;k<7;k++){const px=x+(k?Math.cos(k*1.0472)*0.13:0),pz=z+(k?Math.sin(k*1.0472)*0.13:0),T=G.get(key(Math.floor(px),Math.floor(pz)));if(!T) continue;
       for(const t of T){const y=quota(t,px,pz);if(y!==null&&y>top&&y<base+0.35) top=y;}}
     return top;};
+  {const m=new Map();for(let i=Math.max(0,finishIdx-6);i<Math.min(wps.length,finishIdx+FIN_GAP+8);i++){const w=wps[i],r=Math.ceil((w.half+16)*S3),cx=Math.floor(w.x*S3),cz=Math.floor(w.y*S3);
+    for(let a=-r;a<=r;a++) for(let b=-r;b<=r;b++){const k=key(cx+a,cz+b),T=G.get(k);if(T&&!m.has(k)) m.set(k,T);}}
+   FESTA_G=(x,z,base,su)=>{let top=base;for(let k=0;k<7;k++){const px=x+(k?Math.cos(k*1.0472)*0.07:0),pz=z+(k?Math.sin(k*1.0472)*0.07:0),T=m.get(key(Math.floor(px),Math.floor(pz)));if(!T) continue;
+     for(const t of T){if(t[10]<top||t[9]>base+su) continue;const y=quota(t,px,pz);if(y!==null&&y>top&&y<base+su) top=y;}}return top;};}
   let spostati=0,alzati=0,nascosti=0,maxS=0,max=0;
   for(const p of L){
     let x=p.wx,z=p.wz,y=p.wy,ok=false;
@@ -18401,12 +18420,14 @@ function follaClip(p,t){
   if(p.official==='checker') return p.ex?'scacchi':'bandiera';   // (bandiera a scacchi: sventola quando l'auto arriva)
   if(p.official) return 'cartellina';
   if(T.omb) return 'ombrello';
-  if(p.banner) return 'braccia';
+  if(p.banner) return 'bandiera';   // (pugno chiuso davanti al petto: regge l'asta dello striscione)
   if(p.item==='flag') return 'bandiera';
   if(p.state==='party') return FOLLA_FESTA[(h+Math.floor((t+p.phase*3)/9)*5)%FOLLA_FESTA.length];
   if(p.ex) return p.kind==='wave'?(h&8?'saluto_due':'saluto'):p.kind==='clap'?'applauso':p.kind==='cheer'?FOLLA_TIFO[h%4]:p.kind==='phone'?'messaggi':FOLLA_TIFO[(h>>2)%4];
   const R=FOLLA_RIPOSO[T.don?1:0];return R[(h+Math.floor((t+p.phase*5)/18)*7)%R.length];   // (a riposo ogni tanto cambia posa)
 }
+// fotogramma della clip «bandiera» in cui il pugno tiene l'asta più dritta (uno per tipo di persona)
+function follaAsta(T){if(T.asta==null){const C=T.CL.bandiera;let y=-9;for(let i=4;i<C.n-5;i++){const v=T.HR[(C.r+i)*16+1];if(v>y){y=v;T.asta=i;}}}return T.asta;}
 const _fP=new THREE.Matrix4(),_fH=new THREE.Matrix4(),_fa=new THREE.Vector3(),_fb=new THREE.Vector3(),_fc=new THREE.Vector3();
 function follaFrame(p,t){
   if(p.nascosto||!FOLLA.tipi) return;   // (senza posto libero dalle pareti: vedi crowdAppoggio; o persone appena liberate per cambiare clima)
@@ -18420,7 +18441,9 @@ function follaFrame(p,t){
   {const dt=Math.max(1e-3,Math.min(.2,t-(p.tp==null?t:p.tp))),d=p.ox==null?0:Math.hypot(p.wx-p.ox,p.wz-p.oz);p.tp=t;p.ox=p.wx;p.oz=p.wz;
    if(p.mv){const C=T.CL[c]||T.CL.fermo_peso,u=d/((C.passo||1)*st);p.km=(p.km||0)+Math.min(u,2*dt*FOLLA.fps/C.n);if(dt>1e-3) p.vel=(p.vel||0)+(d/dt/FOLLA.K-(p.vel||0))*.2;}else p.vel=0;}
   // (fotogramma intero e quanto manca al successivo; ognuno col suo ritmo, ±8%)
-  const rm=.92+(p.hh>>>3)%100*.0016,fr=nm=>{const C=T.CL[nm]||T.CL.fermo_peso,x=C.passo&&nm!=='spinge'?((p.km||0)+p.phase)%1*C.n:((t+p.phase)*rm*FOLLA.fps)%C.n;return [C.r+Math.floor(x),C.r+(Math.floor(x)+1)%C.n,x%1];};
+  const rm=.92+(p.hh>>>3)%100*.0016,fr=nm=>{const C=T.CL[nm]||T.CL.fermo_peso;
+    if(p.banner&&nm==='bandiera'){const x=follaAsta(T)+2.5*Math.sin(t*1.3+p.phase*9);return [C.r+Math.floor(x),C.r+Math.floor(x)+1,x%1];}   // (striscione: il braccio ondeggia appena)
+    const x=C.passo&&nm!=='spinge'?((p.km||0)+p.phase)%1*C.n:((t+p.phase)*rm*FOLLA.fps)%C.n;return [C.r+Math.floor(x),C.r+(Math.floor(x)+1)%C.n,x%1];};
   const fA=fr(p.cA),rA=fA[0],k0=p.cB?Math.max(0,1-(t-p.tc)/0.35):0;
   _hv.set(p.wx,p.wy,p.wz);_hq.setFromAxisAngle(_hY,p.yaw);_hs.set(st,st,st);_hB.compose(_hv,_hq,_hs);
   {const dx=p.wx-camera.position.x,dz=p.wz-camera.position.z,d2=dx*dx+dz*dz,l=FOLLA.lod;p.far=p.far?d2>(l-1.5)*(l-1.5):d2>(l+1.5)*(l+1.5);   // (un margine: niente scambi avanti e indietro sul confine)
@@ -18432,7 +18455,9 @@ function follaFrame(p,t){
   p.bank.dirty=true;
   const of=p.official,fl=p.item==='flag'||of==='starter'||of==='checker',cart=!!of&&!fl,M=p.bank.m,CL=p.bank.cloth,i=p.i;
   const fD=of==='starter'?5:of==='checker'?1:(p.flagD||0),ps=of==='checker'?1.3:1,fs=of==='checker'?1.15:1;   // (bandiere dei giudici: verde, a scacchi più grande)
-  if(fl||cart||p.banner){
+  if(p.banner){   // (punto dell'asta nel pugno destro, sfumato fra i due fotogrammi come il corpo)
+    const g=(r,v)=>v.set(0,0.08,0.015).applyMatrix4(_fP.multiplyMatrices(_hB,_fH.fromArray(T.HR,r*16)));g(rA,p.hR);if(k0<=0) p.hR.lerp(g(fA[1],_hv),fA[2]);
+  }else if(fl||cart){
     _fH.fromArray(T.HL,rA*16);p.hL.setFromMatrixPosition(_fP.multiplyMatrices(_hB,_fH));
     _fH.fromArray(T.HR,rA*16);_fP.multiplyMatrices(_hB,_fH);p.hR.setFromMatrixPosition(_fP);
   }
@@ -20351,7 +20376,7 @@ function updateCrowdCollisions(dt){
     if(p.moved){
       // (chi festeggia sta sulla strada: la sua superficie, 3,5 cm sopra groundAt, misurata; con la quota del terreno sotto l'asfalto
       //  affondava di 19 cm. Altrove p.sopra: gli strati sopra il terreno, vedi crowdAppoggio)
-      p.y=p.state==='party'||p.state==='party_walk'?groundAt(p.x,p.yy)+.019:standY(p.x,p.yy)+(p.sopra||0);
+      p.y=p.state==='party'||p.state==='party_walk'?festaY(p.x,p.yy):standY(p.x,p.yy)+(p.sopra||0);
       if(crowdShadow){_shM.makeTranslation(p.x*S3,p.y+0.02,p.yy*S3);crowdShadow.setMatrixAt(p.sh,_shM);crowdShadow.instanceMatrix.needsUpdate=true;}
       if(p.state==='idle'||p.state==='wait'||p.state==='party') p.moved=false;
     }
@@ -20447,30 +20472,31 @@ function startParty(){
     if(fin&&p.item==='flag') p.item=null;
     if(p.kind==='watch'&&Math.random()<0.6) p.kind='cheer';
   });
-  // striscioni retti da due persone del primo cerchio (quella in mezzo resta dietro, ne spunta la testa)
-  for(let k=0;k+2<n1;k+=5){
-    if(fin||Math.random()<0.25) continue;   // (alla fine della run niente striscioni)
-    const a=sel[k],b=sel[k+2];
+  // striscioni tesi fra due aste, una a testa: due persone del primo cerchio a 1,4-2,2 m l'una dall'altra
+  for(let k=0;k<n1&&!fin;k+=5){   // (alla fine della run niente striscioni)
+    const a=sel[k],om=p=>p.banner||(FOLLA.tipi&&FOLLA.tipi[p.ft].omb);if(om(a)||Math.random()<0.25) continue;   // (chi ha l'ombrello no)
+    let b=null,m1=9;for(const q of sel){if(q===a||q.ring||om(q)) continue;const d=Math.hypot(q.tx-a.tx,q.ty-a.ty)*S3/METRO,e=Math.abs(d-1.9);if(d>1.4&&d<2.2&&e<m1){m1=e;b=q;}}
+    if(!b) continue;
     a.banner=b.banner=true;a.item=b.item=null;
-    // (chi regge l'altro capo sta accanto, a ~1,6 m sul giro attorno all'auto: prima erano due posti più in là e lo striscione
-    //  diventava lungo quanto la distanza fra loro)
-    {const dx=a.tx-car.x,dy=a.ty-car.y,l=Math.hypot(dx,dy)||1,d=0.9/S3;b.tx=a.tx-dy/l*d;b.ty=a.ty+dx/l*d;}
-    const m=new THREE.Mesh(partyBannerGeo,T[Math.floor(Math.random()*T.length)]);m.castShadow=true;m.visible=false;crowdGroup.add(m);
-    partyProps.push({m,a,b});
+    for(const q of sel) if(q.item==='flag'&&Math.hypot(q.tx-(a.tx+b.tx)/2,q.ty-(a.ty+b.ty)/2)*S3<2.8*METRO) q.item=null;   // (niente bandiere lì accanto: finirebbero contro aste e telo)
+    const m=new THREE.Group(),telo=new THREE.Mesh(partyBannerGeo,T[Math.floor(Math.random()*T.length)]);m.add(telo);
+    for(let q=0;q<2;q++) m.add(new THREE.Mesh(partyPoleGeo,partyPoleMat));for(const o of m.children) o.castShadow=true;m.visible=false;crowdGroup.add(m);
+    partyProps.push({m,a,b,su:0,t:0});
   }
 }
-// lo striscione sta tra le mani dei due che lo reggono (bordo alto all'altezza dei pugni)
-const _pa=new THREE.Vector3(),_pb=new THREE.Vector3();
+// lo striscione: le aste nei pugni di chi lo regge, il telo sopra le teste (bordo basso a 2,12 m), alto un quarto della larghezza
+// (la scritta non si deforma). Quando i due sono arrivati al loro posto le aste salgono e il telo scende: di corsa non c'è.
+const partyPoleGeo=new THREE.CylinderGeometry(.013*METRO,.013*METRO,1,8),partyPoleMat=new THREE.MeshLambertMaterial({color:0xd6d6d6});sharedRes.add(partyPoleGeo);sharedRes.add(partyPoleMat);
+function festaY(x,y){const g=groundAt(x,y)+.019;return FESTA_G?FESTA_G(x*S3,y*S3,g,.2):g;}   // (piedi sulla superficie vera: strada, marciapiede, cordolo)
 function partyFrame(){
+  const now=performance.now()/1000;
   for(const pr of partyProps){
-    const a=pr.a,b=pr.b;
-    _pa.addVectors(a.hL,a.hR).multiplyScalar(0.5);_pb.addVectors(b.hL,b.hR).multiplyScalar(0.5);
-    const dx=_pb.x-_pa.x,dz=_pb.z-_pa.z,w=Math.hypot(dx,dz);
-    pr.m.visible=a.drawn&&b.drawn&&w>0.3&&w<1.5;
-    if(!pr.m.visible) continue;
-    pr.m.position.set((_pa.x+_pb.x)/2,(_pa.y+_pb.y)/2-0.2,(_pa.z+_pb.z)/2);
-    pr.m.rotation.set(0,-Math.atan2(dz,dx),Math.atan2(_pb.y-_pa.y,w));
-    pr.m.scale.set(w+0.08,0.3,0.008);   // (~1,8 × 0,55 m: prima fino a 4,5 × 0,75)
+    const a=pr.a,b=pr.b,A=a.hR,B=b.hR,dx=B.x-A.x,dz=B.z-A.z,w=Math.hypot(dx,dz),dt=Math.min(.1,now-pr.t);pr.t=now;
+    const ok=a.drawn&&b.drawn&&a.state==='party'&&b.state==='party'&&!a.mv&&!b.mv&&w>.5*METRO&&w<2.8*METRO;
+    pr.su=ok?Math.min(1,pr.su+dt/.9):0;pr.m.visible=ok;if(!ok) continue;
+    const [telo,p1,p2]=pr.m.children,e=Math.min(1,pr.su*2),h=w/4*Math.max(.01,pr.su*2-1),y=Math.max(a.wy,b.wy)+2.12*METRO+w/4;   // (orizzontale, alla quota di chi sta più in alto)
+    telo.visible=pr.su>.5;telo.position.set((A.x+B.x)/2,y-h/2,(A.z+B.z)/2);telo.rotation.y=-Math.atan2(dz,dx);telo.scale.set(w,h,.008);
+    for(const [o,H] of [[p1,A],[p2,B]]){const lo=H.y-.16*METRO,hi=H.y+.1*METRO+(y+.01-H.y-.1*METRO)*e;o.position.set(H.x,(lo+hi)/2,H.z);o.scale.set(1,hi-lo,1);}
   }
 }
 // animazione: il pubblico esulta quando l'auto è vicina; i giudici sventolano le bandiere al momento giusto
@@ -23324,10 +23350,13 @@ function updateHudMode(){
   bestLbl.textContent=ta?'Record pista':'Record';
   bestEl.textContent=ta?(taBest[recKey(course)]?fmtTime(taBest[recKey(course)]):'--'):((b=>b?b.toFixed(2)+'s':'--')(runBest()));
 }
+// lunghezza dello stage in km: la somma dei tratti; Costa Azzurra e Big Sur non hanno tratti, la loro è misurata sul percorso come le altre (0,2 m per unità)
+const stageKm=c=>REAL[c]&&REAL[c].legs?REAL[c].legs.reduce((v,l)=>v+l[1],0):{14:7.3,15:7.2}[c];
+const kmText=c=>stageKm(c).toFixed(1).replace('.',/en|zh|ja/.test(LANG)?'.':',')+' km';
 // dati del luogo per la schermata di caricamento: numero e run, nome, fondo, ora, meteo e lunghezza
-window.__caricaInfo=(n,c)=>{const s=SURFACES[(c-1)%SURFACES.length],L=LIGHTS[STAGE_LIGHT[(c-1)%STAGE_LIGHT.length]],w=WEATHER[c]||{},R=REAL[c],km=R&&R.legs?R.legs.reduce((v,l)=>v+l[1],0):0;
+window.__caricaInfo=(n,c)=>{const s=SURFACES[(c-1)%SURFACES.length],L=LIGHTS[STAGE_LIGHT[(c-1)%STAGE_LIGHT.length]],w=WEATHER[c]||{};
   return {sopra:n?'Stage '+n+' / '+TOTAL_STAGES+['','',' · Seconda run',' · Terza run',' · Quarta run'][careerRun]:'Time Attack',nome:COURSES[c].name,
-    sotto:[s.name,L.label,w.snow?'Nevicata':w.sand?'Vento di sabbia':w.rain?'Pioggia':'',km?km.toFixed(1).replace('.',/en|zh|ja/.test(LANG)?'.':',')+' km':''].filter(Boolean).join(' · ')};};
+    sotto:[s.name,L.label,w.snow?'Nevicata':w.sand?'Vento di sabbia':w.rain?'Pioggia':'',kmText(c)].filter(Boolean).join(' · ')};};
 function startTimeAttack(c){
   mobileFS();hideTitle();initAudio();gameMode='ta';TA_CTX=true;TA_C=c;stageTimes=[];
   overlay.classList.add('hide');oList.style.display='none';legend.style.display='none';oMenu.style.display='none';
@@ -30790,7 +30819,7 @@ function previewCourse(c,box=coursePreview){
   taPreviewC=c;
   const R=REAL[c],legs=R&&R.legs,s=SURFACES[c-1],L=LIGHTS[STAGE_LIGHT[c-1]],wx=WEATHER[c]||{};
   const weatherLabel=wx.snow?'Neve':wx.sand?'Vento di sabbia':wx.rain?'Pioggia':'Sereno';
-  const best=absBest(c),km=legs?legs.reduce((v,l)=>v+l[1],0):null;
+  const best=absBest(c);
   let profile='';
   if(legs){
     const pts=[[0,legs[0][2]]];let d=0;
@@ -30803,7 +30832,7 @@ function previewCourse(c,box=coursePreview){
   const land=R&&R.scene==='desert'?'#83623b':R&&R.base==='snow'?'#6a8392':R&&R.scene==='city'?'#47556a':'#365d45';
   const idx=COURSE_ORDER.indexOf(c);
   box.innerHTML='<div class="courseArt" style="--land:'+land+'"><img class="coursePhoto" src="anteprime-stage/stage-'+c+'.webp" alt="Anteprima di '+escapeHTML(COURSES[c].name)+'" width="1024" height="576" decoding="async"><div class="courseKicker">'+(idx>=0?'STAGE '+String(idx+1).padStart(2,'0')+' / '+COURSE_ORDER.length:'EXTRA')+'</div><h2>'+escapeHTML(COURSES[c].name)+'</h2></div>'+(profile?'<div class="courseProfile">'+profile+'</div>':'')+
-    '<div class="courseDetails"><div class="courseMeta"><div><small>Fondo</small><b>'+(s?s.name:'Volo')+'</b></div><div><small>Meteo</small><b>'+weatherLabel+'</b></div><div><small>'+(km?'Distanza':'Ora del giorno')+'</small><b>'+(km?km.toFixed(1)+' km':L?L.label:'—')+'</b></div></div>'+
+    '<div class="courseDetails"><div class="courseMeta"><div><small>Fondo</small><b>'+(s?s.name:'Volo')+'</b></div><div><small>Meteo</small><b>'+weatherLabel+'</b></div><div><small>Distanza</small><b>'+kmText(c)+'</b></div></div>'+
     '<div class="courseRecord"><div><small>Record della pista</small><strong>'+(best?fmtTime(best.t):'—')+'</strong></div><span>'+(best?carName(best.car):'Il primo tempo può essere il tuo')+'</span></div>'+
     '<p class="courseHelp">'+(legs?'Profilo altimetrico · ':'')+(L?L.label+' · ':'')+''+(box===coursePreview?'Conferma la pista per scegliere l’auto':'Conferma la pista per correrla')+'</p></div>';
 }
@@ -31806,7 +31835,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};{const al=document.createElement('script');al.src='alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.412');document.body.appendChild(al);}
+window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.413'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}

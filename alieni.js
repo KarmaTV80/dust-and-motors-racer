@@ -11,7 +11,7 @@
 //  il confronto suoni e le registrazioni dell'audio solo in locale con ?alieni — TEST)
 if(!window.__GAME) return;
 const TEST=/[?&]alieni\b/.test(location.search)&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const T=window.THREE,E=s=>window.__GAME.eval(s);
+const T=window.THREE,E=s=>window.__GAME.eval(s),VERS=new URL(document.currentScript.src).search;   // (VERS: ?v= della versione, la stessa per navicelle.js)
 let G=null,N=null;
 const CH={on:false,hp:100,dead:0,t:0,bolts:[],marks:[],ships:[],portals:[],fx:[],startPortal:null,cam0:null,cp:0,grace:0,hitFx:0,lastCharge:-9,carArc:null,carArcT:0};
 // ================= DIFFICOLTÀ: TUTTI I VALORI QUI =================
@@ -90,7 +90,8 @@ const boot=()=>{
   E(`animateCar=(function(o){return function(dt){const A=window.__ALIENI;if(A&&A.steerOv!=null) steerAng=A.steerOv;return o(dt);};})(animateCar)`);
   E(`finFrame=(function(o){return function(S,dt){o(S,dt);const A=window.__ALIENI;if(A&&S.alT0!=null) A.finFrame(S,dt);};})(finFrame)`);
   E(`cycleCamera=(function(o){return function(){if(window.__ALIENI&&window.__ALIENI.on){camMode=camMode==='far'?'chase':'far';fsMsg('🎥 '+CAMS.find(c=>c.id===camMode).label,1200);return;}o();};})(cycleCamera)`);
-  import('./navicelle.js?v='+Date.now()).then(m=>{N=m.alienShips(T);
+  const navi=n=>import('./navicelle.js'+VERS+(n?'&r='+n:'')).catch(()=>new Promise(r=>setTimeout(r,Math.min(5000,400*2**n))).then(()=>navi(n+1)));   // (rete assente: si ritenta)
+  navi(0).then(m=>{N=m.alienShips(T);
     CH.ships=[{g:N.scout,k:'scout',cd:0,ch:-1,pos:new T.Vector3(),vel:new T.Vector3(),tp:new T.Vector3(),yaw:0,ph:0,side:1,mode:'in',mt:0},
               {g:N.mother,k:'mother',cd:0,ch:-1,pos:new T.Vector3(),vel:new T.Vector3(),tp:new T.Vector3(),yaw:0,ph:2,side:-1,mode:'in',mt:0}];
     // (il gioco non ha un ambiente per i riflessi della scena: le auto ne hanno uno loro. Le navicelle usano lo stesso, se no il

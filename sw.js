@@ -1,10 +1,13 @@
 // Dust & Motors: service worker per giocare anche senza connessione.
 // Il gioco (index.html) viene preso dalla rete quando c'è, così gli aggiornamenti arrivano subito;
 // offline si usa la copia salvata. Motore 3D, font e icone si salvano al primo avvio e poi restano.
-const CACHE = 'dust-motors-v6';   // v6: foto e simbolo delle schermate di caricamento
+const CACHE = 'dust-motors-v7';   // v7: fisica e alieni salvati subito (senza, offline l'auto restava ferma al via)
 const CORE = [
   './',
   './index.html',
+  './fisica3d.js',
+  './alieni.js',
+  './navicelle.js',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
@@ -125,6 +128,7 @@ self.addEventListener('fetch', e => {
     caches.match(req).then(hit => hit || fetch(req).then(res => {
       if (res && (res.ok || res.type === 'opaque')) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
-    }))
+    // (senza rete va bene anche la copia salvata con un altro ?v=)
+    }).catch(e => caches.match(req, { ignoreSearch: true }).then(r => { if (r) return r; throw e; })))
   );
 });
