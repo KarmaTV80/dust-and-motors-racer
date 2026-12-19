@@ -1314,7 +1314,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.414 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.415 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -27444,9 +27444,11 @@ function cantoProgramma(d){const bars=cantoBars(d),pick=(L,n)=>L[Math.floor(cant
     const fin=s[2]==='finale',sync=!w?(fin?giro('balla','M','balla'):pick(POOL.balla[s[2]]||POOL.balla.strumentale,n)):w==='MF'?(fin?giro('insieme','M','insieme'):pick(POOL.insieme[hi],n)):null;
     for(const V of ['M','F']){const q=stato(V,w),m=sync||(fin?giro(q+V,V,q):q==='canta'?pick(POOL.canta[V][hi],n+(V==='F'?3:0)):pick(POOL.ascolta[V][hi],n+5+(V==='F'?2:0)));
       const L=P[V],pr=L[L.length-1];if(pr&&pr[2]===m&&pr[3]===q&&pr[4]===(sync?1:0)) pr[1]=t1;else L.push([t0,t1,m,q,sync?1:0]);}
-    // (il pupazzo Karma TV: quando i piloti ballano la stessa movenza, quando cantano insieme canta anche lui, se no un ballo della sezione)
-    {const m=w==='MF'?KARMA.insieme:sync||pick(KARMA.balli[s[2]]||KARMA.balli.strofa,n+11),L=P.K,pr=L[L.length-1];if(pr&&pr[2]===m) pr[1]=t1;else L.push([t0,t1,m,'balla',sync?1:0]);}
+    // (il pupazzo Karma TV: quando i piloti ballano la stessa movenza, se no un ballo della sezione; la bocca va con la voce, vedi karmaBocca)
+    {const m=sync?KARMA.invece[sync]||sync:pick(KARMA.balli[s[2]]||KARMA.balli.strofa,n+11),L=P.K,pr=L[L.length-1];if(pr&&pr[2]===m) pr[1]=t1;else L.push([t0,t1,m,'balla',sync?1:0]);}
     i=j;}
+  // (passi del pupazzo troppo corti: li continua quello prima)
+  {const L=P.K;for(let k=1;k<L.length;){const a=L[k-1],b=L[k];if(a[2]===b[2]||(a[1]-a[0]>=KARMA.minimo?b[1]-b[0]<KARMA.minimo&&b[2]!=='s_saluto_due':true)){a[1]=b[1];L.splice(k,1);}else k++;}}
   // (raccordo del brano che ricomincia: l'ultimo gesto si fa una volta sola, poi si passa al movimento dell'inizio, che a inizio
   //  brano prosegue dal punto a cui era arrivato: nessuno scatto quando la musica riparte)
   for(const V of ['M','F','K']){const L=P[V],a=L[0],z=L[L.length-1],M=CANTO.mosse||{},cz=M[z[2]],ca=M[a[2]];if(L.length<2||!cz||!ca) continue;
@@ -27654,29 +27656,34 @@ function cantoSetup(){cantoStop();const C=CANTO,root=carModels[curCarId].root;le
   C.an=an;C.rigs=rigs;C.car=curCarId;C.root=root;C.fw=fw;C.lat=lat;C.shot=null;karmaSetup();}
 // ---------- PUPAZZO KARMA TV (18-12-2026, utente: «ho fatto il pupazzetto karma tv e vorrei inserirlo nella scena del balletto al centro
 // dietro i piloti che balla con loro») ----------
-// modelli/karma_pupazzo.glb: il modello corretto dell'utente (I:\Claude\Pupazzetto KarmaTV, Ingegnere_completo.blend: scheletro Mixamo, palpebre che
-// sbattono, mascella che parla), con solo le movenze dello spettacolo e le texture ridotte (strumenti/karma_pupazzo/gioco/esporta_gioco.py). Le movenze
+// modelli/karma_pupazzo.glb: il pupazzo ufficiale (I:\Claude\Pupazzetto KarmaTV\MODELLO_UFFICIALE, versione leggera del 19-12-2026: scheletro Mixamo, occhi e
+// palpebre che si muovono, bocca a forme), con solo le movenze e le forme che servono qui (strumenti/karma_pupazzo/gioco/per_il_gioco.py). Le movenze
 // sono le sue, già adattate da Mixamo alle sue proporzioni: qui si sceglie quale e a che punto, a tempo come i piloti (cantoClipT con il battito della
-// stessa movenza dei piloti), con mezzo secondo di sfumatura fra una e l'altra. Sta al centro, dietro i piloti e davanti al muso dell'auto, su una
+// stessa movenza dei piloti), con una sfumatura di 0,7 s fra una e l'altra. Sta al centro, dietro i piloti e davanti al muso dell'auto, su una
 // pedana bassa (alto 1,55 m: senza sparirebbe dietro di loro).
-const KARMA={g:null,anim:null,load:null,ped:null,H:1.55,pz:3.75,alto:.42,
-  // (balli senza gesti da cantante né mani unite: con la testa grande e le braccia corte le mani finirebbero nella testa)
-  balli:{intro:['x_standing_happily','x_hiphop_side_to_side'],strofa:['x_step_hiphop','x_hiphop_side_to_side','x_shuffling'],ponte:['x_hiphop_side_to_side'],pausa:['x_nod_yes'],
-    ritornello:['x_hiphop_raise_the_roof','x_hiphop_shimmy','x_cheering_fists','x_house_dance'],finale:['x_hiphop_raise_the_roof','x_cheering_fists','x_house_dance','x_northern_soul'],
-    strumentale:['x_hiphop_arm_wave','x_arms_hiphop','x_swing_shim_sham','x_northern_soul','x_house_dance','x_silly_twist'],coda:['s_saluto_due']},
-  // (quando cantano insieme canta anche lui: la sua «singing» muove la bocca)
-  insieme:'x_singing',
+const KARMA={g:null,anim:null,load:null,ped:null,H:1.55,pz:3.3,alto:.42,lw:2.2,ld:1.5,   // (pedana: larga lw, profonda ld; a 36 cm dai piedi dei piloti nel passo più indietro e a 34 dal muso della Raid)
+  // (solo balli sul posto: step_hiphop e northern_soul camminano in avanti di 1,4-1,8 m, rallying_crowd indietro di 0,8 e uscivano dalla pedana)
+  balli:{intro:['x_hiphop_timid','x_standing_happily'],strofa:['x_hiphop_side_to_side','x_arms_hiphop','x_hiphop_just_listening'],ponte:['x_hiphop_side_to_side'],pausa:['x_nod_yes'],
+    ritornello:['x_hiphop_raise_the_roof','x_hiphop_shimmy','x_hiphop_arm_wave','x_cheering_fists'],finale:['x_hiphop_raise_the_roof','x_cheering_fists','x_hiphop_shimmy','x_hiphop_arm_wave'],
+    strumentale:['x_hiphop_arm_wave','x_arms_hiphop','x_swing_shim_sham','x_silly_twist','x_shuffling'],coda:['s_saluto_due']},
+  // (quando i piloti ballano insieme una movenza che cammina, lui ne fa una sul posto)
+  invece:{x_northern_soul:'x_arms_hiphop',x_step_hiphop:'x_hiphop_side_to_side',x_rallying_crowd:'x_cheering_fists'},
+  minimo:6,   // (secondi: un passo dura almeno così, se no cambiava ogni due e non si leggeva)
   // (nome della movenza dei piloti -> la sua)
   nome:n=>n==='s_saluto_due'?'waving':n.replace(/^x_/,'')};
 function karmaLoad(){const K=KARMA;if(K.load||!THREE.GLTFLoader||location.protocol==='file:') return;
   K.load=new THREE.GLTFLoader().loadAsync('modelli/karma_pupazzo.glb').then(gl=>{K.g=gl.scene;K.anim=gl.animations;}).catch(()=>{setTimeout(()=>{K.load=null;},5000);});}
 // pedana: scura, profilo d'alluminio e striscia di luce davanti (metri)
-function karmaPedana(){const K=KARMA;if(K.ped) return K.ped;const g=new THREE.Group(),w=1.8,d=1.4,h=K.alto;
+function karmaPedana(){const K=KARMA;if(K.ped) return K.ped;const g=new THREE.Group(),w=K.lw,d=K.ld,h=K.alto;
   const L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));const box=(W,H,D,m,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(W,H,D),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;g.add(q);return q;};
   box(w,h,d,L(0x17181c),0,h/2,0);box(w+.04,.03,d+.04,L(0x26282d),0,h-.005,0);box(w+.05,.03,.03,L(0xb9bec5),0,h-.005,d/2+.02);const led=box(w-.1,.035,.01,L(0x000000,{emissive:0xffcf5c,emissiveIntensity:1.4}),0,h-.08,d/2+.006);led.castShadow=false;
   return K.ped=g;}
 // figura (una volta): il modello alto KARMA.H coi piedi a terra, il mixer con le sue movenze; corpo per le compenetrazioni (karmaCorpo)
-function karmaFig(){const K=KARMA;if(K.fig) return K.fig;const g=K.g;let me=null;g.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;o.castShadow=o.receiveShadow=true;if(!me||o.geometry.attributes.position.count>me.geometry.attributes.position.count) me=o;}});if(!me) return null;
+function karmaFig(){const K=KARMA;if(K.fig) return K.fig;const g=K.g,pelli=[];g.traverse(o=>{if(o.isSkinnedMesh) pelli.push(o);});if(!pelli.length) return null;
+  const nv=o=>o.geometry.attributes.position.count,me=pelli.reduce((a,b)=>nv(b)>nv(a)?b:a);
+  // (colori: il gioco disegna senza conversioni, il glb li dà in lineare; senza questo barba e capelli brizzolati diventavano neri)
+  for(const m of new Set(pelli.flatMap(o=>o.material))){m.color.convertLinearToSRGB();if(m.map){m.map.colorSpace=THREE.NoColorSpace;m.map.needsUpdate=true;}if(!/Barba|Stampa|Lenti/.test(m.name)) m.color.multiplyScalar(.66);}   // (.66: sotto i fari del palco la pelle si bruciava)
+  for(const o of pelli){o.frustumCulled=false;o.receiveShadow=true;o.castShadow=nv(o)>3000;}   // (me: il corpo; i pezzi piccoli, occhi denti e stampe, non fanno ombra)
   me.geometry.computeBoundingBox();const bb=me.geometry.boundingBox,F=new THREE.Group();F.add(g);F.scale.setScalar(K.H/(bb.max.y-bb.min.y));g.position.y=-bb.min.y;
   const mix=new THREE.AnimationMixer(g),act={};for(const c of K.anim){const a=mix.clipAction(c);a.play();a.setEffectiveWeight(0);act[c.name]=a;}
   const S=me.skeleton,B=n=>S.bones.find(b=>b.name.replace(/^mixamorig:?/,'')===n),   // (il caricatore toglie i «:» dai nomi)
@@ -27687,13 +27694,44 @@ function karmaFig(){const K=KARMA;if(K.fig) return K.fig;const g=K.g;let me=null
   for(let i=0;i<PO.count;i++){let w=0,b=0;for(let j=0;j<4;j++){const x=SW.getComponent(i,j);if(x>w){w=x;b=SI.getComponent(i,j);}}const nm=S.bones[b].name,k=idx[b];
     if(k&&w>(k==='head'?.85:.4)){v.fromBufferAttribute(PO,i).applyMatrix4(me.bindMatrix).applyMatrix4(S.boneInverses[b]);const e=bx[k]||(bx[k]=[v.clone(),v.clone()]);e[0].min(v);e[1].max(v);}
     else if(w>.6&&i%(/Hand[A-Z]/.test(nm)?41:9)===0&&/(Left|Right)(Hand|ForeArm)/.test(nm)) pt[nm.includes('Left')?'L':'R'].push(i);}
+  // (la testa con barba, capelli e occhiali, che sono pezzi a parte)
+  for(const o of pelli) if(o!==me&&nv(o)>3000){const q=o.geometry.attributes,it=o.skeleton.bones.indexOf(bones.head);if(it<0) continue;for(let i=0;i<nv(o);i+=3) for(let j=0;j<4;j++) if(q.skinIndex.getComponent(i,j)===it&&q.skinWeight.getComponent(i,j)>.85){
+    v.fromBufferAttribute(q.position,i).applyMatrix4(o.bindMatrix).applyMatrix4(o.skeleton.boneInverses[it]);bx.head[0].min(v);bx.head[1].max(v);}}
   for(const k in bx) ell[k]={c:bx[k][0].clone().add(bx[k][1]).multiplyScalar(.5),r:bx[k][1].clone().sub(bx[k][0]).multiplyScalar(.5)};
   const piedi=['LeftFoot','RightFoot','LeftToeBase','RightToeBase'].map(B);g.updateMatrixWorld(true);const suola=piedi.map(b=>b.getWorldPosition(new THREE.Vector3()).y);   // (F non ancora in scena: metri sopra la suola)
-  return K.fig={F,g,me,mix,act,bones,ell,pt,piedi,suola};}
+  return K.fig={F,g,me,mix,act,bones,ell,pt,piedi,suola,bocca:pelli.filter(o=>o.morphTargetDictionary)};}
+// bocca: fa il coro, cioè canta con chi canta nei ritornelli e nel finale, e quando i due cantano insieme. Una sillaba ogni mezzo battito, con le forme
+// vere della bocca (il testo con i tempi non c'è: le vocali si alternano), aperta col volume della voce; quando non canta sorride
+const KARMA_VOCALI=['A','E','O','A','I','O','E','U','A','MBP'];
+function karmaBocca(kp,t,dt,e){const d=CANTO.dati,m=cantoWho(d,t,'M'),w=cantoWho(d,t,'F'),su=m&&w||(m||w)&&/ritornello|finale/.test(cantoSez(d,t)[2]);
+  kp.vo=(kp.vo||0)+((su?1:0)-(kp.vo||0))*Math.min(1,dt*9);kp.ev=(kp.ev||0)+(e-(kp.ev||0))*Math.min(1,dt*14);
+  const x=t*d.bpm/30,k=Math.floor(x),u=x-k,vocale=n=>KARMA_VOCALI[Math.floor(cantoHz(n)*KARMA_VOCALI.length)%KARMA_VOCALI.length],f=u<.65?0:(u-.65)/.35,s2=f*f*(3-2*f),
+    ap=kp.vo*Math.min(1,.3+kp.ev*1.5)*(.45+.55*Math.sin(Math.PI*Math.min(1,u*1.15))),W={Sorriso:.4*(1-kp.vo)+.15*kp.vo};
+  W[vocale(k)]=(W[vocale(k)]||0)+ap*(1-s2);W[vocale(k+1)]=(W[vocale(k+1)]||0)+ap*s2;
+  for(const o of kp.fig.bocca) for(const n in o.morphTargetDictionary) o.morphTargetInfluences[o.morphTargetDictionary[n]]=W[n]||0;}
 function karmaSetup(){const C=CANTO,K=KARMA;if(!C.an||!C.rigs||!K.g||C.kp) return;const f=karmaFig();if(!f) return;const r0=C.rigs[0],an=C.an;
   const W=an.position.clone().addScaledVector(C.fw,K.pz*SEQ_WU),Lc=an.worldToLocal(W);
   const ped=karmaPedana();ped.position.set(Lc.x,CANTO_PALCO.h,Lc.z);ped.rotation.y=r0.yaw0;an.add(ped);
-  f.y0=CANTO_PALCO.h+K.alto;f.F.position.set(Lc.x,f.y0,Lc.z);f.F.rotation.y=r0.yaw0;an.add(f.F);C.kp={fig:f,cur:null,prev:null};}
+  f.y0=CANTO_PALCO.h+K.alto;f.F.position.set(Lc.x,f.y0,Lc.z);f.F.rotation.y=r0.yaw0;an.add(f.F);C.kp={fig:f,x0:Lc.x,z0:Lc.z,prog:null,post:null};}
+// movenza a di colpo, da sola, al tempo t (secondi della clip)
+function karmaSolo(f,a,t){for(const n in f.act){f.act[n].enabled=false;f.act[n].setEffectiveWeight(0);}const D=a.getClip().duration;a.enabled=true;a.setEffectiveWeight(1);a.time=((t%D)+D)%D;f.mix.update(0);f.F.updateMatrixWorld(true);}
+// dove stanno bacino e piedi nella figura (metri: x a sinistra, z avanti), e l'ingombro dei piedi in tutta la movenza
+const _kpV=new THREE.Vector3();
+function karmaDove(f,b){b.getWorldPosition(_kpV);f.F.worldToLocal(_kpV).multiplyScalar(f.F.scale.x);return [_kpV.x,_kpV.z];}
+function karmaIngombro(f,a){if(a._ing) return a._ing;const D=a.getClip().duration,n=Math.ceil(D*6),I=[9,-9,9,-9];
+  for(let k=0;k<n;k++){karmaSolo(f,a,k/n*D);for(const b of f.piedi){const [x,z]=karmaDove(f,b);I[0]=Math.min(I[0],x);I[1]=Math.max(I[1],x);I[2]=Math.min(I[2],z);I[3]=Math.max(I[3],z);}}return a._ing=I;}
+// posto della figura per ogni tratto del programma: le movenze si spostano (passi veri, i piedi non scivolano), così ognuna comincia dove era
+// finita quella prima, per quanto i piedi restano dentro la pedana per tutta la movenza (bordo .14 m: la punta della scarpa oltre l'osso)
+function karmaPosti(kp){const C=CANTO,d=C.dati,L=C.prog.K,f=kp.fig,K=KARMA,mx=K.lw/2-.14,mz=K.ld/2-.14,out=[];let fine=null;
+  const lim=(v,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,v));
+  L.forEach((sg,i)=>{const a=f.act[K.nome(sg[2])];if(!a){out.push([0,0]);return;}const I=karmaIngombro(f,a),T=t=>karmaTempo(sg,t);
+    karmaSolo(f,a,T(sg[0]));const p=karmaDove(f,f.bones.hips),o=fine?[fine[0]-p[0],fine[1]-p[1]]:[-p[0],-p[1]];
+    // (e il centro della movenza mai a più di 25 cm da quello della pedana: se no a forza di passi finiva dietro un pilota)
+    const cx=(I[0]+I[1])/2,cz=(I[2]+I[3])/2;o[0]=lim(lim(o[0],-.25-cx,.25-cx),-mx-I[0],mx-I[1]);o[1]=lim(lim(o[1],-.25-cz,.25-cz),-mz-I[2],mz-I[3]);out.push(o);
+    karmaSolo(f,a,T(sg[1]));const q=karmaDove(f,f.bones.hips);fine=[q[0]+o[0],q[1]+o[1]];});
+  kp.prog=L;kp.post=out;}
+// secondi della clip per un tratto all'istante t del brano: a tempo come i piloti
+function karmaTempo(sg,t){const c=CANTO.mosse[sg[2]];return c?cantoClipT(c,sg,t,CANTO.dati):t-sg[0];}
 // mani, dita e avambracci mai dentro testa, busto o bacino: il punto più dentro di un ellissoide spinge fuori tutto il braccio, girandolo attorno
 // alla spalla quanto serve (più 1 cm); fino a 20 volte. Le distanze si misurano nel mondo (lo scheletro Mixamo è in centimetri)
 const _kcA=new THREE.Vector3(),_kcN=new THREE.Vector3(),_kcS=new THREE.Vector3(),_kcQ=new THREE.Quaternion(),_kcQ2=new THREE.Quaternion(),_kcM={},_kcV=new THREE.Vector3(),_kcW=new THREE.Vector3();
@@ -27709,12 +27747,13 @@ function karmaCorpo(f){const E=f.ell,me=f.me,PO=me.geometry.attributes.position,
       _kcS.setFromMatrixPosition(arm.matrixWorld);const r=P.sub(_kcS),L=r.length(),ax=_kcA.crossVectors(r,_kcN);if(L<1e-6||ax.lengthSq()<1e-14) break;
       _kcQ.setFromAxisAngle(ax.normalize(),Math.min(.35,(best+cm)/L));arm.parent.getWorldQuaternion(_kcQ2);arm.quaternion.premultiply(_kcQ.premultiply(_kcQ2.clone().invert()).multiply(_kcQ2));arm.updateMatrixWorld(true);}}}
 // a ogni fotogramma: la movenza del programma K al punto giusto (sfumata dalla precedente), poi braccia fuori dal corpo e suola sulla pedana
-function karmaPosa(kp,t){const C=CANTO,d=C.dati,L=C.prog&&C.prog.K,f=kp.fig;if(!L||!L.length) return;let i=0;while(i+1<L.length&&L[i+1][0]<=t) i++;
-  const tempo=sg=>{const a=f.act[KARMA.nome(sg[2])],c=C.mosse[sg[2]];if(!a) return null;const T=c?cantoClipT(c,sg,t,d):t-sg[0],D=a.getClip().duration;a.time=((T%D)+D)%D;return a;};
+function karmaPosa(kp,t,dt=0,e=0){const C=CANTO,L=C.prog&&C.prog.K,f=kp.fig;if(!L||!L.length) return;if(kp.prog!==L) karmaPosti(kp);let i=0;while(i+1<L.length&&L[i+1][0]<=t) i++;
+  const a=f.act[KARMA.nome(L[i][2])],u=t-L[i][0];if(!a) return;let o=kp.post[i],s2=1;
   for(const n in f.act){f.act[n].enabled=false;f.act[n].setEffectiveWeight(0);}   // (solo una o due movenze per volta: le altre non si calcolano)
-  const a=tempo(L[i]),u=t-L[i][0];if(!a) return;
-  if(i>0&&u<.5){const b=tempo(L[i-1]);const w=u/.5,s2=w*w*(3-2*w);if(b&&b!==a){b.enabled=true;b.setEffectiveWeight(1-s2);a.enabled=true;a.setEffectiveWeight(s2);}else{a.enabled=true;a.setEffectiveWeight(1);}}else{a.enabled=true;a.setEffectiveWeight(1);}
-  f.mix.update(0);f.F.position.y=f.y0;f.F.updateMatrixWorld(true);karmaCorpo(f);
+  const metti=(q,sg,w)=>{const D=q.getClip().duration,T=karmaTempo(sg,t);q.enabled=true;q.setEffectiveWeight(w);q.time=((T%D)+D)%D;};
+  if(i>0&&u<.7){const b=f.act[KARMA.nome(L[i-1][2])];if(b&&b!==a){const w=u/.7;s2=w*w*(3-2*w);metti(b,L[i-1],1-s2);const p=kp.post[i-1];o=[p[0]+(o[0]-p[0])*s2,p[1]+(o[1]-p[1])*s2];}}
+  metti(a,L[i],s2);f.mix.update(0);karmaBocca(kp,t,dt,e);
+  const ya=f.F.rotation.y,c=Math.cos(ya),n=Math.sin(ya);f.F.position.set(kp.x0+o[0]*c+o[1]*n,f.y0,kp.z0-o[0]*n+o[1]*c);f.F.updateMatrixWorld(true);karmaCorpo(f);
   // (la suola più bassa esattamente sulla pedana, come i piloti)
   let lo=Infinity;f.piedi.forEach((b,k)=>{lo=Math.min(lo,b.getWorldPosition(_kcV).y-f.suola[k]*f.F.getWorldScale(_kcW).x);});
   const g0=f.F.parent.localToWorld(_kcA.set(0,f.y0,0)).y;f.F.position.y=f.y0+(g0-lo)/f.F.parent.getWorldScale(_kcW).y;}
@@ -27876,7 +27915,7 @@ function cantoFrame(dt){const C=CANTO;
   let t;if(el&&((!el.paused&&el.currentTime>0)||C.editor)) t=el.currentTime;else{C.clk=(C.clk+dt)%C.dati.dur;t=C.clk;}C.t=t;
   const v=C.dati.env.v,e=v[Math.max(0,Math.min(v.length-1,Math.round(t*C.dati.env.hz)))]||0;
   for(const r of C.rigs) cantoPosa(r,t,dt,e);
-  if(C.kp) karmaPosa(C.kp,t);else if(KARMA.g) karmaSetup();
+  if(C.kp) karmaPosa(C.kp,t,dt,e);else if(KARMA.g) karmaSetup();
   C.showT+=dt;cantoLuci(t,dt,e);if(C.showT>.15) cantoNero(0,1);
 }
 // ---------- regia: telecamera dello spettacolo; true = ha posizionato la telecamera ----------
@@ -31904,7 +31943,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.414'),()=>window.__ALIENI);
+window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.415'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
