@@ -584,6 +584,8 @@
     .jpTitle{font-size:24px;}.jpBar{margin-top:10px;}.jpBtns{margin-top:8px;}.jpBtn{width:36px;height:36px;}.jpBtn.jpPlay{width:44px;height:44px;}.jpHint{display:none;}}
   .coursePreview{position:absolute;right:6vw;top:48%;transform:translateY(-50%);width:min(570px,48vw);color:#edf1ed;background:rgba(8,16,16,.94);border:1px solid rgba(255,255,255,.15);border-radius:10px;overflow:hidden;box-shadow:0 18px 70px rgba(0,0,0,.35);}
   .coursePreview[hidden],.garagePaint[hidden],#titleRun [hidden],#bonusBanner[hidden],#bonusRaggi[hidden]{display:none!important;}
+  #saltaFin{position:fixed;right:2.2%;bottom:3%;z-index:2147483002;padding:.5em .9em .6em;border-radius:6px;background:rgba(10,14,9,.72);color:#f2ece0;font:600 clamp(13px,1.2vw,18px)/1.3 'Saira Semi Condensed','Segoe UI',sans-serif;pointer-events:none;}
+  #saltaFin i{display:block;height:4px;margin-top:.4em;border-radius:2px;background:#ffffff33;overflow:hidden;}#saltaFin b{display:block;height:100%;width:0;background:#f5b82e;}
   body.seqCine #hudTimeBox,body.seqCine #hudPen,body.seqCine #hudDelta,body.seqCine #hudRecBox,body.seqCine #hudGauge,body.seqCine #hudTyres,body.seqCine #paceNote,body.seqCine .hud,body.seqCine #warn{visibility:hidden!important;}
   #titleMain>.locked{filter:saturate(.2) brightness(.55);pointer-events:none;}
   .courseArt{position:relative;height:220px;padding:25px 28px;background:radial-gradient(ellipse at 70% 80%,var(--land),transparent 72%),linear-gradient(135deg,#172824,#0a1518);overflow:hidden;}
@@ -1314,7 +1316,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.415 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.416 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -1577,6 +1579,7 @@ La seconda run si corre tutta in volo.|The second run is raced entirely in fligh
 Ora, nella Storia, affronterai gli stage con le auto volanti.|Now, in the Story, you will face the stages with the flying cars.|Ahora, en la Historia, afrontarás los tramos con los coches voladores.|Désormais, dans l'Histoire, vous affronterez les étapes avec les voitures volantes.|Jetzt fährst du die Etappen der Story mit den fliegenden Autos.|Agora, na História, enfrentarás as etapas com os carros voadores.|Теперь в сюжете вы пройдёте этапы на летающих машинах.|现在，在故事模式中你将驾驶飞行赛车挑战赛段。|これからストーリーでは空飛ぶ車でステージに挑む。
 Bonus sbloccato|Bonus unlocked|Bonus desbloqueado|Bonus débloqué|Bonus freigeschaltet|Bónus desbloqueado|Бонус открыт|奖励已解锁|ボーナス解放
 Scopri il bonus →|See the bonus →|Ver el bonus →|Voir le bonus →|Bonus ansehen →|Ver o bónus →|Смотреть бонус →|查看奖励 →|ボーナスを見る →
+Tieni premuto Esc o Start per saltare|Hold Esc or Start to skip|Mantén pulsado Esc o Start para saltar|Maintenez Échap ou Start pour passer|Esc oder Start gedrückt halten zum Überspringen|Segure Esc ou Start para pular|Удерживайте Esc или Start, чтобы пропустить|按住 Esc 或 Start 跳过|Esc または Start を長押しでスキップ
 Premi un tasto per continuare|Press any key to continue|Pulsa cualquier tecla para continuar|Appuyez sur une touche pour continuer|Beliebige Taste drücken, um fortzufahren|Prima qualquer tecla para continuar|Нажмите любую клавишу, чтобы продолжить|按任意键继续|何かキーを押して続行
 Riepilogo della run|Run summary|Resumen de la ronda|Récapitulatif de la manche|Zusammenfassung des Durchgangs|Resumo da ronda|Итоги заезда|本轮总结|ラン総まとめ
 Scopri il bonus|See the bonus|Ver el bonus|Voir le bonus|Bonus ansehen|Ver o bónus|Смотреть бонус|查看奖励|ボーナスを見る
@@ -27676,7 +27679,7 @@ function karmaLoad(){const K=KARMA;if(K.load||!THREE.GLTFLoader||location.protoc
 // pedana: scura, profilo d'alluminio e striscia di luce davanti (metri)
 function karmaPedana(){const K=KARMA;if(K.ped) return K.ped;const g=new THREE.Group(),w=K.lw,d=K.ld,h=K.alto;
   const L=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));const box=(W,H,D,m,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(W,H,D),m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;g.add(q);return q;};
-  box(w,h,d,L(0x17181c),0,h/2,0);box(w+.04,.03,d+.04,L(0x26282d),0,h-.005,0);box(w+.05,.03,.03,L(0xb9bec5),0,h-.005,d/2+.02);const led=box(w-.1,.035,.01,L(0x000000,{emissive:0xffcf5c,emissiveIntensity:1.4}),0,h-.08,d/2+.006);led.castShadow=false;
+  box(w,h-.02,d,L(0x17181c),0,h/2-.01,0);box(w+.04,.03,d+.04,L(0x26282d),0,h-.015,0);box(w+.05,.03,.03,L(0xb9bec5),0,h-.015,d/2+.02);const led=box(w-.1,.035,.01,L(0x000000,{emissive:0xffcf5c,emissiveIntensity:1.4}),0,h-.08,d/2+.006);led.castShadow=false;
   return K.ped=g;}
 // figura (una volta): il modello alto KARMA.H coi piedi a terra, il mixer con le sue movenze; corpo per le compenetrazioni (karmaCorpo)
 function karmaFig(){const K=KARMA;if(K.fig) return K.fig;const g=K.g,pelli=[];g.traverse(o=>{if(o.isSkinnedMesh) pelli.push(o);});if(!pelli.length) return null;
@@ -27698,8 +27701,12 @@ function karmaFig(){const K=KARMA;if(K.fig) return K.fig;const g=K.g,pelli=[];g.
   for(const o of pelli) if(o!==me&&nv(o)>3000){const q=o.geometry.attributes,it=o.skeleton.bones.indexOf(bones.head);if(it<0) continue;for(let i=0;i<nv(o);i+=3) for(let j=0;j<4;j++) if(q.skinIndex.getComponent(i,j)===it&&q.skinWeight.getComponent(i,j)>.85){
     v.fromBufferAttribute(q.position,i).applyMatrix4(o.bindMatrix).applyMatrix4(o.skeleton.boneInverses[it]);bx.head[0].min(v);bx.head[1].max(v);}}
   for(const k in bx) ell[k]={c:bx[k][0].clone().add(bx[k][1]).multiplyScalar(.5),r:bx[k][1].clone().sub(bx[k][0]).multiplyScalar(.5)};
-  const piedi=['LeftFoot','RightFoot','LeftToeBase','RightToeBase'].map(B);g.updateMatrixWorld(true);const suola=piedi.map(b=>b.getWorldPosition(new THREE.Vector3()).y);   // (F non ancora in scena: metri sopra la suola)
-  return K.fig={F,g,me,mix,act,bones,ell,pt,piedi,suola,bocca:pelli.filter(o=>o.morphTargetDictionary)};}
+  const piedi=['LeftFoot','RightFoot','LeftToeBase','RightToeBase'].map(B);
+  // (suola: i punti della scarpa che possono toccare terra, cioè i più bassi di tallone e punta per ogni inclinazione del piede; sulla pelle, non
+  //  sulle ossa: con la distanza osso-suola della posa di partenza il pupazzo stava 6-7 cm in aria)
+  const suola=[new Set(),new Set()],gr=piedi.map(()=>[]);for(let i=0;i<PO.count;i++){let w=0,b=0;for(let j=0;j<4;j++){const x=SW.getComponent(i,j);if(x>w){w=x;b=SI.getComponent(i,j);}}const k=piedi.indexOf(S.bones[b]);if(k>=0) gr[k].push(i);}
+  gr.forEach((L,k)=>{for(let a=0;a<=3;a++) for(let c=0;c<(a?12:1);c++){const in_=a*.45,h=c*Math.PI/6,dx=Math.sin(in_)*Math.cos(h),dz=Math.sin(in_)*Math.sin(h),dy=-Math.cos(in_);let m=-9,q=-1;for(const i of L){const x=PO.getX(i)*dx+PO.getY(i)*dy+PO.getZ(i)*dz;if(x>m){m=x;q=i;}}if(q>=0) suola[k%2].add(q);}});
+  return K.fig={F,g,me,mix,act,bones,ell,pt,piedi,suola:suola.map(x=>[...x]),gambe:['Left','Right'].map(l=>[B(l+'UpLeg'),B(l+'Leg'),B(l+'Foot')]),bocca:pelli.filter(o=>o.morphTargetDictionary)};}
 // bocca: fa il coro, cioè canta con chi canta nei ritornelli e nel finale, e quando i due cantano insieme. Una sillaba ogni mezzo battito, con le forme
 // vere della bocca (il testo con i tempi non c'è: le vocali si alternano), aperta col volume della voce; quando non canta sorride
 const KARMA_VOCALI=['A','E','O','A','I','O','E','U','A','MBP'];
@@ -27755,8 +27762,20 @@ function karmaPosa(kp,t,dt=0,e=0){const C=CANTO,L=C.prog&&C.prog.K,f=kp.fig;if(!
   metti(a,L[i],s2);f.mix.update(0);karmaBocca(kp,t,dt,e);
   const ya=f.F.rotation.y,c=Math.cos(ya),n=Math.sin(ya);f.F.position.set(kp.x0+o[0]*c+o[1]*n,f.y0,kp.z0-o[0]*n+o[1]*c);f.F.updateMatrixWorld(true);karmaCorpo(f);
   // (la suola più bassa esattamente sulla pedana, come i piloti)
-  let lo=Infinity;f.piedi.forEach((b,k)=>{lo=Math.min(lo,b.getWorldPosition(_kcV).y-f.suola[k]*f.F.getWorldScale(_kcW).x);});
-  const g0=f.F.parent.localToWorld(_kcA.set(0,f.y0,0)).y;f.F.position.y=f.y0+(g0-lo)/f.F.parent.getWorldScale(_kcW).y;}
+  const U=f.F.parent.getWorldScale(_kcW).y,g0=f.F.parent.localToWorld(_kcA.set(0,f.y0,0)).y,h=[0,1].map(k=>karmaSuola(f,k)-g0),lo=Math.min(h[0],h[1]);f.F.position.y=f.y0-lo/U;f.F.updateMatrixWorld(true);
+  // (l'altro piede, se è quasi a terra, ci arriva: fino a 2 cm si appoggia, a 7 cm è un passo e resta com'è)
+  for(const k of [0,1]){const a=(h[k]-lo)/U;if(a>.001&&a<.07){const w=Math.max(0,(a-.02)/.05),d2=a*(1-w*w*(3-2*w));karmaGamba(f.gambe[k],d2*U);}}}
+// quota nel mondo del punto più basso della scarpa k (0 sinistra, 1 destra)
+function karmaSuola(f,k){let lo=Infinity;const P=f.me.geometry.attributes.position;for(const i of f.suola[k]) lo=Math.min(lo,f.me.applyBoneTransform(i,_kcV.fromBufferAttribute(P,i)).applyMatrix4(f.me.matrixWorld).y);return lo;}
+// abbassa la caviglia di dy (mondo): si apre il ginocchio, la coscia punta la caviglia nuova, il piede resta girato com'era
+const _kgH=new THREE.Vector3(),_kgK=new THREE.Vector3(),_kgA=new THREE.Vector3(),_kgT=new THREE.Vector3(),_kgN=new THREE.Vector3(),_kgQ=new THREE.Quaternion(),_kgP=new THREE.Quaternion(),_kgF=new THREE.Quaternion();
+function karmaGira(b,q){b.parent.getWorldQuaternion(_kgP);b.quaternion.premultiply(_kgP).premultiply(q).premultiply(_kgP.invert());b.updateMatrixWorld(true);}   // (rotazione q data nel mondo)
+function karmaGamba([co,st,pi],dy){co.getWorldPosition(_kgH);st.getWorldPosition(_kgK);pi.getWorldPosition(_kgA);pi.getWorldQuaternion(_kgF);_kgT.copy(_kgA);_kgT.y-=dy;
+  const a=_kgH.distanceTo(_kgK),b=_kgK.distanceTo(_kgA),D=Math.min(_kgH.distanceTo(_kgT),(a+b)*.9995),ang=x=>Math.acos(Math.max(-1,Math.min(1,(a*a+b*b-x*x)/(2*a*b))));
+  _kgN.crossVectors(_kgH.clone().sub(_kgK),_kgA.clone().sub(_kgK));if(_kgN.lengthSq()<1e-12) return;
+  karmaGira(st,_kgQ.setFromAxisAngle(_kgN.normalize(),ang(D)-ang(_kgH.distanceTo(_kgA))));pi.getWorldPosition(_kgA);
+  karmaGira(co,_kgQ.setFromUnitVectors(_kgA.sub(_kgH).normalize(),_kgT.sub(_kgH).normalize()));
+  st.getWorldQuaternion(_kgP);pi.quaternion.copy(_kgP.invert().multiply(_kgF));pi.updateMatrixWorld(true);}
 // velocità di una clip per stare a tempo: il suo battito (×½, 1, 2, 4) diviso il battito del brano; senza battito chiaro, 1
 function cantoRate(c,beat){if(!c||!c.battito||c.battito>=1.15) return 1;let best=1,bd=9;for(const m of [.5,1,2,4]){const r=c.battito*m/beat,dd=Math.abs(Math.log(r));if(r>.72&&r<1.4&&dd<bd){bd=dd;best=r;}}return best;}
 const _cnA=new THREE.Vector3(),_cnB=new THREE.Vector3(),_cnS=new THREE.Vector3(),_cnE=new THREE.Vector3(),_cnU=new THREE.Vector3(),_cnF=new THREE.Vector3(),_cnN=new THREE.Vector3(),_cnX=new THREE.Vector3(),_cnY=new THREE.Vector3(),_cnZ=new THREE.Vector3(),
@@ -27898,8 +27917,12 @@ function cantoVisor(r,t,dt,e,me,ot){const d=CANTO.dati,mode=CANTO_VISIERE[d.visi
       for(let x=0;x<=W;x+=2){const u=x/W,env=Math.sin(Math.PI*u),y=yc+amp*env*(.6*Math.sin(u*19+t*11)+.3*Math.sin(u*41-t*17)+.1*Math.sin(u*7+t*5));x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}}
   V.tx.needsUpdate=true;m.emissive.copy(V.c);m.emissiveIntensity=1.5;}
 function cantoShow(on){const C=CANTO;if(C.show===on) return;C.show=on;document.body.classList.toggle('cantoShow',on);if(on) cantoNero(1,0);else{cantoStop();cantoNero(1,0);C.idle=0;if(C.fov0){camera.fov=C.fov0;camera.updateProjectionMatrix();C.fov0=null;}}}
-// (qualsiasi comando dell'utente: il menu torna; durante lo spettacolo quel comando si ferma qui e non arriva al menu)
-for(const ev of ['pointerdown','keydown','wheel','touchstart']) window.addEventListener(ev,e=>{CANTO.idle=0;if(CANTO.show&&!CANTO.editor){cantoShow(false);e.preventDefault();e.stopImmediatePropagation();}},{capture:true,passive:false});
+// un tasto del gioco: quelli dei menu e i comandi di guida dell'utente. Non lo sono volume, musica, luminosità, stampa schermo, Windows, F1-F12 né le
+// combinazioni con Ctrl, Alt o Windows: chi regola il computer non interrompe le scene (utente, 19-12-2026: «esce solo da input del gioco»)
+const TASTI_MENU=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','NumpadEnter','Escape','Space','Backspace','KeyP']);
+const tastoGioco=e=>!e.ctrlKey&&!e.altKey&&!e.metaKey&&(TASTI_MENU.has(e.code)||kbActionsFor(e.code).length>0);
+// (un comando del gioco: il menu torna; durante lo spettacolo quel comando si ferma qui e non arriva al menu)
+for(const ev of ['pointerdown','keydown','touchstart']) window.addEventListener(ev,e=>{if(ev==='keydown'&&!tastoGioco(e)) return;CANTO.idle=0;if(CANTO.show&&!CANTO.editor){cantoShow(false);e.preventDefault();e.stopImmediatePropagation();}},{capture:true,passive:false});
 window.addEventListener('pointermove',()=>{CANTO.idle=0;},true);
 function cantoFrame(dt){const C=CANTO;
   const el=MUS.cur&&MUS.cur.el&&MUS.cur.urls&&MUS.cur.urls.length?MUS.cur.el:null,other=el&&MUS.cur.name&&MUS.cur.name!=='menu';
@@ -28607,8 +28630,21 @@ function seqFinishDone(){const S=SEQ;if(!S.on||!S.host||!S.host.world) return tr
   const pads=navigator.getGamepads?navigator.getGamepads():[];let any=false;for(const p of pads) if(p) for(const b of p.buttons) if(b.pressed) any=true;
   if(any&&!S.padHeld&&!S.noSkip) S.skip=1;S.padHeld=any;
   return S.skip||S.T>=S.seq.inq.reduce((a,q)=>a+q.dur,0);}
-addEventListener('keydown',e=>{if(!e.repeat&&finishing&&SEQ.on&&SEQ.host&&SEQ.host.world&&!SEQ.noSkip) SEQ.skip=1;},true);
+addEventListener('keydown',e=>{if(!e.repeat&&tastoGioco(e)&&finishing&&SEQ.on&&SEQ.host&&SEQ.host.world&&!SEQ.noSkip) SEQ.skip=1;},true);
 addEventListener('pointerdown',()=>{if(finishing&&SEQ.on&&SEQ.host&&SEQ.host.world&&!SEQ.noSkip) SEQ.skip=1;},true);
+// ---- finali di run: non si saltano con un tasto e Esc e Start non aprono la pausa; solo tenendo premuto Esc o Start per 5 secondi
+// (utente, 19-12-2026). Una barretta in basso a destra mostra quanto manca; chi lascia prima ricomincia da capo ----
+const SALTA={esc:false,t:0,vis:0,el:null,via:false},SALTA_S=5;
+const finaleInCorso=()=>!!(window.__ALIENI&&window.__ALIENI.raggio.on)||finRun()&&finishing&&overlay.classList.contains('hide');
+addEventListener('keydown',e=>{if(e.code==='Escape') SALTA.esc=true;},true);   // (anche le ripetizioni: a schermo intero il browser si tiene la prima)
+addEventListener('keyup',e=>{if(e.code==='Escape') SALTA.esc=false;},true);addEventListener('blur',()=>{SALTA.esc=false;});
+function saltaFrame(dt){const S=SALTA;if(!finaleInCorso()){if(S.t||S.vis){S.t=S.vis=0;if(S.el) S.el.style.display='none';}S.via=false;return;}
+  if(S.via||paused) return;let tiene=S.esc;try{for(const g of navigator.getGamepads?navigator.getGamepads():[]) if(g&&g.buttons[9]&&g.buttons[9].pressed) tiene=true;}catch(e){}
+  S.t=tiene?S.t+dt:0;S.vis=tiene?1.2:Math.max(0,S.vis-dt);
+  if(S.vis&&!S.el){const e=S.el=document.createElement('div');e.id='saltaFin';e.innerHTML='<span>Tieni premuto Esc o Start per saltare</span><i><b></b></i>';document.body.appendChild(e);}
+  if(S.el){S.el.style.display=S.vis?'':'none';S.el.querySelector('b').style.width=Math.min(100,S.t/SALTA_S*100)+'%';}
+  // (si salta quando la scena è cominciata; a nero, poi la stessa chiusura dei finali col tunnel: scena pulita e riepilogo)
+  if(S.t>=SALTA_S&&(SEQ.on||window.__ALIENI.raggio.on)){S.via=true;S.el.style.display='none';cantoNero(1,.3);setTimeout(()=>{window.__ALIENI.salta();setTimeout(()=>cantoNero(0,.5),120);},340);}}
 // (dalla telecamera del gioco, a ogni fotogramma: la sequenza avanza e decide l'inquadratura)
 function seqWorldFrame(dt){if(!SEQ.on||!SEQ.host||!SEQ.host.world) return;if(SEQ.host.hideOn) SEQ.host.hide();   // (il gioco riaccende casco e busto del pilota a ogni fotogramma)
   seqUpdate(dt);if(SEQ.on&&SEQ.finPod) finFrame(SEQ,dt);const cw=SEQ.camW;if(!cw) return;
@@ -30158,7 +30194,7 @@ function loop(now){
   else if(paused){slipAmt=0;updateEngine(dt,0);}   // menu aperto: gara ferma, motore al minimo
   else if(running){update(dt);triggerRumble(dt);if(countdownT<=0) recFrame(dt);}
   else{car.speed*=0.9;slipAmt=0;updateEngine(dt,false);}
-  paceFrame();   // (a ogni fotogramma, non solo in gara: è lei a spegnere la nota quando si esce dalla prova)
+  saltaFrame(dt);paceFrame();   // (a ogni fotogramma, non solo in gara: è lei a spegnere la nota quando si esce dalla prova)
   tachFill.style.width=(rpm/RED_RPM*100).toFixed(1)+'%';
   syncSfxState();
   animateGates(dt);
@@ -30306,8 +30342,8 @@ window.addEventListener('keyup',e=>{
   for(const a of acts) keys[a]=false;
 });
 // finestra in secondo piano o scheda nascosta durante la gara: pausa automatica
-window.addEventListener('blur',()=>{keys={};if(running&&!paused) openPause();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused) openPause();});
+window.addEventListener('blur',()=>{keys={};if(running&&!paused) openPause(true);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused) openPause(true);});
 
 // --- menu pausa ---
 // Le stesse pagine del menu principale, sopra la gara ferma: azioni (riprendi, ricomincia, cambia stage, opzioni, menu principale),
@@ -30360,8 +30396,8 @@ function pauseShow(p){
   if(!pauseEl.querySelector('.brandLockup')){const l=document.getElementById('brandLockup').cloneNode(true);l.removeAttribute('id');for(const e of l.querySelectorAll('[id]')) e.removeAttribute('id');pauseEl.prepend(l);}
   pauseEl.classList.toggle('sopra',pauseFrom==='overlay');pauseEl.classList.remove('hide');showPausePage(p);
 }
-function openPause(){
-  if(!running||paused||settingsOpen()) return;
+function openPause(sempre){   // (sempre: finestra non più in primo piano; con i tasti, nei finali di run la pausa non si apre)
+  if(!running||paused||settingsOpen()||finaleInCorso()&&sempre!==true) return;
   paused=true;keys={};pauseFrom='pause';
   const ta=gameMode==='ta';
   document.getElementById('pTag').textContent=(ta?'Time Attack · ':'Storia · ')+COURSES[course].name;
@@ -31092,6 +31128,7 @@ function toggleFullscreen(){
 for(const ev of ['pointerdown','pointerup','keydown']) window.addEventListener(ev,e=>{
   if(ev==='pointerdown'&&e.pointerType!=='mouse') return;
   if(ev==='pointerup'&&e.pointerType==='mouse') return;
+  if(ev==='keydown'&&!tastoGioco(e)) return;
   if(fsPending&&!isFullscreen()&&e.code!=='F11'){fsPending=false;requestFS();}
 },true);
 // all'avvio: il browser non permette di aprire a schermo intero da solo, quindi lo schermo intero parte
@@ -31943,7 +31980,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.415'),()=>window.__ALIENI);
+window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.416'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}

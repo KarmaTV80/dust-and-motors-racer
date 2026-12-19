@@ -1412,7 +1412,9 @@ function soundCompare(){let el=document.getElementById('alCmp');if(el){el.remove
     try{localStorage.setItem('dmSuoniScelte',JSON.stringify(SEL));}catch(e){}
     const n=Object.keys(SEL).filter(k=>!k.startsWith('nota:')).length;el.querySelector('#alCmpSum').textContent=n?('✓ '+n+' suoni spuntati, salvati'):'Nessun suono spuntato';};
   el.querySelectorAll('input[data-sel]').forEach(x=>x.onchange=()=>{save();x.blur();});el.querySelectorAll('input[data-note]').forEach(x=>{x.oninput=save;x.onkeydown=e=>e.stopPropagation();});save();}
-window.__ALIENI={get rpOn(){return RP.play},get stats(){return ST},statsReset(){for(const k in ST) ST[k]=0;},careerStage,careerEnd,taStage,raggioStart,get raggio(){return RG},isLast:()=>!!((CH.career||CH.ta)&&CH.last),finScene,finAct:finActAlien,finFrame:finFrameAlien,get on(){return CH.on},get audioLog(){return AREC.ev},get audioWatchLog(){return AW.ev},get ALS(){return ALS},get dbg(){return CH},get SND(){return SND},P,crowdOff,portalFinish,camHook,startFly(){start(true);},chargeSound,shotSound,blastSound,carHitSound,setSNDX(v){SNDX=v;},
+// finale di run saltato (Esc o Start tenuti premuti, vedi saltaFrame nel gioco): si chiude la scena degli alieni, se c'è, e si va al riepilogo
+function salta(){if(RG.on){RG.menu=true;raggioEnd();}else if(SC.on){SC.menu=true;sceneEnd();}portalsClear();tunnelToMenu();}
+window.__ALIENI={salta,get rpOn(){return RP.play},get stats(){return ST},statsReset(){for(const k in ST) ST[k]=0;},careerStage,careerEnd,taStage,raggioStart,get raggio(){return RG},isLast:()=>!!((CH.career||CH.ta)&&CH.last),finScene,finAct:finActAlien,finFrame:finFrameAlien,get on(){return CH.on},get audioLog(){return AREC.ev},get audioWatchLog(){return AW.ev},get ALS(){return ALS},get dbg(){return CH},get SND(){return SND},P,crowdOff,portalFinish,camHook,startFly(){start(true);},chargeSound,shotSound,blastSound,carHitSound,setSNDX(v){SNDX=v;},
   bumpHit(s){if(!P.crash||CH.dead) return;const n=Math.round(Math.max(0,s-0.3)*DIFF.urti);if(n>0){ST.bump+=n;damage(n);}},
   frame(dt){
     if(CH.on||SC.on) alsLoad();
