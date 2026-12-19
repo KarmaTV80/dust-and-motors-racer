@@ -1335,7 +1335,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.419 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.420 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -5844,21 +5844,23 @@ function drawRock(g,S,rr,col,opt){
   if(opt&&opt.lichen) softBlots(g,S,rr,opt.lichen,40,3,9,0.9,1.1,0.35,0.6);
 }
 // ---- texture fotografiche (19-12-2026): roccia, sassi e muri a secco di Poly Haven (CC0), ghiaia e neve di Antonio (Meshy) ----
+// (e di Poly Haven, CC0: coppi, tegole piane, ardesia, assi, cortecce)
 // Stanno in texture/*.webp e prendono il posto delle texture disegnate quando sono arrivate; senza rete o se mancano restano
 // quelle disegnate. Della foto si tiene il disegno (chiari e scuri), il colore medio è quello della texture che sostituisce:
 // ogni stage conserva le sue tinte. fotoTex(chiave,nome,texture,come): subito se la foto c'è già, se no appena arriva
 const FOTO={},FOTO_ATT=new Map();
 function fotoTex(chiave,nome,tex,come){if(FOTO[nome]) tex.image=come(FOTO[nome],tex.image);else FOTO_ATT.set(chiave,{nome,tex,come});return tex;}
-for(const nome of ['roccia','sasso','muro','ghiaia','neve']){const im=new Image();im.decoding='async';
+for(const nome of ['roccia','sasso','muro','ghiaia','neve','coppi','tegole','ardesia','assi','corteccia_pino','corteccia_abete','corteccia_quercia','corteccia_ulivo','corteccia_palma']){const im=new Image();im.decoding='async';
   im.onload=()=>{FOTO[nome]=im;for(const [k,a] of [...FOTO_ATT]) if(a.nome===nome){FOTO_ATT.delete(k);const c=a.come(im,a.tex.image);a.tex.dispose();a.tex.image=c;a.tex.needsUpdate=true;}};
   im.src='texture/'+nome+'.webp';}
 const tela=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 function mediaRGB(im){const c=tela(64,64),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,64,64);const d=g.getImageData(0,0,64,64).data,m=[0,0,0];
   for(let i=0;i<d.length;i+=4){m[0]+=d[i];m[1]+=d[i+1];m[2]+=d[i+2];}return m.map(v=>Math.max(1,v/4096));}
 // la foto ripetuta k volte, con il colore medio di «vecchia»; tono = quanto resta dei colori suoi (0 = solo chiari e scuri)
-function fotoSu(im,vecchia,k,tono,contrasto){
-  const N=LITE?512:1024,c=tela(N,N),g=c.getContext('2d',{willReadFrequently:true}),q=N/k;for(let y=0;y<k;y++) for(let x=0;x<k;x++) g.drawImage(im,x*q,y*q,q,q);
-  const a=mediaRGB(c),b=mediaRGB(vecchia),la=0.3*a[0]+0.59*a[1]+0.11*a[2],I=g.getImageData(0,0,N,N),d=I.data,ka=[la/a[0],la/a[1],la/a[2]];
+// w, h = misure della texture (di norma quadrata)
+function fotoSu(im,vecchia,k,tono,contrasto,w,h){
+  const N=w||(LITE?512:1024),H=h||N,c=tela(N,H),g=c.getContext('2d',{willReadFrequently:true}),q=N/k;for(let y=0;y<H/q;y++) for(let x=0;x<k;x++) g.drawImage(im,x*q,y*q,q,q);
+  const a=mediaRGB(c),b=mediaRGB(vecchia),la=0.3*a[0]+0.59*a[1]+0.11*a[2],I=g.getImageData(0,0,N,H),d=I.data,ka=[la/a[0],la/a[1],la/a[2]];
   for(let i=0;i<d.length;i+=4){const R=d[i],G=d[i+1],B=d[i+2],l=0.3*R+0.59*G+0.11*B,e=Math.max(0,1+(l/la-1)*contrasto),t=tono/Math.max(1,l),f=1-tono;
     d[i]=b[0]*e*(f+R*t*ka[0]);d[i+1]=b[1]*e*(f+G*t*ka[1]);d[i+2]=b[2]*e*(f+B*t*ka[2]);}
   g.putImageData(I,0,0);return c;}
@@ -5955,18 +5957,19 @@ const TEX={
     for(let i=0;i<500;i++){g.fillStyle='rgba(255,255,255,0.9)';g.fillRect(rr()*S,rr()*S,1,1);}})
 };
 // scatole di ogni misura (basamenti, spigoli, gradini): la texture si ripete a grandezza vera su ogni faccia, non si stira
-function blocchiMat(m){m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+function blocchiMat(m,scala=0.25){m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
   #if defined(USE_MAP)&&defined(USE_INSTANCING)
     {vec3 bS=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz))*position,bN=abs(normal);
-    vMapUv=(bN.y>0.6?bS.xz:bN.x>bN.z?bS.zy:bS.xy)*0.25+fract(instanceMatrix[3].xz*0.37);
+    vMapUv=(bN.y>0.6?bS.xz:bN.x>bN.z?bS.zy:bS.xy)*${scala.toFixed(3)}+fract(instanceMatrix[3].xz*0.37);
     #ifdef USE_BUMPMAP
       vBumpMapUv=vMapUv;
     #endif
     }
-  #endif`);};m.customProgramCacheKey=()=>'blocchi';return m;}
+  #endif`);};m.customProgramCacheKey=()=>'blocchi'+scala;return m;}
 const texMat=(t,extra)=>{const m=new THREE.MeshLambertMaterial(Object.assign({color:0xffffff,map:t},extra||{}));return m;};
+fotoTex('assi','assi',TEX.planks,(f,v)=>fotoSu(f,v,1,0.6,1.7));
 fotoTex('sasso','sasso',TEX.rock,(f,v)=>fotoSu(f,v,1,0.5,1.1));
-const PM={rock:texMat(TEX.rock),stone:blocchiMat(texMat(MASONRY_TEX,{color:new THREE.Color(1.25,1.25,1.25)})),wood:texMat(TEX.wood),planks:texMat(TEX.planks),straw:texMat(TEX.straw),rubber:texMat(TEX.rubber),
+const PM={rock:texMat(TEX.rock),stone:blocchiMat(texMat(MASONRY_TEX,{color:new THREE.Color(1.25,1.25,1.25)})),wood:texMat(TEX.wood),planks:blocchiMat(texMat(TEX.planks),0.4),straw:texMat(TEX.straw),rubber:texMat(TEX.rubber),
   plaster:texMat(TEX.plaster),tiles:texMat(TEX.tiles),cactus:texMat(TEX.cactus),snow:texMat(TEX.snow),leaf:texMat(TEX.leaf),
   brick:texMat(TEX.brick)};
 // rilievo dalla texture stessa (chiaro = in fuori): fessure della roccia, venature, giunti di mattoni e coppi
@@ -7288,6 +7291,9 @@ function mcRes(){
   const roofMetal=cv(256,256,(g,W,H,r)=>{g.fillStyle='#7c8486';g.fillRect(0,0,W,H);
     for(let x=0;x<W;x+=21){const k=0.88+r()*0.2;g.fillStyle='rgb('+(124*k|0)+','+(134*k|0)+','+(136*k|0)+')';g.fillRect(x+2,0,19,H);g.fillStyle='rgba(255,255,255,0.35)';g.fillRect(x,0,2,H);g.fillStyle='rgba(0,0,0,0.3)';g.fillRect(x+2,0,1.5,H);}
     for(let k=0;k<22;k++){g.fillStyle='rgba(140,70,35,'+(0.12+r()*0.25)+')';g.fillRect(r()*W,r()*H,2+r()*4,10+r()*50);}noise(g,W,H,r,500,0.05);});
+  fotoTex('coppi','coppi',roofTile,(f,v)=>fotoSu(f,v,1,1,1.45));
+  fotoTex('tegole','tegole',roofBeaver,(f,v)=>fotoSu(f,v,1,1,1.6));
+  fotoTex('ardesia','ardesia',roofSlate,(f,v)=>fotoSu(f,v,1,0.5,1.35));
   const roofFlat=cv(256,256,(g,W,H,r)=>{g.fillStyle='#8a8680';g.fillRect(0,0,W,H);noise(g,W,H,r,4000,0.12);
     for(let k=0;k<14;k++){g.fillStyle='rgba(40,40,42,'+(0.1+r()*0.2)+')';g.beginPath();g.ellipse(r()*W,r()*H,8+r()*30,6+r()*20,r()*3,0,6.283);g.fill();}
     g.strokeStyle='rgba(30,30,32,0.35)';g.lineWidth=2;for(let k=0;k<4;k++){g.beginPath();g.moveTo(0,r()*H);g.lineTo(W,r()*H);g.stroke();}});
@@ -10618,25 +10624,33 @@ function treeLib(){
     for(let y=0;y<h;y+=18){g.fillStyle='#5a4a38';g.fillRect(0,y,w,5);g.fillStyle='rgba(170,150,120,.5)';g.fillRect(0,y+5,w,3);
       for(let x=0;x<w;x+=10){g.fillStyle='rgba(60,48,36,.5)';g.fillRect(x+r()*4,y+8,2,8);}}});
 
+  for(const [k,f,t] of [['barkPineLow','corteccia_pino',.5],['barkPineHigh','corteccia_pino',.35],['barkFir','corteccia_abete',.4],['barkOak','corteccia_quercia',.5],['barkOlive','corteccia_ulivo',.4],['barkPalm','corteccia_palma',.4]])
+    fotoTex(k,f,TX[k],(im,v)=>fotoSu(im,v,1,t,1.15,LITE?128:256,LITE?256:512));
   // ---------------- costruzione: rami (tubi) e foglie (tante facce incrociate) in poche mesh ----------------
   // BOPT: dettaglio della costruzione in corso. keep = quota di facce di fogliame tenute (versione leggera per gli
   // alberi lontani: meno facce ma più grandi, la sagoma resta la stessa), snow = neve sulle parti rivolte in alto
   let BOPT={keep:1,snow:false};
-  function Builder(){this.b={};this.keep=BOPT.keep;this.snow=BOPT.snow;this.rr=mulberry32(4242);this.grow=this.keep<1?0.92/Math.sqrt(this.keep):1;}
+  function Builder(){this.b={};this.keep=BOPT.keep;this.snow=BOPT.snow;this.rr=mulberry32(4242);this.punte=[];this.grow=this.keep<1?0.92/Math.sqrt(this.keep):1;}
   Builder.prototype.get=function(k){return this.b[k]||(this.b[k]={pos:[],nor:[],uv:[],col:[],idx:[],sn:[],n:0});};
   const _a=V(0,0,0);
-  // tronco o ramo: tubo rastremato da a a b
+  // tronco o ramo: tubo rastremato da a a b. Se comincia dove ne finisce un altro lo continua: i due pezzi hanno in comune
+  // l'anello (stesso orientamento, piegato a metà fra le due direzioni) e la corteccia prosegue, così non restano fessure;
+  // gli altri rami che partono da quella punta affondano un po' nel legno. punte = estremità dei tubi (quelle libere si chiudono in meshes)
   Builder.prototype.tube=function(k,a,b,r0,r1,v0){
     const len0=a.distanceTo(b);
     if(this.keep<1&&r0<(this.keep<0.2?0.13:0.045)) return v0+len0/1.4;   // (da lontano i rami sottili non si vedono)
     const B=this.get(k),dir=_a.subVectors(b,a),len=dir.length();dir.divideScalar(len||1);
-    const ref=Math.abs(dir.y)<0.95?UP:V(1,0,0),u=V(0,0,0).crossVectors(dir,ref).normalize(),w=V(0,0,0).crossVectors(dir,u).normalize();
-    const R=Math.max(3,Math.min(this.keep<0.2?4:this.keep<1?5:10,Math.round(r0*40)+4)),uRep=Math.max(1,Math.round(r0*8)),v1=v0+len/1.4;
-    const s=B.n;
+    const P=this.punte;let J=null;for(let i=P.length-1;i>=0&&i>P.length-80;i--) if(P[i].p.distanceToSquared(a)<1e-6){J=P[i];break;}
+    const segue=J&&!J.usata&&J.dir.dot(dir)>0.3&&r0>J.r*0.55&&r0<J.r*1.7,ref=Math.abs(dir.y)<0.95?UP:V(1,0,0);
+    const lungo=(q,d)=>V(0,0,0).copy(q).addScaledVector(d,-q.dot(d)).normalize(),u=segue?lungo(J.u,dir):V(0,0,0).crossVectors(dir,ref).normalize(),w=V(0,0,0).crossVectors(dir,u).normalize();
+    const R=segue?J.R:Math.max(3,Math.min(this.keep<0.2?4:this.keep<1?5:10,Math.round(r0*40)+4)),uRep=segue?J.uRep:Math.max(1,Math.round(r0*8));if(segue) v0=J.v;const v1=v0+len/1.4;
+    const s=B.n,m=segue?V(0,0,0).addVectors(J.dir,dir).normalize():dir,um=segue?lungo(J.u,m):u,wm=segue?V(0,0,0).crossVectors(m,um):w,rm=segue?(J.r+r0)/2:r0,st=J&&!segue?a.clone().addScaledVector(dir,-Math.min(r0,J.r)*0.45):a;
+    if(segue) J.usata=true;P.push({p:b.clone(),dir:dir.clone(),u,R,uRep,v:v1,r:r1,B,s});
     for(let i=0;i<=R;i++){
-      const an=i/R*Math.PI*2,nx=u.x*Math.cos(an)+w.x*Math.sin(an),ny=u.y*Math.cos(an)+w.y*Math.sin(an),nz=u.z*Math.cos(an)+w.z*Math.sin(an);
-      B.pos.push(a.x+nx*r0,a.y+ny*r0,a.z+nz*r0,b.x+nx*r1,b.y+ny*r1,b.z+nz*r1);
-      B.nor.push(nx,ny,nz,nx,ny,nz);B.uv.push(i/R*uRep,v0,i/R*uRep,v1);B.col.push(1,1,1,1,1,1);B.n+=2;
+      const an=i/R*Math.PI*2,ca=Math.cos(an),sa=Math.sin(an),nx=u.x*ca+w.x*sa,ny=u.y*ca+w.y*sa,nz=u.z*ca+w.z*sa,mx=um.x*ca+wm.x*sa,my=um.y*ca+wm.y*sa,mz=um.z*ca+wm.z*sa;
+      if(segue){const q=(J.s+i*2+1)*3;J.B.pos[q]=a.x+mx*rm;J.B.pos[q+1]=a.y+my*rm;J.B.pos[q+2]=a.z+mz*rm;J.B.nor[q]=mx;J.B.nor[q+1]=my;J.B.nor[q+2]=mz;}
+      B.pos.push(st.x+mx*rm,st.y+my*rm,st.z+mz*rm,b.x+nx*r1,b.y+ny*r1,b.z+nz*r1);
+      B.nor.push(mx,my,mz,nx,ny,nz);B.uv.push(i/R*uRep,v0,i/R*uRep,v1);B.col.push(1,1,1,1,1,1);B.n+=2;
       const sn=this.snow?Math.max(0,Math.min(0.8,(ny-0.25)*1.3)):0;B.sn.push(sn,sn);
     }
     for(let i=0;i<R;i++){const q=s+i*2;B.idx.push(q,q+2,q+1,q+1,q+2,q+3);}
@@ -10668,6 +10682,8 @@ function treeLib(){
   // risultato: una geometria per materiale (corteccia, fogliame…), condivise da tutti gli alberi di quella variante
   Builder.prototype.meshes=function(){
     const out=[];
+    if(this.keep===1) for(const c of this.punte) if(!c.usata&&c.r>0.03){const B=c.B,n=B.n;B.pos.push(c.p.x+c.dir.x*c.r*0.6,c.p.y+c.dir.y*c.r*0.6,c.p.z+c.dir.z*c.r*0.6);B.nor.push(c.dir.x,c.dir.y,c.dir.z);
+      B.uv.push(0.5,c.v+c.r);B.col.push(1,1,1);B.sn.push(0);B.n++;for(let i=0;i<c.R;i++) B.idx.push(c.s+i*2+1,c.s+i*2+3,n);}
     for(const k in this.b){
       const B=this.b[k];if(!B.n) continue;
       const geo=new THREE.BufferGeometry();
@@ -32075,7 +32091,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.419'),()=>window.__ALIENI);
+window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.420'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}

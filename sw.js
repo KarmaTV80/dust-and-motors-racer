@@ -1,7 +1,7 @@
 // Dust & Motors: service worker per giocare anche senza connessione.
 // Il gioco (index.html) viene preso dalla rete quando c'è, così gli aggiornamenti arrivano subito;
 // offline si usa la copia salvata. Motore 3D, font e icone si salvano al primo avvio e poi restano.
-const CACHE = 'dust-motors-v9';   // v9: icona nuova
+const CACHE = 'dust-motors-v10';   // v10: tetti, assi e cortecce da fotografia
 const CORE = [
   './',
   './index.html',
@@ -13,6 +13,15 @@ const CORE = [
   './texture/muro.webp',
   './texture/ghiaia.webp',
   './texture/neve.webp',
+  './texture/coppi.webp',
+  './texture/tegole.webp',
+  './texture/ardesia.webp',
+  './texture/assi.webp',
+  './texture/corteccia_pino.webp',
+  './texture/corteccia_abete.webp',
+  './texture/corteccia_quercia.webp',
+  './texture/corteccia_ulivo.webp',
+  './texture/corteccia_palma.webp',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
