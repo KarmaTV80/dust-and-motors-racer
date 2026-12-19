@@ -52,7 +52,24 @@
   :is(#titleTA,#pauseTA){max-height:62vh;overflow-y:auto;overflow-x:hidden;width:min(470px,100%);padding-right:14px;}
   .title :is(#titleTA,#pauseTA) button{padding:9px 16px;font-size:14.5px;display:flex;justify-content:space-between;gap:10px;}
   :is(#titleTA,#pauseTA) button small{opacity:.75;font-weight:normal;}
-  .taNota{padding:8px 13px;color:#fff;font-size:12.5px;line-height:1.35;opacity:.8;}
+  .taSchede{position:sticky;top:-12px;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:-12px -12px 2px;padding:12px 12px 9px;background:#0b1613;border-bottom:1px solid #ffffff26;}
+  .taSchede small{grid-column:1/-1;text-align:center;color:#d2d9d3;font:600 12px 'Saira Semi Condensed','Segoe UI',sans-serif;opacity:.8;}
+  .taScheda{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;padding:7px 4px 6px;border:1px solid #ffffff2e;border-radius:8px;text-align:center;color:#eef2ec;background:#ffffff0f;font:700 15px/1.12 'Saira Semi Condensed','Segoe UI',sans-serif;cursor:pointer;}
+  .taScheda b{font-weight:600;font-size:13px;opacity:.85;font-variant-numeric:tabular-nums;}
+  .taScheda:hover{border-color:var(--accent);}
+  .taScheda.on{background:var(--accent);border-color:var(--accent);color:#151b15;}
+  .taScheda.no{opacity:.5;cursor:default;border-color:#ffffff2e;}
+  :is(#titleTA,#pauseTA){scroll-padding-top:98px;}
+  .title:not(.introMode) :is(#titleTA,#pauseTA) button.taSi{border-left:4px solid #6fd08a;}
+  .title:not(.introMode) :is(#titleTA,#pauseTA) button.taNo{background:#0a0f0e;border:1px dashed #ffffff38;color:#eef2ec;}
+  .title:not(.introMode) :is(#titleTA,#pauseTA) button.taNo::before{filter:grayscale(1) brightness(.45);}
+  .title:not(.introMode) :is(#titleTA,#pauseTA) button.taNo>span:first-child{opacity:.66;}
+  .title:not(.introMode) :is(#titleTA,#pauseTA) button.taNo.sel{border:1px solid var(--accent);background:#1c2320;}
+  .title:not(.introMode) :is(#titleTA,#pauseTA) button.taNo.sel>span:first-child{opacity:1;}
+  .coursePreview.chiusa .coursePhoto{filter:grayscale(1) brightness(.6);}
+  .coursePreview.chiusa .courseRecord span{font-size:15px;color:#fff;align-self:center;text-align:right;}
+  @media(max-width:1000px) and (min-height:601px){.taSchede{grid-template-columns:repeat(2,minmax(0,1fr));}:is(#titleTA,#pauseTA){scroll-padding-top:145px;}}
+  @media(max-height:600px){.taSchede{gap:4px;padding-bottom:7px;}.taSchede small{display:none;}.taScheda{padding:4px 1px;font-size:11.5px;}.taScheda b{font-size:10.5px;}:is(#titleTA,#pauseTA){scroll-padding-top:88px;}}
   .titleRecord{color:var(--text);opacity:.85;font-size:14px;margin-top:22px;animation:fadeIn 1s .6s both;}
   .titleRecord b{color:var(--accent);}
   .titleFoot{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--text);opacity:.55;font-size:12px;padding:0 16px;}
@@ -447,7 +464,9 @@
   .oSaveBox label{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#edf1ed;opacity:.85;margin-bottom:6px;}
   .oSaveBox input{width:100%;box-sizing:border-box;padding:10px 12px;font:600 16px system-ui,sans-serif;color:#fff;background:#0b1512;border:1px solid #ffffff40;border-radius:6px;outline:none;}
   .oSaveBox input:focus,.oSaveBox input.navSel{border-color:var(--accent);box-shadow:0 0 0 2px #ffcf5c55;}
+  .oSaveBox #oSaveOk{display:block;width:100%;margin-top:8px;padding:11px;font-size:17px;}
   .oSaveBtns{display:flex;gap:8px;justify-content:center;margin-top:8px;}
+  .overlay .card .oSaveBtns .secondary{flex:1 1 0;min-width:0;margin-top:0;}
   .oSaveMsg{margin-top:8px;color:var(--accent);font-weight:700;}
   .loadRow small{display:block;font-weight:500;opacity:.65;font-size:.8em;margin-top:2px;}
   .vkRow{display:flex;gap:5px;margin-bottom:5px;}
@@ -850,8 +869,8 @@
   #settings .setNote{margin:12px 0;font-size:12px;line-height:1.6;}#settings .setActions{position:sticky;bottom:-30px;z-index:3;padding:16px 0 2px;background:#0b1715;gap:14px;border-top:1px solid var(--menu-edge);margin-top:20px;}#settings .setActions button{flex:1;}
 
   @media(max-width:760px){
-    .title[data-view="ta"]{grid-template-columns:minmax(0,1fr);grid-template-areas:'brand' 'head' 'preview' 'list';align-content:start;padding:24px 18px 95px;row-gap:16px;}
-    .title[data-view="ta"]>.brandLockup{--brand-width:min(220px,24dvh);}
+    .title[data-view="ta"]{grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'preview' 'list';align-content:start;padding:24px 18px 95px;row-gap:16px;}
+    .title[data-view="ta"] :is(.brandLockup,.courseProfile){display:none;}   /* (telefono in verticale: la scheda della pista e l'elenco ci stanno interi) */
     .title[data-view="ta"]>.titleHead{font-size:20px;}
     .title[data-view="ta"] :is(#titleTA,#pauseTA){max-height:35dvh;}
     .title[data-view="ta"] .courseArt{height:145px;}.title[data-view="ta"] .courseDetails{padding:14px 18px;}.title[data-view="ta"] .courseHelp{display:none;}.title[data-view="ta"] .courseRecord{margin-top:12px;padding-top:12px;}
@@ -1316,7 +1335,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.416 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.417 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -1330,8 +1349,9 @@ window.LOADUI=(()=>{
     <button class="secondary" id="oSave" style="display:none;">Salva partita</button>
     <div class="oSaveBox" id="oSaveBox" hidden>
       <label for="oSaveName">Nome del salvataggio</label>
-      <input id="oSaveName" maxlength="28" autocomplete="off" spellcheck="false" data-noi18n="1">
-      <div class="oSaveBtns"><button id="oSaveOk">Salva</button><button class="secondary" id="oSaveNo">Annulla</button></div>
+      <input id="oSaveName" maxlength="56" autocomplete="off" spellcheck="false" data-noi18n="1">
+      <button id="oSaveOk">Salva</button>
+      <div class="oSaveBtns"><button class="secondary" id="oSaveRen">Cambia nome</button><button class="secondary" id="oSaveNo">Annulla</button></div>
     </div>
     <div class="oSaveMsg" id="oSaveMsg" hidden></div>
     <button id="oReplay" style="display:none;">🎬 Replay</button>
@@ -1549,6 +1569,7 @@ LT / RT per andare indietro o avanti nel brano|LT / RT to rewind or fast-forward
 Frecce per muoversi · Invio / A per scegliere · Esc / B indietro|Arrows to move · Enter / A to select · Esc / B back|Flechas para moverse · Intro / A para elegir · Esc / B atrás|Flèches pour se déplacer · Entrée / A pour choisir · Échap / B retour|Pfeile zum Bewegen · Enter / A zum Auswählen · Esc / B zurück|Setas para mover · Enter / A para escolher · Esc / B voltar|Стрелки — перемещение · Enter / A — выбор · Esc / B — назад|方向键移动 · Enter / A 选择 · Esc / B 返回|矢印で移動 · Enter / A で決定 · Esc / B で戻る
 Volume|Volume|Volumen|Volume|Lautstärke|Volume|Громкость|音量|音量
 Salva partita|Save game|Guardar partida|Sauvegarder la partie|Spiel speichern|Salvar jogo|Сохранить игру|保存游戏|セーブ
+Cambia nome|Change name|Cambiar nombre|Changer le nom|Name ändern|Mudar o nome|Изменить имя|更改名称|名前を変更
 Nome del salvataggio|Save name|Nombre de la partida|Nom de la sauvegarde|Name des Spielstands|Nome do jogo salvo|Название сохранения|存档名称|セーブ名
 Salva|Save|Guardar|Sauvegarder|Speichern|Salvar|Сохранить|保存|保存
 Annulla|Cancel|Cancelar|Annuler|Abbrechen|Cancelar|Отмена|取消|キャンセル
@@ -1567,7 +1588,8 @@ Esci|Exit|Salir|Quitter|Beenden|Sair|Выход|退出|終了
 Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Jukebox|Музыкальный автомат|点唱机|ジュークボックス
 Tema principale|Main theme|Tema principal|Thème principal|Hauptthema|Tema principal|Главная тема|主题曲|メインテーマ
 Completa uno stage della Storia|Complete a Story stage|Completa un tramo de la Historia|Terminez une étape de l'Histoire|Schließe eine Story-Etappe ab|Completa uma etapa da História|Пройдите этап сюжета|完成一个故事赛段|ストーリーのステージをクリア
-Le altre piste si sbloccano completando gli stage della Storia|The other tracks unlock by completing the Story stages|Las demás pistas se desbloquean completando los tramos de la Historia|Les autres pistes se débloquent en terminant les étapes de l'Histoire|Die anderen Strecken werden durch Abschließen der Story-Etappen freigeschaltet|As outras pistas desbloqueiam-se ao completar as etapas da História|Остальные трассы открываются по мере прохождения этапов сюжета|完成故事赛段即可解锁其他赛道|他のコースはストーリーのステージをクリアすると解放
+Pista chiusa|Track locked|Pista bloqueada|Piste verrouillée|Strecke gesperrt|Pista bloqueada|Трасса закрыта|赛道未解锁|コース未解放
+cambia modalità|change mode|cambia de modo|changer de mode|Modus wechseln|muda o modo|смена режима|切换模式|モード切替
 Seconda run: sempre in volo|Second run: always in flight|Segunda vuelta: siempre en vuelo|Deuxième run : toujours en vol|Zweiter Lauf: immer im Flug|Segunda run: sempre em voo|Второй заезд: всегда в полёте|第二轮：全程飞行|2回目：常に飛行
 Prima run · a terra|First run · on the ground|Primera vuelta · en tierra|Première run · au sol|Erster Lauf · am Boden|Primeira run · no chão|Первый заезд · по земле|第一轮 · 地面|1回目 · 地上
 Seconda run · in volo|Second run · in flight|Segunda vuelta · en vuelo|Deuxième run · en vol|Zweiter Lauf · im Flug|Segunda run · em voo|Второй заезд · в полёте|第二轮 · 飞行|2回目 · 飛行
@@ -1821,6 +1843,10 @@ Partita salvata: {0}|Game saved: {0}|Partida guardada: {0}|Partie sauvegardée :
 Partita salvata|Game saved|Partida guardada|Partie sauvegardée|Spiel gespeichert|Jogo guardado|Игра сохранена|游戏已保存|セーブしました
 Il volo è tornato|Flight is back|El vuelo ha vuelto|Le vol est de retour|Das Fliegen ist zurück|O voo voltou|Полёт вернулся|飞行能力恢复了|飛行が戻った
 Sbloccata: quarta run, in volo contro gli alieni|Unlocked: fourth run, in flight against the aliens|Desbloqueada: cuarta vuelta, en vuelo contra los alienígenas|Débloquée : quatrième run, en vol contre les aliens|Freigeschaltet: vierter Lauf, im Flug gegen die Aliens|Desbloqueada: quarta run, em voo contra os alienígenas|Открыт четвёртый заезд в полёте против пришельцев|已解锁：第四轮，飞行对抗外星人|解放：4回目、飛行でエイリアンと対決
+Completa lo stage {0} della Storia|Complete Story stage {0}|Completa el tramo {0} de la Historia|Terminez l'étape {0} de l'Histoire|Schließe Story-Etappe {0} ab|Completa a etapa {0} da História|Пройдите этап {0} сюжета|完成故事模式第{0}赛段|ストーリーのステージ{0}をクリア
+Completa lo stage {0} della seconda run|Complete stage {0} of the second run|Completa el tramo {0} de la segunda vuelta|Terminez l'étape {0} de la deuxième run|Schließe Etappe {0} des zweiten Laufs ab|Completa a etapa {0} da segunda run|Пройдите этап {0} второго заезда|完成第二轮第{0}赛段|2回目のステージ{0}をクリア
+Completa lo stage {0} della terza run|Complete stage {0} of the third run|Completa el tramo {0} de la tercera vuelta|Terminez l'étape {0} de la troisième run|Schließe Etappe {0} des dritten Laufs ab|Completa a etapa {0} da terceira run|Пройдите этап {0} третьего заезда|完成第三轮第{0}赛段|3回目のステージ{0}をクリア
+Completa lo stage {0} della quarta run|Complete stage {0} of the fourth run|Completa el tramo {0} de la cuarta vuelta|Terminez l'étape {0} de la quatrième run|Schließe Etappe {0} des vierten Laufs ab|Completa a etapa {0} da quarta run|Пройдите этап {0} четвёртого заезда|完成第四轮第{0}赛段|4回目のステージ{0}をクリア
 Riprende dallo stage {0}|Resumes from stage {0}|Continúa desde el tramo {0}|Reprend à la spéciale {0}|Weiter ab Etappe {0}|Continua da etapa {0}|Продолжение с этапа {0}|从第{0}赛段继续|ステージ{0}から再開
 Stage {0} completato!|Stage {0} complete!|¡Tramo {0} completado!|Spéciale {0} terminée !|Etappe {0} geschafft!|Etapa {0} concluída!|Этап {0} пройден!|第{0}赛段完成！|ステージ{0}完走！
 `;
@@ -13755,12 +13781,16 @@ let FLY_UNLOCK=false,FLY_FREE=false,TA_CTX=false,TA_C=0,FLY_FORCE=null,careerRun
 // della run che si sta correndo: prima run a terra, seconda in volo, terza a terra con gli alieni, quarta in volo con gli alieni
 const taOk=(run,c)=>pilotRuns()>=run||((tappe[pilotName]||{})[run]||[]).includes(c);
 const taAny=run=>pilotRuns()>=run||((tappe[pilotName]||{})[run]||[]).length>0;
-const taList=()=>COURSE_ORDER.filter(c=>taOk(aliensOn()?3:1,c));
-const flyFree=(c=TA_C)=>!TA_CTX?FLY_FREE:c?taOk(aliensOn()?4:2,c):taAny(2);
+const flyFree=(c=TA_C)=>!TA_CTX?FLY_FREE:c?taOk(aliensOn()?4:2,c):taAny(aliensOn()?4:2);
 // Time Attack con gli alieni (09-12-2026): a terra con la terza run, in volo con la quarta; record e classifiche a parte
 // (auto «…~a»; classifiche assolute board.stagesA / stagesAV)
 let TA_ALIENS=false;try{TA_ALIENS=localStorage.getItem('dmTaAlieni')==='1';}catch(e){}
 const aliensOn=()=>TA_ALIENS&&taAny(3);
+// Schede del Time Attack: 1 a terra, 2 in volo, 3 alieni a terra, 4 alieni in volo (il numero della run che apre le piste, vedi taOk).
+// taVista = la scheda che si guarda; diventa quella con cui si corre solo scegliendo la pista (nella pausa la gara in corso non cambia)
+let taVista=1;
+const taRun=()=>aliensOn()?(OPT_FLY&&taAny(4)?4:3):OPT_FLY&&taAny(2)?2:1;
+function taImposta(){OPT_FLY=taVista%2===0;TA_ALIENS=taVista>2;try{localStorage.setItem('dmFly',OPT_FLY?'1':'0');localStorage.setItem('dmTaAlieni',TA_ALIENS?'1':'0');}catch(e){}VB.init=false;flyReset(carModels[curCarId]);}
 const alienTA=(c=TA_C)=>TA_CTX&&aliensOn()&&(!c||taOk(flyMode(c)?4:3,c));
 const flyMode=c=>FLY_FORCE!==null?FLY_FORCE:OPT_FLY&&flyFree(c);
 const flying=flyMode;
@@ -23241,7 +23271,7 @@ let taBest={};try{taBest=JSON.parse(localStorage.getItem(TA_KEY)||'{}')||{};}cat
 // record e intermedi sono per pista e per auto: chiave 'pista|auto'
 const recKey=(c,car)=>c+'|'+(car||recCar(c));
 // miglior tempo della pista fra tutte le auto: {t, car}
-function absBest(c){let b=null;const fm=flyMode(c),al=alienTA(c);for(const k in taBest){const [kc,car]=k.split('|');if(+kc===+c&&/~v/.test(car)===fm&&/~a/.test(car)===al&&(!b||taBest[k]<b.t)) b={t:taBest[k],car};}return b;}
+function absBest(c){let b=null;const fm=taVista%2===0,al=taVista>2;for(const k in taBest){const [kc,car]=k.split('|');if(+kc===+c&&/~v/.test(car)===fm&&/~a/.test(car)===al&&(!b||taBest[k]<b.t)) b={t:taBest[k],car};}return b;}
 // ================= INTERMEDI =================
 // 4 rilevamenti lungo la tappa (20, 40, 60, 80% del percorso, mai dentro gallerie o su ponti), segnalati da
 // cartelli viola ai lati e da una linea a scacchi sull'asfalto. Per ogni pista si conservano i tempi
@@ -23372,18 +23402,21 @@ const SAVES_KEY='dmSaves';
 let saves=[];try{saves=JSON.parse(localStorage.getItem(SAVES_KEY)||'[]')||[];}catch(e){saves=[];}
 const writeSaves=()=>{try{localStorage.setItem(SAVES_KEY,JSON.stringify(saves));}catch(e){}};
 const pilotSaves=()=>saves.filter(s=>s.pilot===pilotName).sort((a,b)=>b.d-a.d);
-const oSave=document.getElementById('oSave'),oSaveBox=document.getElementById('oSaveBox'),oSaveName=document.getElementById('oSaveName'),oSaveOk=document.getElementById('oSaveOk'),oSaveNo=document.getElementById('oSaveNo'),oSaveMsg=document.getElementById('oSaveMsg');
-function saveBoxOpen(){oSaveName.value=(pilotName||'Pilota')+' · Stage '+stage+' · '+COURSES[course].name;oSaveName.value=oSaveName.value.slice(0,28);
-  oSaveBox.hidden=false;oSave.style.display='none';oSaveMsg.hidden=true;NAV.overlay={r:0,c:0};navApply('overlay');
-  if(padIndex!==null) vkOpen(oSaveName,28,()=>{NAV.overlay={r:1,c:0};navApply('overlay');});else{oSaveName.focus();oSaveName.select();}}
-function saveBoxClose(){oSaveBox.hidden=true;oSaveName.blur();oSave.style.display='';NAV.overlay={r:0,c:0};navApply('overlay');}
+const oSave=document.getElementById('oSave'),oSaveBox=document.getElementById('oSaveBox'),oSaveName=document.getElementById('oSaveName'),oSaveOk=document.getElementById('oSaveOk'),oSaveNo=document.getElementById('oSaveNo'),oSaveRen=document.getElementById('oSaveRen'),oSaveMsg=document.getElementById('oSaveMsg');
+// (il nome è già proposto: si apre con «Salva» scelto e basta confermare; la tastiera esce solo con «Cambia nome» o toccando il nome)
+const saveProposto=()=>((pilotName||'Pilota')+' · Stage '+stage+' · '+COURSES[course].name).slice(0,56);
+const saveSel=(r,c)=>{NAV.overlay={r,c:c||0};navApply('overlay');};
+function saveBoxOpen(){oSaveName.value=saveProposto();oSaveBox.hidden=false;oSave.style.display='none';oSaveMsg.hidden=true;saveSel(0);}
+function saveRinomina(){if(VK.open) return;if(padIndex!==null) vkOpen(oSaveName,56,()=>saveSel(0));else{oSaveName.focus();oSaveName.select();}}
+function saveBoxClose(){oSaveBox.hidden=true;oSaveName.blur();oSave.style.display='';saveSel(Math.max(0,navRows('overlay').findIndex(x=>x[0]===oSave)));}
 function saveGameConfirm(){const name=oSaveName.value.trim()||('Stage '+stage);
   saves.push({id:Date.now()+'-'+Math.floor(Math.random()*1e6),name,pilot:pilotName,run:careerRun,stage,times:stageTimes.slice(),car:curCarId,d:Date.now()});
   writeSaves();oSaveBox.hidden=true;oSaveName.blur();oSave.style.display='none';oSaveMsg.textContent='Partita salvata: '+name;oSaveMsg.hidden=false;NAV.overlay={r:0,c:0};navApply('overlay');}
 oSave.addEventListener('click',e=>{e.currentTarget.blur();saveBoxOpen();});
 oSaveOk.addEventListener('click',e=>{e.currentTarget.blur();saveGameConfirm();});
 oSaveNo.addEventListener('click',e=>{e.currentTarget.blur();saveBoxClose();});
-oSaveName.addEventListener('click',()=>{if(padIndex!==null&&!VK.open) vkOpen(oSaveName,28,()=>{NAV.overlay={r:1,c:0};navApply('overlay');});});
+oSaveRen.addEventListener('click',e=>{e.currentTarget.blur();saveRinomina();});
+oSaveName.addEventListener('click',()=>{if(padIndex!==null) saveRinomina();});
 // elenco nel menu Storia: ogni salvataggio col nome, lo stage da cui si riprende, la run e la data
 const loadEl=document.getElementById('titleLoad');let loadDel=null;
 function renderLoad(){const L=pilotSaves();
@@ -23846,7 +23879,7 @@ function flyReset(keep){
   for(const id in carModels){const m=carModels[id],hv=m.body.userData.hover;if(!hv||m===keep) continue;
     for(const w of hv.wheels){w.p.rotation.z=0;w.p.position.x=w.s*w.x0;w.p.position.y=w.y0;for(const g of w.gl) g.visible=false;for(const o of w.aux) o.visible=true;if(w.fx) for(const o of w.fx) o.visible=false;}}
 }
-function toggleFly(){if(!flyFree()||FLY_FORCE!==null) return;OPT_FLY=!OPT_FLY;try{localStorage.setItem('dmFly',OPT_FLY?'1':'0');}catch(e){}VB.init=false;flyReset(carModels[curCarId]);if(titleSub==='car') renderCarCard(garagePaint.dataset.car||savedCarId);}
+function toggleFly(){if(TA_CTX||!flyFree()||FLY_FORCE!==null) return;OPT_FLY=!OPT_FLY;try{localStorage.setItem('dmFly',OPT_FLY?'1':'0');}catch(e){}VB.init=false;flyReset(carModels[curCarId]);if(titleSub==='car') renderCarCard(garagePaint.dataset.car||savedCarId);}
 function hoverVisual(m,dt){
   flyTune();const hv=m.body.userData.hover;if(!hv) return;
   // trasformazione: in partenza (fino al VIA) e all'arrivo, quando l'auto rallenta, sta sulle ruote; al VIA si solleva e
@@ -30302,8 +30335,10 @@ window.addEventListener('keydown',e=>{
     return;
   }
   // mentre si scrive il nome del pilota i tasti scrivono (niente scorciatoie), tranne Esc e Invio
-  // (nome del salvataggio a fine stage: Invio salva, Esc annulla)
-  if(e.target===oSaveName){if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();saveGameConfirm();}else if(e.code==='Escape'){e.preventDefault();saveBoxClose();}return;}
+  // (nome del salvataggio a fine stage: Invio salva, ▲▼ torna ai pulsanti, Esc rimette il nome proposto; sui pulsanti Esc annulla)
+  if(e.target===oSaveName){if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();if(!e.repeat) saveGameConfirm();}
+    else if(e.code==='Escape'||e.code==='ArrowDown'||e.code==='ArrowUp'){e.preventDefault();if(e.code==='Escape') oSaveName.value=saveProposto();oSaveName.blur();saveSel(0);}return;}
+  if(e.code==='Escape'&&ovOpen()&&!oSaveBox.hidden&&!VK.open&&!settingsOpen()){e.preventDefault();if(!e.repeat) saveBoxClose();return;}
   if(e.target&&e.target.tagName==='INPUT'&&e.code!=='Escape'){if(titleOpen()) titleKey(e);return;}
   // replay: Invio, Spazio o Esc tornano al riquadro del risultato
   if(replayMode){
@@ -30429,13 +30464,13 @@ function pauseBack(){
   else closePause();
 }
 function pauseAction(act){
-  const b=pauseBtns()[pauseSel];
+  const b=pauseBtns()[pauseSel];if(act==='none') return;   // (pista ancora chiusa)
   if(act!=='restart'&&act!=='quit') resetPConfirm();
   if(act==='resume') closePause();
   else if(act==='options'||act==='graphics'||act==='view') showPausePage(act);
   else if(act==='audio'){initAudio();showPausePage('audio');}
-  else if(act==='stages'){taPreviewC=0;PAUSE_LISTS.ta.innerHTML=taList().map(c=>courseRow(c)).join('')+'<button data-act="back">← Indietro</button>';showPausePage('ta',course);}
-  else if(act==='course'){closePause();startTimeAttack(+b.dataset.c);}
+  else if(act==='stages'){taPreviewC=0;taVista=taRun();PAUSE_LISTS.ta.innerHTML=taHTML();showPausePage('ta',course);}
+  else if(act==='course'){closePause();taImposta();startTimeAttack(+b.dataset.c);}
   else if(act==='back') pauseBack();
   else if(act==='cam'){cycleCamera();updatePauseLabels();}
   else if(act==='cock'){   // clic / Invio: un passo avanti, dal massimo si riparte dal minimo
@@ -30468,6 +30503,7 @@ function adjustVolRow(b,d){
   if(b&&b.dataset.act==='vol'){initAudio();setVolume(b.dataset.k,volOf(b.dataset.k)+d*0.1);return true;}return false;}
 // frecce: alla voce più vicina come sta sullo schermo (navBest, come nel menu principale); ◀▶ regolano barre e telecamera
 function pauseNav(dx,dy){const B=pauseBtns();
+  if(dx&&pausePage==='ta'){taLato(dx);return;}
   if(dx&&adjustVolRow(B[pauseSel],dx)) return;
   if(dx&&B[pauseSel]?.dataset.act==='cam'){cycleCamera(dx);updatePauseLabels();return;}
   const i=navBest(B,pauseSel,dx,dy);if(i>=0){pauseSel=i;renderPauseSel();B[i].scrollIntoView({block:'nearest'});}}
@@ -30540,7 +30576,7 @@ function renderCarCard(id){
     (inFly?'<div class="ccNote">🛸 Muso su/giù con E/Q; il freno a mano chiude le traiettorie.</div>':'')+
     '<div class="ccNote" style="opacity:0.7">Pilota: da “car racer driver, T pose” di Chenzoss (Sketchfab) · CC BY 4.0, modificato</div>'+
     '<div class="ccNote">Trascina per ruotare · rotellina per lo zoom</div>';
-  garagePaint.dataset.car=id;garagePaint.innerHTML=carCard.querySelector('.ccCols').outerHTML+(carCtx.bonus?'':carCtx.run===3?'<div style="margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26;font-size:14px;">Terza run: sempre a terra</div>':carCtx.run===4?'<div style="margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26;font-size:14px;">🛸 Quarta run: sempre in volo</div>':FLY_FORCE===true?'<div style="margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26;font-size:14px;">🛸 Seconda run: sempre in volo</div>':FLY_FORCE===false?'':!flyFree()?'':'<div class="flyHint" role="button" tabindex="-1" style="display:flex;justify-content:space-between;gap:14px;margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26;font-size:14px;cursor:pointer;"><span>🛸 Modalità volo: '+(OPT_FLY?'sì':'no')+'</span><span data-noi18n="1" style="color:var(--accent);font-weight:700;">V / '+(curPadType==='ps'?'△':'Y')+'</span></div>');
+  garagePaint.dataset.car=id;garagePaint.innerHTML=carCard.querySelector('.ccCols').outerHTML+(carCtx.bonus?'':carCtx.run===3?'<div style="margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26;font-size:14px;">Terza run: sempre a terra</div>':carCtx.run===4?'<div style="margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26;font-size:14px;">🛸 Quarta run: sempre in volo</div>':FLY_FORCE===true?'<div style="margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26;font-size:14px;">🛸 Seconda run: sempre in volo</div>':FLY_FORCE===false?'':carCtx.mode==='ta'?'<div style="margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26;font-size:14px;">'+TA_MODI[taRun()]+'</div>':!flyFree()?'':'<div class="flyHint" role="button" tabindex="-1" style="display:flex;justify-content:space-between;gap:14px;margin-top:9px;padding-top:9px;border-top:1px solid #ffffff26;font-size:14px;cursor:pointer;"><span>🛸 Modalità volo: '+(OPT_FLY?'sì':'no')+'</span><span data-noi18n="1" style="color:var(--accent);font-weight:700;">V / '+(curPadType==='ps'?'△':'Y')+'</span></div>');
   for(const b of garagePaint.querySelectorAll('.ccSw')) b.setAttribute('aria-pressed',b.classList.contains('on')?'true':'false');
 }
 const titleOpen=()=>!titleEl.classList.contains('hide');
@@ -30948,22 +30984,32 @@ function cycleBoardCar(d){const n=boardCarIds().length;boardCarIdx=(boardCarIdx+
 function openBoard(){const ids=boardCarIds();boardIdx=0;boardCarIdx=Math.max(0,ids.indexOf(savedCarId+(flyMode()?'~v':'')));renderBoard();}
 const TITLE_HEAD={load:'Storia · carica partita',jukebox:'Jukebox',credits:'Ringraziamenti',options:'Opzioni',graphics:'Grafica',audio:'Audio',ta:'Time Attack · scegli la pista',run:'Storia · scegli la run',plan:'Terza run · stage per stage',board:'Classifiche',name:'Pilota',lang:'🌐 Lingua · Language'};
 // una riga dell'elenco delle piste: nome, fondo, ora del giorno, meteo e record (la pista evidenziata aggiorna solo la scheda informativa)
-function courseRow(c,label){
-  const s=SURFACES[(c-1)%SURFACES.length],L=LIGHTS[STAGE_LIGHT[(c-1)%STAGE_LIGHT.length]];
-  return '<button data-act="course" data-c="'+c+'"><span>'+(label||COURSES[c].name)+'<br><small>'+s.name+' · '+L.label+(WEATHER[c]?(WEATHER[c].snow?' · ❄ Neve':WEATHER[c].sand?' · 💨 Vento di sabbia':' · 🌧 Pioggia'):'')+'</small></span><span>'+((b=>b?'🏆 '+fmtTime(b.t)+'<br><small>'+carName(b.car)+'</small>':'--')(absBest(c)))+'</span></button>';
+const TA_MODI=['','A terra','In volo','Alieni a terra','Alieni in volo'],TA_APRE=['','Storia','Seconda run','Terza run','Quarta run'];
+const taCome=c=>'Completa lo stage '+(COURSE_ORDER.indexOf(c)+1)+[,' della Storia',' della seconda run',' della terza run',' della quarta run'][taVista];
+function courseRow(c){
+  const s=SURFACES[(c-1)%SURFACES.length],L=LIGHTS[STAGE_LIGHT[(c-1)%STAGE_LIGHT.length]],si=taOk(taVista,c);
+  return '<button data-act="'+(si?'course':'none')+'" data-c="'+c+'" class="'+(si?'taSi':'taNo')+'"><span>'+COURSES[c].name+'<br><small>'+(si?s.name+' · '+L.label+(WEATHER[c]?(WEATHER[c].snow?' · ❄ Neve':WEATHER[c].sand?' · 💨 Vento di sabbia':' · 🌧 Pioggia'):''):taCome(c))+'</small></span><span>'+(si?(b=>b?'🏆 '+fmtTime(b.t)+'<br><small>'+carName(b.car)+'</small>':'--')(absBest(c)):'🔒')+'</span></button>';
 }
-function renderTAList(){
-  // gli stage della Storia già completati, nel loro ordine (solo il nome della pista)
-  TA_C=0;const L=taList();
-  titleTA.innerHTML=(taAny(3)?'<button data-act="taAlieni"><span>🛸 Alieni: '+(TA_ALIENS?'sì':'no')+'<br><small>'+(taAny(4)?'a terra e in volo':'a terra')+' · record e classifiche a parte</small></span><span></span></button>':'')+L.map(c=>courseRow(c)).join('')+(L.length<COURSE_ORDER.length?'<div class="taNota">🔒 Le altre piste si sbloccano completando gli stage della Storia</div>':'')+'<button data-act="back">← Indietro</button>';
+// schede in alto, poi tutte le piste della Storia nel loro ordine: quelle ancora chiuse restano in elenco con il lucchetto e come si aprono
+const taHTML=()=>'<div class="taSchede">'+[1,2,3,4].map(r=>'<div class="taScheda'+(r===taVista?' on':taAny(r)?'':' no')+'" data-run="'+r+'"><span>'+TA_MODI[r]+'</span><b>'+(taAny(r)?'<span data-noi18n="1">'+COURSE_ORDER.filter(c=>taOk(r,c)).length+' / '+COURSE_ORDER.length+'</span>':'🔒 '+TA_APRE[r])+'</b></div>').join('')+
+  (taAny(2)?'<small>◀ ▶ cambia modalità</small>':'')+'</div>'+COURSE_ORDER.map(courseRow).join('')+'<button data-act="back">← Indietro</button>';
+function renderTAList(){TA_C=0;taVista=taRun();titleTA.innerHTML=taHTML();}
+// cambia scheda (la pista scelta resta la stessa): nel menu principale o nella pausa
+function taVai(run){
+  if(run===taVista||!taAny(run)) return;
+  taVista=run;taPreviewC=0;
+  if(pauseOpen()){PAUSE_LISTS.ta.innerHTML=taHTML();renderPauseSel();pauseBtns()[pauseSel]?.scrollIntoView({block:'nearest'});}
+  else{titleTA.innerHTML=taHTML();renderTitleSel();}
 }
+const taLato=d=>{const M=[1,2,3,4].filter(taAny);taVai(M[(M.indexOf(taVista)+d+M.length)%M.length]);};
+for(const L of [titleTA,PAUSE_LISTS.ta]) L.addEventListener('click',e=>{const t=e.target.closest('.taScheda');if(t) taVai(+t.dataset.run);});
 let taPreviewC=0;
 function previewCourse(c,box=coursePreview){
   if(!c||c===taPreviewC) return;
   taPreviewC=c;
   const R=REAL[c],legs=R&&R.legs,s=SURFACES[c-1],L=LIGHTS[STAGE_LIGHT[c-1]],wx=WEATHER[c]||{};
   const weatherLabel=wx.snow?'Neve':wx.sand?'Vento di sabbia':wx.rain?'Pioggia':'Sereno';
-  const best=absBest(c);
+  const best=absBest(c),si=taOk(taVista,c);box.classList.toggle('chiusa',!si);
   let profile='';
   if(legs){
     const pts=[[0,legs[0][2]]];let d=0;
@@ -30977,8 +31023,8 @@ function previewCourse(c,box=coursePreview){
   const idx=COURSE_ORDER.indexOf(c);
   box.innerHTML='<div class="courseArt" style="--land:'+land+'"><img class="coursePhoto" src="anteprime-stage/stage-'+c+'.webp" alt="Anteprima di '+escapeHTML(COURSES[c].name)+'" width="1024" height="576" decoding="async"><div class="courseKicker">'+(idx>=0?'STAGE '+String(idx+1).padStart(2,'0')+' / '+COURSE_ORDER.length:'EXTRA')+'</div><h2>'+escapeHTML(COURSES[c].name)+'</h2></div>'+(profile?'<div class="courseProfile">'+profile+'</div>':'')+
     '<div class="courseDetails"><div class="courseMeta"><div><small>Fondo</small><b>'+(s?s.name:'Volo')+'</b></div><div><small>Meteo</small><b>'+weatherLabel+'</b></div><div><small>Distanza</small><b>'+kmText(c)+'</b></div></div>'+
-    '<div class="courseRecord"><div><small>Record della pista</small><strong>'+(best?fmtTime(best.t):'—')+'</strong></div><span>'+(best?carName(best.car):'Il primo tempo può essere il tuo')+'</span></div>'+
-    '<p class="courseHelp">'+(legs?'Profilo altimetrico · ':'')+(L?L.label+' · ':'')+''+(box===coursePreview?'Conferma la pista per scegliere l’auto':'Conferma la pista per correrla')+'</p></div>';
+    '<div class="courseRecord"><div><small>'+(si?'Record della pista':'Pista chiusa')+'</small><strong>'+(!si?'🔒':best?fmtTime(best.t):'—')+'</strong></div><span>'+(!si?taCome(c):best?carName(best.car):'Il primo tempo può essere il tuo')+'</span></div>'+
+    '<p class="courseHelp">'+(legs?'Profilo altimetrico · ':'')+(L?L.label:'')+(!si?'':box===coursePreview?' · Conferma la pista per scegliere l’auto':' · Conferma la pista per correrla')+'</p></div>';
 }
 const titleList=()=>TITLE_LISTS[titleSub];
 const titleBtns=()=>[...titleList().querySelectorAll('button')].filter(b=>b.style.display!=='none'&&!b.hidden);
@@ -31210,8 +31256,7 @@ function titleAction(act){
   else if(act==='setlang'){const b=titleBtns()[titleSel];if(b&&b.dataset.l){setLang(b.dataset.l);renderLangList();renderTitleSel();}}
   else if(act==='ta'){if(!taAny(1)) return;TA_CTX=true;titleSub='ta';titleSel=0;taPreviewC=0;renderTAList();renderTitleSel();}
   else if(act==='talist'){TA_CTX=true;titleSub='ta';titleSel=0;taPreviewC=0;renderTAList();renderTitleSel();}
-  else if(act==='taAlieni'){TA_ALIENS=!TA_ALIENS;try{localStorage.setItem('dmTaAlieni',TA_ALIENS?'1':'0');}catch(e){}const k=titleSel;renderTAList();titleSel=k;renderTitleSel();}
-  else if(act==='course'){const b=titleBtns()[titleSel];beginFlow({mode:'ta',course:+b.dataset.c});}
+  else if(act==='course'){const b=titleBtns()[titleSel];taImposta();beginFlow({mode:'ta',course:+b.dataset.c});}
   else if(act==='showroom') openCars({mode:'show'});
   else if(act==='car'){
     if(carCtx.mode==='show') return;                           // nello showroom si guarda soltanto
@@ -31335,6 +31380,7 @@ function titleSide(d){
   if(titleSub==='jukebox'){jukeNav(d,0);return true;}   // (nel Jukebox: a vista, vedi jukeNav)
   if(titleSub==='main'&&qaSel>=0){const k=qaSel?'sfx':'music';initAudio();setVolume(k,volOf(k)+d*0.1);return true;}
   if(titleSub==='main'){mainNav(d,0);return true;}
+  if(titleSub==='ta'){taLato(d);return true;}
   const b=titleBtns()[titleSel];
   if(adjustVolRow(b,d)) return true;   // (barre del volume: ◀▶ lo regolano, col joypad è l'unico modo)
   // sul pulsante di un'auto (showroom e scelta dell'auto): ◀ ▶ cambiano il colore
@@ -31896,7 +31942,7 @@ const visible=el=>el&&el.offsetParent!==null&&!el.disabled&&el.style.display!=='
 function navRows(which){
   const rows=[];
   const push=list=>{const l=[...list].filter(visible);if(l.length) rows.push(l);};
-  if(which==='overlay'){if(!oSaveBox.hidden){push([oSaveName]);push([oSaveOk,oSaveNo]);return rows;}push([oB]);push([oSave]);push([oReplay]);push([oMenu]);push([document.getElementById('oSet')]);push([oQuit]);return rows;}
+  if(which==='overlay'){if(!oSaveBox.hidden){push([oSaveOk]);push([oSaveRen,oSaveNo]);return rows;}push([oB]);push([oSave]);push([oReplay]);push([oMenu]);push([document.getElementById('oSet')]);push([oQuit]);return rows;}
   for(const id of ['segMode','segProfile','segTab']) push(document.querySelectorAll('#'+id+' button'));
   if(setTab==='kb') for(const tr of document.querySelectorAll('#kbTable tr')) push(tr.querySelectorAll('button'));
   else{
@@ -31960,6 +32006,7 @@ function padNav(gp,which){
   if(edge('ok')&&!padPrev.menu) navActivate(which);
   if(edge('back')){
     if(which==='settings') closeSettings();
+    else if(!oSaveBox.hidden) saveBoxClose();
     else if(oMenu.style.display!=='none') oMenu.click();
   }
   Object.assign(navPrev,st);padPrev.menu=st.ok;
@@ -31980,7 +32027,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.416'),()=>window.__ALIENI);
+window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.417'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
