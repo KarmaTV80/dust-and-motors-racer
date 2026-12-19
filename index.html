@@ -1335,7 +1335,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.420 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.421 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -4752,6 +4752,10 @@ function buildTrack(stage){
     const RUSTIC=new Set(['rock','crag','farm','barn','shack','logs','bale']);
     props=props.filter(p=>{const w=wps[M.near(p.x,p.y)[1]],zn=realLeg(course,w)[5],z=REAL_ZONES[zn];
       return !monteInBld(p.x,p.y,3)&&!M.street(w)&&p.type!=='cactus'&&!(RUSTIC.has(p.type)&&z&&(z.street||zn==='industrial'||zn==='port'));});
+    // (niente in acqua: laghi, canali e fiumi, guardando anche i bordi dell'ingombro; la riva asciutta, fino a 22 unità dal ciglio, va bene;
+    // nella palude l'acqua bassa va bene, ma non per le costruzioni e le cataste)
+    if(RW) props=props.filter(p=>{if(RW.swamp&&!['farm','barn','shack','logs'].includes(p.type)) return true;const r=(p.r||0)*0.7;
+      return ![[0,0],[r,0],[-r,0],[0,r],[0,-r]].some(([a,b])=>{const [d,i]=M.near(p.x+a,p.y+b);return rwWet(p.x+a,p.y+b,i,d<22?0:d);});});
     for(let i=24;i<N-30;i++){const w=wps[i];if(w.struct) continue;const zn=realLeg(course,w)[5],arr=LAMP_V[zn];if(!arr) continue;
       const st=M.street(w),step=st?5:8;
       if(st||zn==='industrial') putTL(i,zn!=='baroque');
@@ -5071,6 +5075,9 @@ function detailTex(kind){
   for(let q=0;q<N*N;q++){const v=Math.max(0,Math.min(255,Math.round(127.5*T[q]/m)));D[q*4]=D[q*4+1]=D[q*4+2]=v;D[q*4+3]=Math.round(255*(H[q]-hmin)/(hmax-hmin||1));}
   const tx=new THREE.DataTexture(D,N,N,THREE.RGBAFormat);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.magFilter=THREE.LinearFilter;tx.minFilter=THREE.LinearMipmapLinearFilter;
   tx.generateMipmaps=true;tx.anisotropy=renderer.capabilities.getMaxAnisotropy();tx.needsUpdate=true;
+  // (asfalto: la grana vera, dalla foto; tono in R, rilievo in A come sopra)
+  if(kind==='asph') fotoTex('grana','asfalto',tx,f=>{const c=tela(N,N),g=c.getContext('2d');g.drawImage(f,0,0,N,N);const I=g.getImageData(0,0,N,N).data,a=mediaRGB(f)[1],D=new Uint8Array(N*N*4);
+    for(let q=0;q<N*N;q++){const l=I[q*4+1]/a-1;D[q*4]=D[q*4+1]=D[q*4+2]=Math.max(0,Math.min(255,127.5*(1+l*1.7)));D[q*4+3]=Math.max(0,Math.min(255,128+l*330));}return {data:D,width:N,height:N};});
   return DET[kind]=tx;
 }
 const DET_KIND=fx=>fx==='asphalt'||fx==='wet'?'asph':fx==='sand'?'sand':fx==='snow'?'snow':fx==='mud'?'mud':'grit';
@@ -5231,6 +5238,7 @@ function dirtTexture(surface){
   tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.RepeatWrapping;
   tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
   if(kind==='gravel'||kind==='fine') fotoTex('strada'+surface.name,'ghiaia',tex,(f,v)=>fotoStrada(f,v,surface.spk==='146,104,76'?6:kind==='fine'?4:3,surface.spk==='146,104,76'?0.6:0.12));
+  else if((kind==='asphalt'||kind==='wet')&&!surface.cobble) fotoTex('strada'+surface.name,'asfalto',tex,(f,v)=>fotoStrada(f,v,3,0,0.6,2.2));
   else if(kind==='snow'&&surface.name!==SURFACES[ICE_SURF].name) fotoTex('strada'+surface.name,'neve',tex,(f,v)=>fotoStrada(f,v,3));   // (il ghiaccio vivo resta disegnato)
   return tex;
 }
@@ -5843,14 +5851,14 @@ function drawRock(g,S,rr,col,opt){
   softBlots(g,S,rr,[170,104,60],8,4,14,0.9,1.1,0.12,0.25);
   if(opt&&opt.lichen) softBlots(g,S,rr,opt.lichen,40,3,9,0.9,1.1,0.35,0.6);
 }
-// ---- texture fotografiche (19-12-2026): roccia, sassi e muri a secco di Poly Haven (CC0), ghiaia e neve di Antonio (Meshy) ----
+// ---- texture fotografiche (19-12-2026): roccia, sassi e muri a secco di Poly Haven (CC0), ghiaia, neve e asfalto di Antonio (Meshy) ----
 // (e di Poly Haven, CC0: coppi, tegole piane, ardesia, assi, cortecce)
 // Stanno in texture/*.webp e prendono il posto delle texture disegnate quando sono arrivate; senza rete o se mancano restano
 // quelle disegnate. Della foto si tiene il disegno (chiari e scuri), il colore medio è quello della texture che sostituisce:
 // ogni stage conserva le sue tinte. fotoTex(chiave,nome,texture,come): subito se la foto c'è già, se no appena arriva
 const FOTO={},FOTO_ATT=new Map();
 function fotoTex(chiave,nome,tex,come){if(FOTO[nome]) tex.image=come(FOTO[nome],tex.image);else FOTO_ATT.set(chiave,{nome,tex,come});return tex;}
-for(const nome of ['roccia','sasso','muro','ghiaia','neve','coppi','tegole','ardesia','assi','corteccia_pino','corteccia_abete','corteccia_quercia','corteccia_ulivo','corteccia_palma']){const im=new Image();im.decoding='async';
+for(const nome of ['roccia','sasso','muro','ghiaia','neve','asfalto','asfalto_danni','coppi','tegole','ardesia','assi','corteccia_pino','corteccia_abete','corteccia_quercia','corteccia_ulivo','corteccia_palma']){const im=new Image();im.decoding='async';
   im.onload=()=>{FOTO[nome]=im;for(const [k,a] of [...FOTO_ATT]) if(a.nome===nome){FOTO_ATT.delete(k);const c=a.come(im,a.tex.image);a.tex.dispose();a.tex.image=c;a.tex.needsUpdate=true;}};
   im.src='texture/'+nome+'.webp';}
 const tela=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
@@ -5866,13 +5874,15 @@ function fotoSu(im,vecchia,k,tono,contrasto,w,h){
   g.putImageData(I,0,0);return c;}
 // fondo stradale: la foto a grandezza vera (la strada è larga 7,1 m e la texture si ripete ogni 10,3 m) e sopra, in luce
 // soffusa, il disegno del gioco sfocato: passaggi delle gomme, chiazze, bordi consumati
-function fotoStrada(im,vecchia,n,velo){   // (velo: quanto la sabbia copre i sassi, 0..1)
+// (velo: quanto la sabbia copre i sassi, 0..1; disegno: quanto conta quello del gioco; grana: contrasto della foto)
+function fotoStrada(im,vecchia,n,velo,disegno=0.75,grana=1){
   const W=LITE?512:1024,q=Math.round(W*1.453/n),H=q*n,c=tela(W,H),g=c.getContext('2d');for(let y=0;y<H;y+=q) for(let x=0;x<W;x+=q) g.drawImage(im,x,y,q,q);
   const m=mediaRGB(vecchia),a=mediaRGB(c);if(velo){g.globalAlpha=velo;g.fillStyle='rgb('+a.map(Math.round)+')';g.fillRect(0,0,W,H);g.globalAlpha=1;}
   const v=tela(W,H),vg=v.getContext('2d');
-  const tinta=(g,da,ad)=>{const I=g.getImageData(0,0,W,H),d=I.data,k=da.map((x,j)=>ad[j]/x);for(let i=0;i<d.length;i+=4){d[i]*=k[0];d[i+1]*=k[1];d[i+2]*=k[2];}g.putImageData(I,0,0);};
+  const tinta=(g,da,ad,c=1)=>{const I=g.getImageData(0,0,W,H),d=I.data,k=da.map((x,j)=>ad[j]/x);for(let i=0;i<d.length;i+=4) for(let j=0;j<3;j++) d[i+j]=ad[j]+(d[i+j]-da[j])*k[j]*c;g.putImageData(I,0,0);};
+  if(grana!==1) tinta(g,a,a,grana);
   vg.filter='blur('+(W/340)+'px)';vg.drawImage(vecchia,0,0,W,H);vg.filter='none';tinta(vg,m,[128,128,128]);
-  g.globalCompositeOperation='overlay';g.globalAlpha=0.75;g.drawImage(v,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';tinta(g,mediaRGB(c),m);return c;}
+  g.globalCompositeOperation='overlay';g.globalAlpha=disegno;g.drawImage(v,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';tinta(g,mediaRGB(c),m);return c;}
 // pietra squadrata dei muretti, dei monumenti e dei basamenti (da fotografia: muro a secco)
 const MASONRY_TEX=canvasTex(256,(g,S,rr)=>{g.fillStyle='#8f8a80';g.fillRect(0,0,S,S);
   let y=0;while(y<S){const h=14+rr()*22;let x=-rr()*30;
@@ -6688,7 +6698,7 @@ function buildRealWater(){
   if(!RW.swamp) for(const C of RW.canals) for(const sd of C.side===2?[-1,1]:[C.side]){const pos=[],dep=[],idx=[],E=[16,24,40,60,90,130,180,240,300].filter(e=>e<=30+C.w);let row=0;
     for(let i=Math.max(0,C.i0-4);i<=Math.min(wps.length-1,C.i1+4);i++){const w=wps[i],n=w.heading+Math.PI/2,lv=w.elev-C.drop;
       for(const e of E){const x=w.x+Math.cos(n)*(w.half+e)*sd,y=w.y+Math.sin(n)*(w.half+e)*sd;pos.push(x*S3,lv,y*S3);dep.push(lv-terrainMeshAt(x,y));}
-      if(row) for(let q=0;q<E.length-1;q++){const a=(row-1)*E.length+q,b=row*E.length+q;idx.push(a,b,a+1,a+1,b,b+1);}row++;}
+      if(row) for(let q=0;q<E.length-1;q++){const a=(row-1)*E.length+q,b=row*E.length+q;if(sd<0) idx.push(a,b,a+1,a+1,b,b+1);else idx.push(a,a+1,b,a+1,b+1,b);}row++;}   // (a destra i triangoli vanno girati, o l'acqua non si vede)
     mk(pos,dep,idx);}
   // il fiume: un nastro d'acqua di traverso alla strada; sopra, le feluche (scafo bianco e azzurro, albero inclinato,
   // grande vela latina triangolare), alcune ferme e alcune con la vela gonfia
@@ -8302,14 +8312,6 @@ const k=j*n+i,a=H[k],b=H[k+1],c=H[k+n+1],d=H[k+n],gl=lawn[k],m=matK(k,gl),col=gl
      for(let h=0;h<2;h++){const lerp=(A,B,t)=>A.map((v,k)=>v+(B[k]-v)*t),c0=h/2,c1=(h+1)/2;
        const iA=pt(w,w.half-5.5,0.012),iB=pt(w2,w2.half-5.5,0.012),oA=pt(w,w.half+0.4,0.05),oB=pt(w2,w2.half+0.4,0.05);
        quad(km,[lerp(iA,iB,c0),lerp(iA,iB,c1),lerp(oA,oB,c1),lerp(oA,oB,c0)],[[0,0],[1,0],[1,1],[0,1]],(i*2+h)%2?red:wht,up);}}}
-  // binari del tram nelle vie di Torino e San Pietroburgo: doppio binario in mezzo alla carreggiata, ogni rotaia con la
-  // gola scura e il fungo d'acciaio lucido; si interrompono sui ponti, in galleria e agli incroci col semaforo
-  if(surface.real&&(REAL[course].pal==='torino'||REAL[course].pal==='spb')){const steel=new THREE.Color(0.38,0.37,0.36),groove=new THREE.Color(0.07,0.07,0.08),up=new THREE.Vector3(0,1,0);
-    const ok=w=>w&&MONTE_CITY.street(w)&&!w.struct&&!w.tunnel&&!w.over;
-    for(let i=20;i<wps.length-30;i++){const w=wps[i],w2=wps[i+1];if(!ok(w)||!ok(w2)) continue;
-      for(const tc of [-1.6,1.6]) for(const rl of [-0.43,0.43]) for(const [o,hw,c2,dy] of [[0,0.07,groove,0.03],[0.02,0.028,steel,0.035]]){
-        const pt=(q,s)=>{const n=q.heading+Math.PI/2,lat=(tc+rl+o+s*hw)/S3;return [(q.x+Math.cos(n)*lat)*S3,q.elev+dy,(q.y+Math.sin(n)*lat)*S3];};
-        quad(R.roof,[pt(w,-1),pt(w2,-1),pt(w2,1),pt(w,1)],[[0,0],[1,0],[1,1],[0,1]],c2,up);}}}
   for(const B of bufs.values()){const m=B.m;if(!B.p.length) continue;const g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(B.n,3));
     g.setAttribute('uv',new THREE.Float32BufferAttribute(B.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(B.c,3));g.setAttribute('aH',new THREE.Float32BufferAttribute(B.h,1));
@@ -9850,10 +9852,13 @@ const SURF_U={
   uSparkle:{value:0},uSparkleScale:{value:12},uGroundSparkle:{value:0},
   uMix:{value:0},uMixA:{value:new THREE.Color(1,1,1)},uMixPeb:{value:0},uMixGrass:{value:0},uMixGrassCol:{value:new THREE.Color(0.3,0.4,0.18)},
   uMixDark:{value:0},uMixBerm:{value:new THREE.Color(1,1,1)},uMixIce:{value:0},uFxMask:{value:0},
+  uDanni:{value:null},uDanniQ:{value:0},   // (asfalto rovinato: maschera grigia, 0,5 = sano; quanto ce n'è nello stage)
   uDet:{value:null},uDetAmt:{value:LITE?0:1},uDetBump:{value:1},uDetTone:{value:1}   // (dettaglio fine della strada, vedi detailTex)
 };
 // mix dei fondi non asfaltati: zone di materiale diverso (a: tinta), sassi, erba che invade bordi e mezzeria,
 // chiazze scure (buche, umido), cordolo di materiale smosso ai lati, lastre di ghiaccio (lucide) sulla neve
+// (asfalto rovinato per stage: città curate poco, strade di montagna e periferie molto; dove non è scritto 0,6)
+const DANNI_ASF={14:0.3,20:0.45,21:0.62,15:0.55,27:0.62};
 const MIX_LOOK={
   dirt:  {a:[1.14,1.1,1.04],peb:0.8,grass:0.6,gc:[0.3,0.4,0.17],dark:0.45,berm:[1.12,1.08,1.0],ice:0},
   hard:  {a:[0.84,0.79,0.74],peb:0.45,grass:0.5,gc:[0.32,0.4,0.18],dark:0.35,berm:[1.1,1.06,1.0],ice:0},
@@ -9891,6 +9896,8 @@ function applySurfaceLook(surface,L){
   // asfalto: rappezzi di tipi diversi; linee laterali vecchie e rovinate sulle strade fuori città, in città nuove e nette
   const asph=surface.fx==='asphalt'||surface.fx==='wet';
   U.uAsph.value=asph?1:0;U.uLines.value=asph?1:0;
+  if(!U.uDanni.value){const c=tela(1,1),g=c.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,1,1);const t=U.uDanni.value=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=renderer.capabilities.getMaxAnisotropy();sharedRes.add(t);fotoTex('danni','asfalto_danni',t,f=>f);}
+  U.uDanniQ.value=DANNI_ASF[course]??0.6;
   const mx=!asph&&MIX_LOOK[surface.fx];
   U.uMix.value=mx?1:0;
   if(mx){U.uMixA.value.setRGB(...mx.a);U.uMixPeb.value=mx.peb;U.uMixGrass.value=mx.grass;U.uMixGrassCol.value.setRGB(...mx.gc);
@@ -9964,16 +9971,23 @@ function occPatchMat(m){
   m.needsUpdate=true;
 }
 // strada bianca dei tratti nei campi (vedi zoneW): texture dello sterrato, mescolata a quella dello stage
-const ZONE_U={uZoneMap:{value:null},uZoneAsph:{value:0},uZoneMap2:{value:null},uZoneGrass:{value:new THREE.Vector2(1,1)}};   // (uZoneAsph: 1 = le zone sono asfalto nello sterrato; uZoneMap2: il secondo fondo delle zone, a Big Sur; uZoneGrass: erba ai bordi per l'uno e per l'altro)
+const ZONE_U={uZoneMap:{value:null},uZoneAsph:{value:0},uZoneDan:{value:0},uZoneMap2:{value:null},uZoneGrass:{value:new THREE.Vector2(1,1)}};   // (uZoneAsph: 1 = le zone sono asfalto nello sterrato; uZoneMap2: il secondo fondo delle zone, a Big Sur; uZoneGrass: erba ai bordi per l'uno e per l'altro)
 function patchRoadMat(m){
   m.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,SURF_U,ZONE_U);
     sh.vertexShader=sh.vertexShader
-      .replace('#include <common>','#include <common>\nvarying vec3 vSWP;attribute float aZone;varying float vZone;attribute float aStr;varying float vStr;attribute float aZoneK;varying float vZoneK;attribute float aTown;varying float vTown;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\nvSWP=(modelMatrix*vec4(transformed,1.0)).xyz;vZone=aZone;vStr=aStr;vZoneK=aZoneK;vTown=aTown;');
+      .replace('#include <common>','#include <common>\nvarying vec3 vSWP;attribute float aZone;varying float vZone;attribute float aStr;varying float vStr;attribute float aZoneK;varying float vZoneK;attribute float aTown;varying float vTown;attribute float aRail;varying float vRail;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvSWP=(modelMatrix*vec4(transformed,1.0)).xyz;vZone=aZone;vStr=aStr;vZoneK=aZoneK;vTown=aTown;vRail=aRail;');
     sh.fragmentShader=sh.fragmentShader
-      .replace('#include <common>','#include <common>\nvarying vec3 vSWP;varying float vZone;varying float vStr;varying float vZoneK;varying float vTown;uniform sampler2D uZoneMap;uniform sampler2D uZoneMap2;uniform vec2 uZoneGrass;uniform float uZoneAsph;\nuniform float uFxMask;uniform float uGloss;uniform float uRut;uniform float uWet;uniform float uWetPatch;uniform float uReflI;uniform float uSpecMax;uniform float uRain;uniform float uTrackV;uniform float uAsph;uniform float uLines;uniform sampler2D uMarks;uniform vec3 uMarkP;\n'+
+      .replace('#include <common>','#include <common>\nvarying vec3 vSWP;varying float vZone;varying float vStr;varying float vZoneK;varying float vTown;varying float vRail;uniform sampler2D uDanni;uniform float uDanniQ;uniform float uZoneDan;uniform sampler2D uZoneMap;uniform sampler2D uZoneMap2;uniform vec2 uZoneGrass;uniform float uZoneAsph;\nuniform float uFxMask;uniform float uGloss;uniform float uRut;uniform float uWet;uniform float uWetPatch;uniform float uReflI;uniform float uSpecMax;uniform float uRain;uniform float uTrackV;uniform float uAsph;uniform float uLines;uniform sampler2D uMarks;uniform vec3 uMarkP;\n'+
         'uniform float uMix;uniform vec3 uMixA;uniform float uMixPeb;uniform float uMixGrass;uniform vec3 uMixGrassCol;uniform float uMixDark;uniform vec3 uMixBerm;uniform float uMixIce;\n'+SURF_GLSL+DET_GLSL+`
+        // asfalto rovinato: tono della maschera (ripetuta ogni 6 m veri), a tratti lunghi e su una corsia o l'altra
+        float danniA(float s,float u){
+          float z=0.6*sNoise(vec2(s*0.021+4.7,u*1.3+1.9))+0.4*sNoise(vec2(s*0.09,u*3.1+7.3)),t=0.8-0.48*uDanniQ;
+          vec2 q=vec2(u*1.18,s*0.0312);   // (a tratti la stessa maschera specchiata e spostata: le strisce non si ripetono uguali)
+          float d=mix(texture2D(uDanni,q).r,texture2D(uDanni,vec2(0.37,0.53)-q).r,smoothstep(0.46,0.54,sNoise(vec2(s*0.037+11.0,u*0.7+3.0))));
+          return mix(1.0,d*2.0,smoothstep(t,t+0.13,z));
+        }
         // zone di fondo smosso (stessa formula di looseZone() nella fisica: lì l'auto ha un po' meno tenuta)
         float looseZoneG(float s,float u){
           float z=0.5+0.5*(0.5*sin(s*0.019+1.1)+0.3*sin(s*0.047+u*2.6+2.3)+0.2*sin(s*0.113-u*4.1+0.7));
@@ -10029,7 +10043,7 @@ function patchRoadMat(m){
               if(e>0.0){tone*=h<0.07?vec3(0.74,0.75,0.78):vec3(1.12,1.09,1.04);seam=max(seam,smoothstep(0.5,0.0,e));}
             }
           }
-          diffuseColor.rgb*=tone;
+          diffuseColor.rgb*=tone*danniA(s,u);
           diffuseColor.rgb*=1.0-0.45*seam;
           // Costa Azzurra: la segnaletica vera del giro (uMarks: maschera a 16 strisce affiancate di 64 colonne; rosso =
           // bianco, verde = giallo). uMarkP = distanza del primo punto del giro, righe, righe per striscia. Lì niente linee
@@ -10124,6 +10138,7 @@ function patchRoadMat(m){
           zw=clamp(zw+(n1-0.5)*0.95*(1.0-abs(2.0*vZone-1.0))+(n2-0.5)*0.22*(1.0-vTown),0.0,1.0);
           float ap=mix(smoothstep(0.36,0.64,zw),1.0,vTown*smoothstep(0.3,0.8,vZone));
           float film=((1.0-vZone)*0.8*smoothstep(0.25,0.75,sNoise(vSWP.xz*0.9+vec2(3.1,1.7)))+0.16*smoothstep(0.55,0.85,n2))*(1.0-vTown);
+          ac*=mix(1.0,danniA(vUv.y*uTrackV,vUv.x),uZoneDan);
           ac=mix(ac,diffuseColor.rgb,clamp(film,0.0,0.85));
           diffuseColor.rgb=mix(diffuseColor.rgb,ac,ap);
         }else if(vZone>0.001){
@@ -10137,15 +10152,23 @@ function patchRoadMat(m){
           float zfilm=clamp(vZone*(1.0-vZone)*3.4*smoothstep(0.25,0.7,sNoise(vSWP.xz*0.9+vec2(3.1,1.7))),0.0,0.72);
           diffuseColor.rgb=mix(diffuseColor.rgb,zc,max(smoothstep(0.26,0.74,zw),zfilm));
         }
+        // binari del tram (vie di Torino e San Pietroburgo): doppio binario, ogni rotaia con la gola scura e il fungo d'acciaio.
+        // Disegnati nella strada come le righe: prima erano strisce appoggiate sopra e l'asfalto, che ha la precedenza in profondità,
+        // le copriva dopo pochi metri. Larghezza in pixel da fwidth: in lontananza si assottigliano e sfumano, senza scalettature
+        float sRail=0.0;{float ra=max(fwidth(vUv.x),0.00001);if(vRail>0.5){
+          float re=abs(abs(vUv.x-0.5)-0.263)-0.0942;
+          float rg=clamp((0.0135-abs(re))/ra+0.5,0.0,1.0)*min(1.0,0.027/ra);sRail=clamp((0.006-abs(re-0.0045))/ra+0.5,0.0,1.0)*min(1.0,0.012/ra);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.06,0.06,0.065),rg*0.9);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.5,0.49,0.47)*(0.85+0.3*sNoise(vec2(vUv.y*uTrackV*0.6,vUv.x*9.0))),sRail);}}
         // zone lucidate dal passaggio delle gomme: chiazze sparse a caso (niente corsie parallele a "binario")
         float sTr=smoothstep(0.58,0.82,sNoise(vSWP.xz*0.22+vec2(7.0,2.0)))*smoothstep(0.3,0.7,sNoise(vSWP.xz*0.05+vec2(1.7,8.3)));
         float sWet=clamp(uWet+uWetPatch*smoothstep(0.55,0.8,sN1+0.12*sN2),0.0,1.0);
         // pioggia: tutto umido, e zone dove l'acqua scorre e ristagna (solchi, bordi, tratti bassi) quasi a specchio
         float sRainZ=0.0;
         if(uRain>0.0){sRainZ=rainZoneG(vUv.y*uTrackV,vUv.x);sWet=max(sWet,clamp(uRain*(0.45+0.55*sRainZ),0.0,1.0));}
-        float sGl=clamp(uGloss*(0.7+0.6*sN2)+sTr*uRut+sWet*0.6+sIce*0.9,0.0,1.0)*(1.0-0.85*vZone);
+        float sGl=clamp(uGloss*(0.7+0.6*sN2)+sTr*uRut+sWet*0.6+sIce*0.9,0.0,1.0)*(1.0-0.85*vZone);sGl=max(sGl,sRail*0.8);
         diffuseColor.rgb*=1.0-0.4*sWet;                       // il bagnato scurisce il fondo
-        diffuseColor.rgb*=detAt(vSWP);                        // dettaglio fine da vicino (inerti, sassolini, granelli)
+        diffuseColor.rgb*=mix(detAt(vSWP),1.0,sRail);                        // dettaglio fine da vicino (inerti, sassolini, granelli)
         dtH*=1.0-0.7*sWet;`)
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=detNormal(normal,vViewPosition);')
       .replace('#include <lights_phong_fragment>',`#include <lights_phong_fragment>
@@ -10264,7 +10287,9 @@ function buildTrackMesh(wps,surface,pre){   // (pre: punti aggiunti davanti alla
   // (nei paesi: quanto il punto è in paese, raccordato; lì l'asfalto ha il bordo netto, niente terra che lo rosicchia)
   const townA=[],MCt=MONTE_CITY,TW=MCt&&MCt.paved?wps.map(w=>MCt.paved(w)?1:0):null;
   const townAt=d=>{if(!TW) return 0;const f=(d-wps[0].dist)/STEP;let a=0,c=0;for(let k=-8;k<=8;k++){const j=Math.round(f)+k;if(j<0||j>=TW.length) continue;a+=TW[j];c++;}return c?a/c:0;};
-  const addRow=(p,jit,rough,tn)=>{
+  // (binari del tram: solo nelle vie di Torino e San Pietroburgo; si interrompono sui ponti, in galleria e agli incroci col semaforo)
+  const railA=[],tram=surface.real&&MONTE_CITY&&['torino','spb'].includes(REAL[course].pal),conTram=(w,k)=>tram&&k>=20&&k<wps.length-30&&MONTE_CITY.street(w)&&!w.struct&&!w.tunnel&&!w.over;
+  const addRow=(p,jit,rough,tn,rl)=>{
     // (nei tratti nei campi il bordo è frastagliato come quello di uno sterrato)
     // (tratti d'asfalto nello sterrato: bordo quasi dritto; nei paesi dritto del tutto)
     const zw=FIELD_ZONES.length?zoneW(p.dist):0,tw=townAt(p.dist),ej=jit*(ZONE_SURF===0?1-zw*0.75:1+zw*0.8)*(1-tw*0.9);townA.push(tw);
@@ -10276,6 +10301,7 @@ function buildTrackMesh(wps,surface,pre){   // (pre: punti aggiunti davanti alla
       const pd=PADS.length&&jit?padWeight(p.dist,SHOULDER,u<0.5?-1:1,true):0;
       positions.push(x*S3,h,y*S3);uvs.push(u,p.dist/TRACK_V);zone.push(zw);strA.push(jit&&!tn?pd:1);zoneKA.push(zw>0&&zKinds.length>1&&zoneK(p.dist)===zKinds[1]?1:0);
       if(c>0) townA.push(tw);
+      railA.push(rl);
     }
     if(rows>0){const r0=(rows-1)*(COLS+1),r1=rows*(COLS+1);for(let c=0;c<COLS;c++) indices.push(r0+c,r0+c+1,r1+c+1,r0+c,r1+c+1,r1+c);}
     rows++;lastRowD=p.dist;
@@ -10284,8 +10310,9 @@ function buildTrackMesh(wps,surface,pre){   // (pre: punti aggiunti davanti alla
     const w0=wps[i],w1=wps[i+1];
     const noSkirt=w0.struct||w1.struct,tn=(w0.tunNear||w1.tunNear)&&surface.scene==='mountain';   // (trincea di roccia: niente erba ai bordi)
     // (su ponti e in galleria il bordo resta dritto e la strada liscia: lì combacia con le strutture)
-    for(let k=0;k<ROAD_SUB;k++) addRow(lerpWp(w0,w1,k/ROAD_SUB),noSkirt?0:1,!noSkirt,tn);
-    if(i===wps.length-2) addRow(lerpWp(w0,w1,1),noSkirt?0:1,!noSkirt,tn);
+    const rl=conTram(w0,i)&&conTram(w1,i+1)?1:0;
+    for(let k=0;k<ROAD_SUB;k++) addRow(lerpWp(w0,w1,k/ROAD_SUB),noSkirt?0:1,!noSkirt,tn,rl);
+    if(i===wps.length-2) addRow(lerpWp(w0,w1,1),noSkirt?0:1,!noSkirt,tn,rl);
   }
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
@@ -10294,6 +10321,7 @@ function buildTrackMesh(wps,surface,pre){   // (pre: punti aggiunti davanti alla
   geo.setAttribute('aStr',new THREE.Float32BufferAttribute(strA,1));
   geo.setAttribute('aZoneK',new THREE.Float32BufferAttribute(zoneKA,1));
   geo.setAttribute('aTown',new THREE.Float32BufferAttribute(townA,1));
+  geo.setAttribute('aRail',new THREE.Float32BufferAttribute(railA,1));
   geo.setIndex(indices);
   geo.computeVertexNormals();
   // texture della strada bianca dei tratti nei campi (a Big Sur: sabbia delle spiagge e sterrato del canyon; erba ai
@@ -10307,6 +10335,7 @@ function buildTrackMesh(wps,surface,pre){   // (pre: punti aggiunti davanti alla
   // (niente erba ai bordi e fra le carreggiate nel deserto: lì la ghiaia sfuma nella sabbia)
   const zGrass=k=>surface.scene!=='desert'&&k!==undefined&&SURFACES[k]&&!['sand','asphalt','wet','snow'].includes(SURFACES[k].fx)?1:0;
   ZONE_U.uZoneGrass.value.set(zGrass(zKinds[0]),zGrass(zKinds[1]));
+  ZONE_U.uZoneDan.value=ZONE_SURF!==0&&SURFACES[zKinds[0]]&&SURFACES[zKinds[0]].cobble?0:1;   // (niente crepe da asfalto sul pavé)
   ZONE_U.uZoneAsph.value=ZONE_SURF===0||SURFACES[zKinds[0]]&&(SURFACES[zKinds[0]].fx==='asphalt'||SURFACES[zKinds[0]].fx==='wet')?1:0;
   // polygonOffset: l'asfalto vince sempre il confronto di profondità col terreno
   // luce per pixel: i vertici della strada stanno solo sui bordi, con la luce per vertice il cono dei fari
@@ -11822,7 +11851,7 @@ function buildCorn(group,trees){
   const treesIn=Q=>trees.reduce((n,t)=>n+(Math.abs(t.x-Q.x)<Q.hw+Q.hd+12&&Math.abs(t.y-Q.y)<Q.hw+Q.hd+12&&inPlot(Q,t.x,t.y,t.bush?3:8)?1:0),0);
   const N=wps.length,rng=mulberry32(7300+course*41),fin=N-1-FINISH_RUNOFF,inst=[];
   const blocked=(x,y)=>{const nt=nearestTrack(x,y);if(nt.d-nt.half<7) return true;
-    if(MONTE_CITY&&monteInBld(x,y,4)||!fenceClear(x,y,3,true)||JUNCS.length&&juncD(x,y)<8||rwWet(x,y)||COAST&&coastDc(x,y)<30) return true;
+    if(MONTE_CITY&&monteInBld(x,y,4)||!fenceClear(x,y,3,true)||JUNCS.length&&juncD(x,y)<8||rwWet(x,y,Math.round((nt.dist-wps[0].dist)/STEP),nt.d-nt.half)||COAST&&coastDc(x,y)<30) return true;
     if(PADS.length&&padWeight(nt.dist,nt.d-nt.half,nt.side,false)>0.1) return true;
     for(const p of propsList){if(Math.abs(p.x-x)<40&&Math.abs(p.y-y)<40&&Math.hypot(p.x-x,p.y-y)<(p.r||4)+4) return true;}
     for(const p of railsList){if(Math.abs(p.x-x)<8&&Math.abs(p.y-y)<8) return true;}
@@ -20088,7 +20117,7 @@ function placeBusRow(group,i0,i1,side,busMax,rnd){
       const pts=[];for(const a of [-1,-0.5,0,0.5,1]) for(const b of [-1,0,1]){const m=halfW+(side*b<0?16:4);pts.push([cx+hx*a*(halfL+4)+nx*b*m,cy+hy*a*(halfL+4)+ny*b*m]);}
       let ok=true,hs=[];
       // (mai nell'acqua: laghi, canali, fiume e palude, dove il terreno scende sotto il pelo dell'acqua)
-      for(const [x,y] of pts){const nt=nearestTrack(x,y),g=terrainMeshAt(x,y);if(nt.d-nt.half<30||MONTE_CITY&&(monteInBld(x,y,4)||costaPalAt(x,y)||costaOggAt(x,y,0))||rwWet(x,y,nt.i,nt.d-nt.half)||RW&&RW.swamp&&g<RW.swamp.level+0.5){ok=false;break;}hs.push(g);}
+      for(const [x,y] of pts){const nt=nearestTrack(x,y),g=terrainMeshAt(x,y);if(nt.d-nt.half<30||MONTE_CITY&&(monteInBld(x,y,4)||costaPalAt(x,y)||costaOggAt(x,y,0))||rwWet(x,y,Math.round((nt.dist-wps[0].dist)/STEP),nt.d-nt.half)||RW&&RW.swamp&&g<RW.swamp.level+0.5){ok=false;break;}hs.push(g);}
       if(!ok) continue;
       // (un po' di pendenza va bene: il pullman si inclina come il prato; di più, sta su una piazzola di ghiaia
       // livellata, come nei parcheggi in pendio; troppa, no)
@@ -32091,7 +32120,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.420'),()=>window.__ALIENI);
+window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.421'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
