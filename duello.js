@@ -317,7 +317,7 @@ D.dopo=()=>{
   else if(D.stato==='gara'&&++panN%6===0&&performance.now()>avT){
     const t=(ora()-D.T0)/1000,fermo=ultimo&&t-ultimo.t>1.5,d=distacco();let x='';
     if(fermo&&!D.esito.lui) x=nome+' non risponde…';else if(D.esito.io||D.esito.lui||d===null) x='';
-    else x=Math.abs(d)<.05?nome+'<b>affiancati</b>':nome+(d>0?'<b class="giu">davanti di '+d.toFixed(1).replace('.',',')+' s</b>':'<b class="su">dietro di '+(-d).toFixed(1).replace('.',',')+' s</b>');
+    else x=Math.abs(d)<.05?nome+'<b>affiancati</b>':nome+(d>0?'<b class="giu">davanti di '+d.toFixed(1)+' s</b>':'<b class="su">dietro di '+(-d).toFixed(1)+' s</b>');
     if(x!==panT){panT=x;pan.innerHTML=x;pan.style.display=x?'block':'none';}}
   let vis=false;
   if(R&&R.g.visible){tmp.copy(R.g.position);tmp.y+=1.25;const dist=tmp.distanceTo(G.camera.position);_w.copy(tmp).applyMatrix4(G.camera.matrixWorldInverse);
@@ -327,7 +327,7 @@ D.dopo=()=>{
 };
 function risultato(){
   const {io,lui}=D.esito,n=html(D.amico?D.amico.nome:'Amico');
-  if(io&&lui){const d=lui-io;esitoEl.innerHTML='<b>'+(Math.abs(d)<.01?'PAREGGIO!':d>0?'HAI VINTO!':'HA VINTO '+n.toUpperCase())+'</b>Tu '+G.fmtTime(io)+' · '+n+' '+G.fmtTime(lui)+' · distacco '+Math.abs(d).toFixed(2).replace('.',',')+' s'+(D.esito.pen||D.esito.penLui?'<br>penalità comprese: tu +'+(D.esito.pen||0)+' s · '+n+' +'+(D.esito.penLui||0)+' s':'');barra.style.display='none';esitoEl.style.display='block';}
+  if(io&&lui){const d=lui-io;esitoEl.innerHTML='<b>'+(Math.abs(d)<.01?'PAREGGIO!':d>0?'HAI VINTO!':'HA VINTO '+n.toUpperCase())+'</b>Tu '+G.fmtTime(io)+' · '+n+' '+G.fmtTime(lui)+' · distacco '+Math.abs(d).toFixed(2)+' s'+(D.esito.pen||D.esito.penLui?'<br>penalità comprese: tu +'+(D.esito.pen||0)+' s · '+n+' +'+(D.esito.penLui||0)+' s':'');barra.style.display='none';esitoEl.style.display='block';}
   else if(lui) avviso(D.amico.nome+' è arrivato: '+G.fmtTime(lui),5000);
   else if(io){esitoEl.innerHTML='<b>ARRIVATO!</b>Aspettiamo '+n+'…';esitoEl.style.display='block';}
 }
@@ -363,13 +363,15 @@ css.textContent+=`#duBox{position:fixed;inset:0;z-index:9600;display:none;align-
 #duBox .cod{font:600 62px/1 "Teko",sans-serif;letter-spacing:5px;white-space:nowrap;color:#ffb02e;margin:4px 0 8px;user-select:all}#duBox #duCod{text-transform:uppercase;letter-spacing:3px;font:600 28px/1.1 "Teko",sans-serif;width:260px;text-align:center}
 #duBox .a{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px}#duBox .a button{padding:8px 4px;font-size:16px}#duBox .a .on{border-color:#ffb02e;background:#3a2c12}
 #duBox .due{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:0 0 16px;text-align:center}#duBox .due b{display:block;font:600 30px/1.05 "Teko",sans-serif;color:#fff;overflow-wrap:anywhere}#duBox .due i{font:600 26px "Teko",sans-serif;color:#ffb02e;font-style:normal}
+#duBox .q{scrollbar-width:thin;scrollbar-color:#ffb02e66 transparent}
+@media(max-height:820px){#duBox .q{padding:14px 26px 16px;max-height:98vh}#duBox h2{font-size:34px}#duBox .s{margin-bottom:8px;font-size:15px}#duBox .avv{margin-bottom:8px;padding:5px 10px;font-size:16px}#duBox button{padding:7px 16px;font-size:17px}#duBox .a{margin-bottom:10px}#duBox .a button{padding:5px 4px;font-size:15px}#duBox .g{margin-bottom:9px}#duBox input[type=text],#duBox select{padding:6px 10px;font-size:18px}#duBox hr{margin-bottom:9px!important}#duBox .due{margin-bottom:9px}#duBox .cod{font-size:54px}}
 #duBox hr{border:0;border-top:1px solid #2b3540;margin:4px 0 16px}#duBox .ok{display:inline-flex;gap:8px;align-items:center;cursor:pointer}#duBox .ok input{width:20px;height:20px;accent-color:#ffb02e}`;
 // (i tasti battuti qui non arrivano al menu che sta sotto)
 for(const t of ['keydown','keyup','keypress']) box.addEventListener(t,e=>{e.stopPropagation();if(t==='keydown'&&e.code==='Escape') azione(pag==='scelta'?'chiudi':'annulla');if(t==='keydown'&&e.code==='Enter'&&e.target.id==='duCod') azione('entra');});
 addEventListener('keydown',e=>{if(aperta&&!VKB.open&&!box.contains(e.target)&&!/^F\d/.test(e.code)){e.stopImmediatePropagation();const q=box.querySelector('.q');if(q) q.focus();}},true);
 E(`titleConfirm=(function(o){return function(){if(window.__DUELLO.aperta()) return;return o.apply(this,arguments);};})(titleConfirm)`);
 D.aperta=()=>aperta;
-const auto4=()=>'<label class="n">La tua auto</label><div class="a">'+G.CARS.map(c=>`<button data-a="auto" data-v="${c.id}" class="${c.id===G.curCarId?'on':''}" data-noi18n="1">${html(G.carName(c.id))}</button>`).join('')+'</div>';
+const auto4=()=>'<label class="n">La tua auto</label><div class="a">'+G.CARS.map(c=>`<button data-a="auto" data-v="${c.id}" class="${c.id===G.curCarId?'on':''}">${html(G.carName(c.id))}</button>`).join('')+'</div>';
 function pagina(p,avv){pag=p;aperta=true;box.style.display='flex';const A=avv?`<div class="avv">${html(avv)}</div>`:'';let h='<h2>Sfida un amico</h2>';
   if(p==='scelta') h+=`<p class="s">Due PC, la stessa pista, il via insieme.</p>${A}<label class="n" for="duNome">Il tuo nome</label><div class="g"><input type="text" id="duNome" maxlength="16" class="l" autocomplete="off" value="${html(G.pilotName||'')}"></div>${auto4()}
     <div class="g"><button class="p l" data-a="ospita">Ospita una partita</button></div><hr><label class="n" for="duCod">Hai un codice?</label><div class="g"><input type="text" id="duCod" maxlength="16" autocomplete="off" spellcheck="false" value="${html(D.invitato||'')}"><button class="p" data-a="entra">Entra</button><span class="l"></span><button data-a="chiudi">Indietro</button></div>`;
@@ -377,9 +379,9 @@ function pagina(p,avv){pag=p;aperta=true;box.style.display='flex';const A=avv?`<
   else if(p==='prepara') h+=`<p class="s">Preparo la stanza e chiedo al router di aprire la porta…</p><div class="g"><span class="l"></span><button data-a="annulla">Annulla</button></div>`;
   else if(p==='cerca') h+=`<p class="s">Mi collego al tuo amico…</p><div class="g"><span class="l"></span><button data-a="annulla">Annulla</button></div>`;
   else if(p==='vecchio') h+=`<p class="s">Per la sfida serve il programma nuovo. Scaricalo una volta sola da qui e installalo sopra quello che hai: partite e record restano.</p><div class="avv" data-noi18n="1">github.com/KarmaTV80/dust-and-motors-racer/releases/latest</div><div class="g"><span class="l"></span><button data-a="chiudi">Indietro</button></div>`;
-  else if(p==='stanza'){const a=D.amico,io=html(G.pilotName||'Tu');h+=`<p class="s">Collegati!</p>${A}<div class="due"><div><b data-noi18n="1">${io}</b><span data-noi18n="1">${html(G.carName(G.curCarId))}</span></div><i>VS</i><div><b data-noi18n="1">${html(a.nome)}</b><span data-noi18n="1">${html(G.carName(a.auto))}</span></div></div>${auto4()}`;
+  else if(p==='stanza'){const a=D.amico,io=html(G.pilotName||'Tu');h+=`<p class="s">Collegati!</p>${A}<div class="due"><div><b data-noi18n="1">${io}</b><span>${html(G.carName(G.curCarId))}</span></div><i>VS</i><div><b data-noi18n="1">${html(a.nome)}</b><span>${html(G.carName(a.auto))}</span></div></div>${auto4()}`;
     h+=ospita?`<label class="n" for="duPista">Pista</label><div class="g"><select id="duPista">${PISTE.map(c=>`<option value="${c}" ${c===D.pista?'selected':''}>${html(G.COURSES[c].name)}</option>`).join('')}</select></div><div class="g"><label class="ok"><input type="checkbox" id="duCont" ${D.regole.contatto?'checked':''}> Contatto e danni</label></div><div class="g"><button class="p l" data-a="via">Si parte!</button><button data-a="annulla">Esci</button></div>`
-      :`<div class="g"><span class="l" data-noi18n="1">${html(a.nome)} sceglie la pista e dà il via…</span><button data-a="annulla">Esci</button></div>`;}
+      :`<div class="g"><span class="l">${html(a.nome)} sceglie la pista e dà il via…</span><button data-a="annulla">Esci</button></div>`;}
   const fuoco=document.activeElement&&document.activeElement.id;box.innerHTML='<div class="q" tabindex="-1">'+h+'</div>';(document.getElementById(fuoco)||box.querySelector('.q')).focus();}
 function nascondi(){aperta=false;box.style.display='none';}
 function stanza(){if(aperta) pagina('stanza');}

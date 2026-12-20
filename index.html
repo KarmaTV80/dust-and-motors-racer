@@ -736,6 +736,7 @@
   .title[data-view="main"] .titleRecord{width:auto;align-self:center;text-align:center;margin:14px 0 0;opacity:.55;font-size:11px;}
   .title[data-view="main"] #titleMain .pilotBadge{top:20px;right:24px;min-width:185px;padding:10px 15px;border-radius:7px;}
   .title[data-view="main"] .titleFoot{display:block;bottom:12px;}
+  @media(max-width:1400px){#titleFoot{right:480px;}}   /* (non finisce sotto la barra del volume) */
   .titleVer{display:none;position:absolute;left:18px;bottom:12px;margin:0;color:var(--text);opacity:.5;font:600 12px 'Saira Semi Condensed','Segoe UI',sans-serif;letter-spacing:.06em;pointer-events:none;}
   .title:is([data-view="main"],[data-view="splash"]) .titleVer{display:block;}
 
@@ -1338,7 +1339,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.423 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.424 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -1866,9 +1867,166 @@ Musiche originali del gioco, create con|Original game music, made with|Música o
 Caratteri|Fonts|Tipografías|Polices|Schriften|Fontes|Шрифты|字体|フォント
 modificati|modified|modificados|modifiés|bearbeitet|modificados|изменены|已修改|改変
 modificate|modified|modificadas|modifiées|bearbeitet|modificadas|изменены|已修改|改変
+Contagiri, marcia, velocità, acceleratore e freno|Rev counter, gear, speed, throttle and brake|Cuentarrevoluciones, marcha, velocidad, acelerador y freno|Compte-tours, rapport, vitesse, accélérateur et frein|Drehzahlmesser, Gang, Geschwindigkeit, Gas und Bremse|Conta-giros, marcha, velocidade, acelerador e freio|Тахометр, передача, скорость, газ и тормоз|转速表、挡位、车速、油门和刹车|タコメーター、ギア、速度、アクセル、ブレーキ
+Aderenza delle quattro gomme|Grip of the four tyres|Agarre de los cuatro neumáticos|Adhérence des quatre pneus|Haftung der vier Reifen|Aderência dos quatro pneus|Сцепление четырёх шин|四条轮胎的抓地力|4本のタイヤのグリップ
+Brano precedente|Previous track|Canción anterior|Morceau précédent|Vorheriger Titel|Faixa anterior|Предыдущий трек|上一首|前の曲
+Suona o pausa|Play or pause|Reproducir o pausar|Lecture ou pause|Wiedergabe oder Pause|Tocar ou pausar|Играть или пауза|播放或暂停|再生／一時停止
+Brano successivo|Next track|Canción siguiente|Morceau suivant|Nächster Titel|Próxima faixa|Следующий трек|下一首|次の曲
+Tutte le auto in modalità volo sono tue.|All the cars in flight mode are yours.|Todos los coches en modo vuelo son tuyos.|Toutes les voitures en mode vol sont à toi.|Alle Autos im Flugmodus gehören dir.|Todos os carros no modo voo são seus.|Все машины в режиме полёта — твои.|飞行模式的所有赛车都归你了。|飛行モードの全車があなたのものです。
+Auto|Car|Coche|Voiture|Auto|Carro|Машина|赛车|車
+Modalità video|Video mode|Modo de vídeo|Mode vidéo|Videomodus|Modo de vídeo|Режим видео|视频模式|ビデオモード
+Cellulare|Mobile|Móvil|Mobile|Handy|Celular|Телефон|手机|スマートフォン
+Blu Veloxa|Veloxa blue|Azul Veloxa|Bleu Veloxa|Veloxa-Blau|Azul Veloxa|Синий Veloxa|Veloxa 蓝|ヴェロクサブルー
+Rosso corsa|Racing red|Rojo carreras|Rouge course|Rennrot|Vermelho corrida|Гоночный красный|赛车红|レーシングレッド
+Grafite|Graphite|Grafito|Graphite|Graphit|Grafite|Графит|石墨灰|グラファイト
+Bianco perla|Pearl white|Blanco perla|Blanc nacré|Perlweiß|Branco pérola|Белый жемчуг|珍珠白|パールホワイト
+Bianco Martini|Martini white|Blanco Martini|Blanc Martini|Martini-Weiß|Branco Martini|Белый Martini|马天尼白|マルティーニホワイト
+Verde inglese|British green|Verde inglés|Vert anglais|Britischgrün|Verde inglês|Британский зелёный|英国绿|ブリティッシュグリーン
+Bordeaux|Burgundy|Burdeos|Bordeaux|Bordeaux|Bordô|Бордовый|酒红|ボルドー
+Giallo Fly|Fly yellow|Amarillo Fly|Jaune Fly|Fly-Gelb|Amarelo Fly|Жёлтый Fly|Fly 黄|フライイエロー
+Arancio Dakar|Dakar orange|Naranja Dakar|Orange Dakar|Dakar-Orange|Laranja Dakar|Оранжевый «Дакар»|达喀尔橙|ダカールオレンジ
+Verde oliva|Olive green|Verde oliva|Vert olive|Olivgrün|Verde oliva|Оливковый|橄榄绿|オリーブグリーン
+Rosso deserto|Desert red|Rojo desierto|Rouge désert|Wüstenrot|Vermelho deserto|Красная пустыня|沙漠红|デザートレッド
+Giallo sole|Sun yellow|Amarillo sol|Jaune soleil|Sonnengelb|Amarelo sol|Солнечно-жёлтый|阳光黄|サンイエロー
+Verde lime|Lime green|Verde lima|Vert citron|Limettengrün|Verde limão|Лаймовый|青柠绿|ライムグリーン
+Blu oceano|Ocean blue|Azul océano|Bleu océan|Ozeanblau|Azul oceano|Синий океан|海洋蓝|オーシャンブルー
+Viola|Purple|Violeta|Violet|Violett|Roxo|Фиолетовый|紫色|パープル
+L'amico|Your friend|Tu amigo|Ton ami|Dein Freund|Seu amigo|Друг|好友|友達
+Amico|Friend|Amigo|Ami|Freund|Amigo|Друг|好友|友達
+Coupé Classica ’70|Classic Coupé ’70|Coupé Clásico ’70|Coupé Classique ’70|Klassik-Coupé ’70|Cupê Clássico ’70|Классическое купе ’70|经典轿跑 ’70|クラシッククーペ ’70
+cilindri turbo|cylinders, turbo|cilindros turbo|cylindres turbo|Zylinder Turbo|cilindros turbo|цилиндра, турбо|缸涡轮增压|気筒ターボ
+cilindri aspirato|cylinders, naturally aspirated|cilindros atmosférico|cylindres atmosphérique|Zylinder Saugmotor|cilindros aspirado|цилиндра, атмосферный|缸自然吸气|気筒自然吸気
+raffreddato ad aria|air-cooled|refrigerado por aire|refroidi par air|luftgekühlt|refrigerado a ar|воздушного охлаждения|风冷|空冷
+terza run|third run|tercera vuelta|troisième run|dritter Lauf|terceira run|третий заезд|第三轮|3回目
+seconda run|second run|segunda vuelta|deuxième run|zweiter Lauf|segunda run|второй заезд|第二轮|2回目
+prima run|first run|primera vuelta|première run|erster Lauf|primeira run|первый заезд|第一轮|1回目
+quarta run|fourth run|cuarta vuelta|quatrième run|vierter Lauf|quarta run|четвёртый заезд|第四轮|4回目
+Troppo lontano dalla pista: motore esploso!|Too far from the track: engine blown!|¡Demasiado lejos de la pista: motor reventado!|Trop loin de la piste : moteur explosé !|Zu weit von der Strecke: Motor geplatzt!|Longe demais da pista: motor estourado!|Слишком далеко от трассы: двигатель взорвался!|离赛道太远：发动机爆炸！|コースから離れすぎ：エンジン爆発！
+Troppo lontano dalla pista · auto rimessa in pista|Too far from the track · car put back|Demasiado lejos de la pista · coche devuelto a la pista|Trop loin de la piste · voiture remise en piste|Zu weit von der Strecke · Auto zurückgesetzt|Longe demais da pista · carro recolocado|Слишком далеко от трассы · машина возвращена|离赛道太远 · 赛车已放回赛道|コースから離れすぎ · コースに戻しました
+Motore esploso · auto rimessa in pista|Engine blown · car put back on track|Motor reventado · coche devuelto a la pista|Moteur explosé · voiture remise en piste|Motor geplatzt · Auto zurückgesetzt|Motor estourado · carro recolocado na pista|Двигатель взорвался · машина возвращена|发动机爆炸 · 赛车已放回赛道|エンジン爆発 · コースに戻しました
+Bene così, resta vicino alla pista|That's it, stay close to the track|Así está bien, quédate cerca de la pista|C'est bien, reste près de la piste|Gut so, bleib nah an der Strecke|Assim está bom, fique perto da pista|Вот так, держись ближе к трассе|很好，保持在赛道附近|その調子、コースの近くにいよう
+Stai tagliando la curva: penalità!|You're cutting the corner: penalty!|Estás cortando la curva: ¡penalización!|Tu coupes le virage : pénalité !|Du schneidest die Kurve: Strafe!|Você está cortando a curva: penalidade!|Срезаешь поворот: штраф!|你在切弯：罚时！|コーナーカット中：ペナルティ！
+Taglio di curva|Corner cut|Corte de curva|Virage coupé|Kurve geschnitten|Corte de curva|Срезка поворота|切弯|コーナーカット
+Contromano! Gira l'auto|Wrong way! Turn around|¡Dirección contraria! Da la vuelta|Contresens ! Fais demi-tour|Falsche Richtung! Wende das Auto|Contramão! Vire o carro|Не туда! Разворачивайся|方向错误！请掉头|逆走！向きを変えて
+Da dietro, attaccata|From behind, tight|Desde atrás, pegada|De derrière, collée|Von hinten, dicht dran|De trás, colada|Сзади, вплотную|后方贴近|後方・至近
+Invio / Esc / A / B per uscire|Enter / Esc / A / B to exit|Intro / Esc / A / B para salir|Entrée / Échap / A / B pour quitter|Enter / Esc / A / B zum Beenden|Enter / Esc / A / B para sair|Enter / Esc / A / B — выход|回车 / Esc / A / B 退出|Enter / Esc / A / B で終了
+REPLAY · Invio / Esc / A / B per uscire|REPLAY · Enter / Esc / A / B to exit|REPETICIÓN · Intro / Esc / A / B para salir|REPLAY · Entrée / Échap / A / B pour quitter|REPLAY · Enter / Esc / A / B zum Beenden|REPLAY · Enter / Esc / A / B para sair|ПОВТОР · Enter / Esc / A / B — выход|回放 · 回车 / Esc / A / B 退出|リプレイ · Enter / Esc / A / B で終了
+REPLAY · tocca per uscire|REPLAY · tap to exit|REPETICIÓN · toca para salir|REPLAY · touche pour quitter|REPLAY · zum Beenden tippen|REPLAY · toque para sair|ПОВТОР · нажми для выхода|回放 · 点击退出|リプレイ · タップで終了
+Freno a mano|Handbrake|Freno de mano|Frein à main|Handbremse|Freio de mão|Ручной тормоз|手刹|サイドブレーキ
+Muso giù (volo)|Nose down (flight)|Morro abajo (vuelo)|Nez vers le bas (vol)|Nase runter (Flug)|Nariz para baixo (voo)|Нос вниз (полёт)|机头向下（飞行）|機首下げ（飛行）
+Muso su (volo)|Nose up (flight)|Morro arriba (vuelo)|Nez vers le haut (vol)|Nase hoch (Flug)|Nariz para cima (voo)|Нос вверх (полёт)|机头向上（飞行）|機首上げ（飛行）
+sx|left|izq.|gauche|links|esq.|лев.|左|左
+dx|right|der.|droite|rechts|dir.|прав.|右|右
+Croce|D-pad|Cruceta|Croix|Steuerkreuz|Direcional|Крестовина|方向键|十字キー
+Pulsante|Button|Botón|Bouton|Taste|Botão|Кнопка|按键|ボタン
+Grilletto (asse|Trigger (axis|Gatillo (eje|Gâchette (axe|Trigger (Achse|Gatilho (eixo|Триггер (ось|扳机（轴|トリガー（軸
+Grilletto|Trigger|Gatillo|Gâchette|Trigger|Gatilho|Триггер|扳机|トリガー
+asse|axis|eje|axe|Achse|eixo|ось|轴|軸
+Asse|Axis|Eje|Axe|Achse|Eixo|Ось|轴|軸
+Leggerezza|Lightness|Ligereza|Légèreté|Leichtigkeit|Leveza|Лёгкость|轻量|軽さ
+Antigravità|Antigravity|Antigravedad|Antigravité|Antigravitation|Antigravidade|Антигравитация|反重力|反重力
+antigravità|antigravity|antigravedad|antigravité|Antigravitation|antigravidade|антигравитация|反重力|反重力
+Selezionata|Selected|Seleccionado|Sélectionnée|Ausgewählt|Selecionado|Выбрано|已选择|選択中
+Nuovo|New|Nuevo|Nouveau|Neu|Novo|Новый|新|新記録
+Tuo record|Your record|Tu récord|Ton record|Dein Rekord|Seu recorde|Твой рекорд|你的纪录|あなたの記録
+volo|flight|vuelo|vol|Flug|voo|полёт|飞行|飛行
+Volo|Flight|Vuelo|Vol|Flug|Voo|Полёт|飞行|飛行
+alieni|aliens|alienígenas|aliens|Aliens|alienígenas|пришельцы|外星人|エイリアン
+Tutte le auto|All cars|Todos los coches|Toutes les voitures|Alle Autos|Todos os carros|Все машины|所有赛车|全車
+Terza run · stage per stage|Third run · stage by stage|Tercera vuelta · tramo a tramo|Troisième run · spéciale par spéciale|Dritter Lauf · Etappe für Etappe|Terceira run · etapa por etapa|Третий заезд · этап за этапом|第三轮 · 逐赛段|3回目 · ステージごと
+i 10 migliori tempi|top 10 times|los 10 mejores tiempos|les 10 meilleurs temps|die 10 besten Zeiten|os 10 melhores tempos|10 лучших результатов|前10名成绩|ベスト10
+Schermo intero non supportato: usa F11|Full screen not supported: use F11|Pantalla completa no disponible: usa F11|Plein écran non pris en charge : utilise F11|Vollbild nicht unterstützt: Nimm F11|Tela cheia não suportada: use F11|Полный экран не поддерживается: нажми F11|不支持全屏：请按 F11|全画面に非対応：F11を使ってください
+Il browser non supporta la Gamepad API.|The browser doesn't support the Gamepad API.|El navegador no admite la Gamepad API.|Le navigateur ne prend pas en charge la Gamepad API.|Der Browser unterstützt die Gamepad-API nicht.|O navegador não suporta a Gamepad API.|Браузер не поддерживает Gamepad API.|浏览器不支持 Gamepad API。|ブラウザがGamepad APIに対応していません。
+Errore lettura comandi|Error reading controls|Error al leer los controles|Erreur de lecture des commandes|Fehler beim Lesen der Steuerung|Erro ao ler os controles|Ошибка чтения управления|读取操控出错|操作の読み取りエラー
+Errore|Error|Error|Erreur|Fehler|Erro|Ошибка|错误|エラー
+mappatura non standard: se qualche comando non risponde, riassegnalo qui sotto (i grilletti letti come assi sono supportati).|non-standard mapping: if a control doesn't respond, reassign it below (triggers read as axes are supported).|asignación no estándar: si algún control no responde, reasígnalo abajo (se admiten gatillos leídos como ejes).|disposition non standard : si une commande ne répond pas, réattribue-la ci-dessous (gâchettes lues comme axes acceptées).|abweichende Belegung: Reagiert etwas nicht, unten neu zuweisen (Trigger als Achsen werden unterstützt).|mapeamento não padrão: se algum comando não responder, reatribua abaixo (gatilhos lidos como eixos são aceitos).|нестандартная раскладка: если что-то не работает, переназначь ниже (триггеры-оси поддерживаются).|非标准映射：若有按键无反应，请在下方重新指定（支持以轴读取的扳机）。|非標準マッピング：反応しない操作は下で再設定してください（軸として読まれるトリガーも対応）。
+Il joypad è disattivato: in "Dispositivo" scegli Automatico o Joypad.|The gamepad is off: under "Device" choose Automatic or Gamepad.|El mando está desactivado: en «Dispositivo» elige Automático o Mando.|La manette est désactivée : dans « Périphérique », choisis Automatique ou Manette.|Das Gamepad ist aus: Wähle unter „Gerät“ Automatisch oder Gamepad.|O controle está desativado: em "Dispositivo" escolha Automático ou Controle.|Геймпад отключён: в «Устройстве» выбери «Авто» или «Геймпад».|手柄已停用：请在“设备”中选择自动或手柄。|ゲームパッドは無効です：「デバイス」で自動またはゲームパッドを選んでください。
+Contesto sicuro|Secure context|Contexto seguro|Contexte sécurisé|Sicherer Kontext|Contexto seguro|Безопасный контекст|安全上下文|セキュアコンテキスト
+Nessun joypad esposto dal browser. Premi un pulsante del joypad con la pagina in primo piano.|The browser shows no gamepad. Press a button on it with this page in front.|El navegador no muestra ningún mando. Pulsa un botón con la página en primer plano.|Aucune manette visible. Appuie sur un bouton avec la page au premier plan.|Kein Gamepad gemeldet. Drücke eine Taste, während diese Seite vorn ist.|Nenhum controle exposto pelo navegador. Aperte um botão com a página em primeiro plano.|Браузер не видит геймпад. Нажми на нём кнопку, когда страница на переднем плане.|浏览器未检测到手柄。请在本页面处于前台时按下手柄按键。|ゲームパッドが検出されません。このページを前面にしてボタンを押してください。
+IN USO|IN USE|EN USO|UTILISÉE|AKTIV|EM USO|АКТИВЕН|使用中|使用中
+non standard|non-standard|no estándar|non standard|abweichend|não padrão|нестандартная|非标准|非標準
+mappatura|mapping|asignación|disposition|Belegung|mapeamento|раскладка|映射|マッピング
+collegato|connected|conectado|connectée|verbunden|conectado|подключён|已连接|接続
+pulsanti|buttons|botones|boutons|Tasten|botões|кнопки|按键|ボタン
+assi|axes|ejes|axes|Achsen|eixos|оси|轴|軸
+Letti dal profilo|Read from the profile|Leído del perfil|Lu depuis le profil|Aus dem Profil gelesen|Lido do perfil|Прочитано из профиля|按配置读取|プロファイルから読取
+DA DIETRO|FROM BEHIND|POR DETRÁS|PAR DERRIÈRE|VON HINTEN|POR TRÁS|СЗАДИ|后方来袭|後方から
+Sbloccata: terza run|Unlocked: third run|Desbloqueada: tercera vuelta|Débloquée : troisième run|Freigeschaltet: dritter Lauf|Desbloqueada: terceira run|Открыт: третий заезд|已解锁：第三轮|解放：3回目
+Il volo è fuori uso: si corre a terra, con due navicelle a caccia in ogni stage|Flight is out of order: you race on the ground, with two ships hunting you in every stage|El vuelo está averiado: se corre en tierra, con dos naves al acecho en cada tramo|Le vol est hors service : on court au sol, avec deux vaisseaux en chasse à chaque spéciale|Das Fliegen ist ausgefallen: Es geht am Boden weiter, mit zwei jagenden Schiffen in jeder Etappe|O voo está fora de serviço: corre-se no chão, com duas naves à caça em cada etapa|Полёт отказал: гонка идёт по земле, и на каждом этапе за тобой охотятся два корабля|飞行系统失灵：改为地面比赛，每个赛段都有两艘飞船追击|飛行は故障中：地上を走り、全ステージで2機の宇宙船に追われます
+Auto distrutta! Si riparte dall'inizio|Car destroyed! Back to the start|¡Coche destruido! Se vuelve a empezar|Voiture détruite ! On repart du début|Auto zerstört! Zurück zum Start|Carro destruído! Volta ao início|Машина уничтожена! Начинаем сначала|赛车被毁！从头开始|車が大破！最初からやり直し
+Auto distrutta!|Car destroyed!|¡Coche destruido!|Voiture détruite !|Auto zerstört!|Carro destruído!|Машина уничтожена!|赛车被毁！|車が大破！
+Si riparte con metà salute|Back on track with half health|Vuelves con la mitad de salud|On repart avec la moitié de la santé|Weiter mit halber Gesundheit|Volta com metade da saúde|Продолжаем с половиной прочности|以一半耐久继续|体力半分で再開
+Riparazione|Repair|Reparación|Réparation|Reparatur|Reparo|Ремонт|维修|修理
+Tu|You|Tú|Toi|Du|Você|Ты|你|あなた
+affiancati|side by side|a la par|côte à côte|gleichauf|lado a lado|вровень|并驾齐驱|横並び
+HAI VINTO!|YOU WIN!|¡HAS GANADO!|VICTOIRE !|GEWONNEN!|VOCÊ VENCEU!|ПОБЕДА!|你赢了！|あなたの勝ち！
+PAREGGIO!|DEAD HEAT!|¡EMPATE!|ÉGALITÉ !|UNENTSCHIEDEN!|EMPATE!|НИЧЬЯ!|平局！|引き分け！
+ARRIVATO!|FINISHED!|¡LLEGASTE!|ARRIVÉ !|IM ZIEL!|CHEGOU!|ФИНИШ!|完赛！|ゴール！
+Collegamento perso|Connection lost|Conexión perdida|Connexion perdue|Verbindung verloren|Conexão perdida|Связь потеряна|连接已断开|接続が切れました
+Questa partita è per PC|This game is for PC|Esta partida es para PC|Cette partie est pour PC|Dieses Spiel ist für PCs|Esta partida é para PC|Эта игра для ПК|该对局仅限电脑|このゲームはPC用です
+L'amico gioca dal cellulare: qui si corre solo fra PC|Your friend is on a phone: here only PCs can race|Tu amigo juega desde el móvil: aquí solo corren PC|Ton ami joue sur mobile : ici on ne court qu'entre PC|Dein Freund spielt am Handy: Hier fahren nur PCs gegeneinander|Seu amigo joga no celular: aqui só correm PCs|Друг играет с телефона: здесь гоняются только ПК|好友在用手机：此模式仅限电脑对战|友達はスマホです。対戦はPC同士のみです
+Non si può correre insieme: la sfida è solo fra PC|You can't race together: the challenge is PC only|No podéis correr juntos: el desafío es solo entre PC|Impossible de courir ensemble : le défi est réservé aux PC|Ihr könnt nicht zusammen fahren: Die Herausforderung ist nur für PCs|Não dá para correr juntos: o desafio é só entre PCs|Вместе не получится: вызов только между ПК|无法一起比赛：挑战仅限电脑|一緒に走れません。対戦はPC専用です
+attiva/muta|on/mute|activar/silenciar|activer/couper|an/stumm|ativar/silenciar|вкл./без звука|开启/静音|オン/ミュート
+Marcia|Gear|Marcha|Rapport|Gang|Marcha|Передача|挡位|ギア
+Sup|Srf|Sup|Srf|Bel|Sup|Пкр|路面|路面
+da “car racer driver, T pose” di Chenzoss (Sketchfab)|from “car racer driver, T pose” by Chenzoss (Sketchfab)|de “car racer driver, T pose” de Chenzoss (Sketchfab)|d'après “car racer driver, T pose” de Chenzoss (Sketchfab)|nach „car racer driver, T pose“ von Chenzoss (Sketchfab)|de “car racer driver, T pose” de Chenzoss (Sketchfab)|по модели “car racer driver, T pose” автора Chenzoss (Sketchfab)|基于 Chenzoss 的“car racer driver, T pose”（Sketchfab）|Chenzoss作「car racer driver, T pose」（Sketchfab）より
+CC BY 4.0, modificato|CC BY 4.0, modified|CC BY 4.0, modificado|CC BY 4.0, modifié|CC BY 4.0, bearbeitet|CC BY 4.0, modificado|CC BY 4.0, изменено|CC BY 4.0，已修改|CC BY 4.0、改変
+NATA PER CORRERE|BORN TO RACE|NACIDA PARA CORRER|NÉE POUR LA COURSE|ZUM RENNEN GEBOREN|NASCIDA PARA CORRER|РОЖДЕНА ДЛЯ ГОНОК|为赛道而生|走るために生まれた
+GRIP SU OGNI FONDO|GRIP ON EVERY SURFACE|AGARRE EN TODO TERRENO|DE L'ADHÉRENCE PARTOUT|GRIP AUF JEDEM BELAG|ADERÊNCIA EM TODO PISO|СЦЕПЛЕНИЕ НА ЛЮБОМ ПОКРЫТИИ|全路面抓地|あらゆる路面でグリップ
+PROTEZIONE TOTALE|TOTAL PROTECTION|PROTECCIÓN TOTAL|PROTECTION TOTALE|VOLLER SCHUTZ|PROTEÇÃO TOTAL|ПОЛНАЯ ЗАЩИТА|全面保护|完全保護
+CARICA ISTANTANEA|INSTANT CHARGE|CARGA INSTANTÁNEA|CHARGE INSTANTANÉE|SOFORT GELADEN|CARGA INSTANTÂNEA|МГНОВЕННЫЙ ЗАРЯД|瞬间充能|瞬間チャージ
+PIÙ BOOST, MENO LAG|MORE BOOST, LESS LAG|MÁS SOPLADO, MENOS RETRASO|PLUS DE BOOST, MOINS DE LAG|MEHR BOOST, WENIGER LAG|MAIS BOOST, MENOS LAG|БОЛЬШЕ НАДДУВА, МЕНЬШЕ ЛАГА|更强增压，更少迟滞|もっとブースト、ラグは少なく
+IL PIENO DEI CAMPIONI|THE CHAMPIONS' FUEL|EL LLENO DE LOS CAMPEONES|LE PLEIN DES CHAMPIONS|DER SPRIT DER SIEGER|O TANQUE DOS CAMPEÕES|ТОПЛИВО ЧЕМПИОНОВ|冠军之选|チャンピオンの燃料
+FRESCA COME IL VENTO|FRESH AS THE WIND|FRESCA COMO EL VIENTO|FRAÎCHE COMME LE VENT|FRISCH WIE DER WIND|FRESCA COMO O VENTO|СВЕЖАЯ, КАК ВЕТЕР|清爽如风|風のように爽やか
+IL SUONO DELLA POTENZA|THE SOUND OF POWER|EL SONIDO DE LA POTENCIA|LE SON DE LA PUISSANCE|DER KLANG DER KRAFT|O SOM DA POTÊNCIA|ЗВУК МОЩИ|力量之声|パワーの音
+NATI PER LO STERRATO|BORN FOR THE DIRT|NACIDOS PARA LA TIERRA|NÉS POUR LA TERRE|FÜR SCHOTTER GEBOREN|NASCIDOS PARA A TERRA|РОЖДЕНЫ ДЛЯ ГРУНТА|为泥地而生|ダートのために生まれた
+ELEGANZA IN VELOCITÀ|ELEGANCE AT SPEED|ELEGANCIA A TODA VELOCIDAD|L'ÉLÉGANCE EN VITESSE|ELEGANZ IN BEWEGUNG|ELEGÂNCIA EM VELOCIDADE|ЭЛЕГАНТНОСТЬ НА СКОРОСТИ|优雅疾驰|速さの中の優雅さ
+FRENA PIÙ TARDI|BRAKE LATER|FRENA MÁS TARDE|FREINE PLUS TARD|SPÄTER BREMSEN|FREIE MAIS TARDE|ТОРМОЗИ ПОЗЖЕ|更晚刹车|もっと遅くブレーキ
+PURA DALLE VETTE|PURE FROM THE PEAKS|PURA DE LAS CUMBRES|PURE DES SOMMETS|REIN VOM GIPFEL|PURA DAS MONTANHAS|ЧИСТОТА ВЕРШИН|源自高峰的纯净|山頂の清らかさ
+OGNI MILLESIMO CONTA|EVERY MILLISECOND COUNTS|CADA MILÉSIMA CUENTA|CHAQUE MILLIÈME COMPTE|JEDE TAUSENDSTEL ZÄHLT|CADA MILÉSIMO CONTA|ВАЖНА КАЖДАЯ ТЫСЯЧНАЯ|分毫必争|千分の一秒が勝負
+ACCENSIONE PERFETTA|PERFECT IGNITION|ENCENDIDO PERFECTO|ALLUMAGE PARFAIT|PERFEKTE ZÜNDUNG|IGNIÇÃO PERFEITA|ИДЕАЛЬНОЕ ЗАЖИГАНИЕ|完美点火|完璧な点火
+IL VOSTRO PATRIMONIO, AL SICURO|YOUR WEALTH, SAFE|SU PATRIMONIO, SEGURO|VOTRE PATRIMOINE, EN SÉCURITÉ|IHR VERMÖGEN, SICHER|SEU PATRIMÔNIO, SEGURO|ВАШ КАПИТАЛ В БЕЗОПАСНОСТИ|您的财富，安全无忧|大切な資産を安全に
+FRESCA COME IL MARE|FRESH AS THE SEA|FRESCA COMO EL MAR|FRAÎCHE COMME LA MER|FRISCH WIE DAS MEER|FRESCA COMO O MAR|СВЕЖАЯ, КАК МОРЕ|清新如海|海のように爽やか
+ENERGIA CHE NON MOLLA|ENERGY THAT NEVER QUITS|ENERGÍA QUE NO SE RINDE|L'ÉNERGIE QUI NE LÂCHE RIEN|ENERGIE, DIE DURCHHÄLT|ENERGIA QUE NÃO DESISTE|ЭНЕРГИЯ БЕЗ УСТАЛИ|能量永不停歇|尽きないエネルギー
+SERE IN COSTA AZZURRA|RIVIERA EVENINGS|NOCHES EN LA RIVIERA|SOIRÉES SUR LA RIVIERA|ABENDE AN DER RIVIERA|NOITES NA RIVIERA|ВЕЧЕРА НА РИВЬЕРЕ|里维埃拉之夜|リビエラの夜
+VOLA SULLA RIVIERA|FLY TO THE RIVIERA|VUELA A LA RIVIERA|VOLEZ VERS LA RIVIERA|FLIEG AN DIE RIVIERA|VOE PARA A RIVIERA|ЛЕТИ НА РИВЬЕРУ|飞往里维埃拉|リビエラへ飛ぼう
+IL MARE IN PRIMA CLASSE|THE SEA IN FIRST CLASS|EL MAR EN PRIMERA CLASE|LA MER EN PREMIÈRE CLASSE|DAS MEER ERSTER KLASSE|O MAR EM PRIMEIRA CLASSE|МОРЕ ПЕРВЫМ КЛАССОМ|头等舱般的大海|海をファーストクラスで
+SEMPRE IN LINEA|ALWAYS ON THE LINE|SIEMPRE EN LÍNEA|TOUJOURS EN LIGNE|IMMER AUF DRAHT|SEMPRE NA LINHA|ВСЕГДА НА СВЯЗИ|永远在线|いつもつながる
+OGNI MESE IN EDICOLA|EVERY MONTH AT NEWSSTANDS|CADA MES EN TU QUIOSCO|CHAQUE MOIS EN KIOSQUE|JEDEN MONAT AM KIOSK|TODO MÊS NAS BANCAS|КАЖДЫЙ МЕСЯЦ В КИОСКАХ|每月报刊亭有售|毎月売店で発売
+ACQUA MINERALE|MINERAL WATER|AGUA MINERAL|EAU MINÉRALE|MINERALWASSER|ÁGUA MINERAL|МИНЕРАЛЬНАЯ ВОДА|矿泉水|ミネラルウォーター
+BANCA PRIVATA|PRIVATE BANK|BANCA PRIVADA|BANQUE PRIVÉE|PRIVATBANK|BANCO PRIVADO|ЧАСТНЫЙ БАНК|私人银行|プライベートバンク
+BATTERIE|BATTERIES|BATERÍAS|BATTERIES|BATTERIEN|BATERIAS|АККУМУЛЯТОРЫ|蓄电池|バッテリー
+BIRRA CHIARA|LAGER BEER|CERVEZA RUBIA|BIÈRE BLONDE|HELLES BIER|CERVEJA CLARA|СВЕТЛОЕ ПИВО|淡啤酒|ラガービール
+CANDELE|SPARK PLUGS|BUJÍAS|BOUGIES|ZÜNDKERZEN|VELAS DE IGNIÇÃO|СВЕЧИ ЗАЖИГАНИЯ|火花塞|スパークプラグ
+CARBURANTI|FUELS|CARBURANTES|CARBURANTS|KRAFTSTOFFE|COMBUSTÍVEIS|ТОПЛИВО|燃油|燃料
+PNEUMATICI 4X4|4X4 TYRES|NEUMÁTICOS 4X4|PNEUS 4X4|4X4-REIFEN|PNEUS 4X4|ШИНЫ 4X4|4X4 轮胎|4X4タイヤ
+AUTOMOBILI|AUTOMOBILES|AUTOMÓVILES|AUTOMOBILES|AUTOMOBILE|AUTOMÓVEIS|АВТОМОБИЛИ|汽车|自動車
+Lingua|Language|Idioma|Langue|Sprache|Idioma|Язык|语言|言語
 `;
-// frasi con un numero dentro ({0})
+// frasi composte: {0}…{9} un numero o un tempo, {n} un testo da tradurre a sua volta (nome di un'auto, di una pista), {p} il nome di una persona (resta com'è), {k} come {n} ma di un pezzo solo, senza « · »
 const I18N_PAT_SRC=`
+Classifica {k}|{k} leaderboard|Clasificación {k}|Classement {k}|Rangliste {k}|Classificação {k}|Рейтинг: {k}|{k} 排行榜|{k} ランキング
+Primo tempo con {n}|First time with {n}|Primer tiempo con {n}|Premier temps avec {n}|Erste Zeit mit {n}|Primeiro tempo com {n}|Первое время: {n}|{n} 的首个成绩|{n}の初タイム
+🏆 Nuovo record {n}  −{0}s|🏆 New record {n}  −{0}s|🏆 Nuevo récord {n}  −{0}s|🏆 Nouveau record {n}  −{0}s|🏆 Neuer Rekord {n}  −{0}s|🏆 Novo recorde {n}  −{0}s|🏆 Новый рекорд {n}  −{0}s|🏆 {n} 新纪录  −{0}s|🏆 新記録 {n}  −{0}s
+Tappa {0} completata|Stage {0} complete|Tramo {0} completado|Spéciale {0} terminée|Etappe {0} geschafft|Etapa {0} concluída|Этап {0} пройден|第{0}赛段完成|ステージ{0}完走
+Anteprima di {n}|Preview of {n}|Vista previa de {n}|Aperçu de {n}|Vorschau: {n}|Prévia de {n}|Превью: {n}|{n} 预览|{n}のプレビュー
+Versioni diverse del gioco: tu {0}, l'amico {1}. Aggiornate tutti e due|Different game versions: you {0}, your friend {1}. Update both|Versiones distintas del juego: tú {0}, tu amigo {1}. Actualizad los dos|Versions différentes du jeu : toi {0}, ton ami {1}. Mettez à jour tous les deux|Verschiedene Spielversionen: du {0}, dein Freund {1}. Bitte beide aktualisieren|Versões diferentes do jogo: você {0}, seu amigo {1}. Atualizem os dois|Разные версии игры: у тебя {0}, у друга {1}. Обновитесь оба|游戏版本不同：你 {0}，好友 {1}。请双方更新|ゲームのバージョンが違います：あなた {0}、友達 {1}。両方更新してください
+{p} si è scollegato|{p} disconnected|{p} se ha desconectado|{p} s'est déconnecté|{p} hat die Verbindung getrennt|{p} se desconectou|{p}: связь прервана|{p} 已断开连接|{p}が切断しました
+{p} ha lasciato la gara|{p} left the race|{p} ha abandonado la carrera|{p} a quitté la course|{p} hat das Rennen verlassen|{p} saiu da corrida|{p} покидает гонку|{p} 离开了比赛|{p}がレースを離れました
+{p} è uscito|{p} left|{p} ha salido|{p} est parti|{p} ist gegangen|{p} saiu|{p} выходит|{p} 已离开|{p}が退出しました
+💥 {p} è esploso!|💥 {p} blew up!|💥 ¡{p} ha explotado!|💥 {p} a explosé !|💥 {p} ist explodiert!|💥 {p} explodiu!|💥 {p}: взрыв!|💥 {p} 爆炸了！|💥 {p}が爆発！
+In attesa di {p}…|Waiting for {p}…|Esperando a {p}…|En attente de {p}…|Warte auf {p}…|Esperando {p}…|Ждём: {p}…|等待 {p}…|{p}を待っています…
+Aspettiamo {p}…|Waiting for {p}…|Esperando a {p}…|On attend {p}…|Warten auf {p}…|Esperando {p}…|Ждём: {p}…|等待 {p}…|{p}を待っています…
+{p} non risponde…|{p} isn't responding…|{p} no responde…|{p} ne répond pas…|{p} antwortet nicht…|{p} não responde…|{p} не отвечает…|{p} 没有响应…|{p}の応答がありません…
+davanti di {0} s|ahead by {0} s|delante por {0} s|devant de {0} s|{0} s voraus|{0} s à frente|впереди на {0} с|领先 {0} 秒|{0}秒先行
+dietro di {0} s|behind by {0} s|detrás por {0} s|derrière de {0} s|{0} s zurück|{0} s atrás|позади на {0} с|落后 {0} 秒|{0}秒遅れ
+HA VINTO {p}|{p} WINS|GANA {p}|{p} A GAGNÉ|{p} GEWINNT|{p} VENCEU|ПОБЕДА: {p}|{p} 获胜|{p}の勝ち
+{p} è arrivato: {0}|{p} finished: {0}|{p} ha llegado: {0}|{p} est arrivé : {0}|{p} ist im Ziel: {0}|{p} chegou: {0}|{p} на финише: {0}|{p} 完赛：{0}|{p}がゴール：{0}
+Tu {0} · {p} {1} · distacco {2} s|You {0} · {p} {1} · gap {2} s|Tú {0} · {p} {1} · diferencia {2} s|Toi {0} · {p} {1} · écart {2} s|Du {0} · {p} {1} · Abstand {2} s|Você {0} · {p} {1} · diferença {2} s|Ты {0} · {p} {1} · отрыв {2} с|你 {0} · {p} {1} · 差距 {2} 秒|あなた {0} · {p} {1} · 差 {2} 秒
+penalità comprese: tu +{0} s · {p} +{1} s|penalties included: you +{0} s · {p} +{1} s|penalizaciones incluidas: tú +{0} s · {p} +{1} s|pénalités comprises : toi +{0} s · {p} +{1} s|inklusive Strafen: du +{0} s · {p} +{1} s|penalidades incluídas: você +{0} s · {p} +{1} s|со штрафами: ты +{0} с · {p} +{1} с|含罚时：你 +{0} 秒 · {p} +{1} 秒|ペナルティ込み：あなた +{0}秒 · {p} +{1}秒
+{p} sceglie la pista e dà il via…|{p} picks the track and starts the race…|{p} elige la pista y da la salida…|{p} choisit la piste et donne le départ…|{p} wählt die Strecke und startet…|{p} escolhe a pista e dá a largada…|{p} выбирает трассу и даёт старт…|{p} 正在选择赛道并发车…|{p}がコースを選んでスタートします…
+⚠ Troppo lontano dalla pista! Torna indietro: {0}|⚠ Too far from the track! Go back: {0}|⚠ ¡Demasiado lejos de la pista! Vuelve: {0}|⚠ Trop loin de la piste ! Reviens : {0}|⚠ Zu weit von der Strecke! Zurück: {0}|⚠ Longe demais da pista! Volte: {0}|⚠ Слишком далеко от трассы! Вернись: {0}|⚠ 离赛道太远！请返回：{0}|⚠ コースから離れすぎ！戻って：{0}
+POSIZIONE {0}°|POSITION {0}|POSICIÓN {0}.º|POSITION {0}|PLATZ {0}|POSIÇÃO {0}º|МЕСТО {0}|第 {0} 名|{0}位
 Partita salvata: {0}|Game saved: {0}|Partida guardada: {0}|Partie sauvegardée : {0}|Spiel gespeichert: {0}|Jogo salvo: {0}|Игра сохранена: {0}|已保存：{0}|セーブしました：{0}
 Partita salvata|Game saved|Partida guardada|Partie sauvegardée|Spiel gespeichert|Jogo guardado|Игра сохранена|游戏已保存|セーブしました
 Il volo è tornato|Flight is back|El vuelo ha vuelto|Le vol est de retour|Das Fliegen ist zurück|O voo voltou|Полёт вернулся|飞行能力恢复了|飛行が戻った
@@ -1890,8 +2048,9 @@ for(const row of I18N_SRC.split('\n')){
 }
 for(const row of I18N_PAT_SRC.split('\n')){
   const p=row.split('|');if(p.length<LANGS.length) continue;
-  const re=new RegExp(p[0].replace(/[.*+?^$()[\]\\|]/g,'\\$&').replace('{0}','([^\\s]+)'));
-  LANGS.forEach((l,i)=>{if(i) I18N_PAT[l.id].push([re,p[i].replace('{0}','$1')]);});
+  // (con {n}, {p} o più pezzi dentro il modello vale per la frase intera; se no, anche per un pezzo)
+  const ks=[],intera=/\{[npk]\}|: | · /.test(p[0]),re=new RegExp((intera?'^':'')+i18nNorm(p[0]).replace(/[.*+?^$()[\]\\|]/g,'\\$&').replace(/\{(\w)\}/g,(m,k)=>{ks.push(k);return k==='n'||k==='p'?'(.+?)':k==='k'?'((?:(?! · ).)+?)':'([^\\s]+)';})+(intera?'$':''));
+  LANGS.forEach((l,i)=>{if(i) I18N_PAT[l.id].push([re,(...a)=>p[i].replace(/\{(\w)\}/g,(m,k)=>{const v=a[ks.indexOf(k)+1];return k==='n'||k==='k'||v==='L\'amico'||v==='Amico'?translate(v):v;}),intera]);});
 }
 const I18N_MAXW=8;   // parole al massimo in un gruppo cercato nel dizionario
 let LANG=(()=>{
@@ -1910,10 +2069,17 @@ function translate(s){
   else{
     const m=n.match(/^([^\p{L}\d]*)(.*?)([^\p{L}\d]*)$/u);
     if(m&&m[2]&&D[m[2]]) out=m[1]+D[m[2]]+m[3];
+    // (simbolo davanti e punteggiatura che fa parte della frase: «💥 Auto distrutta!», «🔍 Diagnostica joypad (…)»)
+    else if(m&&m[1]&&D[n.slice(m[1].length)]) out=m[1]+D[n.slice(m[1].length)];
   }
   if(out===null){
+    // frase di più pezzi («Classifica · Prima run · i 10 migliori tempi», righe, «etichetta: valore»): prima i modelli della frase intera,
+    // poi ogni pezzo per conto suo, così valgono anche le voci del dizionario con numeri o virgole dentro
+    for(const [re,rep,intera] of I18N_PAT[LANG]) if(intera&&re.test(n)){const res=lead+n.replace(re,rep)+trail;i18nCache.set(s,res);return res;}
+    const pz=s.split(/(\s*\n\s*| {2,}| [·—•] |: (?=\S))/);
+    if(pz.length>1){const q=pz.map((x,i)=>i%2?x:translate(x)),res=q.join('');if(i18nCache.size>4000) i18nCache.clear();i18nCache.set(s,res);return res;}
     let t=n,pat=false;
-    for(const [re,rep] of I18N_PAT[LANG]) if(re.test(t)){t=t.replace(re,rep);pat=true;}
+    for(const [re,rep,intera] of I18N_PAT[LANG]) if(re.test(t)){t=t.replace(re,rep);pat=true;if(intera){const res=lead+t+trail;i18nCache.set(s,res);return res;}}
     // gruppi di parole: si cerca il gruppo più lungo presente nel dizionario, da sinistra a destra
     out=t.replace(/[\p{L}][\p{L}'’]*(?: [\p{L}][\p{L}'’]*)*/gu,run=>{
       if(D[run]) return D[run];
@@ -2002,7 +2168,7 @@ function languageFlag(id){
 function updateLanguageButtons(){
   const l=LANGS.find(l=>l.id===LANG)||LANGS[0];
   for(const el of document.querySelectorAll('#langBtn,#titleSplash .introLanguage')){
-    el.innerHTML=languageFlag(l.id)+'<span>Lingua · '+l.name+'</span>';
+    el.innerHTML=languageFlag(l.id)+'<span>'+translate('Lingua')+' · '+l.name+'</span>';
     el.setAttribute('aria-label','Lingua · Language · '+l.name);
   }
 }
@@ -11752,7 +11918,7 @@ function drawProduct(g,type,cx,cy,s,sp){
   g.restore();
 }
 function boardMat(key){
-  if(boardMats[key]) return boardMats[key];
+  if(boardMats[key]&&boardMats[key].lingua===LANG) return boardMats[key];   // (categoria e slogan nella lingua scelta: cambiata la lingua si ristampa)
   // cartellone stampato: fondo nel colore del marchio con sfumatura e bande diagonali, nastro a scacchi in
   // basso, logo grande, categoria e slogan a sinistra, il prodotto illustrato a destra
   const sp=SPONSORS[key],lc=logoCanvas(key),W=1024,H=416,c=document.createElement('canvas');c.width=W;c.height=H;
@@ -11762,12 +11928,12 @@ function boardMat(key){
   for(let i=0;i<W/22;i++) for(let j=0;j<2;j++){g.fillStyle=(i+j)%2?'#111':'#f4f4f4';g.fillRect(i*22,H-44+j*22,22,22);}
   const s=Math.min(560/lc.width,170/lc.height);g.drawImage(lc,36,40,lc.width*s,lc.height*s);
   const txt=light?'#141414':'#ffffff';
-  g.fillStyle=txt;g.globalAlpha=0.85;g.font='bold 30px "Segoe UI", Arial, sans-serif';g.textBaseline='alphabetic';g.fillText((sp.sub||'').toUpperCase(),44,262);g.globalAlpha=1;
-  g.font='italic 900 46px "Arial Black", Impact, sans-serif';g.fillText(sp.slogan||'',44,326);
+  g.fillStyle=txt;g.globalAlpha=0.85;g.font='bold 30px "Segoe UI", Arial, sans-serif';g.textBaseline='alphabetic';g.fillText(T((sp.sub||'').toUpperCase()),44,262,W-420);g.globalAlpha=1;
+  g.font='italic 900 46px "Arial Black", Impact, sans-serif';g.fillText(T(sp.slogan||''),44,326,W-88);
   drawProduct(g,sp.prod||'oil',W-210,H/2-22,128,sp);
   g.strokeStyle='rgba(0,0,0,0.5)';g.lineWidth=10;g.strokeRect(5,5,W-10,H-10);
   const t=new THREE.CanvasTexture(c);t.anisotropy=8;sharedRes.add(t);
-  return (boardMats[key]=(()=>{const m=new THREE.MeshLambertMaterial({map:t});sharedRes.add(m);return m;})());
+  return (boardMats[key]=(()=>{const m=new THREE.MeshLambertMaterial({map:t});m.lingua=LANG;sharedRes.add(m);return m;})());
 }
 [propCylGeo,propBoxGeo,propTyreGeo,propPrismGeo,propMat,lampHeadMat,boardBackMat].forEach(r=>sharedRes.add(r));
 const PROP_COL={
@@ -18874,9 +19040,9 @@ function drawScreen(S){
     const gr=g.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#e8564f');gr.addColorStop(1,'#ff9a3c');
     g.fillStyle=gr;g.fillRect(0,0,W,38);
     g.fillStyle='#fff';g.font='900 24px "Arial Black", Impact, sans-serif';g.textAlign='left';MARCHIO.scrivi(g,'DUST & MOTORS',12,20);
-    g.textAlign='right';g.font='bold 19px "Segoe UI", Arial, sans-serif';g.fillText(gameMode==='ta'?'TIME ATTACK':'STAGE '+stage+'/'+TOTAL_STAGES,W-12,20);
+    g.textAlign='right';g.font='bold 19px "Segoe UI", Arial, sans-serif';g.fillText(gameMode==='ta'?T('Time Attack').toUpperCase():T('Stage').toUpperCase()+' '+stage+'/'+TOTAL_STAGES,W-12,20,W*.5);
     g.textAlign='center';g.fillStyle='#ffcf5c';g.font='bold 21px "Segoe UI", Arial, sans-serif';
-    g.fillText(((COURSES[course]&&COURSES[course].name)||'').toUpperCase(),W/2,57);
+    g.fillText(T((COURSES[course]&&COURSES[course].name)||'').toUpperCase(),W/2,57,W-30);
     let big,sub,col='#ffffff';
     const go=running&&countdownT<=0;
     if(S.kind==='start'){
@@ -18890,8 +19056,8 @@ function drawScreen(S){
       else if(go){big=fmtTime(elapsed);sub='TEMPO IN DIRETTA';}
       else{big='ARRIVO';sub='FINISH';}
     }
-    g.fillStyle=col;g.font='900 78px "Arial Black", Impact, sans-serif';g.fillText(big,W/2,113);
-    g.fillStyle='#c9d3de';g.font='bold 17px "Segoe UI", Arial, sans-serif';g.fillText(sub,W/2,157);
+    g.fillStyle=col;g.font='900 78px "Arial Black", Impact, sans-serif';g.fillText(T(big),W/2,113,W-30);
+    g.fillStyle='#c9d3de';g.font='bold 17px "Segoe UI", Arial, sans-serif';g.fillText(T(sub),W/2,157,W-30);
     // nastro degli sponsor che scorre in basso
     g.fillStyle='#eef0f2';g.fillRect(0,H-42,W,42);
     if(!S.tick){S.tick=keys.map(k=>{const lc=logoCanvas(k);return {lc,w:lc.width*30/lc.height};});S.tickW=S.tick.reduce((a,b)=>a+b.w+24,0);}
@@ -19685,15 +19851,15 @@ function buildPalco(cx,cy,heading,elev,zone,rng,person,fin){
   for(const sx of [-1,1]) trussBar(grp,alu,P(sx*tx,TH+0.15,-tz+0.15),P(sx*tx,TH+0.15,tz-0.15),0.3);
   // tettoia e mantovana con il nome dello stage
   padBox(grp,W+0.5,0.06,D+0.6,black,0,TH+0.36,-0.05);
-  const name=(REAL[course]&&REAL[course].name||'').toUpperCase();
+  const name=T(REAL[course]&&REAL[course].name||'').toUpperCase();
   const val=canvasMat(1024,96,(g,w,h)=>{g.fillStyle='#16181c';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=24){g.fillStyle=(x/24)%2?'#f2f2ee':'#16181c';g.fillRect(x,0,24,12);g.fillStyle=(x/24)%2?'#16181c':'#f2f2ee';g.fillRect(x,12,24,12);}
-    g.fillStyle='#ffffff';g.font='900 50px "Arial Black", Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText((fin?'ARRIVO · ':'PARTENZA · ')+name,w/2,60);});
+    g.fillStyle='#ffffff';g.font='900 50px "Arial Black", Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(T(fin?'ARRIVO':'PARTENZA')+' · '+name,w/2,60,w-60);});
   padBox(grp,W+0.5,0.5,0.06,[black,black,black,black,val,black],0,TH+0.1,D/2+0.28);
   // fondale: il nome dello stage grande, la riga degli sponsor, la bandiera a scacchi
   const back=canvasMat(1024,560,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,fin?'#7a1d16':'#123a6e');gr.addColorStop(1,fin?'#2a0a08':'#081a33');g.fillStyle=gr;g.fillRect(0,0,w,h);
     g.globalAlpha=0.1;g.fillStyle='#ffffff';for(let k=-h;k<w;k+=46){g.beginPath();g.moveTo(k,h);g.lineTo(k+h*0.6,0);g.lineTo(k+h*0.6+18,0);g.lineTo(k+18,h);g.fill();}g.globalAlpha=1;
-    g.fillStyle='#ffffff';g.textAlign='center';g.font='900 120px "Arial Black", Impact, sans-serif';g.fillText(fin?'ARRIVO':'PARTENZA',w/2,180);
-    g.font='bold 44px "Segoe UI", Arial, sans-serif';g.fillStyle='#e9edf2';g.fillText(name,w/2,250);
+    g.fillStyle='#ffffff';g.textAlign='center';g.font='900 120px "Arial Black", Impact, sans-serif';g.fillText(T(fin?'ARRIVO':'PARTENZA'),w/2,180,w-80);
+    g.font='bold 44px "Segoe UI", Arial, sans-serif';g.fillStyle='#e9edf2';g.fillText(name,w/2,250,w-80);
     g.fillStyle='#f2f2ee';g.fillRect(0,300,w,170);let x=30;for(let k=0;x<w-60;k++){const lc=logoCanvas(keys[(k*5+2)%keys.length]),lw=lc.width*110/lc.height;g.drawImage(lc,x,330,lw,110);x+=lw+50;}
     for(let x2=0;x2<w;x2+=32) for(let y=490;y<h;y+=32){g.fillStyle=((x2+y)/32)%2?'#111':'#f2f2ee';g.fillRect(x2,y,32,32);}});
   {const m=new THREE.Mesh(new THREE.PlaneGeometry(W-0.4,TH-PH-0.15),back);m.position.set(0,(TH+PH)/2-0.05,-D/2+0.12);grp.add(m);
@@ -20573,7 +20739,7 @@ function crowdReplayEnd(){
 let PARTY_MATS=null;
 const partyBannerGeo=new THREE.BoxGeometry(1,1,1);sharedRes.add(partyBannerGeo);
 function partyBannerMats(){
-  if(PARTY_MATS) return PARTY_MATS;
+  if(PARTY_MATS&&PARTY_MATS.lang===LANG) return PARTY_MATS;   // (i cartelli del pubblico nella lingua scelta)
   const edge=new THREE.MeshLambertMaterial({color:0xe8e8e8});sharedRes.add(edge);
   const banner=(txt,bg,fg)=>{const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');
     g.fillStyle=bg;g.fillRect(0,0,512,128);g.strokeStyle=fg;g.lineWidth=6;g.strokeRect(10,10,492,108);
@@ -20581,7 +20747,7 @@ function partyBannerMats(){
     g.fillStyle=fg;g.font='900 62px "Arial Black", Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';MARCHIO.scrivi(g,txt,256,68,470);
     const t=new THREE.CanvasTexture(c);t.anisotropy=4;const m=new THREE.MeshLambertMaterial({map:t});sharedRes.add(t);sharedRes.add(m);
     return [edge,edge,edge,edge,m,m];};
-  PARTY_MATS=[banner('GRANDE!','#ffffff','#c0392b'),banner('CAMPIONE!','#ffcf5c','#1b2418'),banner('DUST & MOTORS','#1f5fae','#ffffff'),banner('BRAVO!','#2e8b57','#ffffff')];
+  PARTY_MATS=[banner(T('GRANDE!'),'#ffffff','#c0392b'),banner(T('CAMPIONE!'),'#ffcf5c','#1b2418'),banner('DUST & MOTORS','#1f5fae','#ffffff'),banner(T('BRAVO!'),'#2e8b57','#ffffff')];PARTY_MATS.lang=LANG;
   return PARTY_MATS;
 }
 function startParty(){
@@ -23408,7 +23574,7 @@ function splitBoardTex(k){
   const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');
   g.fillStyle='#2a1440';g.fillRect(0,0,256,96);g.fillStyle='#b768ff';g.fillRect(0,0,256,10);g.fillRect(0,86,256,10);
   g.fillStyle='#fff';g.font='bold 30px Segoe UI, sans-serif';g.textAlign='center';g.textBaseline='middle';
-  g.fillText('INTERMEDIO',112,50);g.fillStyle='#d4a6ff';g.font='bold 54px Segoe UI, sans-serif';g.fillText(k,222,52);
+  g.fillText(T('INTERMEDIO'),104,50,186);g.fillStyle='#d4a6ff';g.font='bold 54px Segoe UI, sans-serif';g.fillText(k,222,52);
   return new THREE.CanvasTexture(c);
 }
 const splitLineTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=8;const g=c.getContext('2d');
@@ -32154,7 +32320,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.423'),()=>window.__ALIENI);
+window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.424'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
@@ -32164,7 +32330,7 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.creat
   if(/[?&]canto\b/.test(location.search)){const sc=document.createElement('script');sc.src='canto.js?v='+Date.now();document.body.appendChild(sc);}
 }
 // (sfida a due giocatori: duello.js, solo nel programma per Windows; nel browser la voce del menu non c'è)
-if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.423',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
+if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.424',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
 updateScene();// app installata (PWA): il service worker conserva gioco e motore 3D per giocare anche offline (solo su https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 requestAnimationFrame(loop);},0);})();
