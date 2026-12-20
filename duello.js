@@ -13,16 +13,19 @@ const G=E(`({get car(){return car},get running(){return running},get countdownT(
   buildCarModel,updateSusp,animWhips,animFlaps,emitParticle,tyreDustColor,titleOpen,pauseOpen,inRetro,startTimeAttack,fmtTime,CRASH,FIS3,ENGINE_FAIL,EXPL,CAR_DIM,CAR_MASS,M_PER_W,KMH,SMOKE_FX,FIRE_FX,BLAST_FX,SPARK_FX,CHUNK_FX,engineBay,startEngineFail,fsMsg,rumble,
   thump,burst,debris,leggi3v,flying,get cpIdx(){return cpIdx},get penTotal(){return penTotal},get partyOn(){return partyOn},get camShake(){return camShake},set camShake(v){camShake=v},get sfxBase(){return sfxImpact},COURSES,COURSE_ORDER,carName,setCar,set savedCarId(v){savedCarId=v},set pilotName(v){pilotName=v}})`);
 const GV=((document.querySelector('#titleVer [data-noi18n]')||{}).textContent||'').match(/\d+\.\d+/)?.[0]||'?';   // (versione del gioco: le piste devono essere identiche)
-const VERSIONE=5,PASSO=1/40,N=26;
-const D=window.__DUELLO={on:false,stato:'fermo',amico:null,T0:null,esito:{},hp:100,hpLui:100,regole:{contatto:true},stat:{inviati:0,ricevuti:0,err:0,errMax:0,eta:0}};
+const VERSIONE=6,PASSO=1/40,N=26;
+const D=window.__DUELLO={on:false,stato:'fermo',amico:null,T0:null,esito:{},hp:100,hpLui:100,regole:{contatto:true},stat:{inviati:0,ricevuti:0,err:0,errMax:0,eta:0,persi:0,singhiozzi:0,ignorati:0}};
 
-// ---- orologio comune: quello di chi ospita (off = differenza, stimata col giro di andata e ritorno più breve) ----
-let off=0,rttMin=1e9;const ora=()=>performance.now()+off;
+// ---- orologio comune: quello di chi ospita (off = differenza, stimata coi viaggi più rapidi, contati a parte per andata e ritorno: una pagina occupata ritarda un verso solo) ----
+let off=0,rttMin=1e9,vaMin=1e12,tornaMin=1e12;const ora=()=>performance.now()+off;
 D.ora=ora;
 
 // ---- collegamento ----
+let veloce=false;
 let filo=null,ospita=false;
 const manda=o=>{if(filo&&filo.vivo()) filo.manda(JSON.stringify(o));};
+// (urgenti: urti e orologio; possono arrivare più volte, anche da due strade: vale la prima copia)
+let mieI=0,visti=new Set();const urge=o=>{if(!filo||!filo.vivo()) return;o.i=++mieI;(filo.urgente||filo.manda)(JSON.stringify(o));};
 // opz = {ospita, pista, regole, subito: parte da sola}; poi chi ha il filo chiama D.dentro() quando sono in due, D.testo, D.dati, D.via
 D.collega=(f,opz)=>{filo=f;ospita=!!opz.ospita;D.ospita=ospita;if(opz.regole) Object.assign(D.regole,opz.regole);D.opz=opz;if(opz.pista) D.pista=opz.pista;D.stato='cerca';};
 D.dentro=()=>{if(!D.on) aperto();};
@@ -30,14 +33,16 @@ D.testo=t=>{let m;try{m=JSON.parse(t);}catch(x){return;}if(D.on&&m&&typeof m==='
 D.dati=b=>{if(D.on&&b.byteLength===N*4) posa(new Float32Array(b));};
 D.via=()=>chiudi((D.amico?D.amico.nome:'L\'amico')+' si è scollegato');
 function aperto(){
-  D.on=true;D.stato='collegati';D.amico=null;presentati();
+  D.on=true;D.stato='collegati';D.amico=null;visti.clear();presentati();
 }
 const presentati=()=>manda({k:'info',v:VERSIONE,gv:GV,nome:G.pilotName||'Pilota',auto:G.curCarId,colore:G.carVar[G.curCarId],lite:G.LITE});
 // accordo degli orologi (chi entra chiede l'ora a chi ospita): a pista caricata, prima di dirsi pronti — durante il caricamento il PC è
 // occupato e le risposte arrivano in ritardo, il VIA finiva sfasato anche di 0,4 s. Vale lo scambio più rapido fra tanti
 const pausa=ms=>new Promise(r=>setTimeout(r,ms));
-async function accorda(){rttMin=1e9;let buoni=0;for(let i=0;i<60&&D.on&&buoni<12;i++){const prima=rttMin;manda({k:'ping',a:performance.now()});await pausa(60);if(i>3&&rttMin<1e8&&prima-rttMin<1) buoni++;}await pausa(120);}
-function chiudi(perche){if(!D.on) return;if(motivo){perche=motivo;motivo='';}D.on=false;D.stato='chiuso';D.amico=null;avviso(perche,6000);
+async function accorda(){rttMin=1e9;vaMin=tornaMin=1e12;let buoni=0;for(let i=0;i<60&&D.on&&buoni<12;i++){const prima=rttMin;urge({k:'ping',a:performance.now()});await pausa(30);if(i>3&&rttMin<1e8&&prima-rttMin<1) buoni++;}await pausa(120);}
+// (appena caricata la pista il PC è ancora affannato: si continua a cercare uno scambio più rapido fino a un attimo prima del VIA)
+async function affina(g){while(D.on&&g===giri&&(D.T0===null||D.T0-ora()>300)){urge({k:'ping',a:performance.now()});await pausa(100);}}
+function chiudi(perche){if(!D.on) return;diario();if(motivo){perche=motivo;motivo='';}D.on=false;D.stato='chiuso';D.amico=null;avviso(perche,6000);
   // (l'amico esce dalla stanza prima della gara: chi ospita resta in attesa con lo stesso codice; altrimenti si chiude tutto, anche la porta)
   if(aperta&&ospita&&perche&&filo&&filo.resta&&filo.vivo()){D.stato='cerca';pagina('attesa',perche);return;}
   if(filo) filo.chiudi();if(aperta) pagina('scelta',perche);if(R) R.g.visible=false;tag.style.display='none';pan.style.display='none';barra.style.display='none';}
@@ -50,8 +55,9 @@ function rifiuta(t){motivo=t;manda({k:'rifiuto',gv:GV});setTimeout(()=>chiudi(t)
 // ---- messaggi ----
 function messaggio(m){
   // (arriva da un altro computer: si prende solo ciò che ci si aspetta, coi valori dentro i limiti)
-  if(m.k==='ping') manda({k:'pong',a:m.a,b:performance.now()});
-  else if(m.k==='pong'&&Number.isFinite(m.a)&&Number.isFinite(m.b)){const n=performance.now(),rtt=n-m.a;if(rtt<rttMin){rttMin=rtt;off=m.b-(m.a+rtt/2);D.stat.rtt=+rtt.toFixed(1);}}
+  if(m.i!==undefined){if(visti.has(m.i)) return;visti.add(m.i);if(visti.size>400) visti.delete(visti.values().next().value);}
+  if(m.k==='ping') urge({k:'pong',a:m.a,b:performance.now()});
+  else if(m.k==='pong'&&Number.isFinite(m.a)&&Number.isFinite(m.b)){vaMin=Math.min(vaMin,m.b-m.a);tornaMin=Math.min(tornaMin,performance.now()-m.b);rttMin=vaMin+tornaMin;off=(vaMin-tornaMin)/2;D.stat.rtt=+rttMin.toFixed(1);}
   else if(m.k==='info'){
     if(m.v!==VERSIONE||m.gv!==GV) return rifiuta(versioni(m.gv));
     if(!!m.lite!==!!G.LITE) return rifiuta(G.LITE?'Questa partita è per PC':'L\'amico gioca dal cellulare: qui si corre solo fra PC');
@@ -80,7 +86,7 @@ window.__DU={
   inizio(){   // (a pista caricata, prima del conto alla rovescia: le due auto affiancate sulla linea)
     if(!D.on||D.stato!=='carica') return;
     const w=G.wps[G.START_I],l=Math.min(14,w.half*.4)*(ospita?-1:1),c=G.car;c.x=w.x-Math.sin(w.heading)*l;c.y=w.y+Math.cos(w.heading)*l;E('VB.init=false;FIS3.auto=null');
-    amicoAuto();D.stato='attesa';D.prontoIo=true;const giro=++giri;if(ospita){manda({k:'pronto'});via();}else accorda().then(()=>{if(D.on&&giro===giri) manda({k:'pronto'});});},
+    amicoAuto();D.stato='attesa';D.prontoIo=true;const giro=++giri;if(ospita){manda({k:'pronto'});via();}else accorda().then(()=>{if(D.on&&giro===giri){manda({k:'pronto'});affina(giro);}});},
   conto(dt){   // (il conto alla rovescia segue l'orologio comune: il VIA arriva nello stesso istante; finché l'amico carica, si aspetta)
     if(!D.on) return dt;
     if(D.T0===null) return 0;
@@ -146,11 +152,16 @@ let ultimo=null;const err=new T.Vector3(),P=new T.Vector3(),Q=new T.Quaternion()
 // (dove sarà l'amico al tempo t; spinte = urti che gli ho appena dato e che nella sua posa non ci sono ancora)
 let spinte=[];
 const nonAncora=(q,s)=>s.t<q.t+D.stat.eta/1000+.03;
-const previsto=(s,t,o)=>{o.copy(s.p).addScaledVector(s.v,Math.max(0,Math.min(.3,t-s.t)));for(const q of spinte) if(t>q.t&&nonAncora(q,s)){const d=Math.min(.4,t-q.t);o.x+=q.x*d;o.z+=q.z*d;}return o;};
+// (avanti con velocità e accelerazione; oltre 0,3 s senza notizie rallenta dolcemente invece di bloccarsi)
+const previsto=(s,t,o)=>{let e=Math.max(0,t-s.t);const c=Math.min(.3,e);if(e>.3) e=.3+.25*(1-Math.exp((.3-e)/.25));o.copy(s.p).addScaledVector(s.v,e);o.x+=s.ax*c*c/2;o.z+=s.az*c*c/2;for(const q of spinte) if(t>q.t&&nonAncora(q,s)){const d=Math.min(.4,t-q.t);o.x+=q.x*d;o.z+=q.z*d;}return o;};
+// Rete a singhiozzo: quando la sua posa è vecchia, o salta, non si sa dov'è davvero. Finché non si torna sicuri (mezzo secondo)
+// le due auto si passano attraverso: niente urti e niente danni presi da un'auto che lì non c'era.
+let calmaFino=0;const calma=()=>{const n=ora();if(n>calmaFino) D.stat.singhiozzi++;calmaFino=n+500;spinte=[];},incerto=()=>ora()<calmaFino;
 function posa(b){
   if(b.length!==N||b[0]!==1||!b.every(Number.isFinite)||Math.abs(b[3])+Math.abs(b[4])+Math.abs(b[5])>1e5||Math.hypot(b[10],b[11],b[12])>200||D.T0===null||ultimo&&b[1]<=ultimo.n&&ultimo.n-b[1]<1000) return;   // (arrivati in disordine: vale il più nuovo)
   const t=(ora()-D.T0)/1000,s={n:b[1],t:b[2],p:new T.Vector3(b[3],b[4],b[5]),q:new T.Quaternion(b[6],b[7],b[8],b[9]),v:new T.Vector3(b[10],b[11],b[12]),steer:b[13],speed:b[14],fl:b[15],sus:[b[16],b[17],b[18],b[19]],m:b[20],slip:b[21],fine:b[22],sporco:b[23],hp:Math.max(0,Math.min(100,b[24])),pq:ultimo?ultimo.q:null,dt:ultimo?b[2]-ultimo.t:0};
-  if(ultimo){previsto(ultimo,t,P).add(err);previsto(s,t,tmp);const d=P.distanceTo(tmp);if(d>5) err.set(0,0,0);else{err.subVectors(P,tmp);}D.stat.err+=(d-D.stat.err)*.05;if(t>2) D.stat.errMax=Math.max(D.stat.errMax,d);}
+  s.ax=s.az=0;if(ultimo&&s.dt>.005&&s.dt<.15){const k=Math.min(1,s.dt*12),L=25/G.M_PER_W;let x=(s.v.x-ultimo.v.x)/s.dt,z=(s.v.z-ultimo.v.z)/s.dt;const l=Math.hypot(x,z);if(l>L){x=z=0;}s.ax=ultimo.ax+(x-ultimo.ax)*k;s.az=ultimo.az+(z-ultimo.az)*k;}   // (oltre 25 m/s² è un urto, non la guida)
+  if(ultimo){D.stat.persi+=Math.max(0,s.n-ultimo.n-1);previsto(ultimo,t,P).add(err);previsto(s,t,tmp);const d=P.distanceTo(tmp);if(d>1.5) calma();if(d>14) err.set(0,0,0);else{err.subVectors(P,tmp);}D.stat.err+=(d-D.stat.err)*.05;if(t>2) D.stat.errMax=Math.max(D.stat.errMax,d);}
   if(ultimo&&s.fl&32&&!(ultimo.fl&32)) scoppioAmico();D.hpLui=s.hp;spinte=spinte.filter(q=>nonAncora(q,s)&&t-q.t<1);
   s.nuovo=!ultimo;ultimo=s;D.ultimo=s;D.stat.ricevuti++;D.stat.eta+=((t-s.t)*1000-D.stat.eta)*.1;
   if(!luiStoria.length||s.m-luiStoria[luiStoria.length-1][0]>2) luiStoria.push([s.m,s.t]);
@@ -166,6 +177,7 @@ D.prima=dt=>{
     if(G.stageDone){D.esito.pen=G.penTotal;D.esito.io=(ora()-D.T0)/1000+G.penTotal;manda({k:'arrivo',t:D.esito.io,p:G.penTotal});risultato();}}
   salute(dt);
   if(!R) return;
+  if(ultimo&&vivo()&&!D.esito.lui&&(ora()-D.T0)/1000-ultimo.t>Math.min(.5,Math.max(.22,D.stat.eta/1000+.15))) calma();
   const s=ultimo;if(!s){   // (l'amico sta ancora caricando: la sua auto è già al suo posto sulla griglia)
     const w=G.wps[G.START_I],l=Math.min(14,w.half*.4)*(ospita?1:-1);R.g.position.set((w.x-Math.sin(w.heading)*l)*G.S3,G.carGroup.position.y,(w.y+Math.cos(w.heading)*l)*G.S3);R.g.quaternion.copy(G.carGroup.quaternion);R.g.visible=true;luci(0);return;}
   const t=(ora()-D.T0)/1000;err.multiplyScalar(Math.exp(-dt*9));previsto(s,t,P).add(err);
@@ -173,7 +185,7 @@ D.prima=dt=>{
   R.g.visible=true;R.g.position.copy(P);if(s.nuovo){R.g.quaternion.copy(Q);s.nuovo=false;}else R.g.quaternion.slerp(Q,1-Math.exp(-dt*22));
   // mai una dentro l'altra, nemmeno con la rete lenta: se a vista si toccano ancora, la sua si disegna appena più in là (in gara ci pensano gli urti)
   // (appena rimessa in strada, o senza contatto, ci si passa attraverso: la sua lampeggia o sparisce finché è sopra la mia)
-  {const f=tocca(mioRett(),scat(R.id,R.g)),libero=!D.regole.contatto||s.fl&16||ora()<immuneFino;
+  {const f=tocca(mioRett(),scat(R.id,R.g)),libero=!D.regole.contatto||s.fl&16||ora()<immuneFino||incerto();
    if(f&&Math.abs(R.g.position.y-G.carGroup.position.y)<1.1){if(libero) R.g.visible=false;else{R.g.position.x-=f.nx*f.pen*G.S3;R.g.position.z-=f.ny*f.pen*G.S3;}}
    else if(s.fl&16) R.g.visible=Math.floor(performance.now()/90)%2===0;
    // (durante la mia festa all'arrivo il pubblico circonda la mia auto: la sua, ferma lì accanto, non si disegna)
@@ -226,7 +238,7 @@ const vivo=()=>D.on&&D.stato==='gara'&&D.T0!==null&&G.countdownT<=0;
 const impulso=(nx,ny,j,px,py)=>{const A=G.FIS3.auto,k=G.S3*G.M_PER_W;A._applyImpulse(nx*j,0,ny*j,px*k-A.com.x,0,py*k-A.com.z);G.leggi3v();};
 __DU.contatto=dt=>{
   const s=ultimo,A=G.FIS3.auto;if(!D.regole.contatto||!vivo()||!R||!s||!A||G.flying()||D.esito.io) return;
-  const now=ora(),t=(now-D.T0)/1000;if(t-s.t>.6||now<immuneFino||s.fl&16) return;
+  const now=ora(),t=(now-D.T0)/1000;if(incerto()||now<immuneFino||s.fl&16) return;
   previsto(s,t,P).add(err);if(Math.abs(P.y-G.carGroup.position.y)>1) return;   // (una sopra l'altra in un salto: niente)
   const B=scat(R.id,R.g);B.x=P.x/G.S3;B.y=P.z/G.S3;const car=G.car,f=tocca(mioRett(),B);if(!f) return;
   const {nx,ny}=f,spo=Math.min(f.pen*.5,1.5);car.x+=nx*spo;car.y+=ny*spo;   // (metà per uno)
@@ -238,12 +250,15 @@ __DU.contatto=dt=>{
   vx=v.x+om.y*rz-ux;vz=v.z-om.y*rx-uz;{const q=vx*nx+vz*ny,tx=vx-nx*q,tz=vz-ny*q,l=Math.hypot(tx,tz);if(l>.01){const jt=Math.min(.3*j,l/(A._effMass(tx/l,0,tz/l,rx,0,rz)+iB));A._applyImpulse(-tx/l*jt,0,-tz/l*jt,rx,0,rz);}}   // (fiancate che strisciano)
   G.leggi3v();
   spinte.push({t,x:-nx*j/mB/M,z:-ny*j/mB/M});if(spinte.length>40) spinte.shift();sentiti.push({t,j});
-  if(vn>ORD) manda({k:'urto',t,j,nx:-nx,ny:-ny,a:(f.px-B.x)*B.c+(f.py-B.y)*B.s,b:-(f.px-B.x)*B.s+(f.py-B.y)*B.c});
+  if(vn>ORD) urge({k:'urto',t,j,nx:-nx,ny:-ny,a:(f.px-B.x)*B.c+(f.py-B.y)*B.s,b:-(f.px-B.x)*B.s+(f.py-B.y)*B.c});
   colpo(j/A.s.mass,f,vn);
 };
 // l'altro ha sentito l'urto: se io non me ne sono accorto (o l'ho preso più piano), la parte che manca
 function urtoRicevuto(m){
-  const A=G.FIS3.auto;if(!vivo()||!A||G.flying()||D.esito.io) return;const t=(ora()-D.T0)/1000;sentiti=sentiti.filter(q=>t-q.t<.45);
+  const A=G.FIS3.auto;if(!vivo()||!A||G.flying()||D.esito.io) return;const t=(ora()-D.T0)/1000;
+  // (urto arrivato tardi, o con le auto che qui sono lontane: è colpa della rete, non conta)
+  {const a=mioRett(),q=1.5/(G.S3*G.M_PER_W);a.L+=q;a.W+=q;if(incerto()||ora()<immuneFino||t-m.t>.4||!R||!tocca(a,scat(R.id,R.g))){D.stat.ignorati++;return;}}
+  sentiti=sentiti.filter(q=>t-q.t<.45);
   let gia=0;for(const q of sentiti) gia+=q.j;const j=Math.min(m.j,A.s.mass*25)-Math.max(0,gia);for(const q of sentiti) q.j=Math.max(0,q.j-m.j);if(!(j>A.s.mass*.15)) return;
   const car=G.car,c=Math.cos(car.angle),n=Math.sin(car.angle),px=car.x+c*m.a-n*m.b,py=car.y+n*m.a+c*m.b;impulso(m.nx,m.ny,j,px,py);sentiti.push({t,j:0});colpo(j/A.s.mass,{px,py,nx:m.nx,ny:m.ny},j/A.s.mass*1.6);D.stat.urtiRicevuti=(D.stat.urtiRicevuti||0)+1;
 }
@@ -258,7 +273,7 @@ function colpo(dv,f,vn){
 }
 // ---- salute ----
 let suona=false,morta=false,cp=0,fumoA=0,fumoB=0;
-function azzera(){D.hp=D.hpLui=100;morta=false;cp=0;immuneFino=0;spinte=[];sentiti=[];ep={dv:0,tolto:0,t:-9};D.stat.urti=D.stat.urtiRicevuti=0;barra.style.display=D.regole.contatto?'block':'none';barre();}
+function azzera(){D.hp=D.hpLui=100;morta=false;cp=0;immuneFino=0;spinte=[];sentiti=[];ep={dv:0,tolto:0,t:-9};calmaFino=0;D.stat.urti=D.stat.urtiRicevuti=D.stat.persi=D.stat.singhiozzi=D.stat.ignorati=D.stat.ricevuti=0;barra.style.display=D.regole.contatto?'block':'none';barre();}
 function danno(n){if(!vivo()||morta||D.esito.io||!D.regole.contatto||ora()<immuneFino) return;D.hp=Math.max(0,D.hp-n);barre();
   if(D.hp<=0){morta=true;G.startEngineFail('💥 Auto distrutta!','');}}
 // (muri, alberi, guard-rail: gli stessi urti delle run con gli alieni, un po' più pesanti; cespugli e transenne leggere no)
@@ -317,7 +332,7 @@ D.dopo=()=>{
   else if(D.stato==='gara'&&++panN%6===0&&performance.now()>avT){
     const t=(ora()-D.T0)/1000,fermo=ultimo&&t-ultimo.t>1.5,d=distacco();let x='';
     if(fermo&&!D.esito.lui) x=nome+' non risponde…';else if(D.esito.io||D.esito.lui||d===null) x='';
-    else x=Math.abs(d)<.05?nome+'<b>affiancati</b>':nome+(d>0?'<b class="giu">davanti di '+d.toFixed(1)+' s</b>':'<b class="su">dietro di '+(-d).toFixed(1)+' s</b>');
+    else if(incerto()&&D.regole.contatto) x='Linea lenta: urti e danni sospesi';else x=Math.abs(d)<.05?nome+'<b>affiancati</b>':nome+(d>0?'<b class="giu">davanti di '+d.toFixed(1)+' s</b>':'<b class="su">dietro di '+(-d).toFixed(1)+' s</b>');
     if(x!==panT){panT=x;pan.innerHTML=x;pan.style.display=x?'block':'none';}}
   let vis=false;
   if(R&&R.g.visible){tmp.copy(R.g.position);tmp.y+=1.25;const dist=tmp.distanceTo(G.camera.position);_w.copy(tmp).applyMatrix4(G.camera.matrixWorldInverse);
@@ -325,7 +340,10 @@ D.dopo=()=>{
       tag.style.transform=`translate(${((tmp.x+1)/2*innerWidth).toFixed(1)}px,${((1-tmp.y)/2*innerHeight).toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(2)})`;tag.style.opacity=dist>150?(1-(dist-150)/70).toFixed(2):1;}}}
   tag.style.display=vis?'block':'none';
 };
+// (una riga nel registro del programma a fine gara: com'è andata la rete)
+function diario(){if(!APP||!D.stat.ricevuti) return;const q=D.stat;alProgramma(`log gara: canale ${veloce?'veloce':'base'}, giro ${q.rtt||'?'} ms, pose ${q.ricevuti}, perse ${q.persi}, singhiozzi ${q.singhiozzi}, scarto medio ${q.err.toFixed(2)} massimo ${q.errMax.toFixed(1)}, urti ${q.urti} + ${q.urtiRicevuti} ricevuti, ignorati ${q.ignorati}`);q.ricevuti=0;}
 function risultato(){
+  if(D.esito.io&&D.esito.lui) diario();
   const {io,lui}=D.esito,n=html(D.amico?D.amico.nome:'Amico');
   if(io&&lui){const d=lui-io;esitoEl.innerHTML='<b>'+(Math.abs(d)<.01?'PAREGGIO!':d>0?'HAI VINTO!':'HA VINTO '+n.toUpperCase())+'</b>Tu '+G.fmtTime(io)+' · '+n+' '+G.fmtTime(lui)+' · distacco '+Math.abs(d).toFixed(2)+' s'+(D.esito.pen||D.esito.penLui?'<br>penalità comprese: tu +'+(D.esito.pen||0)+' s · '+n+' +'+(D.esito.penLui||0)+' s':'');barra.style.display='none';esitoEl.style.display='block';}
   else if(lui) avviso(D.amico.nome+' è arrivato: '+G.fmtTime(lui),5000);
@@ -335,13 +353,14 @@ function risultato(){
 // ================= COLLEGAMENTO DEL PROGRAMMA WINDOWS =================
 // Messaggi con Sfida.cs («sf:…»): ospita, entra CODICE, chiudi, t<testo>, b<posa> → ok1, codice C auto|mano, dentro, via, err X, t, b
 const APP=location.hostname==='gioco.dustmotors'&&window.chrome&&window.chrome.webview,alProgramma=m=>APP.postMessage('sf:'+m);
-let programmaOk=false,aperto_=false;
-const filoProgramma=()=>{aperto_=true;return {resta:true,vivo:()=>aperto_,manda:t=>alProgramma('t'+t),dati:b=>alProgramma('b'+btoa(String.fromCharCode(...new Uint8Array(b.buffer)))),chiudi(){if(aperto_){aperto_=false;alProgramma('chiudi');}}};};
+let programmaOk=false,aperto_=false;   // (serve il programma dalla 0.425: canale veloce e linea cifrata; quelli prima rispondono solo «ok1»)
+const filoProgramma=()=>{aperto_=true;return {resta:true,vivo:()=>aperto_,manda:t=>alProgramma('t'+t),urgente:t=>alProgramma('u'+t),dati:b=>alProgramma('b'+btoa(String.fromCharCode(...new Uint8Array(b.buffer)))),chiudi(){if(aperto_){aperto_=false;alProgramma('chiudi');}}};};
 const ERRORI={porta:'La porta 47815 è già usata da un altro programma su questo PC',rete:'Non riesco a raggiungere internet: controlla la connessione e riprova',
   condiviso:'Il tuo gestore internet non ti dà un indirizzo tutto tuo: non puoi ospitare. Fai ospitare il tuo amico ed entra tu',codice:'Codice non valido: controlla di averlo scritto giusto',
-  nessuno:'Non riesco a raggiungere il tuo amico: deve avere la stanza aperta e la porta 47815 libera nel router e nel firewall',segreto:'Questo codice non vale più: fattene dare uno nuovo',pieno:'Questa partita è già al completo'};
+  nessuno:'Non riesco a raggiungere il tuo amico: deve avere la stanza aperta e la porta 47815 libera nel router e nel firewall',segreto:'Questo codice non vale più: fattene dare uno nuovo',pieno:'Questa partita è già al completo',vecchio:'Il tuo amico ha un programma vecchio: deve scaricare quello nuovo'};
 if(APP) APP.addEventListener('message',e=>{const m=String(e.data||'');if(!m.startsWith('sf:')) return;const x=m.slice(3),k=x[0];
-  if(x==='ok1') programmaOk=true;else if(!aperto_) return;
+  if(x==='ok2') programmaOk=true;else if(!aperto_) return;
+  else if(x.startsWith('canale ')) veloce=x[7]==='1';
   else if(k==='b'&&x.length>60) D.dati(Uint8Array.from(atob(x.slice(1)),c=>c.charCodeAt(0)).buffer);
   else if(k==='t') D.testo(x.slice(1));
   else if(x==='dentro') D.dentro();else if(x==='via') D.via();
@@ -375,11 +394,11 @@ const auto4=()=>'<label class="n">La tua auto</label><div class="a">'+G.CARS.map
 function pagina(p,avv){pag=p;aperta=true;box.style.display='flex';const A=avv?`<div class="avv">${html(avv)}</div>`:'';let h='<h2>Sfida un amico</h2>';
   if(p==='scelta') h+=`<p class="s">Due PC, la stessa pista, il via insieme.</p>${A}<label class="n" for="duNome">Il tuo nome</label><div class="g"><input type="text" id="duNome" maxlength="16" class="l" autocomplete="off" value="${html(G.pilotName||'')}"></div>${auto4()}
     <div class="g"><button class="p l" data-a="ospita">Ospita una partita</button></div><hr><label class="n" for="duCod">Hai un codice?</label><div class="g"><input type="text" id="duCod" maxlength="16" autocomplete="off" spellcheck="false" value="${html(D.invitato||'')}"><button class="p" data-a="entra">Entra</button><span class="l"></span><button data-a="chiudi">Indietro</button></div>`;
-  else if(p==='attesa') h+=`<p class="s">Manda questo codice al tuo amico: lo scrive in «Hai un codice?».</p>${A}<div class="cod" data-noi18n="1">${D.codice}</div>${D.aMano?'<div class="avv">Il router non ha aperto la porta da solo. Se il tuo amico non riesce a entrare, accendi l\'UPnP nel router oppure apri a mano la porta TCP 47815 verso questo PC.</div>':''}<p class="s">Dal codice si ricava il tuo indirizzo internet: dallo solo agli amici.</p><div class="g"><button class="p" data-a="copia">Copia il codice</button><span class="l">In attesa dell'amico…</span><button data-a="annulla">Annulla</button></div>`;
+  else if(p==='attesa') h+=`<p class="s">Manda questo codice al tuo amico: lo scrive in «Hai un codice?».</p>${A}<div class="cod" data-noi18n="1">${D.codice}</div>${D.aMano?'<div class="avv">Il router non ha aperto la porta da solo. Se il tuo amico non riesce a entrare, accendi l\'UPnP nel router oppure apri a mano la porta 47815 (TCP e UDP) verso questo PC.</div>':''}<p class="s">Dal codice si ricava il tuo indirizzo internet: dallo solo agli amici.</p><div class="g"><button class="p" data-a="copia">Copia il codice</button><span class="l">In attesa dell'amico…</span><button data-a="annulla">Annulla</button></div>`;
   else if(p==='prepara') h+=`<p class="s">Preparo la stanza e chiedo al router di aprire la porta…</p><div class="g"><span class="l"></span><button data-a="annulla">Annulla</button></div>`;
   else if(p==='cerca') h+=`<p class="s">Mi collego al tuo amico…</p><div class="g"><span class="l"></span><button data-a="annulla">Annulla</button></div>`;
   else if(p==='vecchio') h+=`<p class="s">Per la sfida serve il programma nuovo. Scaricalo una volta sola da qui e installalo sopra quello che hai: partite e record restano.</p><div class="avv" data-noi18n="1">github.com/KarmaTV80/dust-and-motors-racer/releases/latest</div><div class="g"><span class="l"></span><button data-a="chiudi">Indietro</button></div>`;
-  else if(p==='stanza'){const a=D.amico,io=html(G.pilotName||'Tu');h+=`<p class="s">Collegati!</p>${A}<div class="due"><div><b data-noi18n="1">${io}</b><span>${html(G.carName(G.curCarId))}</span></div><i>VS</i><div><b data-noi18n="1">${html(a.nome)}</b><span>${html(G.carName(a.auto))}</span></div></div>${auto4()}`;
+  else if(p==='stanza'){const a=D.amico,io=html(G.pilotName||'Tu');h+=`<p class="s">Collegati! 🔒 Linea cifrata</p>${A}<div class="due"><div><b data-noi18n="1">${io}</b><span>${html(G.carName(G.curCarId))}</span></div><i>VS</i><div><b data-noi18n="1">${html(a.nome)}</b><span>${html(G.carName(a.auto))}</span></div></div>${auto4()}`;
     h+=ospita?`<label class="n" for="duPista">Pista</label><div class="g"><select id="duPista">${PISTE.map(c=>`<option value="${c}" ${c===D.pista?'selected':''}>${html(G.COURSES[c].name)}</option>`).join('')}</select></div><div class="g"><label class="ok"><input type="checkbox" id="duCont" ${D.regole.contatto?'checked':''}> Contatto e danni</label></div><div class="g"><button class="p l" data-a="via">Si parte!</button><button data-a="annulla">Esci</button></div>`
       :`<div class="g"><span class="l">${html(a.nome)} sceglie la pista e dà il via…</span><button data-a="annulla">Esci</button></div>`;}
   const fuoco=document.activeElement&&document.activeElement.id;box.innerHTML='<div class="q" tabindex="-1">'+h+'</div>';(document.getElementById(fuoco)||box.querySelector('.q')).focus();}
