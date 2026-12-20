@@ -1382,7 +1382,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.428 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.429 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -15762,7 +15762,12 @@ function pilotGeo(){
   // della risoluzione necessaria): gambe (u<0,6, v<0,5) sinistra v 0-0,25, destra 0,25-0,5; braccia (u≥0,6, v≥0,5)
   // sinistra 0,5-0,75, destra 0,75-1. Scarpe e campioni di tinta restano dove sono (vedi suitTex, LIMB)
   {const seen=new Set();for(const i of A.idx[1]){if(seen.has(i)) continue;seen.add(i);const u=A.U[i*2],v=A.U[i*2+1],r=A.P[i*3]<0;
-    if(u<0.6&&v<0.5) A.U[i*2+1]=v*0.5+(r?0.25:0);else if(u>=0.6&&v>=0.5) A.U[i*2+1]=0.5+(v-0.5)*0.5+(r?0.25:0);}}
+    if(u<0.6&&v<0.5) A.U[i*2+1]=v*0.5+(r?0.25:0);else if(v>=0.5){A.U[i*2]=Math.max(u,0.602);A.U[i*2+1]=0.5+(v-0.5)*0.5+(r?0.25:0);}}}
+  // (20-12-2026: alla radice del braccio alcuni punti hanno u fino a 0,575: prima restavano fuori dalla metà del loro lato e i triangoli
+  //  della spalla si stiravano fra le due metà, a denti di sega; ora ogni punto delle braccia, v≥0,5, va nella sua metà e dentro la zona
+  //  delle braccia, u≥0,602, senza prendere il bordo del dietro del busto)
+  // (e tre vertici del dietro del busto, sulla spalla oltre x −0,23, avevano u 0,602-0,605: prendevano la radice della manica destra)
+  {const seen=new Set();for(const i of A.idx[0]){if(seen.has(i)) continue;seen.add(i);const u=A.U[i*2];if(u>=0.595&&u<0.62) A.U[i*2]=0.595;}}
   const mk=(m,idx,mir)=>{const g=new THREE.BufferGeometry(),a=mir?{P:m.P.map((x,i)=>i%3?x:-x),N:m.N.map((x,i)=>i%3?x:-x)}:m;
     g.setAttribute('position',new THREE.BufferAttribute(a.P,3));g.setAttribute('normal',new THREE.BufferAttribute(a.N,3));g.setAttribute('uv',new THREE.BufferAttribute(m.U,2));
     g.setAttribute('skinIndex',new THREE.BufferAttribute(m.I,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(m.W,4));
@@ -15833,13 +15838,14 @@ function suitTex(c,logos,size){
     logo(1,LG(3),0,0.36,0.22);logo(1,LG(0),0,0.215,0.17);logo(1,LG(7),0,0.0615,0.13);
     {const e=P(1,0,0.6),ew=0.05/0.46*0.3*W,eh=0.022/0.8*0.5*W;g.fillStyle='#f2f2f2';g.fillRect(e[0]-ew/2,e[1]-eh/2,ew,eh);g.fillStyle='#2a6fd1';g.fillRect(e[0]-ew/2,e[1]-eh/2,ew*0.3,eh);
      g.fillStyle='rgba(0,0,0,0.55)';for(let k=0;k<3;k++) g.fillRect(e[0]-ew*0.12,e[1]-eh*0.3+k*eh*0.25,ew*0.55,eh*0.1);}
+    suitCollar(g,P);
     // braccia (per lato): fascia esterna con i filetti, anelli sopra il gomito, polsino; sponsor e numero sul braccio
     for(const side of [0,1]) inLimb('arm',side,flip=>{
       const x0=0.6*W,w=0.4*W,Y=v=>(1-v)*W;g.fillStyle=c.c2;g.fillRect(x0,Y(0.80),w,(0.80-0.70)*W);g.fillStyle=c.c1;g.fillRect(x0,Y(0.79),w,(0.79-0.71)*W);
       g.fillStyle=c.c1;g.fillRect(x0+w*0.9,0,w*0.1,0.5*W);g.fillStyle=c.c2;g.fillRect(x0+w*0.885,0,w*0.012,0.5*W);
       g.fillStyle=c.c2;g.fillRect(x0+w*0.27,0,w*0.012,0.5*W);g.fillRect(x0+w*0.33,0,w*0.012,0.5*W);
       g.strokeStyle='rgba(255,255,255,0.3)';g.lineWidth=W*0.0012;g.setLineDash([W*0.004,W*0.003]);for(const v of [0.703,0.797]){g.beginPath();g.moveTo(x0,Y(v));g.lineTo(x0+w*0.88,Y(v));g.stroke();}g.setLineDash([]);
-      limbLogo(LG(7),x0+w*0.14,Y(0.75),0.13,1.67,0.74,true,!flip);   // (sul braccio la circonferenza gira al contrario che sulla gamba)
+      limbLogo(LG(7),x0+w*0.215,Y(0.75),0.13,1.67,0.74,true,!flip);   // (sul braccio la circonferenza gira al contrario che sulla gamba)
       number(x0+w*0.445,Y(0.75),0.09*1.67*W,0.05*0.74*W,-Math.PI/2,!flip,1.67/0.74);});
     // gambe (per lato): fascia esterna, ginocchio imbottito, elastico in basso; sponsor sulla coscia e lungo la fascia
     for(const side of [0,1]) inLimb('leg',side,flip=>{
@@ -15862,9 +15868,56 @@ function suitTex(c,logos,size){
     // campioni in tinta unita: collo, cinture, nero (HANS, elastici), fibbia. Il collo è scuro per tutti (15-12-2026: col colore
     //  della tuta, arancio o giallo, sotto il casco sembrava la pelle del collo)
     [[0.61,0.08,'#17181b'],[0.71,0.08,c.belt||'#c8201a'],[0.81,0.12,'#17181b'],[0.94,0.06,c.buckle||'#b8bcc2']].forEach(([u,w,col])=>{g.fillStyle=col;g.fillRect(u*W,0.5*W,w*W,0.25*W);});
+    suitSeam(g,W,c.c2);
     tx.needsUpdate=true;};
   draw(null);pilotDetail(draw);return tx;
 }
+// colletto (20-12-2026): è uno strato a sé, nero, sopra la tuta; nella fascia dove si sovrappone ai pannelli alcuni triangoli della tuta
+// spuntavano sopra (crewGeoFix li separa a coppie) e il bordo del collo sembrava frastagliato. Sotto l'impronta del colletto i pannelli
+// si dipingono dello stesso nero: dove la tuta spunta resta nero e si vede solo il bordo vero del colletto, dritto
+let SUIT_COLLAR=null;
+function suitCollar(g,P){
+  if(!SUIT_COLLAR){const T=pilotGeo().torso,TP=T.attributes.position,TU=T.attributes.uv,I=T.index.array;SUIT_COLLAR=[];
+    for(let t=0;t<I.length;t+=3){const a=[I[t],I[t+1],I[t+2]];if(!a.every(i=>TU.getX(i)>=0.62&&TU.getY(i)<0.5&&TU.getY(i)>=0.25&&TU.getX(i)<0.69)) continue;
+      const cz=a.reduce((s,i)=>s+TP.getZ(i),0)/3;SUIT_COLLAR.push(cz>-0.05?0:1,...a.flatMap(i=>[TP.getX(i),TP.getY(i)]));}}
+  const C=SUIT_COLLAR,W=g.canvas.width;g.save();g.fillStyle=g.strokeStyle='#17181b';g.lineWidth=W*0.003;g.lineJoin='round';
+  for(const back of [0,1]){g.save();g.beginPath();g.rect(back?0.3*W:0,0,0.3*W,0.5*W);g.clip();g.beginPath();
+    for(let k=0;k<C.length;k+=7){if(C[k]!==back) continue;for(let j=0;j<3;j++){const q=P(back,C[k+1+j*2],C[k+2+j*2]);j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);}g.closePath();}
+    g.fill();g.stroke();g.restore();}
+  g.restore();}
+// cucitura delle spalle (20-12-2026): busto e maniche stanno in due zone diverse della texture e nel modello il giro della manica è a
+// denti di sega (i triangoli del braccio entrano a punta in quelli del busto): lungo quella linea il colore passava di colpo dallo
+// sprone del busto al disegno della manica. Ora la radice della manica, fino a un anello dritto (u costante, poco oltre il dente più
+// lungo), continua il disegno del busto: ogni giro (v) prende il colore medio del busto nei punti della cucitura vicini a quel giro; sull'anello
+// un filetto, come la cucitura di una manica vera. Pixel e punto della cucitura si calcolano una volta per grandezza della texture
+const SUIT_SEAM={};
+function suitSeamMap(W){if(SUIT_SEAM[W]) return SUIT_SEAM[W];
+  const G=pilotGeo(),T=G.torso,L=G.limbs,key=(P,i)=>Math.round(P.getX(i)*1e4)+','+Math.round(P.getY(i)*1e4)+','+Math.round(P.getZ(i)*1e4),TP=T.attributes.position,TU=T.attributes.uv,LP=L.attributes.position,LU=L.attributes.uv;
+  const tor=new Map(),TI=T.index.array,LI=L.index.array;for(const i of TI) if(TU.getX(i)<0.6&&TU.getY(i)>=0.5) tor.set(key(TP,i),i);
+  const S=[],seen=new Set(),uMax=[0,0],add=(ua,va,tu,tv)=>{S.push(ua,va,tu,tv);const sd=va>=0.75?1:0;uMax[sd]=Math.max(uMax[sd],ua);};
+  for(let t=0;t<LI.length;t+=3) for(let e=0;e<3;e++){const i=LI[t+e],j=LI[t+(e+1)%3];if(LU.getY(i)<0.5) continue;const ti=tor.get(key(LP,i));if(ti===undefined) continue;
+    if(!seen.has(i)){seen.add(i);add(LU.getX(i),LU.getY(i),TU.getX(ti),TU.getY(ti));}
+    const tj=tor.get(key(LP,j));if(tj!==undefined&&i<j) for(let q=1;q<4;q++){const f=q/4;add(LU.getX(i)+(LU.getX(j)-LU.getX(i))*f,LU.getY(i)+(LU.getY(j)-LU.getY(i))*f,TU.getX(ti)+(TU.getX(tj)-TU.getX(ti))*f,TU.getY(ti)+(TU.getY(tj)-TU.getY(ti))*f);}}
+  const ring=uMax.map(u=>u+0.006),n=S.length/4,pix=[],wt=[],rows=new Map(),done=new Uint8Array(W*W);
+  for(let t=0;t<LI.length;t+=3){const a=[LI[t],LI[t+1],LI[t+2]];if(a.some(i=>LU.getY(i)<0.5)) continue;const sd=LU.getY(a[0])>=0.75?1:0;if(Math.min(...a.map(i=>LU.getX(i)))>ring[sd]) continue;
+    const X=a.map(i=>LU.getX(i)*W),Y=a.map(i=>(1-LU.getY(i))*W),den=(Y[1]-Y[2])*(X[0]-X[2])+(X[2]-X[1])*(Y[0]-Y[2]);if(Math.abs(den)<1e-9) continue;
+    for(let py=Math.max(0,Math.floor(Math.min(...Y))-1);py<=Math.min(W-1,Math.ceil(Math.max(...Y)));py++) for(let px=Math.max(0,Math.floor(Math.min(...X))-1);px<=Math.min(W-1,Math.ceil(ring[sd]*W)+1);px++){
+      const o=py*W+px;if(done[o]) continue;const cx=px+0.5,cy=py+0.5,l0=((Y[1]-Y[2])*(cx-X[2])+(X[2]-X[1])*(cy-Y[2]))/den,l1=((Y[2]-Y[0])*(cx-X[2])+(X[0]-X[2])*(cy-Y[2]))/den,m=-1.5*Math.abs(den)/(W*W)*0+(-0.06);
+      if(l0<m||l1<m||1-l0-l1<m) continue;const v=1-cy/W,w=Math.max(0,Math.min(1,ring[sd]*W-px));if(w<=0) continue;
+      if(!rows.has(py)){const R=[],sg=0.004;let tw=0;for(let k=0;k<n;k++){if((S[k*4+1]>=0.75?1:0)!==sd) continue;const dv=(S[k*4+1]-v)/sg;if(dv*dv>9) continue;const q=Math.exp(-dv*dv);R.push(k,q);tw+=q;}
+        if(!tw){let bk=-1,bd=1e9;for(let k=0;k<n;k++){if((S[k*4+1]>=0.75?1:0)!==sd) continue;const dv=Math.abs(S[k*4+1]-v);if(dv<bd){bd=dv;bk=k;}}if(bk>=0){R.push(bk,1);tw=1;}}
+        for(let j=1;j<R.length;j+=2) R[j]/=tw||1;rows.set(py,R);}
+      if(!rows.get(py).length) continue;done[o]=1;pix.push(o);wt.push(w);}}
+  return SUIT_SEAM[W]={S,ring,rows,pix:Int32Array.from(pix),wt:Float32Array.from(wt)};}
+function suitSeam(g,W,c2){const M=suitSeamMap(W);if(!M.pix.length) return;const im=g.getImageData(0,0,W,W),d=im.data,src=d.slice(),n=M.S.length/4,col=new Float32Array(n*3);
+  for(let k=0;k<n;k++){const px=Math.min(W-1,Math.max(0,Math.floor(M.S[k*4+2]*W))),py=Math.min(W-1,Math.max(0,Math.floor((1-M.S[k*4+3])*W)));let r=0,gg=0,b=0,c=0;
+    for(let y=Math.max(0,py-1);y<=Math.min(W-1,py+1);y++) for(let x=Math.max(0,px-1);x<=Math.min(W-1,px+1);x++){const o=(y*W+x)*4;r+=src[o];gg+=src[o+1];b+=src[o+2];c++;}col[k*3]=r/c;col[k*3+1]=gg/c;col[k*3+2]=b/c;}
+  const rc=new Map();for(const [py,R] of M.rows){const c=[0,0,0];for(let j=0;j<R.length;j+=2){const k=R[j]*3,w=R[j+1];c[0]+=col[k]*w;c[1]+=col[k+1]*w;c[2]+=col[k+2]*w;}rc.set(py,c);}
+  for(let q=0;q<M.pix.length;q++){const o=M.pix[q]*4,c=rc.get((M.pix[q]/W)|0),w=M.wt[q];d[o]+=(c[0]-d[o])*w;d[o+1]+=(c[1]-d[o+1])*w;d[o+2]+=(c[2]-d[o+2])*w;}
+  g.putImageData(im,0,0);
+  // filetto sull'anello, con le cuciture tratteggiate come sui pannelli del busto
+  for(const [sd,v0] of [[0,0.5],[1,0.75]]){const x=M.ring[sd]*W,y0=(1-v0-0.25)*W;g.fillStyle=c2;g.fillRect(x-W*0.0015,y0,W*0.003,W*0.25);
+    g.strokeStyle='rgba(255,255,255,0.32)';g.lineWidth=W*0.0012;g.setLineDash([W*0.004,W*0.003]);g.beginPath();g.moveTo(x+W*0.004,y0);g.lineTo(x+W*0.004,y0+W*0.25);g.stroke();g.setLineDash([]);}}
 function helmTex(c,logo,size){
   const W=size,H=size/2,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),tx=new THREE.CanvasTexture(cv);tx.anisotropy=4;
   const X=az=>(az/360+0.5)*W,Y=el=>(1-(el+70)/160)*H;
@@ -32900,7 +32953,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.428'),()=>window.__ALIENI);
+window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.429'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
@@ -32910,7 +32963,7 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.creat
   if(/[?&]canto\b/.test(location.search)){const sc=document.createElement('script');sc.src='canto.js?v='+Date.now();document.body.appendChild(sc);}
 }
 // (sfida a due giocatori: duello.js, solo nel programma per Windows; nel browser la voce del menu non c'è)
-if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.428',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
+if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.429',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
 updateScene();// app installata (PWA): il service worker conserva gioco e motore 3D per giocare anche offline (solo su https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 requestAnimationFrame(loop);},0);})();
