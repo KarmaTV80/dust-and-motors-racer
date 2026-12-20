@@ -93,7 +93,8 @@
   .overlay.result .card .secondary{display:block;width:100%;margin-top:8px;}
   .overlay.result #oB{display:block;width:100%;font-size:17px;padding:12px;}
   .overlay.result #oB+br{display:none;}
-  .overlay.result #oReplay{display:block;width:100%;margin-top:8px;padding:10px;background:transparent;color:var(--accent);border:2px solid var(--accent);}
+  .oRepRow{display:flex;gap:8px;margin-top:8px;}.oRepRow:not(:has(button:not([style*="none"]))){display:none;}
+  .overlay.result .oRepRow>button{flex:1 1 0;min-width:0;margin:0;padding:10px;background:transparent;color:var(--accent);border:2px solid var(--accent);position:relative;isolation:isolate;overflow:hidden;}
   .menuList{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px;}
   /* elemento evidenziato dalla navigazione con tastiera/joypad */
   .navSel{outline:3px solid var(--accent)!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(255,207,92,.25)!important;}
@@ -287,7 +288,7 @@
   .hud{padding-left:max(16px,min(230px,22vw));padding-right:max(16px,min(230px,22vw));font-family:var(--hudTxt);font-weight:600;letter-spacing:.02em;}
   .hud .hOld,.hud .hBest{display:none !important;}
   /* (sfondi trasparenti con una leggera sfocatura dietro: si legge anche su neve e cielo chiaro) */
-  .hudTime,.hudRec,.hudDelta{-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
+  /* (niente sfocatura dietro i riquadri in gara: obbligava il browser a ricomporre tutto lo schermo a ogni fotogramma) */
   .htLbl,.htSub,.htCourse,.htSurf,.htSplits,#htPct,.hdLbl,.hdSub{text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.6) !important;}
   .hudTime,.hudRec{position:fixed;top:max(10px,env(safe-area-inset-top));z-index:6;pointer-events:none;color:var(--text);
     text-shadow:0 2px 6px rgba(0,0,0,.5);display:inline-flex;flex-direction:column;}
@@ -782,6 +783,21 @@
   .title[data-view="main"] #titleMain>[data-act="board"]{--tile-art:url('anteprime-stage/stage-14.webp');}
   .title[data-view="main"] #titleMain>[data-act="sfida"]{--tile-art:url('anteprime-stage/stage-21.webp');}
   .title[data-view="main"] #titleMain>button.tileSfida:not(.menuUtility):not(.pilotBadge){grid-column:1/-1;min-height:clamp(58px,8dvh,88px);padding-top:12px;padding-bottom:12px;}.title #titleMain>button.tileSfida[hidden]{display:none!important;}
+  .title[data-view="main"] #titleMain:has(#sfidaBtn:not([hidden]))>button.tileSfida:not(.menuUtility):not(.pilotBadge){grid-column:auto;}   /* (nel programma stanno affiancati; nel browser c'è solo Replay, largo) */
+  .title[data-view="main"] #titleMain>[data-act="replay"]{--tile-art:url('anteprime-menu/schermo.webp');}
+  /* (finestre basse: con la terza fila il menu si stringe, perché Esci e i tasti piccoli non escano dallo schermo) */
+  @media(min-height:651px) and (max-height:1040px){
+    .title[data-view="main"]{padding-top:14px;padding-bottom:54px;}.title[data-view="main"] .brandLockup{--brand-width:min(560px,60vw,50dvh);margin-bottom:12px;}.title[data-view="main"]:has(#updBtn:not([hidden])) .brandLockup{--brand-width:min(560px,60vw,38dvh);}
+    .title[data-view="main"] #titleMain{gap:9px;}.title[data-view="main"] #titleMain>button:not(.menuUtility):not(.pilotBadge){min-height:clamp(62px,9.5dvh,120px);padding-top:8px;padding-bottom:8px;}
+    .title[data-view="main"] #titleMain>.menuUtility.utilityQuit{padding-top:8px;padding-bottom:8px;margin-top:0;}.title[data-view="main"] .tileSfida .navTitle{font-size:24px;}
+  }
+  /* (telefono in orizzontale: tre riquadri per riga) */
+  @media(max-height:480px) and (min-width:560px){.title[data-view="main"] #titleMain{grid-template-columns:repeat(3,1fr);width:min(860px,94vw);}.title[data-view="main"] #titleMain>button.tileSfida:not(.menuUtility):not(.pilotBadge){grid-column:auto;}
+    .title[data-view="main"] #titleMain>button:not(.menuUtility):not(.pilotBadge){min-height:58px;padding:8px 14px;gap:12px;}}
+  .title #titleReplay{width:min(620px,92vw);max-height:56dvh;overflow-y:auto;padding:4px;scrollbar-width:thin;scrollbar-color:#768078 transparent;}
+  .repRow{display:flex;gap:8px;}.title .menuList .repRow>button{position:relative;isolation:isolate;overflow:hidden;padding:11px 16px;}.title .menuList .repRow>.loadRow{flex:1 1 auto;min-width:0;text-align:left;font-size:17px;}.title .menuList .repRow>.repDel{flex:0 0 72px;font-size:19px;padding:0 6px;text-align:center;}
+  .repRow>.loadRow::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(95deg,#091611ee,#09161140),var(--rep-art);background-size:cover;background-position:center;opacity:.8;filter:saturate(.7);}.repRow>.loadRow:is(.sel,:hover)::before{opacity:.17;}
+  .repRow>.warn2{background:#c9362d!important;color:#fff!important;}.repVuoto{margin:6px 0 14px;text-align:center;opacity:.85;}
   /* (tasto pilota: sfondo e giallo come gli altri riquadri) */
   .title[data-view="main"] #titleMain .pilotBadge{isolation:isolate;overflow:hidden;transition:background .16s,color .16s,border-color .16s;}
   .title[data-view="main"] #titleMain .pilotBadge::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(100deg,#06100fdd,#06100f33),url('anteprime-menu/pilota.webp');background-size:cover;background-position:center;opacity:.85;filter:saturate(.65);transition:opacity .16s;}
@@ -942,6 +958,7 @@
   :is(#titleGraphics,#pauseGraphics)>[data-act="rays"]{--submenu-art:url('anteprime-stage/stage-24.webp');}
   :is(#titleGraphics,#pauseGraphics)>[data-act="bloom"]{--submenu-art:url('anteprime-stage/stage-20.webp');}
   :is(#titleGraphics,#pauseGraphics)>[data-act="refl"]{--submenu-art:url('anteprime-stage/stage-20.webp');}
+  :is(#titleGraphics,#pauseGraphics)>[data-act="autoq"]{--submenu-art:url('anteprime-menu/schermo.webp');}
   :is(#titleGraphics,#pauseGraphics)>[data-act="csm"]{--submenu-art:url('anteprime-stage/stage-24.webp');}
   #titleName>[data-act="nameOk"]{--submenu-art:url('anteprime-menu/pilota.webp');}
   #titleBoard>#boardSel{--submenu-art:url('anteprime-menu/record.webp');}
@@ -952,7 +969,8 @@
   #overlay .card>#oB{--submenu-art:url('anteprime-stage/stage-16.webp');}
   #overlay.result .card>#oB{--submenu-art:url('anteprime-menu/record.webp');}
   #overlay .card>#oSet{--submenu-art:url('anteprime-menu/comandi.webp');}
-  #overlay .card>#oReplay{--submenu-art:url('anteprime-menu/schermo.webp');}
+  #overlay .oRepRow>button::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(95deg,#091611f0,#09161130),url('anteprime-menu/schermo.webp');background-size:cover;background-position:center;opacity:.5;filter:saturate(.65);}
+  #overlay .oRepRow>button:is(.navSel,:hover,:focus-visible)::before{opacity:.2;}
   #settings .setActions>#setReset{--submenu-art:url('anteprime-menu/record.webp');}
 :is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="14"]{--submenu-art:url('anteprime-stage/stage-14.webp');}
 :is(:is(#titleGraphics,#pauseGraphics),#titleLang,#titleGarage,:is(#titleTA,#pauseTA),#titleName,#titleBoard,#titleRun,#titleLoad,#titleCredits,:is(#titleAudio,#pauseAudio,#pauseView))>[data-c="15"]{--submenu-art:url('anteprime-stage/stage-15.webp');}
@@ -1136,7 +1154,10 @@ window.LOADUI=(()=>{
     const src='caricamento/'+(d?'stage-'+c:'copertina')+'.webp';if(foto.getAttribute('src')!==src){foto.classList.remove('ok');foto.src=src;}
     foto.style.animation='none';void foto.offsetWidth;foto.style.animation='';show();set(0.92,6);
     // (il lavoro tiene occupata la pagina: prima si aspetta che la foto sia pronta, al massimo 0,8 s)
-    let via=false;const vai=()=>{if(via) return;via=true;foto.classList.add('ok');frames(2,()=>setTimeout(()=>{try{cb();}finally{frames(3,()=>{busy=false;hide();});}},0));};
+    let via=false;const vai=()=>{if(via) return;via=true;foto.classList.add('ok');frames(2,()=>setTimeout(async()=>{
+      // (prima il pubblico vestito per quel clima, al massimo 9 s: arrivava a conto alla rovescia iniziato e bloccava il gioco quasi un secondo. Poi la pista, e si prepara tutto)
+      try{if(c&&window.__prima) await Promise.race([window.__prima(c),new Promise(r=>setTimeout(r,9000))]).catch(()=>{});cb();if(window.__pubblico) await window.__pubblico();if(window.__scalda) window.__scalda();}
+      finally{frames(3,()=>{busy=false;hide();});}},0));};
     (foto.decode?foto.decode():Promise.resolve()).then(vai,vai);setTimeout(vai,800);};
   const bootCheck=()=>{if(scriptDone&&models>=total) bootEnd();};
   const rete=()=>{if(!scriptDone) txt.textContent=RETE[lang()];};
@@ -1216,6 +1237,7 @@ window.LOADUI=(()=>{
     <button data-act="showroom"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10 2-5h12l2 5M3 10h18v8H3zM6 18v3m12-3v3M6 13h2m8 0h2"/></svg><span><span class="navTitle">Garage</span><small class="navDesc">Le tue auto, il tuo stile</small></span></button>
     <button data-act="board"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v7a4 4 0 0 1-8 0zM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 14v6m-4 1h8"/></svg><span><span class="navTitle">Classifiche</span><small class="navDesc">Ogni secondo conta</small></span></button>
     <button data-act="sfida" id="sfidaBtn" class="tileSfida" hidden><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9l-2 3 2 3H4M4 3v18M20 5h-5M20 11h-5M20 3v18M8 16h8m-2-2 2 2-2 2M10 14l-2 2 2 2"/></svg><span><span class="navTitle">Sfida un amico</span><small class="navDesc">Due piloti, la stessa pista</small></span></button>
+    <button data-act="replay" id="replayBtn" class="tileSfida"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 9h18M7 5v4m5-4v4m5-4v4M10 12l5 2.5-5 2.5z"/></svg><span><span class="navTitle">Replay</span><small class="navDesc">Riguarda le gare che hai salvato</small></span></button>
     <div class="mainUtilities">
     <button data-act="options" class="menuUtility utilityOptions"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/></svg><span>Opzioni</span></button>
     <button data-act="lang" id="langBtn" class="menuUtility utilityLang" data-noi18n="1"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18"/></svg><span>Lingua · Language</span></button>
@@ -1226,6 +1248,7 @@ window.LOADUI=(()=>{
     <button data-act="update" id="updBtn" class="menuUtility updBtn" hidden><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg><span><b>Aggiornamento pronto</b><small>Premi per riavviare</small></span></button>
     <button data-act="profile" id="pilotBadge" class="pilotBadge"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 22v-3a8 8 0 0 1 16 0v3"/></svg><span><small>Pilota</small><b id="pilotBadgeName" data-noi18n="1">—</b></span></button>
   </div>
+  <div class="menuList titleMenu" id="titleReplay" style="display:none;"></div>
   <div class="menuList titleMenu" id="titleLang" style="display:none;"></div>
   <div class="menuList titleMenu" id="titleGarage" style="display:none;"></div>
   <div class="carCard" id="carCard" style="display:none;"></div>
@@ -1325,6 +1348,7 @@ window.LOADUI=(()=>{
     <button data-act="bloom">💡 Bloom: no</button>
     <button data-act="refl">🌧 Riflessi sul bagnato: sì</button>
     <button data-act="csm">🌓 Ombre lontane: sì</button>
+    <button data-act="autoq">⚡ Fluidità automatica: sì</button>
     <button data-act="back">← Indietro</button>
   </div>
   <div class="menuList titleMenu" id="titleAudio" style="display:none;">
@@ -1339,7 +1363,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.425 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.426 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -1358,7 +1382,7 @@ window.LOADUI=(()=>{
       <div class="oSaveBtns"><button class="secondary" id="oSaveRen">Cambia nome</button><button class="secondary" id="oSaveNo">Annulla</button></div>
     </div>
     <div class="oSaveMsg" id="oSaveMsg" hidden></div>
-    <button id="oReplay" style="display:none;">🎬 Replay</button>
+    <div class="oRepRow"><button id="oReplay" style="display:none;">🎬 Replay</button><button id="oRepSave" style="display:none;">💾 Salva replay</button></div>
     <button class="secondary" id="oMenu" style="display:none;">Altre piste</button>
     <button class="secondary" id="oSet">⚙ Opzioni</button>
     <button class="secondary" id="oQuit" style="display:none;">⏏ Menu principale</button>
@@ -1542,6 +1566,7 @@ Comandi|Controls|Controles|Commandes|Steuerung|Controles|Управление|�
 Schermo intero|Fullscreen|Pantalla completa|Plein écran|Vollbild|Tela cheia|Полный экран|全屏|フルスクリーン
 Raggi di sole|Sun rays|Rayos de sol|Rayons de soleil|Sonnenstrahlen|Raios de sol|Солнечные лучи|太阳光线|太陽光線
 Riflessi sul bagnato|Wet reflections|Reflejos en mojado|Reflets sur le mouillé|Nässe-Reflexionen|Reflexos no molhado|Отражения на мокром|湿地反射|濡れた路面の反射
+Fluidità automatica|Automatic smoothness|Fluidez automática|Fluidité automatique|Automatische Bildrate|Fluidez automática|Автоплавность|自动流畅|自動フレーム調整
 Ombre lontane|Far shadows|Sombras lejanas|Ombres lointaines|Ferne Schatten|Sombras distantes|Дальние тени|远处阴影|遠くの影
 Grafica|Graphics|Gráficos|Graphismes|Grafik|Gráficos|Графика|画质|グラフィック
 sì|yes|sí|oui|ja|sim|да|是|オン
@@ -2004,7 +2029,30 @@ CARBURANTI|FUELS|CARBURANTES|CARBURANTS|KRAFTSTOFFE|COMBUSTÍVEIS|ТОПЛИВО
 PNEUMATICI 4X4|4X4 TYRES|NEUMÁTICOS 4X4|PNEUS 4X4|4X4-REIFEN|PNEUS 4X4|ШИНЫ 4X4|4X4 轮胎|4X4タイヤ
 AUTOMOBILI|AUTOMOBILES|AUTOMÓVILES|AUTOMOBILES|AUTOMOBILE|AUTOMÓVEIS|АВТОМОБИЛИ|汽车|自動車
 Lingua|Language|Idioma|Langue|Sprache|Idioma|Язык|语言|言語
-`;
+Riguarda le gare che hai salvato|Watch the races you saved|Vuelve a ver las carreras guardadas|Revois les courses enregistrées|Gespeicherte Rennen noch einmal ansehen|Reveja as corridas salvas|Смотри сохранённые гонки|重看已保存的比赛|保存したレースをもう一度見る
+Replay salvati|Saved replays|Repeticiones guardadas|Replays enregistrés|Gespeicherte Wiederholungen|Replays salvos|Сохранённые повторы|已保存的回放|保存したリプレイ
+Salva replay|Save replay|Guardar repetición|Enregistrer le replay|Wiederholung speichern|Salvar replay|Сохранить повтор|保存回放|リプレイを保存
+Salvataggio…|Saving…|Guardando…|Enregistrement…|Wird gespeichert…|Salvando…|Сохранение…|正在保存…|保存中…
+Replay salvato|Replay saved|Repetición guardada|Replay enregistré|Wiederholung gespeichert|Replay salvo|Повтор сохранён|回放已保存|リプレイを保存しました
+Troppi replay salvati: eliminane qualcuno dal menu principale|Too many saved replays: delete some from the main menu|Demasiadas repeticiones guardadas: elimina alguna desde el menú principal|Trop de replays enregistrés : supprimes-en depuis le menu principal|Zu viele gespeicherte Wiederholungen: Lösche einige im Hauptmenü|Replays demais salvos: apague alguns no menu principal|Слишком много повторов: удали лишние в главном меню|保存的回放过多：请在主菜单中删除一些|保存したリプレイが多すぎます。メインメニューでいくつか削除してください
+Replay non salvato: spazio insufficiente|Replay not saved: not enough space|Repetición no guardada: espacio insuficiente|Replay non enregistré : espace insuffisant|Wiederholung nicht gespeichert: zu wenig Speicherplatz|Replay não salvo: espaço insuficiente|Повтор не сохранён: мало места|回放未保存：空间不足|リプレイを保存できません：空き容量不足
+in volo|in flight|en vuelo|en vol|im Flug|em voo|в полёте|飞行|飛行
+con gli alieni|with aliens|con alienígenas|avec les aliens|mit Aliens|com alienígenas|с пришельцами|含外星人|エイリアンあり
+pista cambiata da allora|track changed since then|la pista ha cambiado desde entonces|piste modifiée depuis|Strecke seitdem geändert|pista mudou desde então|трасса с тех пор изменилась|赛道此后已更改|その後コースが変更されました
+Elimina|Delete|Eliminar|Supprimer|Löschen|Apagar|Удалить|删除|削除
+Nessun replay salvato. Alla fine di una tappa premi «Salva replay».|No saved replays. At the end of a stage press “Save replay”.|No hay repeticiones guardadas. Al final de una etapa pulsa «Guardar repetición».|Aucun replay enregistré. À la fin d'une étape, appuie sur « Enregistrer le replay ».|Keine gespeicherten Wiederholungen. Drücke am Ende einer Etappe „Wiederholung speichern“.|Nenhum replay salvo. No fim de uma etapa, pressione “Salvar replay”.|Сохранённых повторов нет. В конце этапа нажми «Сохранить повтор».|没有已保存的回放。赛段结束后按“保存回放”。|保存したリプレイはありません。ステージ終了後に「リプレイを保存」を押してください。
+Lascia la sfida|Leave the challenge|Dejar el duelo|Quitter le défi|Duell verlassen|Sair do desafio|Покинуть дуэль|退出对战|対戦をやめる
+Torna alla stanza|Back to the room|Volver a la sala|Retour au salon|Zurück in den Raum|Voltar à sala|Вернуться в комнату|返回房间|ルームに戻る
+La gara si interrompe per tutti e due|The race stops for both of you|La carrera se interrumpe para los dos|La course s'arrête pour vous deux|Das Rennen endet für euch beide|A corrida para para os dois|Гонка прервётся для обоих|双方的比赛都会中断|二人ともレースが中断されます
+Il tuo amico viene avvisato|Your friend will be told|Se avisará a tu amigo|Ton ami sera prévenu|Dein Freund wird benachrichtigt|Seu amigo será avisado|Друг получит уведомление|好友会收到通知|友達に通知されます
+Sfida a due|Two-player challenge|Duelo|Duel|Duell|Duelo|Дуэль|双人对战|2人対戦
+Rivincita|Rematch|Revancha|Revanche|Revanche|Revanche|Реванш|再来一局|再戦
+Stessa telecamera per tutti e due|Same camera for both|Misma cámara para los dos|Même caméra pour vous deux|Gleiche Kamera für beide|Mesma câmera para os dois|Одна камера для обоих|双方视角相同|二人とも同じカメラ
+Cambia pista o auto|Change track or car|Cambiar pista o coche|Changer de piste ou de voiture|Strecke oder Auto wechseln|Mudar pista ou carro|Сменить трассу или машину|更换赛道或赛车|コースや車を変更
+Telecamera bloccata: in questa sfida è uguale per tutti e due|Camera locked: in this challenge it's the same for both|Cámara bloqueada: en este duelo es igual para los dos|Caméra verrouillée : dans ce défi, elle est identique pour vous deux|Kamera gesperrt: In diesem Duell ist sie für beide gleich|Câmera bloqueada: neste desafio é igual para os dois|Камера закреплена: в этой дуэли она одна для обоих|视角已锁定：本次对战双方视角相同|カメラ固定：この対戦では二人とも同じです
+Libera scelta|Free choice|Libre elección|Au choix|Freie Wahl|Livre escolha|Свободный выбор|自由选择|自由
+La sfida finisce qui.|The challenge ends here.|El duelo termina aquí.|Le défi s'arrête ici.|Das Duell endet hier.|O desafio termina aqui.|Дуэль окончена.|对战到此结束。|対戦はここで終了です。
+Risultato|Result|Resultado|Résultat|Ergebnis|Resultado|Результат|结果|結果`;
 // frasi composte: {0}…{9} un numero o un tempo, {n} un testo da tradurre a sua volta (nome di un'auto, di una pista), {p} il nome di una persona (resta com'è), {k} come {n} ma di un pezzo solo, senza « · »
 const I18N_PAT_SRC=`
 Classifica {k}|{k} leaderboard|Clasificación {k}|Classement {k}|Rangliste {k}|Classificação {k}|Рейтинг: {k}|{k} 排行榜|{k} ランキング
@@ -2014,6 +2062,13 @@ Tappa {0} completata|Stage {0} complete|Tramo {0} completado|Spéciale {0} termi
 Anteprima di {n}|Preview of {n}|Vista previa de {n}|Aperçu de {n}|Vorschau: {n}|Prévia de {n}|Превью: {n}|{n} 预览|{n}のプレビュー
 Versioni diverse del gioco: tu {0}, l'amico {1}. Aggiornate tutti e due|Different game versions: you {0}, your friend {1}. Update both|Versiones distintas del juego: tú {0}, tu amigo {1}. Actualizad los dos|Versions différentes du jeu : toi {0}, ton ami {1}. Mettez à jour tous les deux|Verschiedene Spielversionen: du {0}, dein Freund {1}. Bitte beide aktualisieren|Versões diferentes do jogo: você {0}, seu amigo {1}. Atualizem os dois|Разные версии игры: у тебя {0}, у друга {1}. Обновитесь оба|游戏版本不同：你 {0}，好友 {1}。请双方更新|ゲームのバージョンが違います：あなた {0}、友達 {1}。両方更新してください
 {p} si è scollegato|{p} disconnected|{p} se ha desconectado|{p} s'est déconnecté|{p} hat die Verbindung getrennt|{p} se desconectou|{p}: связь прервана|{p} 已断开连接|{p}が切断しました
+contro {p}|vs {p}|contra {p}|contre {p}|gegen {p}|contra {p}|против {p}|对阵 {p}|対 {p}
+{p} vuole la rivincita|{p} wants a rematch|{p} quiere la revancha|{p} veut la revanche|{p} will eine Revanche|{p} quer revanche|{p} хочет реванш|{p} 想再来一局|{p}が再戦を希望しています
+{p} vuole cambiare pista o auto|{p} wants to change track or car|{p} quiere cambiar de pista o coche|{p} veut changer de piste ou de voiture|{p} möchte Strecke oder Auto wechseln|{p} quer mudar de pista ou carro|{p} хочет сменить трассу или машину|{p} 想更换赛道或赛车|{p}がコースや車の変更を希望しています
+{p} ha interrotto la gara|{p} stopped the race|{p} ha interrumpido la carrera|{p} a interrompu la course|{p} hat das Rennen abgebrochen|{p} interrompeu a corrida|{p} прерывает гонку|{p} 中断了比赛|{p}がレースを中断しました
+{p} sta ancora correndo…|{p} is still racing…|{p} todavía está corriendo…|{p} court encore…|{p} fährt noch…|{p} ainda está correndo…|{p} ещё едет…|{p} 仍在比赛…|{p}はまだ走行中…
+{p} sta guardando il replay…|{p} is watching the replay…|{p} está viendo la repetición…|{p} regarde le replay…|{p} sieht sich die Wiederholung an…|{p} está vendo o replay…|{p} смотрит повтор…|{p} 正在观看回放…|{p}はリプレイを見ています…
+{p} sta guardando il risultato…|{p} is looking at the result…|{p} está viendo el resultado…|{p} regarde le résultat…|{p} sieht sich das Ergebnis an…|{p} está vendo o resultado…|{p} смотрит результат…|{p} 正在查看结果…|{p}は結果を見ています…
 {p} ha lasciato la gara|{p} left the race|{p} ha abandonado la carrera|{p} a quitté la course|{p} hat das Rennen verlassen|{p} saiu da corrida|{p} покидает гонку|{p} 离开了比赛|{p}がレースを離れました
 {p} è uscito|{p} left|{p} ha salido|{p} est parti|{p} ist gegangen|{p} saiu|{p} выходит|{p} 已离开|{p}が退出しました
 💥 {p} è esploso!|💥 {p} blew up!|💥 ¡{p} ha explotado!|💥 {p} a explosé !|💥 {p} ist explodiert!|💥 {p} explodiu!|💥 {p}: взрыв!|💥 {p} 爆炸了！|💥 {p}が爆発！
@@ -5105,9 +5160,23 @@ const LITE=VIDEO==='mobile';
 const renderer=new THREE.WebGLRenderer({antialias:!LITE,powerPreference:'high-performance'});
 renderer.setSize(W,H,false);
 renderer.shadowMap.enabled=true;
+// ---- matrici: si rifanno solo se qualcosa si è mosso ----
+// three.js a ogni disegno (scena e riflessi) ricompone la matrice di ogni oggetto, anche di case e cartelli: ~4000 a fotogramma. Qui si guarda se
+// posizione, rotazione o scala sono cambiate dall'ultima volta; chi ha scritto la matrice a mano ha già matrixAutoUpdate=false e resta com'era
+{const O=THREE.Object3D.prototype,base=O.updateMatrix;
+ O.updateMatrix=function(){base.call(this);const m=this._mv||(this._mv=new Float64Array(10)),p=this.position,q=this.quaternion,s=this.scale;m[0]=p.x;m[1]=p.y;m[2]=p.z;m[3]=q._x;m[4]=q._y;m[5]=q._z;m[6]=q._w;m[7]=s.x;m[8]=s.y;m[9]=s.z;};
+ O.updateMatrixWorld=function(force){
+  if(this.matrixAutoUpdate){const m=this._mv,p=this.position,q=this.quaternion,s=this.scale;
+    if(!m||m[0]!==p.x||m[1]!==p.y||m[2]!==p.z||m[3]!==q._x||m[4]!==q._y||m[5]!==q._z||m[6]!==q._w||m[7]!==s.x||m[8]!==s.y||m[9]!==s.z) this.updateMatrix();}
+  if(this.matrixWorldNeedsUpdate||force){if(this.parent===null) this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;force=true;}
+  const C=this.children;for(let i=0,l=C.length;i<l;i++){const k=C[i];if(!k._fermo&&(k.matrixWorldAutoUpdate===true||force===true)) k.updateMatrixWorld(force);}};}
+// (_fermo: tutto il ramo sta fermo — scenario dello stage, modelli delle auto non in uso —, non si guarda nemmeno; per farlo ripartire: sveglia)
+const sveglia=o=>{if(o&&o._fermo){o._fermo=false;o.updateWorldMatrix(true,false);o.updateMatrixWorld(true);}};
 // blocchi che proiettano soltanto ombra (vedi shadowCasters): visibili solo dentro il disegno delle mappe delle ombre
-const CASTERS=[];
-{const f=renderer.shadowMap.render.bind(renderer.shadowMap);renderer.shadowMap.render=function(l,s,c){if(!CASTERS.length) return f(l,s,c);for(const m of CASTERS) m.visible=true;f(l,s,c);for(const m of CASTERS) m.visible=false;};}
+const CASTERS=[],SAGOME={auto:[]};
+{const f=renderer.shadowMap.render.bind(renderer.shadowMap);renderer.shadowMap.render=function(l,s,c){const A=SAGOME.auto;for(const m of CASTERS) m.visible=true;for(const m of A) m.visible=true;f(l,s,c);for(const m of CASTERS) m.visible=false;for(const m of A) m.visible=false;};}
+// (sagome: l'ombra dell'auto e dello scenario fuso fatta con una forma sola per parte rigida invece che pezzo per pezzo; auto = quelle di tutti i modelli)
+var SAGOME_MAT=null;const sagomaMat=()=>SAGOME_MAT||(SAGOME_MAT=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
 renderer.shadowMap.type=LITE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 renderer.domElement.id='game';
 document.getElementById('game').replaceWith(renderer.domElement);
@@ -5224,7 +5293,7 @@ function csmFrame(cx,cz,dx,dz){
   const L=CSM.light;L.visible=on;if(!on) return;
   L.color.copy(sun.color);L.intensity=sun.intensity;
   const t=CSM.box*2/2048;L.target.position.set(Math.round((cx+dx*80)/t)*t,carVisElev,Math.round((cz+dz*80)/t)*t);L.position.copy(L.target.position).addScaledVector(sunDir,350);L.target.updateMatrixWorld();
-  if((CSM.tick++)%4===0&&sun.intensity>0) L.shadow.needsUpdate=true;   // (ombra lontana: ogni 4 fotogrammi, l'auto in quel tempo fa ~2 m su 250)
+  if((CSM.tick++)%QLT.ombra===0&&sun.intensity>0) L.shadow.needsUpdate=true;   // (ombra lontana: ogni 4 fotogrammi (di più se il PC è lento), l'auto in quel tempo fa ~2 m su 250)
 }
 window.addEventListener('keydown',e=>{if(e.code!=='F10') return;e.preventDefault();toggleCsm();});
 
@@ -6379,6 +6448,109 @@ function disposeMaterial(mat){
   if(mat.map&&!sharedRes.has(mat.map)&&!mat.userData.sharedMap) mat.map.dispose();
   mat.dispose();
 }
+// ================= QUALITÀ =================
+// (Regolazione automatica, dynResFrame: se il PC non tiene i 60 si capisce se frena la scheda video — allora si abbassa la risoluzione a piccoli passi — o il
+//  processore — allora si sale di un livello qui sotto. Su un PC che ce la fa non succede niente: livello 0 e risoluzione scelta)
+// (quanto lavoro si fa: riflessi = ogni quanti fotogrammi una faccia del cubo dei riflessi sull'auto, vicini = persone col modello pieno, lontani = distanza
+//  oltre cui il pubblico passa alla copia più leggera.
+// I livelli li cambia qltFrame, da solo, quando il PC non tiene i 60)
+const QLT={liv:0,riflessi:3,vicini:26,lontani:24,ombra:4,minuti:120};
+const QLT_LIV=[[3,26,24,4,120],[6,14,18,8,70],[1e9,8,14,14,48],[1e9,5,10,24,34]];   // (minuti: distanza oltre cui i pezzi piccoli dello scenario fuso non si disegnano)
+// (dal livello 2: il terreno non fa ombra su se stesso e gli alberi non vicinissimi non la fanno; anche a ogni pista nuova)
+function qltOmbre(){if(LITE) return;const si=QLT.liv<2;if(groundMesh) groundMesh.traverse(o=>{if(o.isMesh) o.castShadow=si;});if(TREEX&&TREEX.lv&&TREEX.lv[1]) for(const k in TREEX.lv[1]) for(const m of TREEX.lv[1][k].meshes) m.castShadow=si;}
+function qltLivello(l){l=Math.max(0,Math.min(3,l));if(l===QLT.liv) return;QLT.liv=l;[QLT.riflessi,QLT.vicini,QLT.lontani,QLT.ombra,QLT.minuti]=QLT_LIV[l];
+  qltOmbre();}
+// ================= SCENARIO FUSO =================
+// Alla partenza e all'arrivo si disegnavano 1200-1400 pezzi a fotogramma (scena, ombre, riflessi), quasi tutti fermi e piccoli: pali, transenne, tavoli,
+// cornici, auto parcheggiate. A pista caricata quelli che non cambiano mai si fondono in poche mesh, a zone di FUSI_Z così l'inquadratura ne scarta lo stesso:
+// · tinta unita (Lambert e Standard): tutti insieme, col colore nei vertici; · con immagine: insieme quelli con lo stesso materiale.
+// Gli originali escono dalla scena (three.js li guarderebbe lo stesso uno per uno) e si liberano al cambio di pista. Fuori: gli elementi che si rompono o si
+// schiacciano (BREAKABLE, cumuli di neve) e i nastri che si strappano, luci e schermi (MeshBasic a tinta unita,
+// che cambiano colore), LOD, trasparenti, chi ha userData.mobile, e gli shader propri (erba, alberi, bandiere) salvo quelli già in coordinate del mondo
+const FUSI_Z=95,FUSI_TRI=2600;let fusiGroup=null,fusiVecchi=null;
+const fusiTinta=new Map();   // (materiali a vertici colorati, uno per tipo, lato e finitura: restano per sempre)
+const fusiNudo=m=>!m.map&&!m.emissiveMap&&!m.lightMap&&!m.aoMap&&!m.alphaMap&&!m.bumpMap&&!m.normalMap&&!m.specularMap&&!m.roughnessMap&&!m.metalnessMap&&!m.envMap&&m.emissive&&m.emissive.getHex()===0&&m.fog&&m.type!=='MeshBasicMaterial'&&m.onBeforeCompile===THREE.Material.prototype.onBeforeCompile;
+const fusiFin=m=>m.isMeshStandardMaterial?[Math.round(m.metalness*5)/5,Math.round(m.roughness*5)/5]:[0,0];
+function fusiMat(m){const f=fusiFin(m),k=m.type+m.side+(m.flatShading?'f':'')+f;let q=fusiTinta.get(k);if(!q){const o={vertexColors:true,side:m.side,flatShading:!!m.flatShading};q=m.isMeshStandardMaterial?new THREE.MeshStandardMaterial(Object.assign(o,{metalness:f[0],roughness:f[1]})):new THREE.MeshLambertMaterial(o);sharedRes.add(q);fusiTinta.set(k,q);}return q;}
+// (con immagine: insieme anche materiali diversi ma uguali di fatto — stessa immagine, stessa finitura —, col colore nei vertici. I cartelloni no: si ristampano cambiando lingua)
+const fusiFirma=m=>m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile||m.lingua!==undefined||m.envMap||m.lightMap||m.aoMap?null:[m.type,m.side,m.alphaTest,m.flatShading?1:0,m.fog?1:0,fusiFin(m),m.emissive?m.emissive.getHex()+'*'+m.emissiveIntensity:'',...['map','alphaMap','bumpMap','normalMap','emissiveMap','specularMap','roughnessMap','metalnessMap'].map(k=>m[k]?m[k].uuid:''),m.bumpMap?m.bumpScale:'',m.reflectivity||'',m.specular?m.specular.getHex()+'*'+m.shininess:''].join();
+const ID4=new THREE.Matrix4().elements,fusiPosa=o=>o.matrixWorld.elements.every((v,i)=>Math.abs(v-ID4[i])<1e-6);
+function fusiBuono(o){
+  if(!o.isMesh||o.isSkinnedMesh||o.userData.mobile||o.children.length||o.customDepthMaterial||o.customDistanceMaterial||o.renderOrder||o.layers.mask!==1||o.morphTargetInfluences||o.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender||CASTERS.includes(o)) return false;
+  const g=o.geometry,A=g.attributes;if(!A.position||!A.normal||g.isInstancedBufferGeometry||g.drawRange.start||g.drawRange.count!==Infinity) return false;
+  const tri=(g.index?g.index.count:A.position.count)/3,multi=Array.isArray(o.material);if(multi&&(o.isInstancedMesh||!g.groups.length)) return false;
+  if(o.isInstancedMesh&&(!o.count||tri*o.count>FUSI_TRI||o.instanceMatrix.usage===THREE.DynamicDrawUsage)) return false;
+  return (multi?o.material:[o.material]).every(m=>{
+    if(m.transparent||m.opacity<1||m.wireframe||!m.visible||m.userData.mobile||!m.depthWrite||!m.depthTest||m.polygonOffset) return false;
+    if(m.type==='MeshBasicMaterial'&&!m.map) return false;
+    if(fusiNudo(m)) return true;if(!A.uv&&m.map) return false;
+    if(m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile) return !o.isInstancedMesh&&fusiPosa(o);   // (shader proprio: solo se i vertici sono già nel mondo, così fondere non cambia niente)
+    return true;});}
+// Pile di immagini: cartelli, striscioni, insegne e casse hanno ognuno la sua immagine, quindi ognuno era un disegno anche fuso. Le immagini grandi uguali e con
+// la stessa finitura diventano strati di una sola texture (sampler2DArray), e i pezzi di una zona un disegno solo; lo strato sta in un attributo del vertice.
+// Se un'immagine cambia dopo (loghi che arrivano in ritardo) lo strato si rifà, vedi fusiPileGuarda
+let FUSI_PILE=[];
+function fusiPile(B){
+  for(const q of FUSI_PILE){q.tex.dispose();q.mat.dispose();}FUSI_PILE=[];const F=new Map();
+  for(const [k,b] of B){if(!b.firma) continue;const m=b.mat,t=m.map;if(!t||m.alphaMap||m.bumpMap||m.normalMap||m.emissiveMap||m.specularMap||m.type!=='MeshLambertMaterial'||t.rotation||t.channel||t.isCompressedTexture||t.format!==THREE.RGBAFormat||t.type!==THREE.UnsignedByteType) continue;
+    const im=t.image;if(!im||!im.width||im.width*im.height>1048576||im.complete===false||!(im instanceof HTMLCanvasElement||im instanceof HTMLImageElement||typeof ImageBitmap!=='undefined'&&im instanceof ImageBitmap)) continue;
+    const f=[im.width,im.height,t.wrapS,t.wrapT,t.magFilter,t.minFilter,t.anisotropy,t.colorSpace,m.side,m.alphaTest,m.fog,m.flatShading,m.emissive.getHex()*m.emissiveIntensity].join();
+    if(!F.has(f)) F.set(f,{m,t,w:im.width,h:im.height,T:new Map(),b:[]});const q=F.get(f);if(!q.T.has(t)) q.T.set(t,q.T.size);q.b.push([k,b]);}
+  for(const q of F.values()){if(q.T.size<2||q.T.size>256) continue;const {w,h,t}=q,tex=new THREE.DataArrayTexture(new Uint8Array(w*h*4*q.T.size),w,h,q.T.size);
+    tex.format=THREE.RGBAFormat;tex.type=THREE.UnsignedByteType;tex.wrapS=t.wrapS;tex.wrapT=t.wrapT;tex.magFilter=t.magFilter;tex.minFilter=t.minFilter;tex.anisotropy=t.anisotropy;tex.colorSpace=t.colorSpace;tex.generateMipmaps=t.minFilter!==THREE.LinearFilter&&t.minFilter!==THREE.NearestFilter;
+    const P={tex,w,h,S:[...q.T].map(([x,i])=>({x,i,v:-1}))};for(const s of P.S) fusiStrato(P,s);tex.needsUpdate=true;
+    const m=P.mat=new THREE.MeshLambertMaterial({map:tex,vertexColors:true,side:q.m.side,alphaTest:q.m.alphaTest,flatShading:q.m.flatShading,emissive:q.m.emissive,emissiveIntensity:q.m.emissiveIntensity,fog:q.m.fog});
+    m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aStrato;varying float vStrato;').replace('#include <begin_vertex>','#include <begin_vertex>\nvStrato=aStrato;');
+      sh.fragmentShader=sh.fragmentShader.replace('#include <map_pars_fragment>','uniform highp sampler2DArray map;varying float vStrato;').replace('#include <map_fragment>','diffuseColor*=texture(map,vec3(vMapUv,floor(vStrato+0.5)));');};
+    m.customProgramCacheKey=()=>'pila';FUSI_PILE.push(P);
+    // (i pezzi della stessa zona e dello stesso tipo, con immagini diverse, diventano uno)
+    const uniti=new Map();for(const [k,b] of q.b){const zona=(b.poco?'p':'')+(b.cast?1:0)+(b.rec?1:0)+k.slice(k.lastIndexOf('|')),st=q.T.get(b.mat.map),T=b.mat.map,n=b.p.length/3,uv=b.a.find(x=>x[0]==='uv');if(!uv) continue;T.updateMatrix();const e=T.matrix.elements;
+      let d=uniti.get(zona);if(!d) uniti.set(zona,d={mat:m,pila:m,poco:b.poco,cast:b.cast,rec:b.rec,p:[],n:[],c:[],a:[['uv',2,[]],['aStrato',1,[]]],i:[]});const off=d.p.length/3;
+      for(const v of b.p) d.p.push(v);for(const v of b.n) d.n.push(v);for(const v of b.c) d.c.push(v);for(let i=0;i<n;i++){const u=uv[2][i*2],w2=uv[2][i*2+1];d.a[0][2].push(e[0]*u+e[3]*w2+e[6],e[1]*u+e[4]*w2+e[7]);d.a[1][2].push(st);}for(const i of b.i) d.i.push(i+off);B.delete(k);}
+    for(const [z,d] of uniti) B.set('pila'+FUSI_PILE.length+z,d);}
+}
+let _fsC=null;
+function fusiStrato(P,s){const {w,h}=P;if(!_fsC) _fsC=document.createElement('canvas').getContext('2d',{willReadFrequently:true});const g=_fsC;if(g.canvas.width<w||g.canvas.height<h){g.canvas.width=Math.max(w,g.canvas.width);g.canvas.height=Math.max(h,g.canvas.height);}
+  g.clearRect(0,0,w,h);g.drawImage(s.x.image,0,0,w,h);const D=g.getImageData(0,0,w,h).data,A=P.tex.image.data,o=w*h*4*s.i,riga=w*4;
+  if(s.x.flipY) for(let y=0;y<h;y++) A.set(D.subarray(y*riga,y*riga+riga),o+(h-1-y)*riga);else A.set(D,o);s.v=s.x.version;}
+function fusiPileGuarda(){for(const P of FUSI_PILE){let c=false;for(const s of P.S) if(s.x.version!==s.v&&s.x.image&&s.x.image.width===P.w&&s.x.image.height===P.h){fusiStrato(P,s);c=true;}if(c) P.tex.needsUpdate=true;}}
+function fondiScenario(){
+  fusiGroup=new THREE.Group();fusiVecchi=new THREE.Group();const via=[];
+  for(const f of fences) if(f.tape) f.tape.userData.mobile=true;
+  for(const p of propsList) for(const L of [p._inst,p._dirt]) for(const e of L||[]) if(e.list&&e.list.im) e.list.im.userData.mobile=true;
+  const O=new Map();   // (ombre: zona -> triangoli di tutto quello che è opaco)
+  const B=new Map(),M=new THREE.Matrix4(),I=new THREE.Matrix4(),v=new THREE.Vector3(),col=new THREE.Color(),ic=new THREE.Color(),N3=new THREE.Matrix3(),UNO=[1,1,1];let presi=0;
+  const visita=o=>{if(!o.visible||o.isLOD||o.userData.mobile) return;if(fusiBuono(o)){prendi(o);return;}for(const k of o.children) visita(k);};
+  const prendi=o=>{const g=o.geometry;if(!g.boundingSphere) g.computeBoundingSphere();presi++;
+    if(Array.isArray(o.material)) for(const q of g.groups) pezzo(o,o.material[q.materialIndex],q.start,Math.min(q.count,(g.index?g.index.count:g.attributes.position.count)-q.start));else pezzo(o,o.material,0,g.index?g.index.count:g.attributes.position.count);
+    via.push(o);};
+  const pezzo=(o,m,da,quanti)=>{const g=o.geometry,A=g.attributes,P=A.position,N=A.normal,X=g.index,tinta=fusiNudo(m),firma=tinta?null:fusiFirma(m),vc=m.vertexColors&&A.color,ic2=o.isInstancedMesh&&o.instanceColor,ci=ic2||!!firma,
+      altri=tinta?[]:Object.keys(A).filter(k=>k!=='position'&&k!=='normal'&&!(k==='color'&&ci)&&(k!=='uv2'||m.lightMap||m.aoMap)).sort();
+    for(let k=0,n=o.isInstancedMesh?o.count:1;k<n;k++){M.copy(o.matrixWorld);if(o.isInstancedMesh){o.getMatrixAt(k,I);if(I.elements[0]===0&&I.elements[1]===0&&I.elements[2]===0) continue;M.multiply(I);}
+      v.copy(g.boundingSphere.center).applyMatrix4(M);const poco=g.boundingSphere.radius*M.getMaxScaleOnAxis()<1.5;
+      const key=(poco?'p':'')+(tinta?'t'+m.type+m.side+(m.flatShading?1:0)+fusiFin(m):(firma||m.uuid)+altri+(ci?'ci':''))+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+'|'+Math.floor(v.x/FUSI_Z)+','+Math.floor(v.z/FUSI_Z);
+      let b=B.get(key);if(!b){B.set(key,b={mat:m,tinta,firma,poco,ci,cast:o.castShadow&&m.alphaTest>0,rec:o.receiveShadow,p:[],n:[],c:tinta||ci?[]:null,a:altri.map(q=>[q,A[q].itemSize,[]]),i:[]});}
+      const e=M.elements,giro=M.determinant()<0,E=N3.getNormalMatrix(M).elements,f=ic2?ic.fromArray(o.instanceColor.array,k*3):ic.setRGB(1,1,1);if(tinta||firma) f.multiply(m.color);
+      const mappa=new Map(),vert=i=>{let j=mappa.get(i);if(j!==undefined) return j;j=b.p.length/3;mappa.set(i,j);const x=P.getX(i),y=P.getY(i),z=P.getZ(i),a=N.getX(i),c=N.getY(i),d=N.getZ(i);
+        b.p.push(e[0]*x+e[4]*y+e[8]*z+e[12],e[1]*x+e[5]*y+e[9]*z+e[13],e[2]*x+e[6]*y+e[10]*z+e[14]);
+        const nx=E[0]*a+E[3]*c+E[6]*d,ny=E[1]*a+E[4]*c+E[7]*d,nz=E[2]*a+E[5]*c+E[8]*d,l=Math.hypot(nx,ny,nz)||1;b.n.push(nx/l,ny/l,nz/l);
+        if(b.c){const q=vc?[A.color.getX(i),A.color.getY(i),A.color.getZ(i)]:UNO;b.c.push(f.r*q[0],f.g*q[1],f.b*q[2]);}
+        for(const [q,s,L] of b.a) for(let h=0;h<s;h++) L.push(A[q].getComponent(i,h));return j;};
+      for(let i=da;i+2<da+quanti;i+=3){const j=h=>vert(X?X.getX(i+h):i+h),p0=j(0),p1=j(1),p2=j(2);giro?b.i.push(p0,p2,p1):b.i.push(p0,p1,p2);}
+      if(o.castShadow&&!(m.alphaTest>0)){const z=Math.floor(v.x/FUSI_Z)+','+Math.floor(v.z/FUSI_Z),Q=O.get(z)||(O.set(z,{p:[],i:[]}),O.get(z)),d=Q.p.length/3,giu=new Map();for(let i=da;i<da+quanti;i++){const w=mappa.get(X?X.getX(i):i);let q=giu.get(w);if(q===undefined){q=Q.p.length/3;giu.set(w,q);Q.p.push(b.p[w*3],b.p[w*3+1],b.p[w*3+2]);}Q.i.push(q);}}}};
+  for(const R of [decorGroup,crowdGroup,startGate,finishGate,splitGroup,structGroup,seaGroup]) if(R){R.updateMatrixWorld(true);for(const k of R.children) visita(k);}
+  const tinti=new Map();fusiPile(B);
+  for(const b of B.values()){const g=new THREE.BufferGeometry(),n=b.p.length/3;if(!n) continue;const at=(q,L,s)=>g.setAttribute(q,new THREE.BufferAttribute(new Float32Array(L),s));at('position',b.p,3);at('normal',b.n,3);if(b.c) at('color',b.c,3);for(const [q,s,L] of b.a) at(q,L,s);
+    g.setIndex(new THREE.BufferAttribute(n>65535?new Uint32Array(b.i):new Uint16Array(b.i),1));
+    let mt=b.mat;if(b.pila) mt=b.pila;else if(b.tinta) mt=fusiMat(mt);else if(b.ci){const k=b.firma||mt;if(!tinti.has(k)){const q=mt.clone();q.vertexColors=true;if(b.firma) q.color.setRGB(1,1,1);q.userData.sharedMap=true;tinti.set(k,q);}mt=tinti.get(k);}
+    const m=new THREE.Mesh(g,mt);m.castShadow=b.cast;m.receiveShadow=b.rec;m.userData.fusa=true;if(b.poco){m.layers.set(DETAIL_L);m.userData.poco=true;g.computeBoundingSphere();}fusiGroup.add(m);}   // (pezzi piccoli: fuori dai riflessi, come in markDetail)
+  for(const Q of O.values()){const g=new THREE.BufferGeometry(),n=Q.p.length/3;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(Q.p),3));g.setIndex(new THREE.BufferAttribute(n>65535?new Uint32Array(Q.i):new Uint16Array(Q.i),1));
+    const m=new THREE.Mesh(g,sagomaMat());m.castShadow=true;m.visible=false;m.userData.sagoma=true;sharedRes.add(sagomaMat());fusiGroup.add(m);CASTERS.push(m);}
+  for(const o of via) fusiVecchi.add(o);scene.add(fusiGroup);fusiGroup.userData.conto=[presi,B.size];
+}
+// (dopo: lo scenario non si guarda più a ogni fotogramma per vedere se si è mosso. Solo i rami che ci sono adesso: quelli aggiunti in gara, come gli
+// striscioni della festa, si muovono come sempre)
+function fermaScenario(){for(const R of [decorGroup,crowdGroup,startGate,finishGate,splitGroup,structGroup,seaGroup,lampGroup,groundMesh,fusiGroup]) if(R){if(!R.isGroup||!R.children.length) R._fermo=true;else for(const k of R.children) k._fermo=true;}}
 function disposeObject(obj){
   if(!obj) return;
   scene.remove(obj);
@@ -10029,7 +10201,7 @@ function buildGround(wps,surface){
   geo.setAttribute('aPave',new THREE.Float32BufferAttribute(paveA,1));
   GROUND_GRID.col=colors;GROUND_GRID.sp=splat;GROUND_GRID.pv=paveA;
   // le colline proiettano ombra quando il sole è basso (non nella grafica leggera)
-  groundMesh=chunkMesh(geo,groundMat,TL*TL*2,m=>{m.receiveShadow=true;m.castShadow=!LITE;});
+  groundMesh=chunkMesh(geo,groundMat,TL*TL*(LITE?2:6),m=>{m.receiveShadow=true;m.castShadow=!LITE;});
   scene.add(groundMesh);
 }
 
@@ -10542,7 +10714,7 @@ function buildTrackMesh(wps,surface,pre){   // (pre: punti aggiunti davanti alla
   const mat=new THREE.MeshPhongMaterial({map:dirtTexture(surface),shininess:6,specular:0x0c0c0c,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
   patchRoadMat(mat);
   // (a pezzi di una trentina di tratti: si disegna solo la strada inquadrata)
-  trackMesh=chunkMesh(geo,mat,COLS*2*ROAD_SUB*30,m=>{m.receiveShadow=true;});
+  trackMesh=chunkMesh(geo,mat,COLS*2*ROAD_SUB*(LITE?30:80),m=>{m.receiveShadow=true;});
   // (Costa Azzurra: la maschera della segnaletica, fatta una volta; sulle altre piste spenta)
   if(surface.monte){SURF_U.uMarks.value=costaMarksTex();SURF_U.uMarkP.value.set(wps[pre||0].dist,COSTA_SEGN.n,Math.ceil(COSTA_SEGN.n/16));}
   else SURF_U.uMarkP.value.set(0,0,1);
@@ -10621,7 +10793,7 @@ function buildShoulders(wps){
   patchGroundMat(mat);mat.customProgramCacheKey=()=>'groundSkirt';
   mat.userData.sharedMap=true;
   // (a pezzi di una ventina di tratti: si disegna solo la fascia inquadrata)
-  skirtMesh=chunkMesh(g,mat,(SH_E.length-1)*2*2*ROAD_SUB*20,m=>{m.receiveShadow=true;});
+  skirtMesh=chunkMesh(g,mat,(SH_E.length-1)*2*2*ROAD_SUB*(LITE?20:60),m=>{m.receiveShadow=true;});
   scene.add(skirtMesh);
 }
 // ================= ALBERI 3D: SPECIE COSTRUITE RAMO PER RAMO =================
@@ -11484,7 +11656,7 @@ function treeLodFrame(){
     if(d2<A0) put(LV[0][it.key],it);
     if(d2>B0) put(LV[1][it.key],it);
   }
-  for(const lv of LV) for(const k in lv){const B=lv[k];for(const nm of B.meshes){nm.count=B.n;nm.instanceMatrix.needsUpdate=true;if(nm.instanceColor) nm.instanceColor.needsUpdate=true;}}
+  for(const lv of LV) for(const k in lv){const B=lv[k];for(const nm of B.meshes){nm.count=B.n;nm.visible=B.n>0;nm.instanceMatrix.needsUpdate=true;if(nm.instanceColor) nm.instanceColor.needsUpdate=true;}}
 }
 const _treeFr=new THREE.Frustum(),_treeM4=new THREE.Matrix4(),_treeSph=new THREE.Sphere();
 function buildTrees(trees,theme){
@@ -14101,7 +14273,7 @@ function stdMat(o){const m=new THREE.MeshStandardMaterial(o);carEnvMats.push(m);
 const GRIME={u:{uDirt:{value:0},uSnow:{value:0},uDirtCol:{value:new THREE.Color(0.45,0.37,0.27)},uDZ:{value:new THREE.Vector4()},uGSeed:{value:new THREE.Vector2()},uCarInv:{value:new THREE.Matrix4()}},bias:1};
 function grimePatch(m){
   if(!m||m.userData.grime||!m.isMeshStandardMaterial||m.transparent&&m.opacity<0.6) return;
-  m.userData.grime=true;
+  m.userData.grime=m.onBeforeCompile===THREE.Material.prototype.onBeforeCompile||'proprio';   // (proprio: aveva già un suo shader; vedi autoNudo)
   const prev=m.onBeforeCompile,pk=m.customProgramCacheKey;
   m.onBeforeCompile=(sh,r)=>{
     if(prev) prev.call(m,sh,r);
@@ -14236,7 +14408,7 @@ function makeCarEnv(L){
 const PROBE={rts:null,w:0,cam:null,face:0,on:false,tick:0};
 function carProbeFrame(){
   const md=carModels[curCarId];if(LITE||!running||!md||!carEnvMats.length) return;
-  if(PROBE.on&&(++PROBE.tick&1)) return;
+  if(PROBE.on&&++PROBE.tick%QLT.riflessi) return;   // (una faccia ogni 3 fotogrammi o più, vedi QLT)
   if(!PROBE.rts){PROBE.rts=[0,1].map(()=>new THREE.WebGLCubeRenderTarget(128,{format:THREE.RGBAFormat,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}));
     // (le sei telecamere le orienta three.js solo dentro CubeCamera.update, che qui non si usa: va fatto a mano, se no
     // guardano tutte dalla stessa parte e l'auto riflette una vista sola, con la luce che cambia di continuo)
@@ -17306,6 +17478,19 @@ function mergeStaticParts(md){
   // ruote: i pezzi del cerchio che gira insieme, e quelli fermi (disco, pinza, ammortizzatore)
   for(const w of md.wheels||[]){if(w.spin) mergeIn(w.spin,keep);if(w.pivot) mergeIn(w.pivot,keep,w.spin);}
 }
+// (tinta unita: pezzi di colore diverso ma stessa finitura insieme, col colore nei vertici. Fuori luci, gomme, dischi, vetri e vernice)
+const autoTinta=new Map();
+const autoNudo=m=>m.type==='MeshStandardMaterial'&&!m.map&&!m.normalMap&&!m.bumpMap&&!m.roughnessMap&&!m.metalnessMap&&!m.emissiveMap&&!m.alphaMap&&!m.transparent&&m.emissive.getHex()===0&&!m.vertexColors&&!m.wireframe&&!m.polygonOffset&&(m.userData.grime===true||m.onBeforeCompile===THREE.Material.prototype.onBeforeCompile)&&!Object.keys(m.userData).some(k=>k!=='grime')
+  &&!LAMP_MATS.has(m)&&m!==CM.tyre&&m!==CM.disc&&m!==NEEDLE&&m!==CM.head&&m!==CM.tail;
+const autoFin=m=>[m.side,m.flatShading?1:0,Math.round(m.metalness*5)/5,Math.round(m.roughness*5)/5,m.envMapIntensity].join();
+function autoTintaMat(m){const k=autoFin(m);let q=autoTinta.get(k);if(!q){const [,,a,b]=k.split(',');q=stdMat({vertexColors:true,side:m.side,flatShading:!!m.flatShading,metalness:+a,roughness:+b,envMapIntensity:m.envMapIntensity});q.envMap=m.envMap;sharedRes.add(q);autoTinta.set(k,q);}return q;}
+// geometrie a gruppi (cerchi, tubi): i gruppi con lo stesso materiale diventano uno solo, se no ognuno è un disegno
+const matFirma=m=>!m?'':m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile&&m.userData.grime!==true||LAMP_MATS.has(m)||m.isShaderMaterial?m.uuid:[m.type,m.color&&m.color.getHex(),m.side,m.metalness,m.roughness,m.clearcoat,m.clearcoatRoughness,m.emissive&&m.emissive.getHex(),m.emissiveIntensity,m.transparent,m.opacity,m.alphaTest,m.envMapIntensity,m.vertexColors,m.flatShading,m.polygonOffset,m.polygonOffsetFactor,m.depthWrite,...['map','normalMap','bumpMap','roughnessMap','metalnessMap','emissiveMap','alphaMap','clearcoatNormalMap'].map(k=>m[k]?m[k].uuid:''),Object.keys(m.userData).filter(k=>k!=='grime').join()].join('|');
+function accorpaGruppi(o){const g=o.geometry;let M=o.material;if(!Array.isArray(M)||g.groups.length<2) return;const primo=new Map();M=M.map(m=>{const f=matFirma(m);if(!primo.has(f)) primo.set(f,m);return primo.get(f);});
+  if(new Set(g.groups.map(q=>M[q.materialIndex]&&M[q.materialIndex].uuid)).size===g.groups.length) return;
+  const X=g.index,n=g.attributes.position.count,per=new Map();for(const q of g.groups){const m=M[q.materialIndex];if(!m) continue;if(!per.has(m)) per.set(m,[]);per.get(m).push(q);}
+  const idx=[],nuovi=[],mats=[];for(const [m,L] of per){const da=idx.length;for(const q of L) for(let i=q.start,f=Math.min(q.start+q.count,X?X.count:n);i<f;i++) idx.push(X?X.getX(i):i);nuovi.push({start:da,count:idx.length-da,materialIndex:mats.length});mats.push(m);}
+  g.setIndex(n>65535?new THREE.Uint32BufferAttribute(idx,1):new THREE.Uint16BufferAttribute(idx,1));g.clearGroups();if(mats.length===1) o.material=mats[0];else{for(const q of nuovi) g.addGroup(q.start,q.count,q.materialIndex);o.material=mats;}}
 function mergeIn(B,keep,stop){
   const groups=new Map(),cand=[];
   B.updateMatrixWorld(true);
@@ -17316,13 +17501,15 @@ function mergeIn(B,keep,stop){
     let p=o.parent,ok=true;while(p&&p!==B){if(keep.has(p)||!p.visible||p===stop){ok=false;break;}p=p.parent;}if(!ok) continue;
     const g=o.geometry,at=Object.keys(g.attributes).sort().join(',');
     if(!g.attributes.position||!g.attributes.normal||g.morphAttributes&&Object.keys(g.morphAttributes).length) continue;
-    const key=o.material.uuid+'|'+at+'|'+o.castShadow+'|'+(o.userData.crew?1:0);   // (i pezzi dell'equipaggio a parte: nel garage si nascondono)
-    if(!groups.has(key)) groups.set(key,{mat:o.material,cast:o.castShadow,crew:!!o.userData.crew,list:[]});
+    const nudo=autoNudo(o.material),key=(nudo?'t'+autoFin(o.material):o.material.uuid+'|'+at)+'|'+o.castShadow+'|'+(o.userData.crew?1:0);   // (i pezzi dell'equipaggio a parte: nel garage si nascondono)
+    if(!groups.has(key)) groups.set(key,{nudo,mat:o.material,cast:o.castShadow,crew:!!o.userData.crew,list:[]});
     groups.get(key).list.push(o);
   }
   for(const G of groups.values()){
     if(G.list.length<2) continue;
     const geos=G.list.map(o=>{const gg=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone());gg.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld));return gg;});
+    if(G.nudo) geos.forEach((g,k)=>{const n=g.attributes.position.count,q=G.list[k].material.color,C=new Float32Array(n*3);for(let i=0;i<n*3;i+=3){C[i]=q.r;C[i+1]=q.g;C[i+2]=q.b;}for(const a in g.attributes) if(a!=='position'&&a!=='normal') g.deleteAttribute(a);g.setAttribute('color',new THREE.BufferAttribute(C,3));
+      if(G.list[k].matrixWorld.determinant()*inv.determinant()<0) for(const a of Object.values(g.attributes)) for(let i=0;i+2<n;i+=3) for(let h=0;h<3;h++){const u=a.array[(i+1)*3+h];a.array[(i+1)*3+h]=a.array[(i+2)*3+h];a.array[(i+2)*3+h]=u;}});   // (pezzi specchiati: i triangoli si rigirano)
     const names=Object.keys(geos[0].attributes),merged=new THREE.BufferGeometry();
     for(const n of names){
       const isz=geos[0].attributes[n].itemSize;let len=0;for(const g of geos) len+=g.attributes[n].count*isz;
@@ -17331,7 +17518,7 @@ function mergeIn(B,keep,stop){
       merged.setAttribute(n,new THREE.BufferAttribute(arr,isz));
     }
     geos.forEach(g=>g.dispose());
-    const m=new THREE.Mesh(merged,G.mat);m.castShadow=G.cast;m.receiveShadow=true;if(G.crew) m.userData.crew=1;
+    const m=new THREE.Mesh(merged,G.nudo?autoTintaMat(G.mat):G.mat);m.castShadow=G.cast;m.receiveShadow=true;if(G.crew) m.userData.crew=1;
     for(const o of G.list){o.parent.remove(o);if(!sharedRes.has(o.geometry)) o.geometry.dispose();}
     B.add(m);
   }
@@ -17410,6 +17597,19 @@ function snapDecals(B){
   }
 }
 const DS_COPY=new Map(),SHARED_MATS=new Set([...Object.values(CM),SHELL_SEAL,...Object.values(INT).flat(),NEEDLE]),LAMP_MATS=new Set(Object.values(LAMP));
+const MINUTI_L=3,INTERNI_L=4;   // (interni: strumenti, cinture, comandi; da lontano spariscono solo sui PC lenti, vedi QLT)
+camera.layers.enable(INTERNI_L);
+// ombra dell'auto: per ogni parte rigida (scocca, ruota che gira, portamozzo) una forma sola con dentro tutti i suoi pezzi; prima ne costava un centinaio a
+// fotogramma. I pezzi che si muovono per conto loro (volante, portiere, antenne, gruppi tenuti da userData) e i piloti restano come sono
+function sagomaAuto(md){const parti=[md.body],rif=new Set();for(const w of md.wheels||[]) for(const k of ['spin','pivot']) if(w[k]&&!parti.includes(w[k])) parti.push(w[k]);
+  const visti=new Set(),cerca=(v,d)=>{if(!v||typeof v!=='object'||visti.has(v)||d>6) return;visti.add(v);if(v.isObject3D){if(!parti.includes(v)&&v!==md.root) rif.add(v);return;}for(const k in v) cerca(v[k],d+1);};cerca(md.body.userData,0);for(const k in md) if(k!=='root'&&k!=='body'&&k!=='wheels') cerca(md[k],0);
+  md.root.updateMatrixWorld(true);const inv=new THREE.Matrix4(),M=new THREE.Matrix4(),v=new THREE.Vector3();
+  for(const R of parti){inv.copy(R.matrixWorld).invert();const p=[];
+    const va=o=>{if(o!==R&&(parti.includes(o)||rif.has(o)||!o.visible)) return;
+      if(o.isMesh&&!o.isSkinnedMesh&&!o.isInstancedMesh&&o.castShadow&&!o.userData.crew&&!(Array.isArray(o.material)?o.material:[o.material]).some(m=>m&&(m.transparent||m.alphaTest>0))){const g=o.geometry,P=g.attributes.position,X=g.index;M.multiplyMatrices(inv,o.matrixWorld);
+        for(let i=0,n=X?X.count:P.count;i<n;i++){v.fromBufferAttribute(P,X?X.getX(i):i).applyMatrix4(M);p.push(v.x,v.y,v.z);}o.castShadow=false;}
+      for(const k of o.children) va(k);};va(R);
+    if(!p.length) continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(p),3));const m=new THREE.Mesh(g,sagomaMat());m.castShadow=true;m.visible=false;m.userData.sagoma=true;R.add(m);(md.sagome=md.sagome||[]).push(m);SAGOME.auto.push(m);}}
 function buildCarModel(c){
   const md=c.build();
   // abitacolo: la faccia superiore della carrozzeria dentro l'abitacolo si scarta (resta l'interno vero)
@@ -17426,7 +17626,7 @@ function buildCarModel(c){
       if(SHARED_MATS.has(m)){if(!DS_COPY.has(m)){const d=m.clone();d.side=THREE.DoubleSide;carEnvMats.push(d);DS_COPY.set(m,d);}return DS_COPY.get(m);}
       m.side=THREE.DoubleSide;m.needsUpdate=true;return m;};
     o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material);});
-  mergeStaticParts(md);
+  mergeStaticParts(md);md.root.traverse(o=>{if(o.isMesh) accorpaGruppi(o);});
   md.root.position.y=-CAR_BASE_Y+0.02;
   grimeAll(md.root);   // (sporco e neve sulla carrozzeria, vedi GRIME)
   // (grafica leggera: nell'ombra contano solo i pezzi grandi, i dettagli piccoli non la proiettano)
@@ -17436,7 +17636,10 @@ function buildCarModel(c){
   md.root.traverse(o=>{if(o.isMesh){
     if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
     o.getWorldScale(_cs);const r=o.geometry.boundingSphere?o.geometry.boundingSphere.radius*Math.max(_cs.x,_cs.y,_cs.z):1;
-    o.castShadow=r>(LITE?0.18:0.1);o.receiveShadow=true;}});
+    o.castShadow=r>(LITE?0.18:0.1);o.receiveShadow=true;
+    if(!o.isSkinnedMesh){if(r<0.025) o.layers.set(MINUTI_L);else if(r<0.16&&!o.userData.decal&&!o.userData.crew&&!(md.wheels||[]).some(w=>{for(let q=o.parent;q;q=q.parent) if(q===w.pivot||q===w.spin) return true;return false;})) o.layers.set(INTERNI_L);}}});   // (manopole, spie, viti: si disegnano solo da vicino, vedi updateScene)
+  if(!LITE){sagomaAuto(md);   // (oltre alla sagoma: nelle auto chiuse quello che sta dentro non fa ombra fuori; nella buggy l'equipaggio sì)
+    md.root.traverse(o=>{if(!o.isMesh||!o.castShadow||o.userData.sagoma) return;const g=o.geometry;if(c.id!=='buggy'||o.userData.decal||!o.userData.crew&&g.boundingSphere&&g.boundingSphere.radius<0.2) o.castShadow=false;});}
   md.root.visible=false;
   carGroup.add(md.root);
   carModels[c.id]=md;
@@ -17445,12 +17648,12 @@ function buildCarModel(c){
 for(const c of CARS) buildCarModel(c);
 // cambio di colore (showroom e scelta dell'auto): l'auto si ricostruisce con la nuova vernice e la sua livrea, prende
 // i riflessi dell'ambiente attuale e torna dov'era
-function setCarColor(id,v){
+function setCarColor(id,v,prova){   // (prova: solo per il replay, la scelta del giocatore non cambia)
   const n=CAR_VARIANTS[id].length;v=((v%n)+n)%n;
   if(carVar[id]===v&&carModels[id]) return;
-  carVar[id]=v;try{localStorage.setItem('dmCarColors',JSON.stringify(carVar));}catch(e){}
+  carVar[id]=v;if(!prova) try{localStorage.setItem('dmCarColors',JSON.stringify(carVar));}catch(e){}
   const old=carModels[id],wasVis=old&&old.root.visible;
-  if(old){carGroup.remove(old.root);old.root.traverse(o=>{if(o.geometry&&!sharedRes.has(o.geometry)) o.geometry.dispose();});}
+  if(old){carGroup.remove(old.root);if(old.sagome) SAGOME.auto=SAGOME.auto.filter(m=>!old.sagome.includes(m));old.root.traverse(o=>{if(o.geometry&&!sharedRes.has(o.geometry)) o.geometry.dispose();});}
   const md=buildCarModel(CARS.find(c=>c.id===id));
   if(carEnvRT) md.root.traverse(o=>{if(!o.material) return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if('envMap' in m){m.envMap=carEnvRT.texture;m.envMapIntensity=(curLight.night?0.35:1)*(m.userData.paint?1.25:1);m.needsUpdate=true;}});});
   md.root.visible=!!wasVis;
@@ -17462,7 +17665,7 @@ var headlightsReady=false;
 function setCar(id,save){
   if(!carModels[id]) return;
   if(carModels[curCarId]) carModels[curCarId].root.visible=false;
-  curCarId=id;carModels[id].root.visible=true;
+  curCarId=id;carModels[id].root.visible=true;for(const k in carModels) if(k===id) sveglia(carModels[k].root);else carModels[k].root._fermo=true;
   if(headlightsReady) placeHeadlights(id);   // (al primo avvio i fari non esistono ancora)
   if(save) try{localStorage.setItem('rallyDriftCar',id);}catch(e){}
 }
@@ -17826,6 +18029,9 @@ function crowdTheme(){
   if(surface.scene==='mountain') return 'cool';
   return 'mild';
 }
+// (lo stesso, per una pista non ancora costruita: serve a caricare prima il suo pubblico, vedi __prima)
+function crowdThemeDi(c){const W=weatherOf(c),S=SURFACES[(c-1)%SURFACES.length],L=LIGHTS[STAGE_LIGHT[(c-1)%STAGE_LIGHT.length]];
+  return S.scene==='snow'||W.snow?'snow':(W.rain||0)>0.3?'rain':S.scene==='desert'||L===LIGHTS.hot?'hot':L.night?'evening':S.scene==='mountain'?'cool':'mild';}
 function randomLook(rng,female){
   const pick=a=>a[Math.floor(rng()*a.length)],R=WARDROBE[CROWD_THEME]||WARDROBE.mild,ch=k=>rng()<R[k];
   const top=pick(R.tops),hr=rng(),coat=ch('coat')?pick(R.tops):null;
@@ -18234,7 +18440,7 @@ function humColors(p){
 function humFlushColors(b){for(const k in b.m) if(b.m[k].instanceColor) b.m[k].instanceColor.needsUpdate=true;}
 function humFlush(){
   for(const b of HUM.banks){if(!b.dirty) continue;b.dirty=false;for(const k in b.m) b.m[k].instanceMatrix.needsUpdate=true;for(const c of b.cloth) c.instanceMatrix.needsUpdate=true;
-    if(b.tm) for(const t in b.tm){const tm=b.tm[t];for(const im of tm.n) im.count=tm.cn;for(const im of tm.f) im.count=tm.cf;tm.cn=tm.cf=0;}}   // (persone nuove: quante in ogni versione, vedi follaFrame)
+    if(b.tm) for(const t in b.tm){const tm=b.tm[t];for(const L of 'nfg'){const q=tm['c'+L];for(const im of tm[L]){im.count=q;im.visible=q>0;}tm['c'+L]=0;}}}   // (persone nuove: quante in ogni versione, vedi follaFrame)
 }
 function humHide(b,i){if(!b.posti) for(const k in b.m) b.m[k].setMatrixAt(i,H_ZERO);if(b.folla){for(const k of ['pole','clip','phone']) b.m[k].setMatrixAt(i,H_ZERO);}for(const c of b.cloth) c.setMatrixAt(i,H_ZERO);b.dirty=true;}
 // ---- pose: braccio = [alzata in avanti, apertura laterale, piega del gomito, chiusura verso il petto] ----
@@ -18517,6 +18723,7 @@ function crowdAppoggio(){FESTA_G=null;
 }
 // a ogni fotogramma: chi si muove o fa il tifo viene ricalcolato (i lontani di rado), chi è fermo resta com'è
 const _hPM=new THREE.Matrix4(),_hF=new THREE.Frustum();
+const _hSf=new THREE.Sphere();
 function humUpdate(dt){
   if(!HUM.banks.length||!HUM.list.length) return;
   const t=crowdT,cx=camera.position.x,cz=camera.position.z,carX=car.x*S3,carZ=car.y*S3,fr=HUM.frame++;
@@ -18551,7 +18758,10 @@ function humUpdate(dt){
       ty=p.state==='party'?a:p.baseYaw+Math.max(-1.2,Math.min(1.2,angWrap(a-p.baseYaw)));
     }
     p.yaw+=angWrap(ty-p.yaw)*(p.drawn?Math.min(1,dt*6):1);
-    if(p.bank.folla) follaFrame(p,t);else{humPose(p,t);humWrite(p);}p.drawn=true;p.wasActive=active;
+    if(p.bank.folla){
+      // (fuori dall'inquadratura, con un margine per l'ombra dei vicini, non si disegna: prima si disegnava tutto il blocco)
+      if(p.drawn&&!p.banner){_hSf.center.set(p.wx,p.wy+.6,p.wz);_hSf.radius=(d2<30*30?3:1.2)+Math.sqrt(d2)*.08;if(!_hF.intersectsSphere(_hSf)){p.bank.dirty=true;continue;}}
+      follaFrame(p,t);}else{humPose(p,t);humWrite(p);}p.drawn=true;p.wasActive=active;
   }
   // parti che in un blocco non usa nessuno (ombrelli, occhiali, gonne, telefoni, bandiere…): non si disegnano.
   // Controllo ogni 15 fotogrammi e quando un blocco torna in vista (una bandiera alzata compare entro ¼ di secondo)
@@ -18565,6 +18775,8 @@ function humUpdate(dt){
     }
   }
   for(const b of HUM.banks) b.force=false;
+  // (modello pieno, 14 mila triangoli l'uno, solo ai più vicini: se sono troppi, come alla festa, la distanza a cui si passa a quello leggero si accorcia)
+  if(fr%6===0){let n=0;for(const b of HUM.banks) if(b.vis&&b.tm) for(const t in b.tm) n+=b.tm[t].cn;FOLLA.lod=n>QLT.vicini?Math.max(3.2,FOLLA.lod*0.88):n<QLT.vicini*0.7?Math.min(14,FOLLA.lod*1.06):FOLLA.lod;}
   humFlush();
 }
 // ===== PUBBLICO NUOVO (10-12-2026, utente «Sì, nel gioco») =====
@@ -18618,6 +18830,14 @@ function follaAtlante(L){
   return {tex:t,C,R,cell:m=>{const i=di.get(key(m));return [i%C,Math.floor(i/C)];}};
 }
 // i pezzi di una persona in una geometria: posizioni nella posa di riposo (bindMatrix), uv nell'atlante, ossa e pesi
+// (terza copia, per chi è oltre FOLLA.lod2: i vertici della leggera raggruppati in cubetti di «lato» metri, un quarto dei triangoli. Le ossa, l'immagine e la
+//  posa restano quelle del vertice che rappresenta il gruppo)
+function follaDirada(g,lato){const P=g.attributes.position,N=g.attributes.normal,SI=g.attributes.aSkI,X=g.index,n=P.count,cap=new Map(),rap=new Int32Array(n),pos=[],I=[];
+  for(let i=0;i<n;i++){const nx=N.getX(i),nz=N.getZ(i),k=Math.floor(P.getX(i)/lato)+'|'+Math.floor(P.getY(i)/lato)+'|'+Math.floor(P.getZ(i)/lato)+'|'+(Math.abs(nx)>Math.abs(nz)?nx>0?0:1:nz>0?2:3)+'|'+SI.getX(i);let q=cap.get(k);
+    if(q===undefined){q=pos.length;cap.set(k,q);pos.push(i);}rap[i]=q;}
+  for(let i=0;i<X.count;i+=3){const a=rap[X.getX(i)],b=rap[X.getX(i+1)],d=rap[X.getX(i+2)];if(a!==b&&b!==d&&a!==d) I.push(a,b,d);}
+  const G=new THREE.BufferGeometry();for(const k in g.attributes){const A=g.attributes[k],s=A.itemSize,V=new Float32Array(pos.length*s);pos.forEach((i,q)=>{for(let h=0;h<s;h++) V[q*s+h]=A.array[i*s+h];});G.setAttribute(k,new THREE.BufferAttribute(V,s));}
+  G.setIndex(new THREE.BufferAttribute(new Uint16Array(I),1));return G;}
 function follaUnisci(L,A){
   let nv=0,ni=0;for(const m of L){const g=m.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count;}
   const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),SI=new Float32Array(nv*4),SW=new Float32Array(nv*4),I=new Uint32Array(ni);
@@ -18649,7 +18869,7 @@ function follaMat(map,ossa,peli){
 function follaOmbre(b,on){if(!b||!b.tm) return;for(const t in b.tm){const T=FOLLA.tipi&&FOLLA.tipi[t];if(!T) continue;
   if(on&&!T.dep){const d=T.dep=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide});d.onBeforeCompile=s=>{s.uniforms.tOssa={value:T.ossa};
       s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+FOLLA_GLSL).replace('#include <begin_vertex>','#include <begin_vertex>\nmat4 SK=follaPelle(aAnim.x);if(aAnim.z>0.001) SK=SK*(1.0-aAnim.z)+follaPelle(aAnim.y)*aAnim.z;transformed=(SK*vec4(transformed,1.0)).xyz;');};d.customProgramCacheKey=()=>'follaOmbra';}
-  for(const L of ['n','f']){const im=b.tm[t][L][0];if(im){im.customDepthMaterial=T.dep;im.castShadow=on;}}}}
+  for(const L of ['n','f','g']){const im=b.tm[t][L][0];if(im){im.customDepthMaterial=T.dep;im.castShadow=on;}}}}
 // (un file che non arriva si richiede una volta, dopo un secondo e mezzo: bastava un intoppo di rete per restare coi manichini tutto lo stage)
 const follaRiprova=f=>f().catch(()=>new Promise(r=>setTimeout(r,1500)).then(f));
 const FOLLA_DONNA=n=>/^donna|_b$/.test(n)&&n!=='uomo_b';
@@ -18709,7 +18929,7 @@ function follaTipo(g,nome,MO,omb){
   // (altezza vera: le persone fatte con MakeHuman vanno da 1,43 a 1,97 m; qui si avvicinano a quella media di uomini e donne,
   //  1,76 e 1,65, tenendo un terzo della differenza, cioè fra 1,69 e 1,84 e fra 1,58 e 1,72, come i piloti accanto all'auto)
   const don=FOLLA_DONNA(nome),Hm=don?1.65:1.76,Hr=don?1.62:1.75;
-  return {nome,don,geo,geoL,ossa,CL,HL,HR,TL,k:(Hm+(Hc-Hr)*0.35)/Hc,tex:A.map(a=>a&&a.tex),mat:A.map((a,k)=>a?follaMat(a.tex,ossa,k===1):null),omb:!!root.getObjectByName('ombrello')};
+  return {nome,don,geo,geoL,geoG:geoL.map((g,k)=>g?follaDirada(g,k?.075:.06):null),ossa,CL,HL,HR,TL,k:(Hm+(Hc-Hr)*0.35)/Hc,tex:A.map(a=>a&&a.tex),mat:A.map((a,k)=>a?follaMat(a.tex,ossa,k===1):null),omb:!!root.getObjectByName('ombrello')};
 }
 // chi è chi: uomo o donna come prima, la persona a caso (sempre la stessa per quel posto)
 function follaTipoDi(p){
@@ -18724,11 +18944,11 @@ function follaBanco(L,parent,sphere){
   // (per persona presente: versione piena n e leggera f, opaca e capelli; ogni fotogramma le persone si mettono in fila nella versione
   // che serve e count dice quante: le istanze vuote non passano dalla scheda grafica — con la scala a zero i vertici si calcolerebbero)
   b.tm={};
-  for(const [t,P] of per){const T=FOLLA.tipi[t],tm=b.tm[t]={n:[],f:[],cn:0,cf:0};
-    for(const [L,G] of [['n',T.geo],['f',T.geoL||[]]]) G.forEach((g,k)=>{if(!g) return;const g2=new THREE.BufferGeometry();for(const a in g.attributes) g2.setAttribute(a,g.attributes[a]);g2.setIndex(g.index);
+  for(const [t,P] of per){const T=FOLLA.tipi[t],tm=b.tm[t]={n:[],f:[],g:[],cn:0,cf:0,cg:0};
+    for(const [L,G] of [['n',T.geo],['f',T.geoL||[]],['g',T.geoG||[]]]) G.forEach((g,k)=>{if(!g) return;const g2=new THREE.BufferGeometry();for(const a in g.attributes) g2.setAttribute(a,g.attributes[a]);g2.setIndex(g.index);
       g2.setAttribute('aAnim',new THREE.InstancedBufferAttribute(new Float32Array(P.length*3),3));
       const im=new THREE.InstancedMesh(g2,T.mat[k],P.length);im.count=0;im.userData.folla=1;
-      im.frustumCulled=false;im.receiveShadow=true;b.group.add(im);b.m['t'+t+L+k]=im;tm[L].push(im);});
+      im.frustumCulled=false;im.receiveShadow=true;im.layers.set(DETAIL_L);b.group.add(im);b.m['t'+t+L+k]=im;tm[L].push(im);});
     for(const p of P) p.bank=b;}
   for(const [k,col] of [['pole','#d6d6d6'],['clip','#8a6a3a'],['phone','#15171b']]){const im=new THREE.InstancedMesh(HG[k],humanMat,n);for(let i=0;i<n;i++){im.setMatrixAt(i,H_ZERO);im.setColorAt(i,_hc.set(col));}im.frustumCulled=false;b.group.add(im);b.m[k]=im;}   // (asta delle bandiere, cartellina dei cronometristi)
   {const g=HG.cloth.clone();g.setAttribute('aFlag',new THREE.InstancedBufferAttribute(new Float32Array(n),1));g.setAttribute('aFlow',new THREE.InstancedBufferAttribute(new Float32Array(n),1));for(const k of FLAG_ATT) g.setAttribute(k,new THREE.InstancedBufferAttribute(new Float32Array(n*4),4));
@@ -18770,11 +18990,11 @@ function follaFrame(p,t){
     const x=C.passo&&nm!=='spinge'?((p.km||0)+p.phase)%1*C.n:((t+p.phase)*rm*FOLLA.fps)%C.n;return [C.r+Math.floor(x),C.r+(Math.floor(x)+1)%C.n,x%1];};
   const fA=fr(p.cA),rA=fA[0],k0=p.cB?Math.max(0,1-(t-p.tc)/0.35):0;
   _hv.set(p.wx,p.wy,p.wz);_hq.setFromAxisAngle(_hY,p.yaw);_hs.set(st,st,st);_hB.compose(_hv,_hq,_hs);
-  {const dx=p.wx-camera.position.x,dz=p.wz-camera.position.z,d2=dx*dx+dz*dz,l=FOLLA.lod;p.far=p.far?d2>(l-1.5)*(l-1.5):d2>(l+1.5)*(l+1.5);   // (un margine: niente scambi avanti e indietro sul confine)
+  {const dx=p.wx-camera.position.x,dz=p.wz-camera.position.z,d2=dx*dx+dz*dz,l=FOLLA.lod;p.far=p.far?d2>(l-1.5)*(l-1.5):d2>(l+1.5)*(l+1.5);const l2=QLT.lontani+(p.far2?-1.5:1.5);p.far2=p.far&&d2>l2*l2;   // (un margine: niente scambi avanti e indietro sul confine)
    // (da vicino, quando non c'è una dissolvenza in corso, il posto della clip di prima serve a sfumare verso il fotogramma dopo: 20 al secondo
    //  si vedrebbero a scatti)
    const rB=k0>0?fr(p.cB)[0]:p.far?rA:fA[1],k=k0>0?k0:p.far?0:fA[2];
-   const tm=p.bank.tm[p.ft],L=p.far&&tm.f.length?'f':'n',sl=L==='f'?tm.cf++:tm.cn++;
+   const tm=p.bank.tm[p.ft],L=p.far2&&tm.g.length?'g':p.far&&tm.f.length?'f':'n',sl=tm['c'+L]++;
    for(const im of tm[L]){im.setMatrixAt(sl,_hB);const a=im.geometry.attributes.aAnim;a.setXYZ(sl,rA,rB,k);a.needsUpdate=true;}}
   p.bank.dirty=true;
   const of=p.official,fl=p.item==='flag'||of==='starter'||of==='checker',cart=!!of&&!fl,M=p.bank.m,CL=p.bank.cloth,i=p.i;
@@ -20700,7 +20920,8 @@ function updateCrowdCollisions(dt){
     if(p.moved){
       // (chi festeggia sta sulla strada: la sua superficie, 3,5 cm sopra groundAt, misurata; con la quota del terreno sotto l'asfalto
       //  affondava di 19 cm. Altrove p.sopra: gli strati sopra il terreno, vedi crowdAppoggio)
-      p.y=p.state==='party'||p.state==='party_walk'?festaY(p.x,p.yy):standY(p.x,p.yy)+(p.sopra||0);
+      // (la quota del terreno si richiede solo dopo qualche centimetro di strada)
+      if(p._qs!==p.state||Math.abs(p.x-p._qx)+Math.abs(p.yy-p._qy)>.35){p._qs=p.state;p._qx=p.x;p._qy=p.yy;p.y=p.state==='party'||p.state==='party_walk'?festaY(p.x,p.yy):standY(p.x,p.yy)+(p.sopra||0);}
       if(crowdShadow){_shM.makeTranslation(p.x*S3,p.y+0.02,p.yy*S3);crowdShadow.setMatrixAt(p.sh,_shM);crowdShadow.instanceMatrix.needsUpdate=true;}
       if(p.state==='idle'||p.state==='wait'||p.state==='party') p.moved=false;
     }
@@ -20729,7 +20950,7 @@ function crowdRepHome(){
     p.x=p.hx;p.yy=p.hy;p.state='idle';p.banner=false;p.lookW=p.stageK=p.path=null;p.moved=true;}
 }
 function crowdReplayFrame(){   // (da updateSpectators, nel replay: la festa come in gara, auto ferma dopo il traguardo)
-  if(!partyOn&&crowdRep&&crowdRep.on&&lastIdx>=finishIdx&&Math.abs(car.speed)<3) startParty();
+  if(!partyOn&&crowdRep&&(crowdRep.on||REP_SAL&&!REP_SAL.alieni)&&lastIdx>=finishIdx&&Math.abs(car.speed)<3) startParty();
 }
 function crowdReplayEnd(){
   const R=crowdRep;crowdRep=null;if(!R) return;
@@ -20848,6 +21069,10 @@ function crowd2DNear(x,y){const G=CROWD2D_GRID;if(G.wps!==wps) return [0,0];let 
   for(let i=-2;i<=2;i++) for(let j=-2;j<=2;j++){const L=G.m.get((cx+i)+','+(cy+j));if(!L) continue;
     for(let k=0;k<L.length;k+=2){const d=Math.hypot(L[k]-x,L[k+1]-y);if(d<120) near+=1-d/120;if(d<45) close+=1-d/45;}}
   return [near,close];}
+// (decine di volumi e toni al fotogramma, quasi sempre verso lo stesso valore di prima: se il traguardo non è cambiato la richiesta già data continua da sola)
+try{const P=AudioParam.prototype,f=P.setTargetAtTime;P.setTargetAtTime=function(v,t,k){const q=this._dm;if(q&&q[1]===k&&t-q[2]<0.2&&t>=q[2]&&Math.abs(v-q[0])<=Math.abs(q[0])*0.004+1e-5) return this;this._dm=[v,k,t];return f.call(this,v,t,k);};
+  for(const n of ['setValueAtTime','linearRampToValueAtTime','exponentialRampToValueAtTime','setValueCurveAtTime','cancelScheduledValues','cancelAndHoldAtTime']) if(P[n]){const g=P[n];P[n]=function(){this._dm=null;return g.apply(this,arguments);};}
+  const d=Object.getOwnPropertyDescriptor(P,'value');if(d&&d.set) Object.defineProperty(P,'value',{get:d.get,set(v){this._dm=null;d.set.call(this,v);},configurable:true,enumerable:d.enumerable});}catch(e){}
 function crowdAudio(dt){
   if(!audioCtx||!sfxBus) return;
   crowdRealLoad();fwLoad();
@@ -21012,11 +21237,13 @@ function faunaBird(kind){
       wg.setAttribute('position',new THREE.Float32BufferAttribute([s*0.08,0,0,s*0.03,0,z(0.3),-s*0.1,0,0, s*0.03,0,z(0.3),-s*0.15,0,z(0.58),-s*0.1,0,0],3));
       wg.computeVertexNormals();R.wing[sd]=wg;sharedRes.add(wg);}
     for(const o of [R.mb,R.mw,R.body,R.head,R.tail]) sharedRes.add(o);}
-  g.add(new THREE.Mesh(R.body,R.mb));g.add(new THREE.Mesh(R.tail,R.mw));
-  const head=new THREE.Mesh(R.head,R.mb);head.position.set(s*0.27,s*0.03,0);g.add(head);
+  // (ogni pezzo è solo un posto: li disegna uccelliFrame, tutti quelli della specie in cinque disegni; prima uno stormo ne faceva cento)
+  const pz=k=>{const o=new THREE.Object3D();(g.userData.pz=g.userData.pz||[])[k]=o;return o;};(R.vivi=R.vivi||new Set()).add(g);
+  g.add(pz(0));g.add(pz(1));
+  const head=pz(2);head.position.set(s*0.27,s*0.03,0);g.add(head);
   g.userData.w=[];
   for(const sd of [-1,1]){const piv=new THREE.Group();piv.position.set(0,s*0.04,sd*s*0.06);
-    piv.add(new THREE.Mesh(R.wing[sd],R.mw));g.add(piv);g.userData.w.push([piv,sd]);}
+    piv.add(pz(sd<0?3:4));g.add(piv);g.userData.w.push([piv,sd]);}
   return g;}
 // elicottero della TV: fusoliera, cupola vetrata, fascia blu, trave di coda con deriva, pattini, rotori, telecamera
 // elicottero della TV (kazuma, CC0: modelli/aerei/elicottero.glb) nella livrea KARMA TV, ~12 m, muso lungo +x; il rotore
@@ -21205,6 +21432,11 @@ function faunaFree(x,y,R){
   if(L) for(const s of L){const q=closestOnSeg(s.ax,s.ay,s.bx,s.by,x,y);if(Math.hypot(q[0]-x,q[1]-y)<R+1) return false;}
   return true;
 }
+function uccelliFrame(){if(!FAUNA) return;for(const k in BIRD_RES){const R=BIRD_RES[k];if(!R.vivi) continue;for(const b of R.vivi) if(!b.parent) R.vivi.delete(b);const n=Math.min(160,R.vivi.size);
+  if(!n){if(R.ist&&R.ist[0].visible) for(const m of R.ist) m.visible=false;continue;}
+  if(!R.ist||R.ist[0].parent!==FAUNA.grp){R.ist=[[R.body,R.mb],[R.tail,R.mw],[R.head,R.mb],[R.wing[-1],R.mw],[R.wing[1],R.mw]].map(([g,m])=>{const q=new THREE.InstancedMesh(g,m,160);q.frustumCulled=false;q.instanceMatrix.setUsage(THREE.DynamicDrawUsage);FAUNA.grp.add(q);return q;});}
+  let i=0;for(const b of R.vivi){if(i>=n) break;b.updateMatrixWorld();for(let h=0;h<5;h++) R.ist[h].setMatrixAt(i,b.userData.pz[h].matrixWorld);i++;}
+  for(const m of R.ist){m.count=i;m.visible=true;m.instanceMatrix.needsUpdate=true;}}}
 function faunaUpdate(dt){
   const F=FAUNA;if(!F||!wps.length||!wps[lastIdx]) return;F.t+=dt;
   const cx=car.x*S3,cz=car.y*S3,[vx,vy]=carWorldVel(),spd=Math.hypot(vx,vy)*S3,kind=(FAUNA_SET[course]||{}).birds;
@@ -21371,7 +21603,7 @@ function heliBldTop(x,y){const M=MONTE_CITY;if(!M) return -1e9;let top=-1e9;cons
 let crowdT=0;
 function updateSpectators(dt){
   crowdAudio(dt);
-  faunaUpdate(dt);
+  faunaUpdate(dt);uccelliFrame();
   coastUpdate(dt);
   if(!HUM.list.length) return;
   crowdT+=dt;
@@ -21386,7 +21618,7 @@ function updateSpectators(dt){
   // (pubblico del centro: si agita quando l'auto passa lì vicino)
   for(const p of crowd) p.ex=!!excite[p.zone];
   if(officials.checker) officials.checker.ex=!!excite[finishIdx]||partyOn;
-  humUpdate(dt);
+  if(QLT.liv<1||camFrame&1||SEQ.on) humUpdate(QLT.liv<1||SEQ.on?dt:dt*2);
   if(partyProps.length) partyFrame();
   updateScreens(dt);
 }
@@ -23427,7 +23659,8 @@ function crossingFrame(dt){
 // n = posizione nella carriera; c = percorso da caricare (di norma quello di quella posizione)
 function loadStage(n,c){
   seqStop();seqLoadFine();   // (sequenze di fine stage: si preparano intanto)
-  stage=n;course=c||COURSE_ORDER[(n-1)%COURSE_ORDER.length];PUB_ARRIVO=gameMode==='ta'&&alienTA();
+  disposeObject(fusiGroup);disposeObject(fusiVecchi);fusiGroup=fusiVecchi=null;
+  stage=n;course=c||COURSE_ORDER[(n-1)%COURSE_ORDER.length];PUB_ARRIVO=REP_SAL?REP_SAL.pub:gameMode==='ta'&&alienTA();
   // (Costa Azzurra guidata a terra: quello che non si vede da nessun punto del percorso non si costruisce; in volo tutto)
   COSTA_CULL=course===MONTE&&!flyMode();
   // (terza run: ogni stage a terra o in volo, come scelto all'inizio)
@@ -23552,7 +23785,7 @@ function loadStage(n,c){
   stageNumEl.textContent=n;surfEl.textContent=COURSES[course].name+' · '+surface.name+' · '+curLight.label;
   updateHudMode();
   timeEl.textContent='0.0s';
-  scene.updateMatrixWorld(true);markDetail();
+  fondiScenario();scene.updateMatrixWorld(true);fermaScenario();markDetail();if(QLT.liv) qltOmbre();
 }
 // le azioni del pannello valgono solo se il pannello è visibile (niente doppie conferme tastiera+click)
 function startGame(){if(overlay.classList.contains('hide')&&!titleOpen())return;mobileFS();hideTitle();initAudio();gameMode='career';oMenu.style.display='none';legend.style.display='none';stageTimes=[];overlay.classList.add('hide');oList.style.display='none';LOADUI.run(()=>{loadStage(1);running=true;beginCountdown();},1,COURSE_ORDER[0]);}
@@ -23657,7 +23890,8 @@ const hudStage=document.getElementById('hudStage'),hudTA=document.getElementById
 const oMenu=document.getElementById('oMenu'),oBoard=document.getElementById('oBoard'),oQuit=document.getElementById('oQuit');
 // "Menu principale" a fine tappa, con doppia conferma: il primo tocco chiede conferma, il secondo (entro 4 s) esce
 let quitPending=false,quitTimer=null;
-function resetQuitBtn(){quitPending=false;clearTimeout(quitTimer);oQuit.textContent='⏏ Menu principale';oQuit.classList.remove('warn2');}
+const conAmico=()=>!!(window.__DUELLO&&window.__DUELLO.on);   // (sfida a due in corso)
+function resetQuitBtn(){quitPending=false;clearTimeout(quitTimer);oQuit.textContent=conAmico()?'⏏ Lascia la sfida':'⏏ Menu principale';oQuit.classList.remove('warn2');}
 oQuit.addEventListener('click',()=>{
   oQuit.blur();
   if(!quitPending){
@@ -23679,7 +23913,7 @@ const stageKm=c=>REAL[c]&&REAL[c].legs?REAL[c].legs.reduce((v,l)=>v+l[1],0):{14:
 const kmText=c=>stageKm(c).toFixed(1).replace('.',/en|zh|ja/.test(LANG)?'.':',')+' km';
 // dati del luogo per la schermata di caricamento: numero e run, nome, fondo, ora, meteo e lunghezza
 window.__caricaInfo=(n,c)=>{const s=SURFACES[(c-1)%SURFACES.length],L=LIGHTS[STAGE_LIGHT[(c-1)%STAGE_LIGHT.length]],w=WEATHER[c]||{};
-  return {sopra:n?'Stage '+n+' / '+TOTAL_STAGES+['','',' · Seconda run',' · Terza run',' · Quarta run'][careerRun]:'Time Attack',nome:COURSES[c].name,
+  return {sopra:REP_SAL?'Replay':conAmico()?'Sfida a due':n?'Stage '+n+' / '+TOTAL_STAGES+['','',' · Seconda run',' · Terza run',' · Quarta run'][careerRun]:'Time Attack',nome:COURSES[c].name,
     sotto:[s.name,L.label,w.snow?'Nevicata':w.sand?'Vento di sabbia':w.rain?'Pioggia':'',kmText(c)].filter(Boolean).join(' · ')};};
 function startTimeAttack(c){
   mobileFS();hideTitle();initAudio();gameMode='ta';TA_CTX=true;TA_C=c;stageTimes=[];
@@ -23848,7 +24082,7 @@ const TA_SBLOCCO=['⏱ Pista sbloccata nel Time Attack','⏱ Pista sbloccata nel
 function sbloccoRiga(t){const u=document.createElement('div');u.textContent=t;u.className='sbloccoRiga';return u;}
 function showStageResult(){
   running=false;
-  oReplay.style.display=rec.length>10?'':'none';
+  oReplay.style.display=oRepSave.style.display=rec.length>10?'':'none';oRepSave.textContent='💾 Salva replay';
   resetQuitBtn();oQuit.style.display='';overlay.classList.add('result');   // (sfondo leggero: si vede la festa dietro)
   // classifica dell'auto su questa pista; sotto, la posizione nella classifica assoluta (tutte le auto)
   showResultBoard(COURSES[course].name+' · '+carName(recCar()),carBoard(course,recCar()),lastStageEntry,lastStagePos,lastStageTime);
@@ -23862,7 +24096,7 @@ function showStageResult(){
     oP.textContent='Tempo: '+fmtTime(elapsed)+'  •  Record '+carName(recCar())+': '+fmtTime(taBest[K]||elapsed)+(rec?'':'  (+'+(elapsed-prev).toFixed(2)+'s)');
     oList.style.display='none';legend.style.display='none';
     oB.textContent='↻ Riprova';oB.onclick=()=>startTimeAttack(course);
-    oMenu.style.display='';
+    oMenu.textContent='Altre piste';oMenu.style.display='';
     overlay.classList.remove('hide');
     return;
   }
@@ -25970,7 +26204,7 @@ function updateTyreFX(dt,active){
       if(off&&fxk==='grass') col=[Math.round(40+32*slip),Math.round(56-4*slip),Math.round(24+10*slip)];   // in derapata l'erba si strappa e si vede la terra
       else if(!hard){const k=1-0.22*loose-0.15*water;col=[col[0]*k,col[1]*k,col[2]*k];}
       const mw=(w.tw||0.24)*(hard?0.9:0.95+0.25*loose);
-      if(a>0.03&&!replayMode){   // (nel replay i segni ci sono già: sono quelli lasciati in gara)
+      if(a>0.03&&(!replayMode||REP_SAL)){   // (nel replay i segni ci sono già: sono quelli lasciati in gara; in uno salvato si rifanno)
         if(w.mk&&Math.hypot(gx-w.mk.x,gy-w.mk.y)>2.2){
           const d=Math.hypot(gx-w.mk.x,gy-w.mk.y);
           if(d<14){const v1=w.mk.v+d*S3/mw,e=addMark(w.mk.x*S3,w.mk.y*S3,w.mk.h,gx*S3,gy*S3,h,mw,col,w.mk.a,a,w.mk.v,v1,w.mk.e);w.mk={x:gx,y:gy,h,a,v:v1,e};}
@@ -25985,7 +26219,7 @@ function updateTyreFX(dt,active){
         }
       }
       // sgommata da fermo o quasi: la gomma che pattina sul posto annerisce (o scava) una chiazza che cresce
-      if(onGround&&!w.wet&&!replayMode&&spinW>0.25&&spd<30){
+      if(onGround&&!w.wet&&(!replayMode||REP_SAL)&&spinW>0.25&&spd<30){
         w.burnAcc=(w.burnAcc||0)+dt;
         if(w.burnAcc>0.06){
           w.burnAcc=0;
@@ -26148,7 +26382,7 @@ const WORKSHOP={camera:null,unit:METRO,envs:{},env:null,root:null,materials:[],l
 const WS_CZ=.77,WS_THEME={hatch:'service',classic:'heritage',raid:'bivouac',buggy:'beach'};
 function makeWorkshop(){
   const A=WORKSHOP;if(A.camera) return;
-  A.camera=new THREE.PerspectiveCamera(46,1,0.1,60);
+  A.camera=new THREE.PerspectiveCamera(46,1,0.1,60);for(const k of [MINUTI_L,INTERNI_L,DETAIL_L]) A.camera.layers.enable(k);
   // (dissolvenza al cambio di ambiente: un velo nero davanti alla telecamera)
   A.fadeQ=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0,depthTest:false,depthWrite:false,fog:false}));
   A.fadeQ.position.z=-.2;A.fadeQ.renderOrder=999;A.fadeQ.frustumCulled=false;A.camera.add(A.fadeQ);
@@ -28108,7 +28342,8 @@ const _cnA=new THREE.Vector3(),_cnB=new THREE.Vector3(),_cnS=new THREE.Vector3()
 function cantoBasis(out,u0,n0,u,n){const a=_cnX.copy(n0).addScaledVector(u0,-n0.dot(u0)).normalize(),b=_cnY.copy(n).addScaledVector(u,-n.dot(u)).normalize();
   _cnM.makeBasis(u0,a,_cnZ.crossVectors(u0,a));_cnM2.makeBasis(u,b,_cnZ.crossVectors(u,b));return out.setFromRotationMatrix(_cnM2.multiply(_cnM.transpose()));}
 // osso nello spazio della figura (radice): posizione e rotazione
-function cantoBone(r,b,pos,q){r.root.updateMatrixWorld(true);_cnMi.copy(r.root.matrixWorld).invert();_cnM.copy(_cnMi).multiply(r.bones[b].matrixWorld).decompose(pos,q||_cnQ2,_cnSc);return pos;}
+function cantoBone(r,b,pos,q){r.bones[b].updateWorldMatrix(true,false);   // (solo la catena fino all'osso, non tutto lo scheletro: si chiama decine di volte a fotogramma)
+  _cnMi.copy(r.root.matrixWorld).invert();_cnM.copy(_cnMi).multiply(r.bones[b].matrixWorld).decompose(pos,q||_cnQ2,_cnSc);return pos;}
 // braccio del microfono: dal microfono alla mentoniera si ricava la mano (presa e orientamento), poi gomito e spalla
 function cantoMicArm(r,W,e,t){const sd=r.side,k=r.mk,head=cantoBone(r,'head',_cnH,_cnQ);const hq=_cnQ.clone();
   // (testina davanti alla mentoniera, un filo sotto; impugnatura che scende in avanti e verso il lato della mano. 15-12-2026: 4,5 cm
@@ -28369,9 +28604,34 @@ function seqMoves(names){if(!SEQ.idx) SEQ.idx=fetch('movenze/indice.json').then(
   return SEQ.idx.then(L=>Promise.all(names.filter(n=>!SEQ.got[n]&&L.some(c=>c.nome===n)).map(n=>fetch('movenze/'+n+'.json').then(r=>r.json()).then(d=>{crewAddMocap(d);SEQ.got[n]=1;}))));}
 function seqLoad(nome){if(SEQ.lib[nome]!==undefined) return Promise.resolve(SEQ.lib[nome]);SEQ.lib[nome]=null;
   return fetch('sequenze/'+nome+'.json').then(r=>r.ok?r.json():null).then(seq=>seq?Promise.all([seqMoves(seqNeeds(seq)),seqRigLoad(seqNeeds(seq))]).then(()=>SEQ.lib[nome]=seq):null).catch(()=>null);}
+// (figure dei piloti già pronte: farne una costa 20-40 ms e la prima volta che si disegna altre centinaia. Si fanno durante il caricamento, vedi scalda, e
+//  a sequenza finita tornano qui invece di essere buttate; restano le ultime quattro)
+const FIG_PRONTE=[];
+function figNuova(d,size,fem){const f=makeRigFig(d,size,{female:fem}),butta=f.dispose;
+  f.dispose=()=>{f.holdSet(null);f.groundFn=null;f.posto=null;f.inPlace=true;f.fu=1;f.group.visible=false;if(f.group.parent) f.group.parent.remove(f.group);FIG_PRONTE.push({d,size,fem,f,butta});while(FIG_PRONTE.length>4) FIG_PRONTE.shift().butta();};return f;}
+function figPresta(d,size,fem){const i=FIG_PRONTE.findIndex(q=>q.d===d&&q.size===size&&q.fem===fem);return i>=0?FIG_PRONTE.splice(i,1)[0].f:figNuova(d,size,fem);}
+// ---- a pista caricata, ancora dietro la schermata di caricamento: si prepara tutto quello che si vedrà ----
+// La prima volta che un materiale, un'immagine o una forma si disegna il gioco si fermava 80-650 ms (conto alla rovescia, arrivo, festa). Qui si disegna una
+// volta ogni cosa, senza guardare se è inquadrata, in un angolo minuscolo; con loro i piloti della festa, i loro oggetti e gli striscioni
+function scalda(){
+  if(window.__NIENTE_SCALDA) return;const senza=[],spenti=[],extra=new THREE.Group(),figs=[];extra.position.copy(carGroup.position);
+  const md=carModels[curCarId];
+  if(!demoMode&&md){let defs=null;md.root.traverse(q=>{if(!defs&&q.userData.crewDefs) defs=q.userData.crewDefs;});
+    (defs||[]).forEach((d,who)=>{if(!d) return;try{const f=figPresta(d,LITE?512:1024,who===1);const nome=Object.keys(SEQ_RIGC).find(n=>/mc_/.test(n)&&/_f$|_d$/.test(n)===(who===1))||Object.keys(SEQ_RIGC)[0];if(nome) f.setClip(f.name||nome);for(const m of f.meshes) m.castShadow=true;f.group.visible=true;f.group.scale.setScalar(SEQ_WU);f._sc=1;extra.add(f.group);figs.push(f);}catch(e){console.warn('scalda',e);}});}
+  for(const e of SCALDA_EXTRA) try{const o=e();if(o) extra.add(o);}catch(x){}
+  scene.add(extra);
+  scene.traverse(o=>{if(!(o.isMesh||o.isPoints||o.isSprite||o.isLine)) return;if(o.frustumCulled){o.frustumCulled=false;senza.push(o);}if(!o.visible&&!CASTERS.includes(o)&&!(o.parent&&o.parent.isLOD)){o.visible=true;spenti.push(o);}});
+  const lay=camera.layers.mask,vp=renderer.getViewport(new THREE.Vector4());camera.layers.enableAll();
+  if(!demoMode&&!LITE){const r=running;running=true;PROBE.on=false;try{carProbeFrame();}catch(e){}running=r;}   // (prima i riflessi: cambiano i programmi dei materiali dell'auto e dei piloti)
+  try{renderer.compile(scene,camera);renderer.setViewport(0,0,64,36);if(CSM.light) CSM.light.shadow.needsUpdate=true;renderMain(camera);}catch(e){console.warn('scalda',e);}
+  // (fasci di luce e bagliori: three li disegnava due volte, dietro e davanti, rifacendo ogni volta il programma. Solo quelli senza luci: i fianchi della strada diventavano neri)
+  scene.traverse(o=>{if(o.material) for(const m of Array.isArray(o.material)?o.material:[o.material]) if(m.transparent&&m.side===THREE.DoubleSide&&m.isMeshBasicMaterial) m.forceSinglePass=true;});
+  renderer.setViewport(vp);camera.layers.mask=lay;for(const o of senza) o.frustumCulled=true;for(const o of spenti) o.visible=false;
+  for(const f of figs){f.group.scale.setScalar(1);f.dispose();}scene.remove(extra);}
+const SCALDA_EXTRA=[];   // (funzioni che danno oggetti che in scena arrivano solo dopo)
 function seqStart(seq,host){seqStop();const S=SEQ;S.on=true;S.seq=seq;S.host=host;S.figs={};
   for(const a of seq.attori||[]){const d=host.defs&&host.defs[a.who];if(!d) continue;const rigOk=seqNeeds(seq).every(n=>SEQ_RIGC[seqRigName(n,a.who===1)]);   // (scheletro completo se le sue animazioni Mixamo ci sono; se no le figure di prima)
-    const f=rigOk?makeRigFig(d,host.size||(LITE?512:1024),{female:a.who===1}):makeFigure(d,host.size||(LITE?512:1024),{female:a.who===1});f.group.visible=false;host.parent.add(f.group);
+    const f=rigOk?figPresta(d,host.size||(LITE?512:1024),a.who===1):makeFigure(d,host.size||(LITE?512:1024),{female:a.who===1});f.group.visible=false;host.parent.add(f.group);
     if(host.shadows) for(const m of f.meshes) m.castShadow=true;if(host.ground) f.groundFn=host.ground(f);S.figs[a.id]=f;}
   seqRewind();}
 function seqRewind(){const S=SEQ;S.T=0;for(const id in S.figs){S.figs[id].seqClip=null;S.figs[id].f0=null;}seqShot(0);}
@@ -29123,7 +29383,8 @@ function updateScene(){
    setHandDetail(!v);}
   // volante dell'abitacolo che gira con lo sterzo (le mani del pilota ci sono sopra)
   {const ck=carModels[curCarId]&&carModels[curCarId].body.userData.cock;
-   if(ck&&ck.spin){ck.spin.rotation.z=steerAng*3.2;cockArms(ck);
+   if(ck&&ck.spin){ck.spin.rotation.z=steerAng*3.2;if(camera.layers.isEnabled(DETAIL_L)&&(camera.layers.mask&(1<<MINUTI_L)||camFrame%5===0)) cockArms(ck);   // (da lontano le braccia sul volante si rifanno ogni tanto)
+
      // (prestazioni: da lontano le dita, una trentina di pezzi per mano, non si distinguono: resta il palmo)
      const far=camera.position.distanceTo(carGroup.position)>3.5;
      if(ck.farHands!==far){ck.farHands=far;for(const a of ck.arms){const u=a.hand.userData;u.fingers.forEach(f=>f.segs[0].visible=!far);u.thumb[0].visible=!far;}}}
@@ -29216,6 +29477,7 @@ function updateScene(){
   // piano di taglio vicino: in abitacolo montanti, portiere e roll-bar stanno a pochi centimetri dagli occhi
   // (con 0,1 unità ≈ 18 cm venivano tagliati ai bordi dello schermo)
   camera.near=onboard&&camMode==='cockpit'&&!replayMode&&!demoMode?0.012:0.1;
+  {const v=camera.position.distanceToSquared(carGroup.position)<12;if(v) camera.layers.enable(MINUTI_L);else camera.layers.disable(MINUTI_L);if(v||QLT.liv<2) camera.layers.enable(INTERNI_L);else camera.layers.disable(INTERNI_L);}
   titleViewOffset();
   camera.updateProjectionMatrix();
   skyMesh.position.copy(camera.position);panoMesh.position.copy(camera.position);fogSkirtSync();
@@ -29724,7 +29986,13 @@ function onboardCamera(kind){
 // seguono e zoomano, elicottero, riprese laterali e d'inseguimento, come nella presentazione iniziale.
 let rec=[],recT=0,recAcc=0,replayMode=false,replayT=0,replayShot=null;
 const REC_DT=1/30;
-function recReset(){rec=[];recT=0;recAcc=0;oReplay.style.display='none';}
+// (REP_INFO: con quale auto e dove si è corsa la prova registrata; REP_SAL: replay salvato che si sta guardando, vedi più sotto;
+//  REP_K: i due fotogrammi fra cui si è adesso, per l'auto dell'amico in duello.js)
+let REP_INFO=null,REP_SAL=null,REP_K=null,REP_AUTO=null;
+function recReset(){rec=[];recT=0;recAcc=0;oReplay.style.display=oRepSave.style.display='none';
+  REP_INFO={c:course,auto:curCarId,colore:carVar[curCarId]|0,volo:flying(),modo:gameMode,run:careerRun,stage,amico:null,salvato:false};}
+// (dopo l'arrivo si può aver cambiato auto o colore: il replay usa quelli della prova e poi rimette i tuoi)
+function repVesti(id,col){if((carVar[id]|0)!==col) setCarColor(id,col,true);if(curCarId!==id) setCar(id);}
 function recFrame(dt){
   recT+=dt;recAcc+=dt;
   if(recAcc<REC_DT&&rec.length) return;
@@ -29756,7 +30024,8 @@ function repMarksShow(upTo){
 function startReplay(){seqStop();
   if(rec.length<10) return;
   overlay.classList.add('hide');warn.classList.remove('show');
-  replayMode=true;replayT=0;replayShot=null;lastIdx=START_I;VB.init=true;carGroup.visible=true;
+  REP_AUTO=[curCarId,carVar[REP_INFO.auto]|0];repVesti(REP_INFO.auto,REP_INFO.colore);
+  replayMode=true;replayT=0;replayShot=null;REP_K=null;lastIdx=START_I;VB.init=true;carGroup.visible=true;
   repMarksHide();crowdReplayStart();
   replayEl.style.display='';
 }
@@ -29765,8 +30034,10 @@ function exitReplay(){
   replayMode=false;replayEl.style.display='none';
   repMarksShow(Infinity);crowdReplayEnd();
   const f=rec[rec.length-1];if(f) applyRecFrame(f,f,0);
-  CARVIS.q=null;CARVIS.tip=0;CARVIS.hv=null;
+  CARVIS.q=null;CARVIS.tip=0;CARVIS.hv=null;REP_K=null;
   slipAmt=0;throttleS=0;
+  repVesti(REP_INFO.auto,REP_AUTO[1]);setCar(REP_AUTO[0]);
+  if(REP_SAL){rec=[];LOADUI.run(()=>{REP_SAL=null;showTitle();openReplays();});return;}   // (replay salvato: si torna all'elenco)
   overlay.classList.remove('hide');navPrev.ok=navPrev.back=true;padPrev.menu=true;
 }
 function applyRecFrame(a,b,t){
@@ -29797,7 +30068,7 @@ function replayStep(dt){
   let lo=0,hi=rec.length-1;
   while(hi-lo>1){const mid=(lo+hi)>>1;if(rec[mid][0]<=replayT) lo=mid;else hi=mid;}
   const a=rec[lo],b=rec[hi],t=Math.max(0,Math.min(1,(replayT-a[0])/Math.max(1e-6,b[0]-a[0])));
-  applyRecFrame(a,b,t);
+  applyRecFrame(a,b,t);REP_K=[a,b,t];
   const n=findNearest();lastIdx=n.idx;offTrack=n.dist>wps[lastIdx].half;edgeDist=n.dist-wps[lastIdx].half;if(offTrack&&PADS.length){if(carOnPad(n)>0.5){offTrack=false;edgeDist=-1;}else edgeDist=padEdgeDist(wps[lastIdx].dist,edgeDist);}
   // punti di contatto delle ruote (per polvere, spruzzi e pozzanghere) e ruote a terra o in volo
   const m=carModels[curCarId],c=Math.cos(car.angle),s=Math.sin(car.angle);
@@ -29805,6 +30076,56 @@ function replayStep(dt){
   VB.contacts=carAirY>0.05?0:4;
   tunnelT+=((wps[lastIdx].tunnel?(wps[lastIdx].tunLight||1):0)-tunnelT)*Math.min(1,dt*3);
 }
+// ---- replay salvati (dal riquadro di fine tappa; si riguardano dal menu principale) ----
+// Nel browser (IndexedDB): «info» = la riga dell'elenco, «dati» = la registrazione compressa (~0,5 MB al minuto). Ogni fotogramma diventa
+// una riga di REP_W numeri: prima quelli singoli, poi le liste; quelle che possono mancare hanno davanti 1 o 0.
+const REP_MAX=60,REP_S=[0,1,2,3,4,5,6,7,8,9,10,11,12,14,15,17,18,20,23],REP_L=[[13,4],[16,4],[19,4],[24,9]],REP_O=[[21,7],[22,8],[25,20]];
+const REP_W=REP_S.length+REP_L.reduce((v,l)=>v+l[1],0)+REP_O.reduce((v,l)=>v+l[1]+1,0);
+function repImpacca(R){const o=new Float32Array(R.length*REP_W);let k=0;
+  for(const f of R){for(const i of REP_S) o[k++]=+f[i]||0;for(const [i,n] of REP_L) for(let j=0;j<n;j++) o[k++]=+f[i][j]||0;
+    for(const [i,n] of REP_O){o[k++]=f[i]?1:0;for(let j=0;j<n;j++) o[k++]=f[i]?f[i][j]:0;}}
+  return o;}
+function repSpacca(o){const R=[];for(let k=0;k+REP_W<=o.length;){const f=[];for(const i of REP_S) f[i]=o[k++];for(const [i,n] of REP_L){f[i]=Array.from(o.subarray(k,k+n));k+=n;}
+    for(const [i,n] of REP_O){f[i]=o[k++]?Array.from(o.subarray(k,k+n)):0;k+=n;}R.push(f);}
+  return R;}
+const repZip=async(x,S)=>new Uint8Array(await new Response(new Blob([x]).stream().pipeThrough(new S('gzip'))).arrayBuffer());
+const REPDB={db:null,
+  apri(){return this.db||(this.db=new Promise((ok,no)=>{const q=indexedDB.open('dmReplay',1);q.onupgradeneeded=()=>{q.result.createObjectStore('info',{keyPath:'id'});q.result.createObjectStore('dati');};
+    q.onsuccess=()=>ok(q.result);q.onerror=()=>{this.db=null;no(q.error);};}));},
+  async fai(modo,f){const db=await this.apri();return new Promise((ok,no)=>{const t=db.transaction(['info','dati'],modo),q=f(t.objectStore('info'),t.objectStore('dati'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error);});},
+  elenco(){return this.fai('readonly',i=>i.getAll());},dati(id){return this.fai('readonly',(i,d)=>d.get(id));},
+  togli(id){return this.fai('readwrite',(i,d)=>{d.delete(id);return i.delete(id);});}};
+// (esito: '' salvato, altrimenti cosa non va)
+async function repSalva(){
+  const I=REP_INFO,R=rec;if(!I||R.length<10||I.salvato) return '';I.salvato=true;
+  try{if((await REPDB.elenco()).length>=REP_MAX){I.salvato=false;return 'Troppi replay salvati: eliminane qualcuno dal menu principale';}
+    const al=window.__ALIENI&&window.__ALIENI.repDati(),info={id:Date.now()+'-'+Math.floor(Math.random()*1e6),d:Date.now(),pilota:pilotName,c:I.c,auto:I.auto,colore:I.colore,volo:I.volo,modo:I.modo,run:I.run,stage:I.stage,
+      t:lastStageTime,amico:I.amico,alieni:!!al,pub:PUB_ARRIVO,tv:TRACK_VER[I.c]||0};
+    const dati={r:await repZip(repImpacca(R),CompressionStream),al:al?await repZip(JSON.stringify(al),CompressionStream):null};
+    await REPDB.fai('readwrite',(i,d)=>{d.put(dati,info.id);return i.put(info);});
+    if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});return '';
+  }catch(e){console.warn('replay',e);I.salvato=false;return 'Replay non salvato: spazio insufficiente';}}
+const oRepSave=document.getElementById('oRepSave');
+oRepSave.addEventListener('click',async()=>{oRepSave.blur();if(REP_INFO&&REP_INFO.salvato) return;oRepSave.textContent='Salvataggio…';const e=await repSalva();oRepSave.textContent=e?'⚠ '+e:'✓ Replay salvato';});
+// elenco nel menu principale; il cestino (o X / Canc) chiede conferma
+const repEl=document.getElementById('titleReplay');let repL=[],repDel=null,repBusy=false;
+function renderReplays(){
+  repEl.innerHTML=(repL.length?repL.map(s=>'<div class="repRow" style="--rep-art:url(anteprime-stage/stage-'+s.c+'.webp)"><button data-act="repGuarda" data-id="'+s.id+'" class="loadRow"><span>'+COURSES[s.c].name+'</span><small><span>'+carName(s.auto)+'</span> · <span data-noi18n="1">'+fmtTime(s.t)+'</span>'
+      +(s.amico?' · <span>contro '+escapeHTML(s.amico.nome)+'</span>':'')+(s.volo?' · <span>in volo</span>':'')+(s.alieni?' · <span>con gli alieni</span>':'')+' · <span data-noi18n="1">'+new Date(s.d).toLocaleDateString(undefined,{day:'2-digit',month:'2-digit',year:'2-digit'})+'</span>'
+      +(s.tv!==(TRACK_VER[s.c]||0)?' · <span>pista cambiata da allora</span>':'')+'</small></button><button data-act="repElimina" data-id="'+s.id+'" class="repDel'+(repDel===s.id?' warn2':'')+'" title="Elimina" aria-label="Elimina">'+(repDel===s.id?'Sicuro?':'🗑')+'</button></div>').join('')
+    :'<p class="repVuoto">Nessun replay salvato. Alla fine di una tappa premi «Salva replay».</p>')+'<button data-act="back">← Indietro</button>';}
+async function openReplays(){repDel=null;try{repL=(await REPDB.elenco()).filter(s=>COURSES[s.c]&&carModels[s.auto]).sort((a,b)=>b.d-a.d);}catch(e){repL=[];}
+  if(!titleOpen()) return;renderReplays();titleSub='replay';titleSel=0;renderTitleSel();}
+async function repElimina(){const b=titleBtns()[titleSel];if(!b||!b.dataset.id) return;const id=b.dataset.id;
+  if(repDel===id){repDel=null;try{await REPDB.togli(id);}catch(e){}repL=repL.filter(s=>s.id!==id);}else repDel=id;
+  if(titleSub!=='replay') return;renderReplays();titleSel=Math.min(titleSel,titleBtns().length-1);renderTitleSel();}
+async function repGuarda(id){
+  const info=repL.find(s=>s.id===id);if(!info||repBusy) return;repBusy=true;let R,al=null;
+  try{const d=await REPDB.dati(id);R=repSpacca(new Float32Array((await repZip(d.r,DecompressionStream)).buffer));if(d.al) al=JSON.parse(new TextDecoder().decode(await repZip(d.al,DecompressionStream)));}catch(e){console.warn('replay',e);R=[];}
+  repBusy=false;if(R.length<10||!titleOpen()) return;
+  mobileFS();hideTitle();initAudio();gameMode='ta';stageTimes=[];careerRun=1;FLY_FORCE=info.volo;REP_SAL=info;
+  overlay.classList.add('hide');oList.style.display='none';legend.style.display='none';oMenu.style.display='none';
+  LOADUI.run(()=>{loadStage(1,info.c);running=false;recReset();rec=R;REP_INFO=Object.assign({},info,{salvato:true});if(al&&window.__ALIENI) window.__ALIENI.repCarica(al,info.pub);startReplay();},0,info.c);}
 // ======================= VISIBILITÀ DELLE TELECAMERE =======================
 // Le telecamere esterne (inseguimento, aerea, partenza e arrivo, presentazione, replay) non devono entrare in palazzi,
 // cartelloni, muri, tribune e pendii né avere un solido fra sé e l'auto. Alla prima inquadratura di ogni tracciato si
@@ -30067,7 +30388,8 @@ function tyreGrip(dt){
 }
 // adatta la risoluzione del canvas alla dimensione a schermo (nitido anche su schermi ad alta densità)
 function fitCanvas(cv,lw){
-  const css=cv.clientWidth;if(!css) return 0;
+  // (la larghezza si rilegge ogni tanto: chiederla obbliga il browser a rifare i conti della pagina)
+  if(!(cv._n=((cv._n||0)+1)%24)||cv._w===undefined||cv._i!==innerWidth){cv._w=cv.clientWidth;cv._i=innerWidth;}const css=cv._w;if(!css) return 0;
   const px=Math.round(css*Math.min(2,window.devicePixelRatio||1));
   const lh=Math.round(lw*cv.height/cv.width)||lw;
   if(cv.width!==px){const ph=Math.round(px*lh/lw);cv.width=px;cv.height=ph;}
@@ -30182,6 +30504,8 @@ function drawTyres(){
 // tempo con cifre a larghezza fissa (span .d) e separatori stretti (span .s)
 const clockHTML=t=>fmtClock(t).replace(/./g,c=>c>='0'&&c<='9'?'<span class="d">'+c+'</span>':'<span class="s">'+c+'</span>');
 const hudRecBox=document.getElementById('hudRecBox'),hrLbl=document.getElementById('hrLbl'),hrVal=document.getElementById('hrVal');
+// (solo le cifre cambiate: rifare l'HTML del cronometro a ogni fotogramma obbligava il browser a rifare anche l'impaginazione)
+function clockSet(el,t){const x=fmtClock(t),C=el.children;if(el._s&&el._s.length===x.length&&C.length===x.length){for(let i=0;i<x.length;i++) if(x[i]!==el._s[i]) C[i].textContent=x[i];}else el.innerHTML=clockHTML(t);el._s=x;}
 let hudTxt='',hudRecTxt='';
 function hudFrame(dt){
   if(titleOpen()||demoMode) return;
@@ -30191,11 +30515,12 @@ function hudFrame(dt){
     if(running&&!paused) tyreGrip(dt);
   }
   // cronometro (a sinistra) e record (a destra, in viola, solo se esiste)
+  if(QLT.liv>1&&camFrame%3) return;   // (PC lento: strumenti 20 volte al secondo)
   const t=replayMode?replayT:elapsed;
   const lbl=gameMode==='ta'?'Time Attack':'Stage '+stage+'/'+TOTAL_STAGES;
   const sub=gameMode==='ta'?'':'Totale '+fmtClock(stageDone||replayMode?sumTimes():sumTimes()+elapsed);
   const tt=fmtClock(t),txt=lbl+'|'+tt+'|'+sub;
-  if(txt!==hudTxt){hudTxt=txt;htLbl.textContent=lbl;htVal.innerHTML=clockHTML(t);htSub.textContent=sub;}
+  if(txt!==hudTxt){hudTxt=txt;if(htLbl._s!==lbl) htLbl.textContent=htLbl._s=lbl;clockSet(htVal,t);if(htSub._s!==sub) htSub.textContent=htSub._s=sub;}
   // record della tappa (miglior tempo assoluto su questa pista, carriera o Time Attack): lo stesso riferimento dei distacchi
   const rv=stageBest(course);
   const rtxt=rv?'Record tappa|'+fmtClock(rv):'';
@@ -30204,7 +30529,7 @@ function hudFrame(dt){
     if(rv){hrLbl.textContent='Record tappa';hrVal.innerHTML=clockHTML(rv);}
   }
   hudInfoFrame(dt);
-  drawGauge();drawTyres();
+  drawGauge();if(camFrame%3===0||QLT.liv>1) drawTyres();
 }
 const stageBest=c=>{const K=recKey(c),a=taBest[K],b=bestSplits[K]&&bestSplits[K].t;return a&&b?Math.min(a,b):(a||b||null);};
 // riquadro informazioni: pista, fondo e ora del giorno, avanzamento con i 4 intermedi, tempi intermedi
@@ -30526,9 +30851,9 @@ function loop(now){
   if(window.__ALIENI) window.__ALIENI.frame(dt);   // (prova dell'inseguimento alieno, solo in locale con ?alieni)
   audioFrame(dt,{speed:paused?0:car.speed,throttle:replayMode?throttleS>0.1:running&&engThr>0.1,airborne:carAirY>0.001||flying(),offTrack,surface,running:running||replayMode});
   pMat.uniforms.uCarDist.value=camera.position.distanceTo(carGroup.position);   // (vedi la trasparenza della polvere)
-  updateScene();
+  const gm=gpuInizia();updateScene();if(gm) gpuFine();
   glassFrame(paused?0:dt);
-  lightningFrame(dt);
+  lightningFrame(dt);DYN.js=(DYN.js||8)+(performance.now()-DYN.last-(DYN.js||8))*.05;   // (DYN.last: a inizio fotogramma, vedi dynResFrame)
   requestAnimationFrame(loop);
 }
 
@@ -30692,7 +31017,8 @@ function resetPConfirm(){
   const b=pauseList.querySelector('[data-act="'+pConfirm.act+'"]');
   b.querySelector('.navTitle').textContent=pConfirm.t;b.querySelector('.navDesc').textContent=pConfirm.d;b.classList.remove('warn2');pConfirm=null;
 }
-const P_TESTI={restart:['Ricomincia stage','Da capo, con il tempo a zero'],quit:['Menu principale','Lo stage in corso si interrompe']};
+const P_TESTI={restart:['Ricomincia stage','Da capo, con il tempo a zero'],quit:['Menu principale','Lo stage in corso si interrompe']},P_SOLO={...P_TESTI},
+  P_DUE={restart:['Torna alla stanza','La gara si interrompe per tutti e due'],quit:['Lascia la sfida','Il tuo amico viene avvisato']};
 function askConfirm(act){
   if(pConfirm&&pConfirm.act===act){resetPConfirm();return true;}
   resetPConfirm();pConfirm={act,t:P_TESTI[act][0],d:P_TESTI[act][1]};
@@ -30726,14 +31052,16 @@ function openPause(sempre){   // (sempre: finestra non più in primo piano; con 
   if(!running||paused||settingsOpen()||finaleInCorso()&&sempre!==true) return;
   paused=true;keys={};pauseFrom='pause';
   const ta=gameMode==='ta';
-  document.getElementById('pTag').textContent=(ta?'Time Attack · ':'Storia · ')+COURSES[course].name;
+  document.getElementById('pTag').textContent=(conAmico()?'Sfida a due · ':ta?'Time Attack · ':'Storia · ')+COURSES[course].name;
   document.getElementById('psTime').textContent=fmtTime(elapsed);
   document.getElementById('psStageL').textContent=ta?'Pista':'Stage';
   document.getElementById('psStage').textContent=(ta?COURSE_ORDER.indexOf(course)+1:stage)+'/'+TOTAL_STAGES;
   const prog=Math.min(100,Math.floor(lastIdx/Math.max(1,finishIdx)*100));
   document.getElementById('psProg').textContent=prog+'%';
   document.getElementById('psBar').style.width=prog+'%';
-  document.getElementById('pStages').hidden=!ta;pauseList.classList.toggle('ta',ta);
+  const due=conAmico();Object.assign(P_TESTI,due?P_DUE:P_SOLO);
+  for(const a in P_TESTI){const b=pauseList.querySelector('[data-act="'+a+'"]');b.querySelector('.navTitle').textContent=P_TESTI[a][0];b.querySelector('.navDesc').textContent=P_TESTI[a][1];}
+  document.getElementById('pStages').hidden=!ta||due;pauseList.classList.toggle('ta',ta&&!due);
   pauseShow('pause');
 }
 // Opzioni da sole (riquadro di fine tappa o di inizio): niente pausa da gestire
@@ -30770,7 +31098,7 @@ function pauseAction(act){
   }
   else if(act==='restart'){
     if(!askConfirm('restart')) return;
-    closePause();
+    closePause();if(conAmico()){window.__DU.interrompi();return;}
     stageTimes.length=Math.min(stageTimes.length,stage-1); // la tappa ripetuta non conta due volte
     LOADUI.run(()=>{loadStage(stage,course);running=true;beginCountdown();},gameMode==='ta'?0:stage,course);
   }
@@ -30787,6 +31115,7 @@ function settingAction(act,b){
   else if(act==='bloom') toggleBloom();
   else if(act==='refl') toggleRefl();
   else if(act==='csm') toggleCsm();
+  else if(act==='autoq') toggleAutoQ();
 }
 // ◀▶ su una barra: volume ±10%, sedile e campo visivo di un passo
 function adjustVolRow(b,d){
@@ -30884,7 +31213,7 @@ const titleOpen=()=>!titleEl.classList.contains('hide');
 let titleSub='main',titleSel=0,savedCarId=curCarId;
 let titleBoot=true,onboarding=false,langReturn='main',pilotReturn='options';
 const titleTA=document.getElementById('titleTA');
-const TITLE_LISTS={load:document.getElementById('titleLoad'),jukebox:document.getElementById('titleJukebox'),credits:document.getElementById('titleCredits'),splash:document.getElementById('titleSplash'),main:titleMain,options:titleOpts,graphics:document.getElementById('titleGraphics'),audio:document.getElementById('titleAudio'),car:titleGarage,ta:titleTA,run:document.getElementById('titleRun'),board:titleBoard,name:titleName,lang:document.getElementById('titleLang')};
+const TITLE_LISTS={load:document.getElementById('titleLoad'),replay:document.getElementById('titleReplay'),jukebox:document.getElementById('titleJukebox'),credits:document.getElementById('titleCredits'),splash:document.getElementById('titleSplash'),main:titleMain,options:titleOpts,graphics:document.getElementById('titleGraphics'),audio:document.getElementById('titleAudio'),car:titleGarage,ta:titleTA,run:document.getElementById('titleRun'),board:titleBoard,name:titleName,lang:document.getElementById('titleLang')};
 let carCtx={mode:'show'},afterName=null;
 // ---- nome del pilota (chiesto la prima volta che si sceglie una modalità; si cambia dalle opzioni) ----
 let pilotName='';try{pilotName=localStorage.getItem('rallyDriftPilot')||'';}catch(e){}
@@ -31273,7 +31602,7 @@ function renderBoard(){
 function cycleBoard(d){boardIdx=(boardIdx+d+COURSE_ORDER.length+1)%(COURSE_ORDER.length+1);renderBoard();}
 function cycleBoardCar(d){const n=boardCarIds().length;boardCarIdx=(boardCarIdx+d+n)%n;renderBoard();}
 function openBoard(){const ids=boardCarIds();boardIdx=0;boardCarIdx=Math.max(0,ids.indexOf(savedCarId+(flyMode()?'~v':'')));renderBoard();}
-const TITLE_HEAD={load:'Storia · carica partita',jukebox:'Jukebox',credits:'Ringraziamenti',options:'Opzioni',graphics:'Grafica',audio:'Audio',ta:'Time Attack · scegli la pista',run:'Storia · scegli la run',plan:'Terza run · stage per stage',board:'Classifiche',name:'Pilota',lang:'🌐 Lingua · Language'};
+const TITLE_HEAD={replay:'Replay salvati',load:'Storia · carica partita',jukebox:'Jukebox',credits:'Ringraziamenti',options:'Opzioni',graphics:'Grafica',audio:'Audio',ta:'Time Attack · scegli la pista',run:'Storia · scegli la run',plan:'Terza run · stage per stage',board:'Classifiche',name:'Pilota',lang:'🌐 Lingua · Language'};
 // una riga dell'elenco delle piste: nome, fondo, ora del giorno, meteo e record (la pista evidenziata aggiorna solo la scheda informativa)
 const TA_MODI=['','A terra','In volo','Alieni a terra','Alieni in volo'],TA_APRE=['','Storia','Seconda run','Terza run','Quarta run'];
 const taCome=c=>'Completa lo stage '+(COURSE_ORDER.indexOf(c)+1)+[,' della Storia',' della seconda run',' della terza run',' della quarta run'][taVista];
@@ -31368,7 +31697,7 @@ function applyResolution(){
   const nativeH=screenH();
   // (Cellulare: al massimo 720p, poi ridotta ancora se il telefono non tiene il passo)
   let bh=Math.min(LITE?720:+VIDEO,nativeH);
-  if(LITE) bh=Math.max(Math.min(bh,300),Math.round(bh*DYN.k));
+  if(LITE) bh=Math.max(Math.min(bh,300),Math.round(bh*DYN.k));else if(OPT_AUTOQ&&DYN.k<1) bh=Math.max(Math.min(bh,540),Math.round(bh*DYN.k));
   const bw=Math.round(bh*w/h);
   renderer.setPixelRatio(1);
   renderer.setSize(bw,bh,false);
@@ -31399,9 +31728,36 @@ function titleViewOffset(){
 // risoluzione adattiva (solo grafica leggera): ogni ~1,5 s guarda la durata media dei fotogrammi; se si scende
 // sotto i ~48 fps abbassa la risoluzione, se si viaggia pieni la rialza piano (dopo un calo aspetta un po')
 const DYN={k:1,acc:0,n:0,last:0,hold:0};
+// sul computer (opzione «Fluidità automatica», accesa): stesso principio, al secondo. js = ms di processore del fotogramma, gpu = ms della scheda video
+// (misurati ogni tanto). Su: solo se c'è margine per il passo prima, e se poi si ricade si aspetta ogni volta il doppio. Quello che va bene si ricorda
+let OPT_AUTOQ=true;try{OPT_AUTOQ=localStorage.getItem('dmAutoQ')!=='0';const q=JSON.parse(localStorage.getItem('dmAutoQ2')||'null');if(OPT_AUTOQ&&!LITE&&q){DYN.k=Math.max(.5,Math.min(1,+q[0]||1));QLT._ini=q[1]|0;}}catch(e){}
+function toggleAutoQ(){OPT_AUTOQ=!OPT_AUTOQ;try{localStorage.setItem('dmAutoQ',OPT_AUTOQ?'1':'0');}catch(e){}if(!OPT_AUTOQ){DYN.k=1;qltLivello(0);dynSalva();applyResolution();}updateDisplayLabels();}
+const dynSalva=()=>{try{localStorage.setItem('dmAutoQ2',JSON.stringify([+DYN.k.toFixed(2),QLT.liv]));}catch(e){}};
+const GPUM={x:undefined,q:null,att:false,n:0};
+function gpuInizia(){if(LITE||!OPT_AUTOQ) return false;const gl=renderer.getContext();if(GPUM.x===undefined) GPUM.x=gl.getExtension('EXT_disjoint_timer_query_webgl2');if(!GPUM.x) return false;
+  if(GPUM.q){if(!gl.getQueryParameter(GPUM.q,gl.QUERY_RESULT_AVAILABLE)) return false;if(!gl.getParameter(GPUM.x.GPU_DISJOINT_EXT)){const m=gl.getQueryParameter(GPUM.q,gl.QUERY_RESULT)/1e6;DYN.gpu=DYN.gpu?DYN.gpu+(m-DYN.gpu)*.35:m;}gl.deleteQuery(GPUM.q);GPUM.q=null;}
+  if(++GPUM.n%9) return false;GPUM.q=gl.createQuery();gl.beginQuery(GPUM.x.TIME_ELAPSED_EXT,GPUM.q);return true;}
+const gpuFine=()=>{renderer.getContext().endQuery(GPUM.x.TIME_ELAPSED_EXT);};
+function dynPC(now,d){
+  if(QLT._ini!==undefined){const l=QLT._ini;QLT._ini=undefined;qltLivello(l);if(DYN.k<1) applyResolution();}
+  if(fusiGroup&&camFrame%20===0){const x=QLT.minuti,p=camera.position;for(const m of fusiGroup.children) if(m.userData.poco){const s=m.geometry.boundingSphere;m.visible=p.distanceToSquared(s.center)<(x+s.radius)*(x+s.radius);}}
+  if(titleOpen()) DYN.kno=false;
+  const gara=(running||finishing||replayMode)&&!paused&&!titleOpen();if(!gara||d>120||document.hidden){DYN.acc=DYN.n=0;DYN.da=now+1500;return;}
+  if(now<(DYN.da||0)) return;DYN.acc+=d;DYN.n++;if(DYN.acc<1000) return;const avg=DYN.acc/DYN.n;DYN.acc=DYN.n=0;const k0=DYN.k,l0=QLT.liv;
+  // (prova: la risoluzione è appena scesa pur sembrando il processore il freno; se non è servito si torna dov'era e non si riprova fino al prossimo stage)
+  if(DYN.prova){const q=DYN.prova;DYN.prova=null;if(avg>q.avg*.94){DYN.k=q.k;DYN.kno=true;DYN.hold=now+20000;}}
+  else if(avg>18){   // (sotto i 56 circa)
+    const cpu=DYN.js>avg*.62;
+    if(!cpu&&DYN.k>.5) DYN.k=Math.max(.5,DYN.k-(avg>26?.16:.08));else if(QLT.liv<3) qltLivello(QLT.liv+1);else if(DYN.k>.5&&!DYN.kno){DYN.prova={k:DYN.k,avg};DYN.k=Math.max(.5,DYN.k-.16);}
+    if(now-(DYN.su||-1e9)<12000) DYN.att=Math.min(240000,(DYN.att||20000)*2);DYN.hold=now+(DYN.att||20000);}
+  else if(avg<17.4&&now>DYN.hold&&(DYN.k<1||QLT.liv)){const kk=Math.min(1,DYN.k+.08),g=DYN.gpu?DYN.gpu*(kk*kk)/(DYN.k*DYN.k):avg*.6;
+    if(DYN.k<1&&g<12.5){DYN.k=kk;DYN.su=now;}else if(QLT.liv&&DYN.js<9.5){qltLivello(QLT.liv-1);DYN.su=now;}DYN.hold=now+(DYN.att||20000);}
+  if(DYN.k!==k0){ombreMisura(DYN.k<.75?2048:4096);applyResolution();}if(DYN.k!==k0||QLT.liv!==l0) dynSalva();}
+function ombreMisura(n){const S=sun.shadow;if(S.mapSize.x===n) return;S.mapSize.set(n,n);if(S.map){S.map.dispose();S.map=null;}}
 function dynResFrame(){
-  if(!LITE) return;
+  if(camFrame%45===0&&FUSI_PILE.length) fusiPileGuarda();
   const now=performance.now(),d=DYN.last?now-DYN.last:16;DYN.last=now;
+  if(!LITE){if(OPT_AUTOQ) dynPC(now,d);return;}
   if(d>250||document.hidden) return;   // (pausa, scheda nascosta: non conta)
   DYN.acc+=d;DYN.n++;
   if(DYN.acc<1500) return;
@@ -31412,7 +31768,7 @@ function dynResFrame(){
   if(k!==DYN.k){DYN.k=k;applyResolution();}
 }
 window.addEventListener('resize',applyResolution);
-if(IS_HANDHELD) for(const b of document.querySelectorAll('[data-act="video"],[data-act="rays"],[data-act="refl"],[data-act="csm"]')) b.hidden=true;
+if(IS_HANDHELD) for(const b of document.querySelectorAll('[data-act="video"],[data-act="rays"],[data-act="refl"],[data-act="csm"],[data-act="autoq"]')) b.hidden=true;
 // altezza dello schermo in pixel veri (densità del display fino a 3x): più in alto disegnare non serve
 const screenH=()=>Math.round(window.innerHeight*Math.min(window.devicePixelRatio||1,3));
 // risoluzione successiva (solo computer): 720p, 1080p, 1440p, 2160p, ma solo quelle più basse dello schermo, più
@@ -31487,6 +31843,7 @@ function updateDisplayLabels(){
   for(const b of document.querySelectorAll('[data-act="bloom"]')) b.textContent='💡 Bloom: '+(OPT_BLOOM?'sì':'no');
   for(const b of document.querySelectorAll('[data-act="refl"]')) b.textContent='🌧 Riflessi sul bagnato: '+(LITE?'no (Cellulare)':OPT_REFL?'sì':'no');
   for(const b of document.querySelectorAll('[data-act="csm"]')) b.textContent='🌓 Ombre lontane: '+(LITE?'no (Cellulare)':OPT_CSM?'sì':'no');
+  for(const b of document.querySelectorAll('[data-act="autoq"]')) b.textContent='⚡ Fluidità automatica: '+(OPT_AUTOQ?'sì':'no');
 }
 // raggi di sole e bloom: valgono subito, senza ricaricare
 function toggleRays(){
@@ -31535,6 +31892,9 @@ function titleAction(act){
   else if(act==='run2') beginFlow({mode:'career',run:2});
   else if(act==='run3') beginFlow({mode:'career',run:3});
   else if(act==='run4') beginFlow({mode:'career',run:4});
+  else if(act==='replay') openReplays();
+  else if(act==='repGuarda'){const b=titleBtns()[titleSel];if(b) repGuarda(b.dataset.id);}
+  else if(act==='repElimina') repElimina();
   else if(act==='loadList'){loadDel=null;renderLoad();titleSub='load';titleSel=0;renderTitleSel();}
   else if(act==='loadSave'){const b=titleBtns()[titleSel];if(b) loadSave(b.dataset.id);}
   else if(act==='none'){}
@@ -31635,9 +31995,10 @@ function mainNav(dx,dy){
   // (aggiornamento pronto, al centro sopra i riquadri: ▼ va su Storia, e ▲ dai due riquadri in alto torna a lui)
   else if(dy>0&&qaSel<0&&from&&from.id==='updBtn') i=B.findIndex(el=>el.dataset.act==='play');
   else if(dy<0&&qaSel<0&&from&&(from.dataset.act==='play'||from.dataset.act==='ta')&&!document.getElementById('updBtn').hidden) i=B.indexOf(document.getElementById('updBtn'));
-  // (Sfida un amico, il riquadro largo sotto gli altri quattro: ▼ dai due sopra e ▲ dai tasti piccoli ci passano sempre; da lui ▲ torna al Garage e ▼ va su Opzioni)
-  else if(dy>0&&qaSel<0&&from&&(from.dataset.act==='showroom'||from.dataset.act==='board')&&!document.getElementById('sfidaBtn').hidden||dy<0&&qaSel<0&&from&&from.closest('.mainUtilities')&&!document.getElementById('sfidaBtn').hidden) i=B.indexOf(document.getElementById('sfidaBtn'));
-  else if(dy&&qaSel<0&&from&&from.id==='sfidaBtn') i=B.findIndex(el=>el.dataset.act===(dy<0?'showroom':'options'));
+  // (terza fila: Sfida un amico e Replay, o solo Replay nel browser, largo: ▼ dai due sopra e ▲ dai tasti piccoli ci passano sempre)
+  else if(dy&&qaSel<0&&from&&(dy>0?from.dataset.act==='showroom'||from.dataset.act==='board':from.closest('.mainUtilities'))){const T=B.filter(b=>b.classList.contains('tileSfida')),c=from.getBoundingClientRect(),x=c.left+c.width/2,d=b=>{const r=b.getBoundingClientRect();return Math.abs(r.left+r.width/2-x);};
+    i=B.indexOf(T.sort((a,b)=>d(a)-d(b))[0]);}
+  else if(dy&&qaSel<0&&from&&from.classList.contains('tileSfida')){const dx2=from.id==='replayBtn'&&B.some(b=>b.id==='sfidaBtn');i=B.findIndex(el=>el.dataset.act===(dy<0?(dx2?'board':'showroom'):dx2?'jukebox':'options'));}
   else i=navBest(els,cur,dx,dy);
   if(i<0) return;
   if(i>=B.length) qaSel=qa.indexOf(els[i]);else{qaSel=-1;titleSel=i;}
@@ -31706,6 +32067,7 @@ function titleKey(e){
     return;
   }
   if(titleSub==='load'&&(e.code==='Delete'||e.code==='Backspace')){e.preventDefault();loadDelete();return;}
+  if(titleSub==='replay'&&(e.code==='Delete'||e.code==='Backspace')){e.preventDefault();if(!e.repeat) repElimina();return;}
   if(['ArrowUp','KeyW'].includes(e.code)){e.preventDefault();moveTitle(-1);}
   else if(['ArrowDown','KeyS'].includes(e.code)){e.preventDefault();moveTitle(1);}
   else if(['ArrowLeft','KeyA','ArrowRight','KeyD'].includes(e.code)){if(titleSide(/Right|KeyD/.test(e.code)?1:-1)) e.preventDefault();}
@@ -31759,7 +32121,7 @@ function padTitleInput(gp){
   if(right&&!padPrev.right) titleSide(1);
   padPrev.up=up;padPrev.down=down;padPrev.left=left;padPrev.right=right;
   {const yNow=on(3);if(yNow&&!padPrev.y&&titleSub==='car') toggleFly();padPrev.y=yNow;}
-  {const xNow=on(2);if(xNow&&!padPrev.x&&titleSub==='load') loadDelete();padPrev.x=xNow;}
+  {const xNow=on(2);if(xNow&&!padPrev.x) titleSub==='load'?loadDelete():titleSub==='replay'&&repElimina();padPrev.x=xNow;}
   // (Jukebox: grilletti LT / RT = 5 s indietro / avanti nel brano; tenuti premuti ripetono, prima ogni 0,4 s poi più svelti)
   if(titleSub==='jukebox'){const now=performance.now();
     for(const [bi,d] of [[6,-1],[7,1]]){const k='trig'+bi,p=btnVal(gp.buttons[bi])>0.5,S=padPrev[k]||(padPrev[k]={on:false,t:0,n:0});
@@ -31893,6 +32255,7 @@ function readInputInner(){
     if(other){gp=other;setPad(other.index);padByUse=true;}
   }
   if(capture&&capture.dev==='pad') pollPadCapture(gp);
+  if(gp&&usePad()&&window.__DUELLO&&window.__DUELLO.aperta()&&!titleOpen()){window.__DUELLO.joypad(gp);padPrev.a=padPrev.b=padPrev.menu=padPrev.start=padPrev.rex=padPrev.cam=navPrev.ok=navPrev.back=true;gp=null;}   // (stanza della sfida sopra la pista)
   if(gp&&usePad()){
     if(VK.open&&!titleOpen()) padVkInput(gp);else if(titleOpen()) padTitleInput(gp); else padPauseInput(gp);
   }
@@ -32237,7 +32600,7 @@ const visible=el=>el&&el.offsetParent!==null&&!el.disabled&&el.style.display!=='
 function navRows(which){
   const rows=[];
   const push=list=>{const l=[...list].filter(visible);if(l.length) rows.push(l);};
-  if(which==='overlay'){if(!oSaveBox.hidden){push([oSaveOk]);push([oSaveRen,oSaveNo]);return rows;}push([oB]);push([oSave]);push([oReplay]);push([oMenu]);push([document.getElementById('oSet')]);push([oQuit]);return rows;}
+  if(which==='overlay'){if(!oSaveBox.hidden){push([oSaveOk]);push([oSaveRen,oSaveNo]);return rows;}push([oB]);push([oSave]);push([oReplay,oRepSave]);push([oMenu]);push([document.getElementById('oSet')]);push([oQuit]);return rows;}
   for(const id of ['segMode','segProfile','segTab']) push(document.querySelectorAll('#'+id+' button'));
   if(setTab==='kb') for(const tr of document.querySelectorAll('#kbTable tr')) push(tr.querySelectorAll('button'));
   else{
@@ -32322,7 +32685,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.425'),()=>window.__ALIENI);
+window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.426'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
@@ -32332,7 +32695,7 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.creat
   if(/[?&]canto\b/.test(location.search)){const sc=document.createElement('script');sc.src='canto.js?v='+Date.now();document.body.appendChild(sc);}
 }
 // (sfida a due giocatori: duello.js, solo nel programma per Windows; nel browser la voce del menu non c'è)
-if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.425',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
+if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.426',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
 updateScene();// app installata (PWA): il service worker conserva gioco e motore 3D per giocare anche offline (solo su https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 requestAnimationFrame(loop);},0);})();

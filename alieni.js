@@ -1414,7 +1414,10 @@ function soundCompare(){let el=document.getElementById('alCmp');if(el){el.remove
   el.querySelectorAll('input[data-sel]').forEach(x=>x.onchange=()=>{save();x.blur();});el.querySelectorAll('input[data-note]').forEach(x=>{x.oninput=save;x.onkeydown=e=>e.stopPropagation();});save();}
 // finale di run saltato (Esc o Start tenuti premuti, vedi saltaFrame nel gioco): si chiude la scena degli alieni, se c'è, e si va al riepilogo
 function salta(){if(RG.on){RG.menu=true;raggioEnd();}else if(SC.on){SC.menu=true;sceneEnd();}portalsClear();tunnelToMenu();}
-window.__ALIENI={salta,get rpOn(){return RP.play},get stats(){return ST},statsReset(){for(const k in ST) ST[k]=0;},careerStage,careerEnd,taStage,raggioStart,get raggio(){return RG},isLast:()=>!!((CH.career||CH.ta)&&CH.last),finScene,finAct:finActAlien,finFrame:finFrameAlien,get on(){return CH.on},get audioLog(){return AREC.ev},get audioWatchLog(){return AW.ev},get ALS(){return ALS},get dbg(){return CH},get SND(){return SND},P,crowdOff,portalFinish,camHook,startFly(){start(true);},chargeSound,shotSound,blastSound,carHitSound,setSNDX(v){SNDX=v;},
+// (replay salvati: la parte degli alieni da conservare, e rimessa al suo posto; pub = il pubblico all'arrivo c'era)
+function repDati(){return RP.ref===G.rec&&RP.fr.length>1?{fr:RP.fr,ev:RP.ev}:null;}
+function repCarica(d,pub){RP.ref=G.rec;RP.n=G.rec.length;RP.fr=d.fr;RP.ev=d.ev;for(const f of RP.fr) for(const a of f.s) if(a){for(const k of [7,8]) if(a[k]===null) a[k]=NaN;}if(!pub) crowdOff();}
+window.__ALIENI={salta,repDati,repCarica,get rpOn(){return RP.play},get stats(){return ST},statsReset(){for(const k in ST) ST[k]=0;},careerStage,careerEnd,taStage,raggioStart,get raggio(){return RG},isLast:()=>!!((CH.career||CH.ta)&&CH.last),finScene,finAct:finActAlien,finFrame:finFrameAlien,get on(){return CH.on},get audioLog(){return AREC.ev},get audioWatchLog(){return AW.ev},get ALS(){return ALS},get dbg(){return CH},get SND(){return SND},P,crowdOff,portalFinish,camHook,startFly(){start(true);},chargeSound,shotSound,blastSound,carHitSound,setSNDX(v){SNDX=v;},
   bumpHit(s){if(!P.crash||CH.dead) return;const n=Math.round(Math.max(0,s-0.3)*DIFF.urti);if(n>0){ST.bump+=n;damage(n);}},
   frame(dt){
     if(CH.on||SC.on) alsLoad();

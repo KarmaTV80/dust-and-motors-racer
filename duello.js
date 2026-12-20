@@ -11,10 +11,12 @@ const G=E(`({get car(){return car},get running(){return running},get countdownT(
   get pilotName(){return pilotName},get camDt(){return camDt},get carEnvRT(){return carEnvRT},get keys(){return keys},set keys(v){keys=v},get paused(){return paused},set paused(v){paused=v},
   get START_I(){return START_I},carGroup,camera,scene,carModels,carVar,CARS,carEnvMats,GRIME,TAIL_MATS,HEAD_MATS,LAMP,HEAD_POS,TAIL_POS,MODEL_Y,FX_TEX,beamGeo,beamMat,TYRE_FX,sharedRes,ctl,S3,STEP,SUS,COUNT_TOTAL,LITE,
   buildCarModel,updateSusp,animWhips,animFlaps,emitParticle,tyreDustColor,titleOpen,pauseOpen,inRetro,startTimeAttack,fmtTime,CRASH,FIS3,ENGINE_FAIL,EXPL,CAR_DIM,CAR_MASS,M_PER_W,KMH,SMOKE_FX,FIRE_FX,BLAST_FX,SPARK_FX,CHUNK_FX,engineBay,startEngineFail,fsMsg,rumble,
-  thump,burst,debris,leggi3v,flying,get cpIdx(){return cpIdx},get penTotal(){return penTotal},get partyOn(){return partyOn},get camShake(){return camShake},set camShake(v){camShake=v},get sfxBase(){return sfxImpact},COURSES,COURSE_ORDER,carName,setCar,set savedCarId(v){savedCarId=v},set pilotName(v){pilotName=v}})`);
+  thump,burst,debris,leggi3v,flying,get rec(){return rec},get replayMode(){return replayMode},get REP_K(){return REP_K},get REP_INFO(){return REP_INFO},get camMode(){return camMode},set camMode(v){camMode=v},set running(v){running=v},CAMS,
+  exitReplay,showTitle,closePause,seqStop,overlay,countdownEl,oB,oMenu,oT,oP,oBoard,LOADUI,repSalva,resetQuitBtn,
+  get cpIdx(){return cpIdx},get penTotal(){return penTotal},get partyOn(){return partyOn},get camShake(){return camShake},set camShake(v){camShake=v},get sfxBase(){return sfxImpact},COURSES,COURSE_ORDER,carName,setCar,set savedCarId(v){savedCarId=v},set pilotName(v){pilotName=v}})`);
 const GV=((document.querySelector('#titleVer [data-noi18n]')||{}).textContent||'').match(/\d+\.\d+/)?.[0]||'?';   // (versione del gioco: le piste devono essere identiche)
-const VERSIONE=6,PASSO=1/40,N=26;
-const D=window.__DUELLO={on:false,stato:'fermo',amico:null,T0:null,esito:{},hp:100,hpLui:100,regole:{contatto:true},stat:{inviati:0,ricevuti:0,err:0,errMax:0,eta:0,persi:0,singhiozzi:0,ignorati:0}};
+const VERSIONE=7,PASSO=1/40,N=26;
+const D=window.__DUELLO={on:false,stato:'fermo',amico:null,T0:null,esito:{},hp:100,hpLui:100,regole:{contatto:true,camera:'libera'},inGioco:false,doveLui:'stanza',stat:{inviati:0,ricevuti:0,err:0,errMax:0,eta:0,persi:0,singhiozzi:0,ignorati:0}};
 
 // ---- orologio comune: quello di chi ospita (off = differenza, stimata coi viaggi più rapidi, contati a parte per andata e ritorno: una pagina occupata ritarda un verso solo) ----
 let off=0,rttMin=1e9,vaMin=1e12,tornaMin=1e12;const ora=()=>performance.now()+off;
@@ -42,11 +44,20 @@ const pausa=ms=>new Promise(r=>setTimeout(r,ms));
 async function accorda(){rttMin=1e9;vaMin=tornaMin=1e12;let buoni=0;for(let i=0;i<60&&D.on&&buoni<12;i++){const prima=rttMin;urge({k:'ping',a:performance.now()});await pausa(30);if(i>3&&rttMin<1e8&&prima-rttMin<1) buoni++;}await pausa(120);}
 // (appena caricata la pista il PC è ancora affannato: si continua a cercare uno scambio più rapido fino a un attimo prima del VIA)
 async function affina(g){while(D.on&&g===giri&&(D.T0===null||D.T0-ora()>300)){urge({k:'ping',a:performance.now()});await pausa(100);}}
-function chiudi(perche){if(!D.on) return;diario();if(motivo){perche=motivo;motivo='';}D.on=false;D.stato='chiuso';D.amico=null;avviso(perche,6000);
+function chiudi(perche){if(!D.on) return;diario();if(motivo){perche=motivo;motivo='';}const carica=D.stato==='carica';D.on=false;D.stato='chiuso';D.amico=null;
+  if(D.inGioco){   // (a gara cominciata: si avvisa e si torna al menu principale)
+    D.inGioco=false;if(filo) filo.chiudi();camLibera();nascondi();tag.style.display=pan.style.display=barra.style.display=esitoEl.style.display='none';
+    if(perche){if(carica) daDire=perche;else fuori(perche);}return;}
+  avviso(perche,6000);
   // (l'amico esce dalla stanza prima della gara: chi ospita resta in attesa con lo stesso codice; altrimenti si chiude tutto, anche la porta)
   if(aperta&&ospita&&perche&&filo&&filo.resta&&filo.vivo()){D.stato='cerca';pagina('attesa',perche);return;}
   if(filo) filo.chiudi();if(aperta) pagina('scelta',perche);if(R) R.g.visible=false;tag.style.display='none';pan.style.display='none';barra.style.display='none';}
-D.lascia=()=>{manda({k:'lascia'});setTimeout(()=>chiudi(''),100);};
+let uscendo=false;D.lascia=()=>{if(uscendo) return;uscendo=true;manda({k:'lascia'});setTimeout(()=>{uscendo=false;chiudi('');},100);};
+// l'amico se n'è andato: gara ferma, un riquadro lo dice (e lascia salvare il replay, se la gara era finita) e da lì si va al menu principale
+let daDire='';
+function ferma(){if(G.replayMode) G.exitReplay();if(E('pauseOpen()')) G.closePause();G.running=false;E('finishing=false');G.seqStop();G.countdownEl.className='countdown';G.overlay.classList.add('hide');pan.style.display='none';}
+function fuori(t){const finita=G.stageDone&&D.esito.io&&G.rec.length>10&&G.REP_INFO&&!G.REP_INFO.salvato;ferma();D.salvabile=finita;pagina('uscito',t);}
+const alMenu=()=>{nascondi();G.overlay.classList.add('hide');G.overlay.classList.remove('result');G.LOADUI.run(G.showTitle);};
 
 const PISTE=G.COURSE_ORDER.slice(),testo=(x,n)=>String(x==null?'':x).replace(/[\u0000-\u001f\u007f<>&"]/g,'').trim().slice(0,n),macchina=m=>({auto:G.CARS.some(c=>c.id===m.auto)?m.auto:'hatch',colore:Math.max(0,Math.min(9,m.colore|0))});
 const versioni=v=>'Versioni diverse del gioco: tu '+GV+', l\'amico '+testo(v,8)+'. Aggiornate tutti e due';
@@ -61,9 +72,14 @@ function messaggio(m){
   else if(m.k==='info'){
     if(m.v!==VERSIONE||m.gv!==GV) return rifiuta(versioni(m.gv));
     if(!!m.lite!==!!G.LITE) return rifiuta(G.LITE?'Questa partita è per PC':'L\'amico gioca dal cellulare: qui si corre solo fra PC');
-    D.amico={nome:testo(m.nome,16)||'Amico',...macchina(m)};stanza();if(ospita&&D.opz.subito) setTimeout(()=>D.gara(D.pista),300);}
+    D.amico={nome:testo(m.nome,16)||'Amico',...macchina(m)};if(ospita) diRegole();stanza();if(ospita&&D.opz.subito) setTimeout(()=>D.gara(D.pista),300);}
   else if(m.k==='auto'){if(D.amico){Object.assign(D.amico,macchina(m));stanza();}}
-  else if(m.k==='gara'){if(!PISTE.includes(m.c)) return;if(!ospita&&m.r) D.regole={contatto:m.r.contatto!==false};parti(m.c);}
+  else if(m.k==='gara'){if(ospita||!PISTE.includes(m.c)) return;regole(m.r);parti(m.c);}
+  else if(m.k==='regole'){if(ospita) return;if(PISTE.includes(m.c)) D.pista=m.c;regole(m.r);stanza();}
+  else if(m.k==='dove'){if(['stanza','gara','risultato','replay'].includes(m.x)){D.doveLui=m.x;stanza();}}
+  else if(m.k==='stanza'){if(!D.inGioco) return;if(G.replayMode||!D.esito.io){D.chiamato=true;avviso(D.amico.nome+' vuole cambiare pista o auto',6000);}else vaiStanza();}
+  else if(m.k==='interrompi'){if(!D.inGioco) return;if(D.esito.io) vaiStanza();else if(D.stato==='carica') D.daFermare=true;else interrotta();}
+  else if(m.k==='rivincita'){D.rivuole=!!m.s;risultato();provaRivincita();}
   else if(m.k==='urto'){if(['t','j','nx','ny','a','b'].every(k=>Number.isFinite(m[k]))&&Math.abs(Math.hypot(m.nx,m.ny)-1)<.01&&Math.abs(m.a)<20&&Math.abs(m.b)<20&&m.j>0) urtoRicevuto(m);}
   else if(m.k==='pronto'){D.prontoLui=true;via();}
   else if(m.k==='via'){if(Number.isFinite(m.t)&&!ospita&&Math.abs(m.t-ora())<60000) D.T0=m.t;}
@@ -71,11 +87,20 @@ function messaggio(m){
   else if(m.k==='rifiuto') chiudi(m.gv!==GV?versioni(m.gv):'Non si può correre insieme: la sfida è solo fra PC');
   else if(m.k==='lascia') chiudi((D.amico?D.amico.nome:'L\'amico')+(D.stato==='gara'||D.stato==='attesa'||D.stato==='carica'?' ha lasciato la gara':' è uscito'));
 }
-// una gara (anche la rivincita): la chiede uno dei due, la caricano entrambi
-D.gara=c=>{manda({k:'gara',c,r:ospita?D.regole:undefined});parti(c);};
+const regole=r=>{if(r) D.regole={contatto:r.contatto!==false,camera:G.CAMS.some(c=>c.id===r.camera)?r.camera:'libera'};},diRegole=()=>manda({k:'regole',c:D.pista,r:D.regole}),sono=x=>{D.dove=x;manda({k:'dove',x});};
+// una gara la fa partire chi ospita: dalla stanza, o quando tutti e due hanno chiesto la rivincita
+D.gara=c=>{if(!ospita) return;D.pista=c;manda({k:'gara',c,r:D.regole});parti(c);};
+const provaRivincita=()=>{if(ospita&&D.rivoglio&&D.rivuole) D.gara(G.course);};
+// ---- dopo la gara: rivincita, o di nuovo nella stanza per cambiare pista, auto e regole, senza uscire ----
+function vaiStanza(chiedo){D.chiamato=D.rivoglio=D.rivuole=false;if(chiedo) manda({k:'stanza'});esitoEl.style.display='none';sono('stanza');pagina('stanza');}
+function interrotta(chi){ferma();D.stato='collegati';D.T0=null;barra.style.display=tag.style.display='none';vaiStanza();if(!chi) pagina('stanza',D.amico.nome+' ha interrotto la gara');}
+// telecamera uguale per tutti e due, se chi ospita l'ha scelta: la tua torna com'era quando si esce o la scelta è libera
+let camMia=null;const camFissa=()=>D.on&&D.inGioco&&D.regole.camera!=='libera',camLibera=()=>{if(camMia!==null){G.camMode=camMia;camMia=null;}};
+const camApplica=()=>{if(!camFissa()) return camLibera();if(camMia===null) camMia=G.camMode;G.camMode=D.regole.camera;},camNome=c=>c==='libera'?'Libera scelta':G.CAMS.find(x=>x.id===c).label;
 let mia=false,giri=0;
 function parti(c){
-  if(aperta) nascondi();
+  if(aperta) nascondi();if(G.replayMode) G.exitReplay();if(E('pauseOpen()')) G.closePause();
+  D.inGioco=true;D.doveLui=D.dove='gara';D.pista=c;D.chiamato=D.rivoglio=D.rivuole=D.daFermare=false;camApplica();
   D.T0=null;D.prontoIo=D.prontoLui=false;D.esito={};D.stato='carica';storia.length=0;luiStoria.length=0;ultimo=null;D.stat.err=D.stat.errMax=0;esitoEl.style.display='none';azzera();
   D.corsa=true;mia=true;try{E('OPT_FLY=false;TA_ALIENS=false');G.startTimeAttack(c);}finally{mia=false;}
 }
@@ -84,22 +109,36 @@ const via=()=>{if(ospita&&D.prontoIo&&D.prontoLui&&D.T0===null){D.T0=ora()+G.COU
 // ---- agganci dentro il gioco ----
 window.__DU={
   inizio(){   // (a pista caricata, prima del conto alla rovescia: le due auto affiancate sulla linea)
+    if(daDire){const t=daDire;daDire='';fuori(t);return;}   // (l'amico se n'è andato mentre si caricava)
     if(!D.on||D.stato!=='carica') return;
     const w=G.wps[G.START_I],l=Math.min(14,w.half*.4)*(ospita?-1:1),c=G.car;c.x=w.x-Math.sin(w.heading)*l;c.y=w.y+Math.cos(w.heading)*l;E('VB.init=false;FIS3.auto=null');
-    amicoAuto();D.stato='attesa';D.prontoIo=true;const giro=++giri;if(ospita){manda({k:'pronto'});via();}else accorda().then(()=>{if(D.on&&giro===giri){manda({k:'pronto'});affina(giro);}});},
+    amicoAuto(D.amico);D.stato='attesa';D.prontoIo=true;const giro=++giri;if(D.daFermare){D.daFermare=false;interrotta();return;}
+    if(camFissa()) G.fsMsg('🎥 Stessa telecamera per tutti e due · '+G.CAMS.find(x=>x.id===D.regole.camera).label,3500);if(ospita){manda({k:'pronto'});via();}else accorda().then(()=>{if(D.on&&giro===giri){manda({k:'pronto'});affina(giro);}});},
   conto(dt){   // (il conto alla rovescia segue l'orologio comune: il VIA arriva nello stesso istante; finché l'amico carica, si aspetta)
     if(!D.on) return dt;
     if(D.T0===null) return 0;
     D.stato='gara';return G.countdownT-Math.min(G.COUNT_TOTAL,(D.T0-ora())/1000);},
-  pausa(sempre){return D.on&&G.running&&D.stato!=='fermo';}
+  pausa(sempre){return D.on&&G.running&&D.stato!=='fermo';},
+  interrompi(){if(!D.on) return;manda({k:'interrompi'});interrotta(1);},
+  // (riquadro di fine tappa, con un amico: cosa si può fare adesso, senza passare dal menu)
+  fineTappa(){sono('risultato');G.oB.onclick=()=>{D.rivoglio=!D.rivoglio;manda({k:'rivincita',s:D.rivoglio});tastoRiv();risultato();provaRivincita();};tastoRiv();G.oMenu.textContent='🏁 Cambia pista o auto';risultato();
+    if(D.chiamato) vaiStanza();},
+  replay(si){sono(si?'replay':'risultato');if(si) esitoEl.style.display=barra.style.display='none';else{barra.style.display=D.regole.contatto?'block':'none';risultato();if(D.chiamato) vaiStanza();}},
+  camFissa(){if(!camFissa()) return false;G.fsMsg('🎥 Telecamera bloccata: in questa sfida è uguale per tutti e due',1800);return true;}
 };
+const tastoRiv=()=>{G.oB.textContent=D.rivoglio?'In attesa di '+D.amico.nome+'…':'↻ Rivincita';};
+E(`showStageResult=(function(o){return function(){o();if(window.__DUELLO.on) __DU.fineTappa();};})(showStageResult)`);
+E(`startReplay=(function(o){return function(){o();if(replayMode&&window.__DUELLO.on) __DU.replay(true);};})(startReplay)`);
+E(`exitReplay=(function(o){return function(){if(!replayMode) return;o();if(window.__DUELLO.on) __DU.replay(false);};})(exitReplay)`);
+E(`cycleCamera=(function(o){return function(d){if(!__DU.camFissa()) return o(d);};})(cycleCamera)`);
+G.oMenu.addEventListener('click',e=>{if(!D.on) return;e.stopImmediatePropagation();G.oMenu.blur();vaiStanza(1);},true);
 E(`beginCountdown=(function(o){return function(){o();__DU.inizio();};})(beginCountdown)`);
 E(`updateCountdown=(function(o){return function(dt){return o(__DU.conto(dt));};})(updateCountdown)`);
 // (con un amico la gara non si ferma: il menu si apre ma si continua; perdere il primo piano non apre niente)
 E(`openPause=(function(o){return function(s){if(!__DU.pausa()) return o(s);if(s===true){keys={};return;}if(!pauseOpen()){o(s);paused=false;}};})(openPause)`);
 E(`readInput=(function(o){return function(){o();if(__DU.pausa()&&pauseOpen()){ctl.steer=ctl.thr=ctl.brk=0;ctl.hb=false;}};})(readInput)`);
-// («Riprova» e cambio pista valgono per tutti e due: è la rivincita)
-E(`startTimeAttack=(function(o){return function(c){if(window.__DUELLO.on&&!window.__DUELLO.mia()) return window.__DUELLO.gara(c);return o(c);};})(startTimeAttack)`);
+// (con un amico una pista parte solo per tutti e due, da parti())
+E(`startTimeAttack=(function(o){return function(c){if(window.__DUELLO.on&&!window.__DUELLO.mia()) return;return o(c);};})(startTimeAttack)`);
 D.mia=()=>mia;
 E(`fisica3=(function(o){return function(dt,a,b,c,d,e){o(dt,a,b,c,d,e);if(window.__DUELLO.on) __DU.contatto(dt);};})(fisica3)`);
 E(`sfxImpact=(function(o){return function(s,k){if(window.__DUELLO.on) __DU.urtoMondo(s,k);return o.apply(this,arguments);};})(sfxImpact)`);
@@ -112,8 +151,8 @@ E(`updateScene=(function(o){return function(){try{window.__DUELLO.prima(camDt);}
 
 // ---- l'auto dell'amico: una seconda copia del modello, con materiali suoi (sporco, stop e fanalini non seguono i miei) ----
 let R=null;
-function amicoAuto(){
-  const a=D.amico;if(!a) return;const k=a.auto+'|'+a.colore;if(R&&R.k===k){R.g.visible=true;return;}
+function amicoAuto(a){
+  if(!a) return;const k=a.auto+'|'+a.colore;if(R&&R.k===k){R.g.visible=true;return;}
   if(R){G.scene.remove(R.g);R.m.root.traverse(o=>{if(o.geometry&&!G.sharedRes.has(o.geometry)) o.geometry.dispose();});for(const m of R.env){const i=G.carEnvMats.indexOf(m);if(i>=0) G.carEnvMats.splice(i,1);}R=null;}
   const def=G.CARS.find(c=>c.id===a.auto)||G.CARS[0],id=def.id,mioMd=G.carModels[id],mioCol=G.carVar[id],nEnv=G.carEnvMats.length;
   G.carVar[id]=a.colore|0;let md;try{md=G.buildCarModel(def);}finally{G.carVar[id]=mioCol;G.carModels[id]=mioMd;}
@@ -169,8 +208,9 @@ function posa(b){
 const _w=new T.Vector3();
 D.prima=dt=>{
   if(D.corsa&&G.titleOpen()&&D.stato!=='carica') D.corsa=false;
-  if(!D.on) return;
-  if(G.titleOpen()&&(D.stato==='gara'||D.stato==='attesa')){D.lascia();return;}
+  if(G.replayMode){replayAmico(dt);return;}   // (anche senza amico collegato: replay salvati)
+  if(!D.on){if(R) R.g.visible=false;return;}
+  if(G.titleOpen()&&D.inGioco&&D.stato!=='carica'){D.lascia();return;}
   if(D.stato!=='gara'&&D.stato!=='attesa') return;
   invia(dt);
   if(D.T0!==null&&!D.esito.io&&G.countdownT<=0){const m=metri();if(!storia.length||m-storia[storia.length-1][0]>2) storia.push([m,(ora()-D.T0)/1000]);
@@ -190,13 +230,25 @@ D.prima=dt=>{
    else if(s.fl&16) R.g.visible=Math.floor(performance.now()/90)%2===0;
    // (durante la mia festa all'arrivo il pubblico circonda la mia auto: la sua, ferma lì accanto, non si disegna)
    if(G.partyOn&&G.stageDone&&R.g.position.distanceTo(G.carGroup.position)<14) R.g.visible=false;}
+  disegna(dt,s);
+  // nel replay ci sarà anche lui: la sua posa, com'è stata vista, nel fotogramma appena registrato (64 = nascosto, ci si passava attraverso)
+  const f=G.rec[G.rec.length-1];if(f&&!f[25]&&G.running){const p=R.g.position,q=R.g.quaternion;f[25]=[p.x,p.y,p.z,q.x,q.y,q.z,q.w,s.v.x,s.v.y,s.v.z,s.steer,s.speed,s.fl+(R.g.visible||s.fl&16?0:64),...s.sus,s.slip,s.sporco,s.hp];if(!G.REP_INFO.amico) G.REP_INFO.amico=Object.assign({},D.amico);}
+};
+function disegna(dt,s){
   // ruote, sospensioni, sterzo, antenne
   const m=R.m,k=Math.min(1,dt*8),vel=s.speed*G.S3,acc=(s.speed-R.vel)/Math.max(dt,.001);R.vel+=(s.speed-R.vel)*Math.min(1,dt*10);R.ang+=(Math.max(-.55,Math.min(.55,-s.steer))-R.ang)*k;
   m.wheels.forEach((w,i)=>{w.spin.rotation.x+=vel*dt/w.r;if(w.front) w.pivot.rotation.y=R.ang;const y=w.r+Math.max(-G.SUS.down,Math.min(G.SUS.up+.03,s.sus[i]));w.pivot.position.y+=(y-w.pivot.position.y)*.5;});
   if(m.susp) G.updateSusp(m);G.animWhips(m,dt,Math.max(-400,Math.min(400,acc*.1)),0);G.animFlaps(m,dt,0,0);
   R.u.uDirt.value=s.sporco;R.u.uDirtCol.value.copy(G.GRIME.u.uDirtCol.value);R.g.updateMatrixWorld(true);R.u.uCarInv.value.copy(m.root.matrixWorld).invert();
   luci(s.fl);polvere(dt,s,vel);if(R.g.visible) fumo(dt,s);
-};
+}
+const rS={v:new T.Vector3(),sus:[0,0,0,0]};let flPrima=0;
+function replayAmico(dt){
+  const K=G.REP_K,a=K&&K[0][25],b=K&&(K[1][25]||a),I=G.REP_INFO;if(!a||!I||!I.amico){if(R) R.g.visible=false;return;}
+  amicoAuto(I.amico);const t=K[2],L=i=>a[i]+(b[i]-a[i])*t;R.g.position.set(L(0),L(1),L(2));R.g.quaternion.set(a[3],a[4],a[5],a[6]).slerp(Q0.set(b[3],b[4],b[5],b[6]),t);
+  rS.v.set(a[7],a[8],a[9]);rS.steer=L(10);rS.speed=L(11);rS.fl=a[12];for(let i=0;i<4;i++) rS.sus[i]=L(13+i);rS.slip=a[17];rS.sporco=L(18);rS.hp=a[19];
+  R.g.visible=!(rS.fl&64);if(rS.fl&32&&!(flPrima&32)) scoppioAmico(I.amico.nome);flPrima=rS.fl;disegna(dt,rS);
+}
 // fari, stop e retromarcia dell'amico
 function luci(fl){
   const L=G.curLight,notte=L&&L.headlights?(L.night?1:.65):0,on=Math.max(notte,G.tunnelT);R.brk+=((fl&1)-R.brk)*.4;
@@ -273,7 +325,7 @@ function colpo(dv,f,vn){
 }
 // ---- salute ----
 let suona=false,morta=false,cp=0,fumoA=0,fumoB=0;
-function azzera(){D.hp=D.hpLui=100;morta=false;cp=0;immuneFino=0;spinte=[];sentiti=[];ep={dv:0,tolto:0,t:-9};calmaFino=0;D.stat.urti=D.stat.urtiRicevuti=D.stat.persi=D.stat.singhiozzi=D.stat.ignorati=D.stat.ricevuti=0;barra.style.display=D.regole.contatto?'block':'none';barre();}
+function azzera(){D.hp=D.hpLui=100;D.scritto=false;morta=false;cp=0;immuneFino=0;spinte=[];sentiti=[];ep={dv:0,tolto:0,t:-9};calmaFino=0;D.stat.urti=D.stat.urtiRicevuti=D.stat.persi=D.stat.singhiozzi=D.stat.ignorati=D.stat.ricevuti=0;barra.style.display=D.regole.contatto?'block':'none';barre();}
 function danno(n){if(!vivo()||morta||D.esito.io||!D.regole.contatto||ora()<immuneFino) return;D.hp=Math.max(0,D.hp-n);barre();
   if(D.hp<=0){morta=true;G.startEngineFail('💥 Auto distrutta!','');}}
 // (muri, alberi, guard-rail: gli stessi urti delle run con gli alieni, un po' più pesanti; cespugli e transenne leggere no)
@@ -294,12 +346,12 @@ function fiamma(dt,a,hp,[x,y,z]){a+=dt*(hp<25?40:16);while(a>=1){a-=1;const ox=(
 const motoreLui=()=>R.g.localToWorld(V3.set(0,.45,R.id==='buggy'?-.75:.75)).toArray();
 function fumo(dt,s){if(s.hp<50||s.fl&32) fumoB=fiamma(dt*(s.fl&32?2.2:1),fumoB,s.fl&32?5:s.hp,motoreLui());}
 // la sua auto esplode: palla di fuoco, fumo, scintille e boato (più piano da lontano)
-function scoppioAmico(){if(!R) return;const [x,y,z]=motoreLui(),v=Math.max(.06,Math.min(1,9/(G.camera.position.distanceTo(R.g.position)+1)));Object.assign(G.EXPL,{t:1,x,y:y+.3,z});
+function scoppioAmico(nome=D.amico&&D.amico.nome){if(!R) return;const [x,y,z]=motoreLui(),v=Math.max(.06,Math.min(1,9/(G.camera.position.distanceTo(R.g.position)+1)));Object.assign(G.EXPL,{t:1,x,y:y+.3,z});
   try{G.thump(48,22,.9,.95*v);G.burst({type:'lowpass',f0:1400,f1:110,dur:1.1,gain:.7*v,att:.002});G.debris({f:700,q:.6,dur:1.3,gain:.55*v,rate:.55});}catch(e){}
   for(let i=0;i<46;i++){const a=Math.random()*6.28,u=Math.random(),q=.4+Math.random()*2;G.emitParticle(x+(Math.random()-.5)*.5,y+.1,z+(Math.random()-.5)*.5,Math.cos(a)*q,G.BLAST_FX.kick*(.6+u*1.1),Math.sin(a)*q,G.BLAST_FX,u<.25?[255,238,170]:u<.7?[255,152,44]:[226,74,18],.8+u*.4,1.2,1,true);}
   for(let i=0;i<12;i++) G.emitParticle(x+(Math.random()-.5)*.6,y+.4,z+(Math.random()-.5)*.6,(Math.random()-.5)*.7,2+Math.random()*2,(Math.random()-.5)*.7,G.SMOKE_FX,[40,37,35],1.1,1.8);
   for(let i=0;i<60;i++){const a=Math.random()*6.28,q=2+Math.random()*5;G.emitParticle(x,y+.2,z,Math.cos(a)*q,G.SPARK_FX.kick*(.5+Math.random()),Math.sin(a)*q,G.SPARK_FX,[255,214,130],1,1,1,false);}
-  if(D.amico) G.fsMsg('💥 '+D.amico.nome+' è esploso!',1800);}
+  if(nome) G.fsMsg('💥 '+nome+' è esploso!',1800);}
 
 // ---- nome sopra l'auto, distacco, risultato ----
 const css=document.createElement('style');css.textContent=`#duTag{position:fixed;left:0;top:0;z-index:40;pointer-events:none;display:none;font:600 17px "Saira Semi Condensed",sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;text-align:center}
@@ -310,6 +362,7 @@ const css=document.createElement('style');css.textContent=`#duTag{position:fixed
 #duBar>div{display:flex;gap:18px}#duBar .u{flex:1}#duBar .r{display:flex;justify-content:space-between}#duBar .b,#duTag .b{height:12px;border-radius:7px;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.75);overflow:hidden;margin-top:2px}
 #duBar .f,#duTag .f{height:100%;transition:width .25s}#duTag .b{height:5px;width:74px;border-width:1px;margin:2px auto 0}
 #duEsito{position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:9400;pointer-events:none;display:none;padding:10px 26px;border-radius:12px;background:rgba(10,12,16,.82);border:1px solid #ffb02e;color:#fff;text-align:center;font:500 17px "Saira Semi Condensed",sans-serif}
+.duRiv{display:inline-block;margin-top:4px;color:#7ee08a;font-style:normal;font-weight:700}
 #duEsito b{display:block;font:600 34px "Teko",sans-serif;color:#ffd25c;letter-spacing:1px;line-height:1.05}`;document.head.appendChild(css);
 const el=id=>{const d=document.createElement('div');d.id=id;document.body.appendChild(d);return d;},tag=el('duTag'),pan=el('duPan'),esitoEl=el('duEsito'),barra=el('duBar');let panT='',avT=0;
 barra.innerHTML='<div><div class="u"><div class="r"><span>🛡 Tu</span><span class="v"></span></div><div class="b"><div class="f"></div></div></div><div class="u"><div class="r"><span class="n" data-noi18n="1"></span><span class="v"></span></div><div class="b"><div class="f"></div></div></div></div>';
@@ -326,7 +379,9 @@ D.distacco=distacco;
 const html=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let panN=0;
 D.dopo=()=>{
-  if(!D.on||!D.amico||G.titleOpen()) return;
+  if(G.replayMode){pan.style.display='none';etichetta(G.REP_INFO&&G.REP_INFO.amico?html(G.REP_INFO.amico.nome):'');return;}
+  if(!D.on||!D.amico||G.titleOpen()){tag.style.display='none';return;}
+  if(aperta&&D.inGioco||!pausaEl.classList.contains('hide')){pan.style.display=tag.style.display='none';panT='';return;}
   const nome=html(D.amico.nome);
   if(D.stato==='attesa'||D.stato==='gara'&&D.T0===null){if(panT!=='att'){panT='att';pan.innerHTML='In attesa di '+nome+'…';pan.style.display='block';}}
   else if(D.stato==='gara'&&++panN%6===0&&performance.now()>avT){
@@ -334,20 +389,27 @@ D.dopo=()=>{
     if(fermo&&!D.esito.lui) x=nome+' non risponde…';else if(D.esito.io||D.esito.lui||d===null) x='';
     else if(incerto()&&D.regole.contatto) x='Linea lenta: urti e danni sospesi';else x=Math.abs(d)<.05?nome+'<b>affiancati</b>':nome+(d>0?'<b class="giu">davanti di '+d.toFixed(1)+' s</b>':'<b class="su">dietro di '+(-d).toFixed(1)+' s</b>');
     if(x!==panT){panT=x;pan.innerHTML=x;pan.style.display=x?'block':'none';}}
+  etichetta(nome,D.regole.contatto);
+};
+const pausaEl=document.getElementById('pauseMenu');
+function etichetta(nome,salute){
   let vis=false;
-  if(R&&R.g.visible){tmp.copy(R.g.position);tmp.y+=1.25;const dist=tmp.distanceTo(G.camera.position);_w.copy(tmp).applyMatrix4(G.camera.matrixWorldInverse);
-    if(_w.z<-1&&dist<220){tmp.project(G.camera);if(Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05){vis=true;const k=Math.max(.65,Math.min(1.1,14/dist+.4));if(tag.dataset.n!==nome){tag.dataset.n=nome;tag.innerHTML='<span data-noi18n="1">'+nome+'</span>'+(D.regole.contatto?'<div class="b"><div class="f"></div></div>':'');barre();}
+  if(nome&&R&&R.g.visible){tmp.copy(R.g.position);tmp.y+=1.25;const dist=tmp.distanceTo(G.camera.position);_w.copy(tmp).applyMatrix4(G.camera.matrixWorldInverse);
+    if(_w.z<-1&&dist<220){tmp.project(G.camera);if(Math.abs(tmp.x)<1.05&&Math.abs(tmp.y)<1.05){vis=true;const k=Math.max(.65,Math.min(1.1,14/dist+.4));if(tag.dataset.n!==nome+!!salute){tag.dataset.n=nome+!!salute;tag.innerHTML='<span data-noi18n="1">'+nome+'</span>'+(salute?'<div class="b"><div class="f"></div></div>':'');barre();}
       tag.style.transform=`translate(${((tmp.x+1)/2*innerWidth).toFixed(1)}px,${((1-tmp.y)/2*innerHeight).toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(2)})`;tag.style.opacity=dist>150?(1-(dist-150)/70).toFixed(2):1;}}}
   tag.style.display=vis?'block':'none';
-};
+}
 // (una riga nel registro del programma a fine gara: com'è andata la rete)
-function diario(){if(!APP||!D.stat.ricevuti) return;const q=D.stat;alProgramma(`log gara: canale ${veloce?'veloce':'base'}, giro ${q.rtt||'?'} ms, pose ${q.ricevuti}, perse ${q.persi}, singhiozzi ${q.singhiozzi}, scarto medio ${q.err.toFixed(2)} massimo ${q.errMax.toFixed(1)}, urti ${q.urti} + ${q.urtiRicevuti} ricevuti, ignorati ${q.ignorati}`);q.ricevuti=0;}
+function diario(){if(!APP||!D.stat.ricevuti||D.scritto) return;D.scritto=true;const q=D.stat;alProgramma(`log gara: canale ${veloce?'veloce':'base'}, giro ${q.rtt||'?'} ms, pose ${q.ricevuti}, perse ${q.persi}, singhiozzi ${q.singhiozzi}, scarto medio ${q.err.toFixed(2)} massimo ${q.errMax.toFixed(1)}, urti ${q.urti} + ${q.urtiRicevuti} ricevuti, ignorati ${q.ignorati}`);}
 function risultato(){
   if(D.esito.io&&D.esito.lui) diario();
-  const {io,lui}=D.esito,n=html(D.amico?D.amico.nome:'Amico');
-  if(io&&lui){const d=lui-io;esitoEl.innerHTML='<b>'+(Math.abs(d)<.01?'PAREGGIO!':d>0?'HAI VINTO!':'HA VINTO '+n.toUpperCase())+'</b>Tu '+G.fmtTime(io)+' · '+n+' '+G.fmtTime(lui)+' · distacco '+Math.abs(d).toFixed(2)+' s'+(D.esito.pen||D.esito.penLui?'<br>penalità comprese: tu +'+(D.esito.pen||0)+' s · '+n+' +'+(D.esito.penLui||0)+' s':'');barra.style.display='none';esitoEl.style.display='block';}
-  else if(lui) avviso(D.amico.nome+' è arrivato: '+G.fmtTime(lui),5000);
-  else if(io){esitoEl.innerHTML='<b>ARRIVATO!</b>Aspettiamo '+n+'…';esitoEl.style.display='block';}
+  if(G.replayMode||aperta||!D.amico) return;
+  const {io,lui}=D.esito,n=html(D.amico.nome),sopra=!G.overlay.classList.contains('hide');let t='',r='';
+  if(io&&lui){const d=lui-io;t=Math.abs(d)<.01?'PAREGGIO!':d>0?'HAI VINTO!':'HA VINTO '+n.toUpperCase();r='Tu '+G.fmtTime(io)+' · '+n+' '+G.fmtTime(lui)+' · distacco '+Math.abs(d).toFixed(2)+' s'+(D.esito.pen||D.esito.penLui?'<br>penalità comprese: tu +'+(D.esito.pen||0)+' s · '+n+' +'+(D.esito.penLui||0)+' s':'')+(D.rivuole&&!D.rivoglio?'<br><i class="duRiv">'+n+' vuole la rivincita</i>':'');barra.style.display='none';}
+  else if(lui) return avviso(D.amico.nome+' è arrivato: '+G.fmtTime(lui),5000);
+  else if(io){t='ARRIVATO!';r='Aspettiamo '+n+'…';}else return;
+  // (il riquadro di fine tappa, quando c'è, parla della sfida al posto di record e classifica, che qui non contano)
+  if(sopra){G.oT.innerHTML=t;G.oP.innerHTML=r;G.oBoard.style.display='none';}else esitoEl.innerHTML='<b>'+t+'</b>'+r;esitoEl.style.display=sopra?'none':'block';
 }
 
 // ================= COLLEGAMENTO DEL PROGRAMMA WINDOWS =================
@@ -384,9 +446,10 @@ css.textContent+=`#duBox{position:fixed;inset:0;z-index:9600;display:none;align-
 #duBox .due{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:0 0 16px;text-align:center}#duBox .due b{display:block;font:600 30px/1.05 "Teko",sans-serif;color:#fff;overflow-wrap:anywhere}#duBox .due i{font:600 26px "Teko",sans-serif;color:#ffb02e;font-style:normal}
 #duBox .q{scrollbar-width:thin;scrollbar-color:#ffb02e66 transparent}
 @media(max-height:820px){#duBox .q{padding:14px 26px 16px;max-height:98vh}#duBox h2{font-size:34px}#duBox .s{margin-bottom:8px;font-size:15px}#duBox .avv{margin-bottom:8px;padding:5px 10px;font-size:16px}#duBox button{padding:7px 16px;font-size:17px}#duBox .a{margin-bottom:10px}#duBox .a button{padding:5px 4px;font-size:15px}#duBox .g{margin-bottom:9px}#duBox input[type=text],#duBox select{padding:6px 10px;font-size:18px}#duBox hr{margin-bottom:9px!important}#duBox .due{margin-bottom:9px}#duBox .cod{font-size:54px}}
+#duBox .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}#duBox .dx{text-align:right;color:#ffd25c}#duBox .reg{list-style:none;margin:0 0 14px;padding:0}#duBox .reg li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid #2b3540}#duBox .reg span{color:#9fabb8}
 #duBox hr{border:0;border-top:1px solid #2b3540;margin:4px 0 16px}#duBox .ok{display:inline-flex;gap:8px;align-items:center;cursor:pointer}#duBox .ok input{width:20px;height:20px;accent-color:#ffb02e}`;
 // (i tasti battuti qui non arrivano al menu che sta sotto)
-for(const t of ['keydown','keyup','keypress']) box.addEventListener(t,e=>{e.stopPropagation();if(t==='keydown'&&e.code==='Escape') azione(pag==='scelta'?'chiudi':'annulla');if(t==='keydown'&&e.code==='Enter'&&e.target.id==='duCod') azione('entra');});
+for(const t of ['keydown','keyup','keypress']) box.addEventListener(t,e=>{e.stopPropagation();if(t==='keydown'&&e.code==='Escape'){e.preventDefault();if(!e.repeat) indietro();}if(t==='keydown'&&e.code==='Enter'&&e.target.id==='duCod') azione('entra');});
 addEventListener('keydown',e=>{if(aperta&&!VKB.open&&!box.contains(e.target)&&!/^F\d/.test(e.code)){e.stopImmediatePropagation();const q=box.querySelector('.q');if(q) q.focus();}},true);
 E(`titleConfirm=(function(o){return function(){if(window.__DUELLO.aperta()) return;return o.apply(this,arguments);};})(titleConfirm)`);
 D.aperta=()=>aperta;
@@ -399,29 +462,43 @@ function pagina(p,avv){pag=p;aperta=true;box.style.display='flex';const A=avv?`<
   else if(p==='cerca') h+=`<p class="s">Mi collego al tuo amico…</p><div class="g"><span class="l"></span><button data-a="annulla">Annulla</button></div>`;
   else if(p==='vecchio') h+=`<p class="s">Per la sfida serve il programma nuovo. Scaricalo una volta sola da qui e installalo sopra quello che hai: partite e record restano.</p><div class="avv" data-noi18n="1">github.com/KarmaTV80/dust-and-motors-racer/releases/latest</div><div class="g"><span class="l"></span><button data-a="chiudi">Indietro</button></div>`;
   else if(p==='stanza'){const a=D.amico,io=html(G.pilotName||'Tu');h+=`<p class="s">Collegati! 🔒 Linea cifrata</p>${A}<div class="due"><div><b data-noi18n="1">${io}</b><span>${html(G.carName(G.curCarId))}</span></div><i>VS</i><div><b data-noi18n="1">${html(a.nome)}</b><span>${html(G.carName(a.auto))}</span></div></div>${auto4()}`;
-    h+=ospita?`<label class="n" for="duPista">Pista</label><div class="g"><select id="duPista">${PISTE.map(c=>`<option value="${c}" ${c===D.pista?'selected':''}>${html(G.COURSES[c].name)}</option>`).join('')}</select></div><div class="g"><label class="ok"><input type="checkbox" id="duCont" ${D.regole.contatto?'checked':''}> Contatto e danni</label></div><div class="g"><button class="p l" data-a="via">Si parte!</button><button data-a="annulla">Esci</button></div>`
-      :`<div class="g"><span class="l">${html(a.nome)} sceglie la pista e dà il via…</span><button data-a="annulla">Esci</button></div>`;}
+    const lui=D.inGioco&&D.doveLui!=='stanza'?{gara:' sta ancora correndo…',replay:' sta guardando il replay…',risultato:' sta guardando il risultato…'}[D.doveLui]:'',coda=(D.inGioco&&D.esito.io&&G.stageDone?'<button data-a="risultato">← Risultato</button>':'')+'<button data-a="annulla">Esci</button>';
+    const opz=(L,v)=>L.map(([k,n])=>`<option value="${k}" ${k===v?'selected':''}>${html(n)}</option>`).join('');
+    h+=ospita?`<div class="duo"><div><label class="n" for="duPista">Pista</label><select id="duPista">${opz(PISTE.map(c=>[c,G.COURSES[c].name]),D.pista)}</select></div>
+      <div><label class="n" for="duCam">Telecamera</label><select id="duCam">${opz([['libera','Libera scelta'],...G.CAMS.map(c=>[c.id,c.label])],D.regole.camera)}</select></div></div>
+      <div class="g"><label class="ok"><input type="checkbox" id="duCont" ${D.regole.contatto?'checked':''}> Contatto e danni</label>${lui?`<span class="l dx">${html(a.nome+lui)}</span>`:''}</div><div class="g"><button class="p l" data-a="via" ${lui?'disabled':''}>Si parte!</button>${coda}</div>`
+      :`<ul class="reg"><li><span>Pista</span><b>${html((G.COURSES[D.pista]||G.COURSES[21]).name)}</b></li><li><span>Contatto e danni</span><b>${D.regole.contatto?'sì':'no'}</b></li><li><span>Telecamera</span><b>${html(camNome(D.regole.camera))}</b></li></ul><div class="g"><span class="l">${html(lui?a.nome+lui:a.nome+' sceglie la pista e dà il via…')}</span>${coda}</div>`;}
+  // l'amico è uscito a gara cominciata
+  else if(p==='uscito') h+=`${A}<p class="s">La sfida finisce qui.</p><div class="g"><button class="p l" data-a="menu">Menu principale</button>${D.salvabile?'<button data-a="salva">💾 Salva replay</button>':''}</div>`;
   const fuoco=document.activeElement&&document.activeElement.id;box.innerHTML='<div class="q" tabindex="-1">'+h+'</div>';(document.getElementById(fuoco)||box.querySelector('.q')).focus();}
-function nascondi(){aperta=false;box.style.display='none';}
+function nascondi(){aperta=false;tastiPresi();box.style.display='none';}
 function stanza(){if(aperta) pagina('stanza');}
 function nome(){const i=document.getElementById('duNome');if(i){const n=testo(i.value,16);if(n) G.pilotName=n;}if(!G.pilotName) G.pilotName='Pilota';}
 function azione(a,v){
   if(a==='ospita'){nome();D.pista=D.pista||21;D.ospitaPartita();}
   else if(a==='entra'){nome();D.invitato=document.getElementById('duCod').value;D.entraPartita(D.invitato);}
-  else if(a==='annulla') D.annulla();
+  else if(a==='annulla'){if(D.inGioco) alMenu();else D.annulla();}   // (dalla pista: al menu, e lì la sfida si chiude, vedi D.prima)
+  else if(a==='menu') alMenu();
+  else if(a==='risultato'){nascondi();sono('risultato');tastoRiv();risultato();}
+  else if(a==='salva'){const b=box.querySelector('[data-a="salva"]');b.disabled=true;G.repSalva().then(e=>{b.textContent=e?'⚠ '+e:'✓ Replay salvato';});}
   else if(a==='chiudi'){nome();nascondi();}
-  else if(a==='auto'){nome();const p=document.getElementById('duPista'),c=document.getElementById('duCod');if(p) D.pista=+p.value;if(c) D.invitato=c.value;G.setCar(v);G.savedCarId=v;if(D.on) manda({k:'auto',auto:v,colore:G.carVar[v]});pagina(pag);}
+  else if(a==='auto'){nome();const c=document.getElementById('duCod');if(c) D.invitato=c.value;G.setCar(v);G.savedCarId=v;if(D.on) manda({k:'auto',auto:v,colore:G.carVar[v]});pagina(pag);}
   else if(a==='copia'){const b=box.querySelector('[data-a="copia"]');(navigator.clipboard?navigator.clipboard.writeText(D.codice):Promise.reject()).then(()=>{b.textContent='Copiato ✓';},()=>{});}
-  else if(a==='via'&&D.amico){D.pista=+document.getElementById('duPista').value;D.regole={contatto:document.getElementById('duCont').checked};D.gara(D.pista);}
+  else if(a==='via'&&D.amico){leggiRegole();D.gara(D.pista);}
 }
+// (chi ospita cambia pista, telecamera o contatto: l'amico lo vede subito nella sua stanza)
+function leggiRegole(){const p=document.getElementById('duPista');if(!p) return;D.pista=+p.value;D.regole={contatto:document.getElementById('duCont').checked,camera:document.getElementById('duCam').value};}
+box.addEventListener('change',e=>{if(/^du(Pista|Cam|Cont)$/.test(e.target.id)&&D.on){leggiRegole();diRegole();}});
+// (Esc o B: indietro; dalla stanza aperta dopo una gara si torna al risultato, mai fuori per sbaglio)
+const indietro=()=>{if(pag==='stanza'&&D.inGioco){if(box.querySelector('[data-a="risultato"]')) azione('risultato');}else azione(pag==='uscito'?'menu':pag==='scelta'||pag==='vecchio'?'chiudi':'annulla');};
 box.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b) azione(b.dataset.a,b.dataset.v);});
 // joypad nel pannello: croce o stick per muoversi, A conferma, B indietro; sul nome e sul codice A apre la tastiera a schermo
-const prima={};
+const prima={},tastiPresi=()=>{for(const k of ['su','giu','sx','dx','a','b']) prima[k]=true;};
 D.joypad=gp=>{const on=i=>!!gp.buttons[i]&&(gp.buttons[i].value>.5||gp.buttons[i].pressed),ay=gp.axes[1]||0,ax=gp.axes[0]||0,S={su:on(12)||ay<-.6,giu:on(13)||ay>.6,sx:on(14)||ax<-.6,dx:on(15)||ax>.6,a:on(0),b:on(1)};
-  const nuovo=k=>S[k]&&!prima[k];if(nuovo('su')) sposta(0,-1);if(nuovo('giu')) sposta(0,1);if(nuovo('sx')) sposta(-1,0);if(nuovo('dx')) sposta(1,0);if(nuovo('a')) premi();if(nuovo('b')) azione(pag==='scelta'||pag==='vecchio'?'chiudi':'annulla');Object.assign(prima,S);};
+  const nuovo=k=>S[k]&&!prima[k];if(nuovo('su')) sposta(0,-1);if(nuovo('giu')) sposta(0,1);if(nuovo('sx')) sposta(-1,0);if(nuovo('dx')) sposta(1,0);if(nuovo('a')) premi();if(nuovo('b')) indietro();Object.assign(prima,S);};
 const tasti=()=>[...box.querySelectorAll('button:not(:disabled),input,select')];
 function sposta(x,y){const L=tasti(),q=document.activeElement;if(!L.includes(q)){if(L[0]) (box.querySelector('button.p')||L[0]).focus();return;}
-  if(x&&q.tagName==='SELECT'){const i=Math.max(0,Math.min(q.options.length-1,q.selectedIndex+x));q.selectedIndex=i;return;}
+  if(x&&q.tagName==='SELECT'){const i=Math.max(0,Math.min(q.options.length-1,q.selectedIndex+x));q.selectedIndex=i;q.dispatchEvent(new Event('change',{bubbles:true}));return;}
   const c=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r];},[qx,qy]=c(q);let m=null,bs=1e9;
   const qr=c(q)[2];for(const e of L){if(e===q) continue;const [ex,ey,r]=c(e),d=x?(ex-qx)*x:Math.round((ey-qy)*y/12)*12,l=x?Math.abs(ey-qy):Math.max(0,r.left-qr.right,qr.left-r.right);if(d<8||x&&l>30) continue;const v=d+l*(x?1:.35);if(v<bs){bs=v;m=e;}}if(m) m.focus();}
 function premi(){const q=document.activeElement;if(!tasti().includes(q)) return sposta(0,1);if(q.tagName==='INPUT'&&q.type==='text') D.tastiera(q,()=>q.focus());else if(q.tagName==='SELECT') sposta(0,1);else q.click();}
