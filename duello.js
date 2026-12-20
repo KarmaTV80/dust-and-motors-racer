@@ -1,7 +1,7 @@
-// Dust & Motors - sfida fra due giocatori (stessa pista, due PC). Le due copie del gioco si parlano direttamente (WebRTC):
-// un canale veloce senza ripetizioni per la posa dell'auto (~40 volte al secondo) e uno sicuro per i messaggi (info, pronto, via, arrivo).
-// Ognuno calcola la fisica della propria auto; quella dell'amico si vede dove sarà adesso (posa ricevuta + velocità × ritardo).
-// Per trovarsi serve un «segnale» (due funzioni, manda e ricevi): qui non importa quale, vedi DUELLO.collega.
+// Dust & Motors - sfida fra due giocatori (stessa pista, due PC), solo nel programma per Windows. Il programma di chi ospita ascolta sulla
+// porta 47815 e l'amico ci si collega direttamente (Sfida.cs nel programma): qui arrivano e partono solo messaggi, testo e pose dell'auto
+// (~40 al secondo). Ognuno calcola la fisica della propria auto; quella dell'amico si vede dove sarà adesso (posa ricevuta + velocità ×
+// ritardo). Il collegamento è un «filo»: {manda(testo), dati(Float32Array), vivo(), chiudi()}, vedi D.collega e filoProgramma.
 (function(){
 if(!window.__GAME||window.__DUELLO) return;
 const T=window.THREE,E=s=>window.__GAME.eval(s);
@@ -13,7 +13,7 @@ const G=E(`({get car(){return car},get running(){return running},get countdownT(
   buildCarModel,updateSusp,animWhips,animFlaps,emitParticle,tyreDustColor,titleOpen,pauseOpen,inRetro,startTimeAttack,fmtTime,CRASH,FIS3,ENGINE_FAIL,EXPL,CAR_DIM,CAR_MASS,M_PER_W,KMH,SMOKE_FX,FIRE_FX,BLAST_FX,SPARK_FX,CHUNK_FX,engineBay,startEngineFail,fsMsg,rumble,
   thump,burst,debris,leggi3v,flying,get cpIdx(){return cpIdx},get penTotal(){return penTotal},get partyOn(){return partyOn},get camShake(){return camShake},set camShake(v){camShake=v},get sfxBase(){return sfxImpact},COURSES,COURSE_ORDER,carName,setCar,set savedCarId(v){savedCarId=v},set pilotName(v){pilotName=v}})`);
 const GV=((document.querySelector('#titleVer [data-noi18n]')||{}).textContent||'').match(/\d+\.\d+/)?.[0]||'?';   // (versione del gioco: le piste devono essere identiche)
-const VERSIONE=3,PASSO=1/40,N=26;
+const VERSIONE=5,PASSO=1/40,N=26;
 const D=window.__DUELLO={on:false,stato:'fermo',amico:null,T0:null,esito:{},hp:100,hpLui:100,regole:{contatto:true},stat:{inviati:0,ricevuti:0,err:0,errMax:0,eta:0}};
 
 // ---- orologio comune: quello di chi ospita (off = differenza, stimata col giro di andata e ritorno più breve) ----
@@ -21,39 +21,26 @@ let off=0,rttMin=1e9;const ora=()=>performance.now()+off;
 D.ora=ora;
 
 // ---- collegamento ----
-let pc=null,veloce=null,sicuro=null,ospita=false;
-const manda=o=>{if(sicuro&&sicuro.readyState==='open') sicuro.send(JSON.stringify(o));};
-const iceFatto=p=>new Promise(r=>{if(p.iceGatheringState==='complete') return r();const f=()=>{if(p.iceGatheringState==='complete'){p.removeEventListener('icegatheringstatechange',f);r();}};
-  p.addEventListener('icegatheringstatechange',f);setTimeout(r,3000);});
-// segnale = {manda(o), ricevi(f), chiudi()}; opz = {ospita, pista, regole, ice:[server], ogni: ms fra una bussata e l'altra, subito: parte da sola, errore(testo)}
-D.collega=async(segnale,opz)=>{
-  ospita=!!opz.ospita;D.ospita=ospita;if(opz.regole) Object.assign(D.regole,opz.regole);D.opz=opz;if(opz.pista) D.pista=opz.pista;D.stato='cerca';
-  let fatto=false,tempo=0;const err=t=>{fatto=false;clearTimeout(tempo);if(pc) try{pc.close();}catch(e){}if(!D.on&&opz.errore) opz.errore(t);};
-  const nuovo=()=>{if(pc) try{pc.close();}catch(e){}
-    const p=pc=new RTCPeerConnection({iceServers:opz.ice||[]});D.pc=pc;
-    veloce=pc.createDataChannel('auto',{negotiated:true,id:1,ordered:false,maxRetransmits:0});veloce.binaryType='arraybuffer';
-    sicuro=pc.createDataChannel('voce',{negotiated:true,id:2});
-    veloce.onmessage=e=>{if(e.data.byteLength===N*4) posa(new Float32Array(e.data));};sicuro.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m&&typeof m==='object') messaggio(m);};
-    sicuro.onopen=()=>{clearTimeout(tempo);aperto();};sicuro.onclose=()=>{if(p===pc) chiudi('L\'amico si è scollegato');};
-    pc.onconnectionstatechange=()=>{if(p!==pc||p.connectionState!=='failed') return;if(D.on) chiudi('Collegamento perso');else err(RETI);};
-    clearTimeout(tempo);tempo=setTimeout(()=>{if(!D.on) err(RETI);},25000);};
-  // (chi entra propone il collegamento e ripete finché non ha risposta; chi ospita risponde al primo che arriva, agli altri dice che è pieno)
-  if(ospita) segnale.ricevi(async m=>{try{if(m.k!=='offerta') return;if(fatto) return m.n===D.ospite?0:segnale.manda({k:'risposta',n:m.n,pieno:1});
-    fatto=true;D.ospite=m.n;nuovo();await pc.setRemoteDescription({type:'offer',sdp:String(m.sdp)});await pc.setLocalDescription(await pc.createAnswer());await iceFatto(pc);segnale.manda({k:'risposta',n:m.n,sdp:pc.localDescription.sdp});}catch(e){err(RETI);}});
-  else{const n=Math.random().toString(36).slice(2);nuovo();const p=pc;
-    segnale.ricevi(async m=>{try{if(m.k!=='risposta'||m.n!==n||fatto) return;if(m.pieno) return err('Questa partita è già al completo');fatto=true;await p.setRemoteDescription({type:'answer',sdp:String(m.sdp)});}catch(e){err(RETI);}});
-    await p.setLocalDescription(await p.createOffer());await iceFatto(p);const bussa=()=>{if(!fatto&&!segnale.finito&&p===pc){segnale.manda({k:'offerta',n,sdp:p.localDescription.sdp});setTimeout(bussa,opz.ogni||600);}};bussa();}
-};
-const RETI='Le due reti non riescono a collegarsi direttamente';
+let filo=null,ospita=false;
+const manda=o=>{if(filo&&filo.vivo()) filo.manda(JSON.stringify(o));};
+// opz = {ospita, pista, regole, subito: parte da sola}; poi chi ha il filo chiama D.dentro() quando sono in due, D.testo, D.dati, D.via
+D.collega=(f,opz)=>{filo=f;ospita=!!opz.ospita;D.ospita=ospita;if(opz.regole) Object.assign(D.regole,opz.regole);D.opz=opz;if(opz.pista) D.pista=opz.pista;D.stato='cerca';};
+D.dentro=()=>{if(!D.on) aperto();};
+D.testo=t=>{let m;try{m=JSON.parse(t);}catch(x){return;}if(D.on&&m&&typeof m==='object') messaggio(m);};
+D.dati=b=>{if(D.on&&b.byteLength===N*4) posa(new Float32Array(b));};
+D.via=()=>chiudi((D.amico?D.amico.nome:'L\'amico')+' si è scollegato');
 function aperto(){
-  D.on=true;D.stato='collegati';D.amico=null;
-  manda({k:'info',v:VERSIONE,gv:GV,nome:G.pilotName||'Pilota',auto:G.curCarId,colore:G.carVar[G.curCarId],lite:G.LITE});
+  D.on=true;D.stato='collegati';D.amico=null;presentati();
 }
+const presentati=()=>manda({k:'info',v:VERSIONE,gv:GV,nome:G.pilotName||'Pilota',auto:G.curCarId,colore:G.carVar[G.curCarId],lite:G.LITE});
 // accordo degli orologi (chi entra chiede l'ora a chi ospita): a pista caricata, prima di dirsi pronti — durante il caricamento il PC è
 // occupato e le risposte arrivano in ritardo, il VIA finiva sfasato anche di 0,4 s. Vale lo scambio più rapido fra tanti
 const pausa=ms=>new Promise(r=>setTimeout(r,ms));
 async function accorda(){rttMin=1e9;let buoni=0;for(let i=0;i<60&&D.on&&buoni<12;i++){const prima=rttMin;manda({k:'ping',a:performance.now()});await pausa(60);if(i>3&&rttMin<1e8&&prima-rttMin<1) buoni++;}await pausa(120);}
-function chiudi(perche){if(!D.on) return;if(motivo){perche=motivo;motivo='';}D.on=false;D.stato='chiuso';D.amico=null;avviso(perche,6000);if(D.servizio) D.servizio.chiudi();if(aperta) pagina('scelta',perche);if(R) R.g.visible=false;tag.style.display='none';pan.style.display='none';barra.style.display='none';try{pc.close();}catch(e){}}
+function chiudi(perche){if(!D.on) return;if(motivo){perche=motivo;motivo='';}D.on=false;D.stato='chiuso';D.amico=null;avviso(perche,6000);
+  // (l'amico esce dalla stanza prima della gara: chi ospita resta in attesa con lo stesso codice; altrimenti si chiude tutto, anche la porta)
+  if(aperta&&ospita&&perche&&filo&&filo.resta&&filo.vivo()){D.stato='cerca';pagina('attesa',perche);return;}
+  if(filo) filo.chiudi();if(aperta) pagina('scelta',perche);if(R) R.g.visible=false;tag.style.display='none';pan.style.display='none';barra.style.display='none';}
 D.lascia=()=>{manda({k:'lascia'});setTimeout(()=>chiudi(''),100);};
 
 const PISTE=G.COURSE_ORDER.slice(),testo=(x,n)=>String(x==null?'':x).replace(/[\u0000-\u001f\u007f<>&"]/g,'').trim().slice(0,n),macchina=m=>({auto:G.CARS.some(c=>c.id===m.auto)?m.auto:'hatch',colore:Math.max(0,Math.min(9,m.colore|0))});
@@ -82,7 +69,7 @@ function messaggio(m){
 D.gara=c=>{manda({k:'gara',c,r:ospita?D.regole:undefined});parti(c);};
 let mia=false,giri=0;
 function parti(c){
-  if(aperta) nascondi();if(D.servizio) D.servizio.chiudi();
+  if(aperta) nascondi();
   D.T0=null;D.prontoIo=D.prontoLui=false;D.esito={};D.stato='carica';storia.length=0;luiStoria.length=0;ultimo=null;D.stat.err=D.stat.errMax=0;esitoEl.style.display='none';azzera();
   D.corsa=true;mia=true;try{E('OPT_FLY=false;TA_ALIENS=false');G.startTimeAttack(c);}finally{mia=false;}
 }
@@ -146,11 +133,10 @@ const pP=new T.Vector3(),vP=new T.Vector3(),buf=new Float32Array(N);let acc=0,se
 function invia(dt){
   const g=G.carGroup;if(dt>0&&primaP){vP.subVectors(g.position,pP).divideScalar(dt);if(vP.length()>80) vP.set(0,0,0);}pP.copy(g.position);primaP=true;
   if(G.FIS3.auto&&!G.flying()){const v=G.FIS3.auto.vel;vP.set(v.x,v.y,v.z).divideScalar(G.M_PER_W);}   // (la velocità vera della fisica: niente scatti quando l'auto viene spostata)
-  acc+=dt;if(acc<PASSO||!veloce||veloce.readyState!=='open'||D.T0===null) return;acc=Math.min(acc-PASSO,PASSO);
-  if(veloce.bufferedAmount>4000) return;   // (rete intasata: meglio saltarne uno che accumulare ritardo)
+  acc+=dt;if(acc<PASSO||!filo||!filo.vivo()||D.T0===null) return;acc=Math.min(acc-PASSO,PASSO);
   const m=G.carModels[G.curCarId],b=buf,c=G.car;b[0]=1;b[1]=++seq;b[2]=(ora()-D.T0)/1000;g.position.toArray(b,3);g.quaternion.toArray(b,6);vP.toArray(b,10);
   b[13]=G.steerAng;b[14]=c.speed;b[15]=(G.ctl.brk>.1?1:0)+(G.inRetro()?2:0)+(G.carAirY>.001?4:0)+(G.offTrack?8:0)+(ora()<immuneFino?16:0)+(G.ENGINE_FAIL.on?32:0);for(let i=0;i<4;i++) b[16+i]=m.wheels[i]?m.wheels[i].susX||0:0;
-  b[20]=metri();b[21]=G.slipAmt;b[22]=G.stageDone?1:0;b[23]=G.GRIME.u.uDirt.value;b[24]=D.hp;b[25]=0;veloce.send(b);D.stat.inviati++;
+  b[20]=metri();b[21]=G.slipAmt;b[22]=G.stageDone?1:0;b[23]=G.GRIME.u.uDirt.value;b[24]=D.hp;b[25]=0;filo.dati(b);D.stat.inviati++;
 }
 // metri di strada fatti (punto del percorso + avanzamento verso il prossimo)
 function metri(){const i=G.lastIdx,w=G.wps[i];if(!w) return 0;return w.dist*G.S3+((G.car.x-w.x)*Math.cos(w.heading)+(G.car.y-w.y)*Math.sin(w.heading))*G.S3;}
@@ -346,38 +332,24 @@ function risultato(){
   else if(io){esitoEl.innerHTML='<b>ARRIVATO!</b>Aspettiamo '+n+'…';esitoEl.style.display='block';}
 }
 
-// ================= CODICE DELLA PARTITA =================
-// Per trovarsi i due giochi passano un attimo da un servizio pubblico (PeerServer di PeerJS, https://peerjs.com/server/cloud): chi
-// ospita vi resta in ascolto con il codice, chi entra gli propone il collegamento (messaggi nella forma di PeerJS: altri non li inoltra). Ci passano solo il codice e i dati tecnici del collegamento (mai nomi o
-// altro); appena collegati si chiude, la gara va diretta da un PC all'altro. STUN: serve a scoprire il proprio indirizzo pubblico.
-const SERVIZIO='wss://0.peerjs.com/peerjs',PREF='dustmotors1-',LETTERE='ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // (senza I L O 0 1: si confondono)
-const ICE=[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}];
-const caso=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>LETTERE[x%LETTERE.length]).join('');
-D.leggiCodice=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/O|0/g,'Q').slice(0,4);
-// ev = {aperto(), occupato(), nessuno(), errore(testo)}
-function servizio(codice,osp,ev){
-  const io=PREF+(osp?codice:'x'+caso(14)),gettone=caso(10);let ws=null,verso=osp?null:PREF+codice,f=null,coda=[],bat=0,prove=0;
-  const S={finito:false,manda(o){if(!verso) return;const off=o.k==='offerta',m=JSON.stringify({type:off?'OFFER':'ANSWER',dst:verso,payload:{sdp:{type:off?'offer':'answer',sdp:o.sdp||'v=0\r\n'},type:'data',connectionId:'dc_'+o.n,label:o.pieno?'pieno':'duello',reliable:false,serialization:'binary'}});if(ws&&ws.readyState===1) ws.send(m);else if(coda.length<4) coda.push(m);},ricevi(g){f=g;},
-    chiudi(){S.finito=true;clearInterval(bat);if(ws) try{ws.close();}catch(e){}}};
-  const apri=()=>{if(S.finito) return;try{ws=new WebSocket((D.SERVIZIO||SERVIZIO)+'?key=peerjs&id='+io+'&token='+gettone+'&version=1.5.4');}catch(e){return ev.errore('rete');}
-    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}
-      if(m.type==='OPEN'){prove=0;clearInterval(bat);bat=setInterval(()=>{if(ws.readyState===1) ws.send('{"type":"HEARTBEAT"}');},5000);for(const c of coda.splice(0)) ws.send(c);ev.aperto&&ev.aperto();}
-      else if(m.type==='ID-TAKEN'){S.chiudi();ev.occupato&&ev.occupato();}
-      else if(m.type==='EXPIRE'){if(!osp&&ev.nessuno) ev.nessuno();}
-      else if(m.type===(osp?'OFFER':'ANSWER')&&m.payload&&m.payload.sdp){if(osp) verso=String(m.src);else if(m.src!==verso) return;if(f) f({k:osp?'offerta':'risposta',n:String(m.payload.connectionId).slice(3),sdp:m.payload.sdp.sdp,pieno:m.payload.label==='pieno'});}};
-    // (caduta la linea mentre si aspetta: ci si riattacca con lo stesso codice)
-    ws.onclose=()=>{clearInterval(bat);if(S.finito) return;if(++prove>5) return ev.errore('rete');setTimeout(apri,1000*prove);};};
-  apri();return S;
-}
-const NORETE='Non riesco a raggiungere internet: controlla la connessione e riprova';
-D.ospitaPartita=(giro=0)=>{const c=D.codice=caso(4);if(D.servizio) D.servizio.chiudi();
-  const s=D.servizio=servizio(c,true,{aperto:()=>pagina('attesa'),occupato:()=>giro<6?D.ospitaPartita(giro+1):pagina('scelta',NORETE),errore:()=>{s.chiudi();pagina('scelta',NORETE);}});
-  D.collega(s,{ospita:true,ice:ICE,errore:t=>pagina('attesa',t)});};
-D.entraPartita=t=>{const c=D.codice=D.leggiCodice(t);if(c.length<4) return pagina('scelta','Il codice è di 4 lettere o numeri');if(D.servizio) D.servizio.chiudi();pagina('cerca');
-  const basta=x=>{s.chiudi();pagina('scelta',x);};let no=0;
-  const s=D.servizio=servizio(c,false,{nessuno:()=>{if(D.stato==='cerca'&&!D.on&&++no>=2) basta('Nessuna partita aperta con il codice '+c);},errore:()=>basta(NORETE)});
-  D.collega(s,{ospita:false,ice:ICE,ogni:2500,errore:basta});};
-D.annulla=()=>{if(D.on) D.lascia();if(D.servizio) D.servizio.chiudi();D.stato='fermo';pagina('scelta');};
+// ================= COLLEGAMENTO DEL PROGRAMMA WINDOWS =================
+// Messaggi con Sfida.cs («sf:…»): ospita, entra CODICE, chiudi, t<testo>, b<posa> → ok1, codice C auto|mano, dentro, via, err X, t, b
+const APP=location.hostname==='gioco.dustmotors'&&window.chrome&&window.chrome.webview,alProgramma=m=>APP.postMessage('sf:'+m);
+let programmaOk=false,aperto_=false;
+const filoProgramma=()=>{aperto_=true;return {resta:true,vivo:()=>aperto_,manda:t=>alProgramma('t'+t),dati:b=>alProgramma('b'+btoa(String.fromCharCode(...new Uint8Array(b.buffer)))),chiudi(){if(aperto_){aperto_=false;alProgramma('chiudi');}}};};
+const ERRORI={porta:'La porta 47815 è già usata da un altro programma su questo PC',rete:'Non riesco a raggiungere internet: controlla la connessione e riprova',
+  condiviso:'Il tuo gestore internet non ti dà un indirizzo tutto tuo: non puoi ospitare. Fai ospitare il tuo amico ed entra tu',codice:'Codice non valido: controlla di averlo scritto giusto',
+  nessuno:'Non riesco a raggiungere il tuo amico: deve avere la stanza aperta e la porta 47815 libera nel router e nel firewall',segreto:'Questo codice non vale più: fattene dare uno nuovo',pieno:'Questa partita è già al completo'};
+if(APP) APP.addEventListener('message',e=>{const m=String(e.data||'');if(!m.startsWith('sf:')) return;const x=m.slice(3),k=x[0];
+  if(x==='ok1') programmaOk=true;else if(!aperto_) return;
+  else if(k==='b'&&x.length>60) D.dati(Uint8Array.from(atob(x.slice(1)),c=>c.charCodeAt(0)).buffer);
+  else if(k==='t') D.testo(x.slice(1));
+  else if(x==='dentro') D.dentro();else if(x==='via') D.via();
+  else if(x.startsWith('codice ')){const [,c,come]=x.split(' ');D.codice=c.replace(/(.{4})(?=.)/g,'$1-');D.aMano=come==='mano';pagina('attesa');}
+  else if(x.startsWith('err ')){if(D.on) return chiudi('Collegamento perso');const t=ERRORI[x.slice(4)]||ERRORI.rete;filo.chiudi();pagina('scelta',t);}});
+D.ospitaPartita=()=>{pagina('prepara');D.collega(filoProgramma(),{ospita:true});alProgramma('ospita');};
+D.entraPartita=t=>{const c=String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==12) return pagina('scelta','Il codice è di 12 lettere e numeri');pagina('cerca');D.collega(filoProgramma(),{ospita:false});alProgramma('entra '+c);};
+D.annulla=()=>{if(D.on) manda({k:'lascia'});const f=filo;D.on=false;D.stato='fermo';D.amico=null;setTimeout(()=>{if(f&&f===filo&&!D.on&&D.stato==='fermo') f.chiudi();},120);pagina('scelta');};
 
 // ================= PANNELLO: ospita, entra, stanza =================
 let aperta=false,pag='';const box=el('duBox');
@@ -388,40 +360,57 @@ css.textContent+=`#duBox{position:fixed;inset:0;z-index:9600;display:none;align-
 #duBox button.p{background:#ffb02e;border-color:#ffb02e;color:#14100a}#duBox button.p:hover,#duBox button.p:focus-visible{background:#ffc45c;border-color:#fff}#duBox button:disabled{opacity:.45;cursor:default}
 #duBox .g{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}#duBox .g>*{flex:0 0 auto}#duBox .g .l{flex:1 1 auto}#duBox label.n{display:block;color:#9fabb8;font-size:15px;margin:0 0 5px}
 #duBox input[type=text],#duBox select{font:600 20px "Saira Semi Condensed",sans-serif;color:#fff;background:#0a0d11;border:2px solid #3a4552;padding:9px 12px;box-sizing:border-box;width:100%}#duBox input:focus,#duBox select:focus{border-color:#ffb02e;outline:0}
-#duBox .cod{font:600 92px/1 "Teko",sans-serif;letter-spacing:16px;color:#ffb02e;margin:4px 0 8px;user-select:all}#duBox #duCod{text-transform:uppercase;letter-spacing:8px;font:600 30px/1.1 "Teko",sans-serif;width:150px;text-align:center}
+#duBox .cod{font:600 62px/1 "Teko",sans-serif;letter-spacing:5px;white-space:nowrap;color:#ffb02e;margin:4px 0 8px;user-select:all}#duBox #duCod{text-transform:uppercase;letter-spacing:3px;font:600 28px/1.1 "Teko",sans-serif;width:260px;text-align:center}
 #duBox .a{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px}#duBox .a button{padding:8px 4px;font-size:16px}#duBox .a .on{border-color:#ffb02e;background:#3a2c12}
 #duBox .due{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:0 0 16px;text-align:center}#duBox .due b{display:block;font:600 30px/1.05 "Teko",sans-serif;color:#fff;overflow-wrap:anywhere}#duBox .due i{font:600 26px "Teko",sans-serif;color:#ffb02e;font-style:normal}
 #duBox hr{border:0;border-top:1px solid #2b3540;margin:4px 0 16px}#duBox .ok{display:inline-flex;gap:8px;align-items:center;cursor:pointer}#duBox .ok input{width:20px;height:20px;accent-color:#ffb02e}`;
 // (i tasti battuti qui non arrivano al menu che sta sotto)
 for(const t of ['keydown','keyup','keypress']) box.addEventListener(t,e=>{e.stopPropagation();if(t==='keydown'&&e.code==='Escape') azione(pag==='scelta'?'chiudi':'annulla');if(t==='keydown'&&e.code==='Enter'&&e.target.id==='duCod') azione('entra');});
-addEventListener('keydown',e=>{if(aperta&&!box.contains(e.target)&&!/^F\d/.test(e.code)){e.stopImmediatePropagation();const q=box.querySelector('.q');if(q) q.focus();}},true);
+addEventListener('keydown',e=>{if(aperta&&!VKB.open&&!box.contains(e.target)&&!/^F\d/.test(e.code)){e.stopImmediatePropagation();const q=box.querySelector('.q');if(q) q.focus();}},true);
 E(`titleConfirm=(function(o){return function(){if(window.__DUELLO.aperta()) return;return o.apply(this,arguments);};})(titleConfirm)`);
 D.aperta=()=>aperta;
-const invito=()=>(/^https:$/.test(location.protocol)&&/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://karmatv80.github.io/dust-and-motors-racer/')+'?sfida='+D.codice;
 const auto4=()=>'<label class="n">La tua auto</label><div class="a">'+G.CARS.map(c=>`<button data-a="auto" data-v="${c.id}" class="${c.id===G.curCarId?'on':''}" data-noi18n="1">${html(G.carName(c.id))}</button>`).join('')+'</div>';
 function pagina(p,avv){pag=p;aperta=true;box.style.display='flex';const A=avv?`<div class="avv">${html(avv)}</div>`:'';let h='<h2>Sfida un amico</h2>';
   if(p==='scelta') h+=`<p class="s">Due PC, la stessa pista, il via insieme.</p>${A}<label class="n" for="duNome">Il tuo nome</label><div class="g"><input type="text" id="duNome" maxlength="16" class="l" autocomplete="off" value="${html(G.pilotName||'')}"></div>${auto4()}
-    <div class="g"><button class="p l" data-a="ospita">Ospita una partita</button></div><hr><label class="n" for="duCod">Hai un codice?</label><div class="g"><input type="text" id="duCod" maxlength="6" autocomplete="off" spellcheck="false" value="${html(D.invitato||'')}"><button class="p" data-a="entra">Entra</button><span class="l"></span><button data-a="chiudi">Indietro</button></div>`;
-  else if(p==='attesa') h+=`<p class="s">Manda questo codice al tuo amico: entra da «Hai un codice?».</p>${A}<div class="cod" data-noi18n="1">${D.codice}</div><div class="g"><button class="p" data-a="copia">Copia l'invito</button><span class="l">In attesa dell'amico…</span><button data-a="annulla">Annulla</button></div>`;
-  else if(p==='cerca') h+=`${A}<p class="s">Cerco la partita <b data-noi18n="1">${D.codice}</b>…</p><div class="g"><span class="l"></span><button data-a="annulla">Annulla</button></div>`;
+    <div class="g"><button class="p l" data-a="ospita">Ospita una partita</button></div><hr><label class="n" for="duCod">Hai un codice?</label><div class="g"><input type="text" id="duCod" maxlength="16" autocomplete="off" spellcheck="false" value="${html(D.invitato||'')}"><button class="p" data-a="entra">Entra</button><span class="l"></span><button data-a="chiudi">Indietro</button></div>`;
+  else if(p==='attesa') h+=`<p class="s">Manda questo codice al tuo amico: lo scrive in «Hai un codice?».</p>${A}<div class="cod" data-noi18n="1">${D.codice}</div>${D.aMano?'<div class="avv">Il router non ha aperto la porta da solo. Se il tuo amico non riesce a entrare, accendi l\'UPnP nel router oppure apri a mano la porta TCP 47815 verso questo PC.</div>':''}<p class="s">Dal codice si ricava il tuo indirizzo internet: dallo solo agli amici.</p><div class="g"><button class="p" data-a="copia">Copia il codice</button><span class="l">In attesa dell'amico…</span><button data-a="annulla">Annulla</button></div>`;
+  else if(p==='prepara') h+=`<p class="s">Preparo la stanza e chiedo al router di aprire la porta…</p><div class="g"><span class="l"></span><button data-a="annulla">Annulla</button></div>`;
+  else if(p==='cerca') h+=`<p class="s">Mi collego al tuo amico…</p><div class="g"><span class="l"></span><button data-a="annulla">Annulla</button></div>`;
+  else if(p==='vecchio') h+=`<p class="s">Per la sfida serve il programma nuovo. Scaricalo una volta sola da qui e installalo sopra quello che hai: partite e record restano.</p><div class="avv" data-noi18n="1">github.com/KarmaTV80/dust-and-motors-racer/releases/latest</div><div class="g"><span class="l"></span><button data-a="chiudi">Indietro</button></div>`;
   else if(p==='stanza'){const a=D.amico,io=html(G.pilotName||'Tu');h+=`<p class="s">Collegati!</p>${A}<div class="due"><div><b data-noi18n="1">${io}</b><span data-noi18n="1">${html(G.carName(G.curCarId))}</span></div><i>VS</i><div><b data-noi18n="1">${html(a.nome)}</b><span data-noi18n="1">${html(G.carName(a.auto))}</span></div></div>${auto4()}`;
     h+=ospita?`<label class="n" for="duPista">Pista</label><div class="g"><select id="duPista">${PISTE.map(c=>`<option value="${c}" ${c===D.pista?'selected':''}>${html(G.COURSES[c].name)}</option>`).join('')}</select></div><div class="g"><label class="ok"><input type="checkbox" id="duCont" ${D.regole.contatto?'checked':''}> Contatto e danni</label></div><div class="g"><button class="p l" data-a="via">Si parte!</button><button data-a="annulla">Esci</button></div>`
       :`<div class="g"><span class="l" data-noi18n="1">${html(a.nome)} sceglie la pista e dà il via…</span><button data-a="annulla">Esci</button></div>`;}
   const fuoco=document.activeElement&&document.activeElement.id;box.innerHTML='<div class="q" tabindex="-1">'+h+'</div>';(document.getElementById(fuoco)||box.querySelector('.q')).focus();}
 function nascondi(){aperta=false;box.style.display='none';}
-function stanza(){if(aperta||D.opz&&D.opz.errore&&D.stato==='collegati') pagina('stanza');}
+function stanza(){if(aperta) pagina('stanza');}
 function nome(){const i=document.getElementById('duNome');if(i){const n=testo(i.value,16);if(n) G.pilotName=n;}if(!G.pilotName) G.pilotName='Pilota';}
 function azione(a,v){
-  if(a==='ospita'){nome();D.pista=D.pista||21;D.ospitaPartita();pagina('cerca');box.querySelector('.s').textContent='Preparo il codice…';}
+  if(a==='ospita'){nome();D.pista=D.pista||21;D.ospitaPartita();}
   else if(a==='entra'){nome();D.invitato=document.getElementById('duCod').value;D.entraPartita(D.invitato);}
   else if(a==='annulla') D.annulla();
   else if(a==='chiudi'){nome();nascondi();}
   else if(a==='auto'){nome();const p=document.getElementById('duPista'),c=document.getElementById('duCod');if(p) D.pista=+p.value;if(c) D.invitato=c.value;G.setCar(v);G.savedCarId=v;if(D.on) manda({k:'auto',auto:v,colore:G.carVar[v]});pagina(pag);}
-  else if(a==='copia'){const b=box.querySelector('[data-a="copia"]'),t='Corri con me a Dust & Motors! Codice '+D.codice+' · '+invito();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copiato ✓';},()=>{b.textContent=invito();});}
+  else if(a==='copia'){const b=box.querySelector('[data-a="copia"]');(navigator.clipboard?navigator.clipboard.writeText(D.codice):Promise.reject()).then(()=>{b.textContent='Copiato ✓';},()=>{});}
   else if(a==='via'&&D.amico){D.pista=+document.getElementById('duPista').value;D.regole={contatto:document.getElementById('duCont').checked};D.gara(D.pista);}
 }
 box.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b) azione(b.dataset.a,b.dataset.v);});
-D.apri=cod=>{if(G.LITE) return G.fsMsg('La sfida per ora è solo fra PC',3000);D.invitato=cod?D.leggiCodice(cod):'';pagina('scelta');if(D.invitato.length===4) box.querySelector('[data-a="entra"]').focus();};
-// (per ora senza voce nel menu: si apre con ?sfida nell'indirizzo, o con l'invito ?sfida=CODICE)
-{const q=new URLSearchParams(location.search);if(q.has('sfida')){const v=()=>window.__dmBootDone?setTimeout(()=>D.apri(q.get('sfida')),400):setTimeout(v,200);v();}}
+// joypad nel pannello: croce o stick per muoversi, A conferma, B indietro; sul nome e sul codice A apre la tastiera a schermo
+const prima={};
+D.joypad=gp=>{const on=i=>!!gp.buttons[i]&&(gp.buttons[i].value>.5||gp.buttons[i].pressed),ay=gp.axes[1]||0,ax=gp.axes[0]||0,S={su:on(12)||ay<-.6,giu:on(13)||ay>.6,sx:on(14)||ax<-.6,dx:on(15)||ax>.6,a:on(0),b:on(1)};
+  const nuovo=k=>S[k]&&!prima[k];if(nuovo('su')) sposta(0,-1);if(nuovo('giu')) sposta(0,1);if(nuovo('sx')) sposta(-1,0);if(nuovo('dx')) sposta(1,0);if(nuovo('a')) premi();if(nuovo('b')) azione(pag==='scelta'||pag==='vecchio'?'chiudi':'annulla');Object.assign(prima,S);};
+const tasti=()=>[...box.querySelectorAll('button:not(:disabled),input,select')];
+function sposta(x,y){const L=tasti(),q=document.activeElement;if(!L.includes(q)){if(L[0]) (box.querySelector('button.p')||L[0]).focus();return;}
+  if(x&&q.tagName==='SELECT'){const i=Math.max(0,Math.min(q.options.length-1,q.selectedIndex+x));q.selectedIndex=i;return;}
+  const c=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r];},[qx,qy]=c(q);let m=null,bs=1e9;
+  const qr=c(q)[2];for(const e of L){if(e===q) continue;const [ex,ey,r]=c(e),d=x?(ex-qx)*x:Math.round((ey-qy)*y/12)*12,l=x?Math.abs(ey-qy):Math.max(0,r.left-qr.right,qr.left-r.right);if(d<8||x&&l>30) continue;const v=d+l*(x?1:.35);if(v<bs){bs=v;m=e;}}if(m) m.focus();}
+function premi(){const q=document.activeElement;if(!tasti().includes(q)) return sposta(0,1);if(q.tagName==='INPUT'&&q.type==='text') D.tastiera(q,()=>q.focus());else if(q.tagName==='SELECT') sposta(0,1);else q.click();}
+const VKB=E('VK'),apriTastiera=E(`((i,f)=>vkOpen(i,i.id==='duCod'?14:16,f))`);
+// (la tastiera a schermo sta dentro il menu, sotto al pannello: finché è aperta il pannello si nasconde)
+D.tastiera=(i,f)=>{box.style.visibility='hidden';apriTastiera(i,f);const t=setInterval(()=>{if(VKB.open) return;clearInterval(t);box.style.visibility='';i.focus();},50);};
+E(`padTitleInput=(function(o){return function(gp){if(window.__DUELLO.aperta()&&!VK.open){window.__DUELLO.joypad(gp);padPrev.a=padPrev.b=padPrev.menu=true;return;}return o(gp);};})(padTitleInput)`);
+// (frecce della tastiera: come il joypad, tranne dentro un testo)
+box.addEventListener('keydown',e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.code];if(!d||d[0]&&/^(INPUT|SELECT)$/.test(e.target.tagName)||e.target.tagName==='SELECT') return;e.preventDefault();sposta(...d);});
+// (dal menu principale, vedi titleAction 'sfida'; un programma vecchio non risponde: va riscaricato una volta)
+D.apri=()=>{pagina('scelta');const b=box.querySelector('button.p');if(b) b.focus();if(APP&&!programmaOk){alProgramma('?');setTimeout(()=>{if(!programmaOk&&aperta) pagina('vecchio');},1500);}};
+if(APP) alProgramma('?');
 })();

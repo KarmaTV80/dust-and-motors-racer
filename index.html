@@ -779,6 +779,8 @@
   .title[data-view="main"] #titleMain>[data-act="ta"]{--tile-art:url('anteprime-stage/stage-27.webp');}
   .title[data-view="main"] #titleMain>[data-act="showroom"]{--tile-art:url('anteprime-menu/garage.webp');}
   .title[data-view="main"] #titleMain>[data-act="board"]{--tile-art:url('anteprime-stage/stage-14.webp');}
+  .title[data-view="main"] #titleMain>[data-act="sfida"]{--tile-art:url('anteprime-stage/stage-21.webp');}
+  .title[data-view="main"] #titleMain>button.tileSfida:not(.menuUtility):not(.pilotBadge){grid-column:1/-1;min-height:clamp(58px,8dvh,88px);padding-top:12px;padding-bottom:12px;}.title #titleMain>button.tileSfida[hidden]{display:none!important;}
   /* (tasto pilota: sfondo e giallo come gli altri riquadri) */
   .title[data-view="main"] #titleMain .pilotBadge{isolation:isolate;overflow:hidden;transition:background .16s,color .16s,border-color .16s;}
   .title[data-view="main"] #titleMain .pilotBadge::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(100deg,#06100fdd,#06100f33),url('anteprime-menu/pilota.webp');background-size:cover;background-position:center;opacity:.85;filter:saturate(.65);transition:opacity .16s;}
@@ -1212,6 +1214,7 @@ window.LOADUI=(()=>{
     <button data-act="ta"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6m-3 0v3m6 1 2-2M12 9v5l3 2 M20 14a8 8 0 1 1-16 0 8 8 0 0 1 16 0"/></svg><span><span class="navTitle">Time Attack</span><small class="navDesc">Scegli la pista. Batti il tempo.</small></span></button>
     <button data-act="showroom"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10 2-5h12l2 5M3 10h18v8H3zM6 18v3m12-3v3M6 13h2m8 0h2"/></svg><span><span class="navTitle">Garage</span><small class="navDesc">Le tue auto, il tuo stile</small></span></button>
     <button data-act="board"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v7a4 4 0 0 1-8 0zM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 14v6m-4 1h8"/></svg><span><span class="navTitle">Classifiche</span><small class="navDesc">Ogni secondo conta</small></span></button>
+    <button data-act="sfida" id="sfidaBtn" class="tileSfida" hidden><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9l-2 3 2 3H4M4 3v18M20 5h-5M20 11h-5M20 3v18M8 16h8m-2-2 2 2-2 2M10 14l-2 2 2 2"/></svg><span><span class="navTitle">Sfida un amico</span><small class="navDesc">Due piloti, la stessa pista</small></span></button>
     <div class="mainUtilities">
     <button data-act="options" class="menuUtility utilityOptions"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/></svg><span>Opzioni</span></button>
     <button data-act="lang" id="langBtn" class="menuUtility utilityLang" data-noi18n="1"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18"/></svg><span>Lingua · Language</span></button>
@@ -1335,7 +1338,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.422 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.423 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -1485,6 +1488,33 @@ Classifiche|Leaderboards|Clasificaciones|Classements|Bestenlisten|Classificaçõ
 Un viaggio, una gara alla volta|One journey, one race at a time|Un viaje, una carrera a la vez|Un voyage, une course à la fois|Eine Reise, ein Rennen nach dem anderen|Uma jornada, uma corrida de cada vez|Путешествие, гонка за гонкой|一段旅程，一场场比赛|一戦ずつ、旅を進めよう
 Scegli la pista. Batti il tempo.|Choose a stage. Beat the clock.|Elige la pista. Bate el tiempo.|Choisissez la piste. Battez le chrono.|Wähle die Strecke. Schlag die Zeit.|Escolha a pista. Bata o tempo.|Выберите трассу. Побейте время.|选择赛道，挑战时间。|コースを選び、タイムに挑め。
 Le tue auto, il tuo stile|Your cars, your style|Tus coches, tu estilo|Vos voitures, votre style|Deine Autos, dein Stil|Seus carros, seu estilo|Ваши машины, ваш стиль|你的赛车，你的风格|自分の車、自分のスタイル
+Sfida un amico|Challenge a friend|Desafía a un amigo|Défie un ami|Freund herausfordern|Desafie um amigo|Вызов другу|挑战好友|友達と対戦
+Due piloti, la stessa pista|Two drivers, one track|Dos pilotos, la misma pista|Deux pilotes, une seule piste|Zwei Fahrer, eine Strecke|Dois pilotos, a mesma pista|Два пилота, одна трасса|两位车手，同一赛道|ふたりのドライバー、同じコース
+Due PC, la stessa pista, il via insieme.|Two PCs, the same track, one start.|Dos PC, la misma pista, una sola salida.|Deux PC, la même piste, un seul départ.|Zwei PCs, dieselbe Strecke, ein gemeinsamer Start.|Dois PCs, a mesma pista, uma só largada.|Два ПК, одна трасса, общий старт.|两台电脑，同一赛道，同时起跑。|2台のPC、同じコース、同時スタート。
+La tua auto|Your car|Tu coche|Ta voiture|Dein Auto|Seu carro|Твоя машина|你的赛车|あなたの車
+Ospita una partita|Host a game|Crear una partida|Héberger une partie|Spiel hosten|Criar uma partida|Создать игру|创建对局|ゲームをホスト
+Hai un codice?|Have a code?|¿Tienes un código?|Tu as un code ?|Hast du einen Code?|Tem um código?|Есть код?|有代码吗？|コードをお持ちですか？
+Entra|Join|Entrar|Rejoindre|Beitreten|Entrar|Войти|加入|参加
+Collegati!|Connected!|¡Conectados!|Connectés !|Verbunden!|Conectados!|Соединение есть!|已连接！|接続しました！
+Contatto e danni|Contact and damage|Contacto y daños|Contact et dégâts|Kontakt und Schäden|Contato e danos|Контакт и повреждения|碰撞与损伤|接触とダメージ
+Si parte!|Let's race!|¡A correr!|C'est parti !|Los geht's!|Vamos correr!|Поехали!|出发！|スタート！
+In attesa dell'amico…|Waiting for your friend…|Esperando a tu amigo…|En attente de ton ami…|Warte auf deinen Freund…|Esperando seu amigo…|Ждём друга…|等待好友…|友達を待っています…
+Copia il codice|Copy the code|Copiar el código|Copier le code|Code kopieren|Copiar o código|Скопировать код|复制代码|コードをコピー
+Copiato ✓|Copied ✓|Copiado ✓|Copié ✓|Kopiert ✓|Copiado ✓|Скопировано ✓|已复制 ✓|コピーしました ✓
+Manda questo codice al tuo amico: lo scrive in «Hai un codice?».|Send this code to your friend: it goes in “Have a code?”.|Envía este código a tu amigo: lo escribe en «¿Tienes un código?».|Envoie ce code à ton ami : il le saisit dans « Tu as un code ? ».|Schick diesen Code deinem Freund: Er gibt ihn unter „Hast du einen Code?“ ein.|Envie este código ao seu amigo: ele o digita em “Tem um código?”.|Отправь этот код другу: он введёт его в «Есть код?».|把此代码发给好友：在“有代码吗？”中输入。|このコードを友達に送ってください。「コードをお持ちですか？」に入力します。
+Dal codice si ricava il tuo indirizzo internet: dallo solo agli amici.|The code reveals your internet address: share it only with friends.|El código revela tu dirección de internet: dáselo solo a amigos.|Le code révèle ton adresse internet : donne-le seulement à des amis.|Der Code verrät deine Internetadresse: Gib ihn nur Freunden.|O código revela seu endereço de internet: passe só para amigos.|По коду можно узнать твой интернет-адрес: давай его только друзьям.|代码会透露你的网络地址：只发给好友。|コードからあなたのネットアドレスがわかります。友達にだけ教えてください。
+Preparo la stanza e chiedo al router di aprire la porta…|Preparing the room and asking the router to open the port…|Preparando la sala y pidiendo al router que abra el puerto…|Préparation du salon et demande d'ouverture du port au routeur…|Raum wird vorbereitet, der Router soll den Port öffnen…|Preparando a sala e pedindo ao roteador para abrir a porta…|Готовлю комнату и прошу роутер открыть порт…|正在准备房间并请求路由器开放端口…|部屋を準備し、ルーターにポートの開放を依頼しています…
+Mi collego al tuo amico…|Connecting to your friend…|Conectando con tu amigo…|Connexion à ton ami…|Verbindung zu deinem Freund…|Conectando ao seu amigo…|Подключаюсь к другу…|正在连接好友…|友達に接続しています…
+La porta 47815 è già usata da un altro programma su questo PC|Port 47815 is already used by another program on this PC|Otro programa de este PC ya usa el puerto 47815|Le port 47815 est déjà utilisé par un autre programme sur ce PC|Port 47815 wird auf diesem PC schon von einem anderen Programm benutzt|A porta 47815 já é usada por outro programa neste PC|Порт 47815 уже занят другой программой на этом ПК|端口 47815 已被本机的其他程序占用|ポート47815はこのPCの別のプログラムが使用中です
+Non riesco a raggiungere internet: controlla la connessione e riprova|I can't reach the internet: check the connection and try again|No puedo acceder a internet: revisa la conexión e inténtalo de nuevo|Impossible d'accéder à internet : vérifie la connexion et réessaie|Kein Zugang zum Internet: Verbindung prüfen und erneut versuchen|Não consigo acessar a internet: verifique a conexão e tente de novo|Нет доступа к интернету: проверь соединение и попробуй снова|无法访问互联网：请检查连接后重试|インターネットに接続できません。接続を確認してもう一度お試しください
+Il tuo gestore internet non ti dà un indirizzo tutto tuo: non puoi ospitare. Fai ospitare il tuo amico ed entra tu|Your internet provider doesn't give you your own address: you can't host. Let your friend host and join them|Tu proveedor de internet no te da una dirección propia: no puedes crear la partida. Que la cree tu amigo y entra tú|Ton fournisseur ne te donne pas d'adresse propre : tu ne peux pas héberger. Laisse ton ami héberger et rejoins-le|Dein Internetanbieter gibt dir keine eigene Adresse: Du kannst nicht hosten. Lass deinen Freund hosten und tritt bei|Seu provedor não lhe dá um endereço próprio: você não pode criar a partida. Deixe seu amigo criar e entre você|Провайдер не даёт тебе собственный адрес: создать игру нельзя. Пусть создаст друг, а ты войди|你的运营商没有分配独立地址：无法创建对局。请让好友创建，你来加入|プロバイダーが専用アドレスを提供していないためホストできません。友達にホストしてもらい参加してください
+Codice non valido: controlla di averlo scritto giusto|Invalid code: check that you typed it correctly|Código no válido: comprueba que lo has escrito bien|Code invalide : vérifie que tu l'as bien écrit|Ungültiger Code: Prüfe, ob du ihn richtig eingegeben hast|Código inválido: veja se digitou certo|Неверный код: проверь, правильно ли он введён|代码无效：请检查输入是否正确|コードが無効です。正しく入力したか確認してください
+Non riesco a raggiungere il tuo amico: deve avere la stanza aperta e la porta 47815 libera nel router e nel firewall|I can't reach your friend: their room must be open and port 47815 allowed in their router and firewall|No puedo llegar a tu amigo: debe tener la sala abierta y el puerto 47815 permitido en el router y el firewall|Impossible de joindre ton ami : son salon doit être ouvert et le port 47815 autorisé dans son routeur et son pare-feu|Dein Freund ist nicht erreichbar: Sein Raum muss offen und Port 47815 in Router und Firewall freigegeben sein|Não consigo alcançar seu amigo: a sala dele deve estar aberta e a porta 47815 liberada no roteador e no firewall|Не могу связаться с другом: его комната должна быть открыта, а порт 47815 разрешён в роутере и брандмауэре|无法连接好友：对方需打开房间，并在路由器和防火墙中放行端口 47815|友達に接続できません。部屋が開いていて、ルーターとファイアウォールでポート47815が許可されている必要があります
+Questo codice non vale più: fattene dare uno nuovo|This code is no longer valid: ask for a new one|Este código ya no vale: pide uno nuevo|Ce code n'est plus valable : demandes-en un nouveau|Dieser Code gilt nicht mehr: Lass dir einen neuen geben|Este código não vale mais: peça um novo|Этот код больше не действует: попроси новый|此代码已失效：请索取新代码|このコードはもう使えません。新しいコードをもらってください
+Questa partita è già al completo|This game is already full|Esta partida ya está completa|Cette partie est déjà complète|Dieses Spiel ist schon voll|Esta partida já está cheia|Эта игра уже заполнена|该对局已满|このゲームは満員です
+Il codice è di 12 lettere e numeri|The code has 12 letters and numbers|El código tiene 12 letras y números|Le code comporte 12 lettres et chiffres|Der Code hat 12 Buchstaben und Ziffern|O código tem 12 letras e números|Код состоит из 12 букв и цифр|代码由 12 位字母和数字组成|コードは英数字12文字です
+Il router non ha aperto la porta da solo. Se il tuo amico non riesce a entrare, accendi l'UPnP nel router oppure apri a mano la porta TCP 47815 verso questo PC.|The router didn't open the port by itself. If your friend can't join, turn on UPnP in the router or manually open TCP port 47815 to this PC.|El router no ha abierto el puerto solo. Si tu amigo no puede entrar, activa UPnP en el router o abre a mano el puerto TCP 47815 hacia este PC.|Le routeur n'a pas ouvert le port tout seul. Si ton ami n'arrive pas à entrer, active l'UPnP dans le routeur ou ouvre à la main le port TCP 47815 vers ce PC.|Der Router hat den Port nicht selbst geöffnet. Wenn dein Freund nicht beitreten kann, schalte UPnP im Router ein oder öffne TCP-Port 47815 von Hand für diesen PC.|O roteador não abriu a porta sozinho. Se seu amigo não conseguir entrar, ative o UPnP no roteador ou abra à mão a porta TCP 47815 para este PC.|Роутер не открыл порт сам. Если друг не может войти, включи UPnP в роутере или вручную открой TCP-порт 47815 для этого ПК.|路由器未自动开放端口。若好友无法加入，请在路由器中开启 UPnP，或手动将 TCP 端口 47815 转发到本机。|ルーターが自動でポートを開きませんでした。友達が参加できない場合は、ルーターのUPnPを有効にするか、TCPポート47815をこのPCに手動で開放してください。
+Per la sfida serve il programma nuovo. Scaricalo una volta sola da qui e installalo sopra quello che hai: partite e record restano.|The challenge needs the new program. Download it once from here and install it over the one you have: saves and records stay.|El desafío necesita el programa nuevo. Descárgalo una sola vez desde aquí e instálalo encima del que tienes: partidas y récords se conservan.|Le défi nécessite le nouveau programme. Télécharge-le une seule fois ici et installe-le par-dessus : parties et records sont conservés.|Für die Herausforderung brauchst du das neue Programm. Lade es einmal hier herunter und installiere es über das alte: Spielstände und Rekorde bleiben.|O desafio precisa do programa novo. Baixe-o uma única vez aqui e instale por cima do que você tem: partidas e recordes ficam.|Для вызова нужна новая программа. Скачай её один раз отсюда и установи поверх старой: сохранения и рекорды останутся.|挑战需要新版程序。只需从此处下载一次并覆盖安装：存档和记录都会保留。|対戦には新しいプログラムが必要です。ここから一度だけダウンロードして上書きインストールしてください。セーブと記録は残ります。
 Ogni secondo conta|Every second counts|Cada segundo cuenta|Chaque seconde compte|Jede Sekunde zählt|Cada segundo conta|Каждая секунда на счету|每秒都重要|一秒が勝負を分ける
 Profilo altimetrico|Elevation profile|Perfil de elevación|Profil altimétrique|Höhenprofil|Perfil de elevação|Профиль высот|海拔剖面|標高プロフィール
 Record della pista|Stage record|Récord de la pista|Record de la piste|Streckenrekord|Recorde da pista|Рекорд трассы|赛道纪录|コースレコード
@@ -31332,6 +31362,7 @@ function titleAction(act){
     else{onboarding=true;openName(null);}
   }
   else if(act==='play') openStory();
+  else if(act==='sfida'){if(window.__DUELLO) window.__DUELLO.apri();}
   else if(act==='run1') beginFlow({mode:'career',run:1});
   else if(act==='run2') beginFlow({mode:'career',run:2});
   else if(act==='run3') beginFlow({mode:'career',run:3});
@@ -31436,6 +31467,9 @@ function mainNav(dx,dy){
   // (aggiornamento pronto, al centro sopra i riquadri: ▼ va su Storia, e ▲ dai due riquadri in alto torna a lui)
   else if(dy>0&&qaSel<0&&from&&from.id==='updBtn') i=B.findIndex(el=>el.dataset.act==='play');
   else if(dy<0&&qaSel<0&&from&&(from.dataset.act==='play'||from.dataset.act==='ta')&&!document.getElementById('updBtn').hidden) i=B.indexOf(document.getElementById('updBtn'));
+  // (Sfida un amico, il riquadro largo sotto gli altri quattro: ▼ dai due sopra e ▲ dai tasti piccoli ci passano sempre; da lui ▲ torna al Garage e ▼ va su Opzioni)
+  else if(dy>0&&qaSel<0&&from&&(from.dataset.act==='showroom'||from.dataset.act==='board')&&!document.getElementById('sfidaBtn').hidden||dy<0&&qaSel<0&&from&&from.closest('.mainUtilities')&&!document.getElementById('sfidaBtn').hidden) i=B.indexOf(document.getElementById('sfidaBtn'));
+  else if(dy&&qaSel<0&&from&&from.id==='sfidaBtn') i=B.findIndex(el=>el.dataset.act===(dy<0?'showroom':'options'));
   else i=navBest(els,cur,dx,dy);
   if(i<0) return;
   if(i>=B.length) qaSel=qa.indexOf(els[i]);else{qaSel=-1;titleSel=i;}
@@ -32120,7 +32154,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.422'),()=>window.__ALIENI);
+window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.423'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
@@ -32129,8 +32163,8 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.creat
   if(/[?&]duello=/.test(location.search)){const sd=document.createElement('script');sd.src='duello-prova.js?v='+Date.now();document.body.appendChild(sd);}   // (sfida a due: per ora solo prova in locale)
   if(/[?&]canto\b/.test(location.search)){const sc=document.createElement('script');sc.src='canto.js?v='+Date.now();document.body.appendChild(sc);}
 }
-// (sfida a due giocatori: duello.js; per ora si apre solo con ?sfida nell'indirizzo)
-if(/[?&]sfida\b/.test(location.search)){const sf=document.createElement('script');sf.src='duello.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.422');document.body.appendChild(sf);}
+// (sfida a due giocatori: duello.js, solo nel programma per Windows; nel browser la voce del menu non c'è)
+if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.423',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
 updateScene();// app installata (PWA): il service worker conserva gioco e motore 3D per giocare anche offline (solo su https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 requestAnimationFrame(loop);},0);})();
