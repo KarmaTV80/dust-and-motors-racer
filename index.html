@@ -273,12 +273,19 @@
   .bTag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:9px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle;background:#6fd3ff;color:#06202c;}
   .bTag.new{background:var(--accent);color:#1b2418;}
   .bEmpty{color:var(--text);opacity:.75;font-size:13.5px;background:rgba(10,12,16,.72);padding:10px 12px;border-radius:8px;}
+  .title #titleOnline{width:min(560px,92vw);}.olMsg:empty{display:none;}
+  @media (max-height:960px) and (min-width:640px){.title #titleOnline{display:grid;grid-template-columns:1fr 1fr;gap:8px;}.title #titleOnline>:is(.olTesto,.olMsg,[data-act=back]){grid-column:1/-1;margin-top:0;}.title #titleOnline>button{margin:0;width:auto;}}
+  .olTesto{color:var(--text);background:rgba(8,15,15,.84);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:14px 18px;font-size:14.5px;line-height:1.5;}
+  .olTesto p{margin:0 0 8px;}.olTesto p:last-child{margin:0;}.olTesto small{opacity:.75;font-size:12.5px;line-height:1.4;display:block;}.olTesto b{color:var(--accent);}
+  .olCodice{font:700 clamp(17px,4.4vw,24px) Consolas,monospace;letter-spacing:.06em;text-align:center;color:var(--accent);user-select:text;-webkit-user-select:text;}
+  .olMsg{color:var(--accent);font-weight:700;font-size:14px;min-height:20px;margin:0;text-align:center;}
+  .bTot{text-align:right;font-size:12px;opacity:.7;margin:8px 2px 0;}
   .pilotInput{font:700 17px 'Saira Semi Condensed','Segoe UI',sans-serif;padding:12px 14px;border-radius:10px;border:2px solid var(--accent);
     background:rgba(10,12,16,.85);color:var(--text);outline:none;width:100%;}
   .pilotInput:focus{box-shadow:0 0 0 4px rgba(255,207,92,.25);}
   .oBoard{margin:0 0 14px;text-align:left;}
   .oBoardHead{font-weight:700;font-size:13px;color:var(--accent);margin-bottom:6px;}
-  .oBoardAbs{font-size:12px;opacity:.8;margin-top:6px;}
+  .oBoardAbs{font-size:13px;color:#dfe8e1;margin-top:6px;}.oBoardAbs b{color:var(--accent);}
   .oBoard .bTable{font-size:13px;}.oBoard .bTable td{padding:3px 6px;}.oBoard .bTable .bTime{font-size:17px;}
   /* ---- HUD di gara ---- */
   /* stile da gioco di corse: pannelli scuri "a vetro" tagliati in diagonale, numeri Teko, scritte
@@ -864,9 +871,17 @@
   .title[data-view="board"] .boardPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);align-self:auto;width:min(820px,calc(100vw - 40px));max-height:calc(100dvh - 130px);margin:0;padding:26px;border:1px solid var(--menu-edge);border-top:2px solid var(--accent);border-radius:12px;background:var(--menu-panel);box-shadow:var(--menu-shadow);overflow-y:auto;}
   .title[data-view="board"] .bpHead{display:block;font:800 30px 'Saira Semi Condensed','Segoe UI',sans-serif;text-align:center;color:var(--accent);margin-bottom:18px;}
   .title[data-view="board"] #titleBoard{display:contents!important;}
+  /* (tempi online o di qui su tutta la riga; pista e auto affiancate; profilo e Indietro affiancati in fondo: il posto resta alla tabella) */
+  .title[data-view="board"] .boardPanel{flex-flow:row wrap;justify-content:center;align-content:flex-start;gap:10px;}
+  .title[data-view="board"] .bpHead{width:100%;margin-bottom:4px;}.title[data-view="board"] .bpSub{display:block;font:600 13px 'Saira Semi Condensed','Segoe UI',sans-serif;color:var(--text);opacity:.7;margin-top:4px;}
+  .title[data-view="board"] .boardPanel #titleBoard>button{margin:0;width:auto;flex:1 1 calc(50% - 5px);min-width:0;}.title[data-view="board"] .boardPanel #titleBoard>#boardDove{order:0;flex-basis:100%;}
+  .title[data-view="board"] .boardPanel #titleBoard>:is(#boardOl,[data-act=back]){order:4;flex:0 1 calc(50% - 5px);text-align:center;}
   .title[data-view="board"] #boardSel{order:1;}.title[data-view="board"] #boardCar{order:2;margin-top:10px;}
   .title[data-view="board"] #titleBoard button{width:100%;min-height:50px;padding:12px 18px;font-size:18px;}
-  .title[data-view="board"] .boardTable{order:3;width:100%;margin:18px 0;max-height:43dvh;overflow:auto;}
+  .title[data-view="board"] .boardTable{order:3;width:100%;margin:6px 0;max-height:none;overflow:visible;}
+  @media (min-height:720px){.title[data-view="board"] .boardTable{max-height:calc(100dvh - 520px);overflow:auto;}}
+  @media (max-height:719px){.title[data-view="board"] .boardPanel{padding:12px 18px;gap:7px;}.title[data-view="board"] .bpHead{font-size:21px;margin:0;}.title[data-view="board"] #titleBoard button{min-height:40px;padding:7px 14px;font-size:16px;}}
+  @media (min-height:720px){table.bTable tr.fuori td{position:sticky;bottom:0;background:#17455a!important;}}   /* (il proprio posto oltre il 10°: sempre in vista in fondo) */
   .title[data-view="board"] #titleBoard [data-act="back"]{order:4;width:min(280px,100%);align-self:center;}
   .title[data-view="board"] .bTable{font-size:15px;}.title[data-view="board"] .bTable td{padding:10px;}.title[data-view="board"] .bEmpty{padding:28px 16px;text-align:center;border:1px dashed var(--menu-edge);border-radius:8px;}
 
@@ -1174,6 +1189,7 @@ window.LOADUI=(()=>{
     progress(l,t){models=l;total=t;if(!ended){if(scriptDone) set(0.6+0.4*(t?l/t:1),0.3);bootCheck();}},
     // fine del codice del gioco: il menu è pronto, restano i modelli
     script,senzaMotore,fisica:script('fisica3d.js?v=0.392b',()=>window.VFAuto),   // (fisica dell'auto, vedi «FISICA 3D»)
+    occupato:()=>busy,
     bootReady(){scriptDone=true;txt.textContent=TXT[lang()];set(0.6+0.4*(total?models/total:1),0.3);bootCheck();},
     run
   };
@@ -1249,6 +1265,7 @@ window.LOADUI=(()=>{
     <button data-act="profile" id="pilotBadge" class="pilotBadge"><svg class="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 22v-3a8 8 0 0 1 16 0v3"/></svg><span><small>Pilota</small><b id="pilotBadgeName" data-noi18n="1">—</b></span></button>
   </div>
   <div class="menuList titleMenu" id="titleReplay" style="display:none;"></div>
+  <div class="menuList titleMenu" id="titleOnline" style="display:none;"></div>
   <div class="menuList titleMenu" id="titleLang" style="display:none;"></div>
   <div class="menuList titleMenu" id="titleGarage" style="display:none;"></div>
   <div class="carCard" id="carCard" style="display:none;"></div>
@@ -1291,8 +1308,10 @@ window.LOADUI=(()=>{
   <div class="boardPanel" id="boardPanel" style="display:none;">
     <div class="bpHead" id="boardHead">🏆 Classifica</div>
     <div class="menuList titleMenu" id="titleBoard" style="display:none;">
+      <button data-act="boardDove" id="boardDove" class="boardSel" style="display:none;"></button>
       <button data-act="boardSel" id="boardSel" class="boardSel">◀ Storia ▶</button>
       <button data-act="boardCar" id="boardCar" class="boardSel">◀ Auto ▶</button>
+      <button data-act="olPagina" id="boardOl" style="display:none;">🌐 Profilo online</button>
       <button data-act="back">← Indietro</button>
     </div>
     <div class="boardTable" id="boardTable" style="display:none;"></div>
@@ -1363,7 +1382,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.426 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.427 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -2052,7 +2071,59 @@ Cambia pista o auto|Change track or car|Cambiar pista o coche|Changer de piste o
 Telecamera bloccata: in questa sfida è uguale per tutti e due|Camera locked: in this challenge it's the same for both|Cámara bloqueada: en este duelo es igual para los dos|Caméra verrouillée : dans ce défi, elle est identique pour vous deux|Kamera gesperrt: In diesem Duell ist sie für beide gleich|Câmera bloqueada: neste desafio é igual para os dois|Камера закреплена: в этой дуэли она одна для обоих|视角已锁定：本次对战双方视角相同|カメラ固定：この対戦では二人とも同じです
 Libera scelta|Free choice|Libre elección|Au choix|Freie Wahl|Livre escolha|Свободный выбор|自由选择|自由
 La sfida finisce qui.|The challenge ends here.|El duelo termina aquí.|Le défi s'arrête ici.|Das Duell endet hier.|O desafio termina aqui.|Дуэль окончена.|对战到此结束。|対戦はここで終了です。
-Risultato|Result|Resultado|Résultat|Ergebnis|Resultado|Результат|结果|結果`;
+Risultato|Result|Resultado|Résultat|Ergebnis|Resultado|Результат|结果|結果
+Classifiche online|Online leaderboards|Clasificaciones en línea|Classements en ligne|Online-Ranglisten|Classificações online|Онлайн-рейтинги|在线排行榜|オンラインランキング
+Classifica online|Online leaderboard|Clasificación en línea|Classement en ligne|Online-Rangliste|Classificação online|Онлайн-рейтинг|在线排行榜|オンラインランキング
+Profilo online|Online profile|Perfil en línea|Profil en ligne|Online-Profil|Perfil online|Онлайн-профиль|在线档案|オンラインプロフィール
+Tempi|Times|Tiempos|Temps|Zeiten|Tempos|Время|成绩|タイム
+Online|Online|En línea|En ligne|Online|Online|Онлайн|在线|オンライン
+Online, di tutti i giocatori|Online, all players|En línea, de todos los jugadores|En ligne, de tous les joueurs|Online, alle Spieler|Online, de todos os jogadores|Онлайн, все игроки|在线，所有玩家|オンライン・全プレイヤー
+Su questo dispositivo|On this device|En este dispositivo|Sur cet appareil|Auf diesem Gerät|Neste dispositivo|На этом устройстве|本设备|この端末
+il tempo parte appena torna la rete|your time will be sent as soon as you are back online|el tiempo se enviará en cuanto vuelva la conexión|le temps partira dès le retour du réseau|die Zeit wird gesendet, sobald du wieder online bist|o tempo será enviado assim que a rede voltar|время отправится, как только появится сеть|恢复联网后自动上传成绩|接続が戻りしだいタイムを送信します
+con questa auto|with this car|con este coche|avec cette voiture|mit diesem Auto|com este carro|на этой машине|使用此车|この車で
+con tutte le auto|with all cars|con todos los coches|avec toutes les voitures|mit allen Autos|com todos os carros|на всех машинах|全部车辆|全車種で
+tempo non accettato|time not accepted|tiempo no aceptado|temps refusé|Zeit nicht akzeptiert|tempo não aceito|время не принято|成绩未被接受|タイムは受理されませんでした
+Carico la classifica…|Loading leaderboard…|Cargando la clasificación…|Chargement du classement…|Rangliste wird geladen…|Carregando a classificação…|Загрузка рейтинга…|正在加载排行榜…|ランキングを読み込み中…
+Classifica online non raggiungibile: controlla la connessione.|Online leaderboard unreachable: check your connection.|No se puede acceder a la clasificación en línea: comprueba la conexión.|Classement en ligne injoignable : vérifie ta connexion.|Online-Rangliste nicht erreichbar: Prüfe deine Verbindung.|Classificação online inacessível: verifique a conexão.|Онлайн-рейтинг недоступен: проверь подключение.|无法连接在线排行榜：请检查网络。|オンラインランキングに接続できません。通信環境を確認してください。
+Classifica online non disponibile: riprova fra poco.|Online leaderboard unavailable: try again shortly.|Clasificación en línea no disponible: inténtalo en un momento.|Classement en ligne indisponible : réessaie dans un instant.|Online-Rangliste nicht verfügbar: Versuche es gleich noch einmal.|Classificação online indisponível: tente daqui a pouco.|Онлайн-рейтинг недоступен: попробуй чуть позже.|在线排行榜暂不可用：请稍后再试。|オンラインランキングは利用できません。しばらくしてからお試しください。
+Nessun tempo online: il primo posto è libero.|No online times yet: first place is up for grabs.|Aún no hay tiempos en línea: el primer puesto está libre.|Aucun temps en ligne : la première place est libre.|Noch keine Online-Zeiten: Platz eins ist frei.|Nenhum tempo online: o primeiro lugar está livre.|Онлайн-времён пока нет: первое место свободно.|暂无在线成绩：第一名虚位以待。|オンラインのタイムはまだありません。1位は空いています。
+Piloti in classifica|Drivers ranked|Pilotos clasificados|Pilotes classés|Fahrer in der Rangliste|Pilotos na classificação|Пилотов в рейтинге|上榜车手|ランキング参加者数
+Per entrare anche tu: «Profilo online»|To join in: “Online profile”|Para participar tú también: «Perfil en línea»|Pour y entrer toi aussi : « Profil en ligne »|Mitmachen: „Online-Profil“|Para participar também: “Perfil online”|Чтобы участвовать: «Онлайн-профиль»|想上榜请进入“在线档案”|参加するには「オンラインプロフィール」へ
+Vuoi confrontare i tuoi tempi con quelli di tutti gli altri giocatori?|Do you want to compare your times with every other player?|¿Quieres comparar tus tiempos con los de todos los demás jugadores?|Veux-tu comparer tes temps avec ceux de tous les autres joueurs ?|Möchtest du deine Zeiten mit denen aller anderen Spieler vergleichen?|Quer comparar seus tempos com os de todos os outros jogadores?|Хочешь сравнить своё время со всеми остальными игроками?|想和所有其他玩家比较成绩吗？|ほかの全プレイヤーとタイムを比べますか？
+Online vanno solo il nome scelto, l'auto, i tempi e la data.|Only your chosen name, car, times and date go online.|En línea solo se envían el nombre elegido, el coche, los tiempos y la fecha.|Seuls le nom choisi, la voiture, les temps et la date sont mis en ligne.|Online gehen nur der gewählte Name, das Auto, die Zeiten und das Datum.|Só vão para a rede o nome escolhido, o carro, os tempos e a data.|В сеть отправляются только выбранное имя, машина, время и дата.|仅上传所选名字、车辆、成绩和日期。|送信されるのは、選んだ名前・車・タイム・日付だけです。
+Puoi smettere o cancellare tutto quando vuoi. Le classifiche su questo dispositivo restano come sono.|You can stop or delete everything whenever you like. The leaderboards on this device stay as they are.|Puedes dejarlo o borrarlo todo cuando quieras. Las clasificaciones de este dispositivo no cambian.|Tu peux arrêter ou tout effacer quand tu veux. Les classements de cet appareil ne changent pas.|Du kannst jederzeit aufhören oder alles löschen. Die Ranglisten auf diesem Gerät bleiben unverändert.|Você pode parar ou apagar tudo quando quiser. As classificações deste dispositivo não mudam.|Можно в любой момент прекратить или удалить всё. Рейтинги на этом устройстве не изменятся.|你可以随时退出或删除全部数据。本设备上的排行榜保持不变。|いつでもやめたり、すべて削除したりできます。この端末のランキングはそのまま残ります。
+Sì, partecipo|Yes, I'm in|Sí, participo|Oui, je participe|Ja, ich mache mit|Sim, participo|Да, участвую|好，我参加|はい、参加します
+No, solo su questo dispositivo|No, only on this device|No, solo en este dispositivo|Non, seulement sur cet appareil|Nein, nur auf diesem Gerät|Não, só neste dispositivo|Нет, только на этом устройстве|不，仅在本设备|いいえ、この端末だけ
+Ho già un codice|I already have a code|Ya tengo un código|J'ai déjà un code|Ich habe schon einen Code|Já tenho um código|У меня уже есть код|我已有代码|コードを持っています
+C'è già un altro pilota che si chiama|There is already another driver called|Ya hay otro piloto que se llama|Il y a déjà un autre pilote qui s'appelle|Es gibt schon einen anderen Fahrer namens|Já existe outro piloto chamado|Уже есть другой пилот с именем|已有其他车手叫|同じ名前のドライバーがすでにいます：
+Scegli una variante, oppure tieni lo stesso nome: il gioco vi distingue lo stesso.|Choose a variant, or keep the same name: the game can still tell you apart.|Elige una variante o quédate con el mismo nombre: el juego os distingue igualmente.|Choisis une variante, ou garde le même nom : le jeu vous distingue quand même.|Wähle eine Variante oder behalte den Namen: Das Spiel unterscheidet euch trotzdem.|Escolha uma variante ou mantenha o mesmo nome: o jogo distingue vocês mesmo assim.|Выбери вариант или оставь то же имя: игра всё равно вас различит.|选择一个变体，或保留原名：游戏仍能区分你们。|別の候補を選ぶか、同じ名前のままでもかまいません。ゲームは区別できます。
+Tieni|Keep|Quedarme con|Garder|Behalten:|Manter|Оставить|保留|そのまま使う：
+Scrivi un altro nome|Type another name|Escribir otro nombre|Écrire un autre nom|Anderen Namen eingeben|Escrever outro nome|Ввести другое имя|输入其他名字|別の名前を入力
+Nelle classifiche online ti chiami|In the online leaderboards your name is|En las clasificaciones en línea te llamas|Dans les classements en ligne tu t'appelles|In den Online-Ranglisten heißt du|Nas classificações online você se chama|Твоё имя в онлайн-рейтингах:|你在在线排行榜中的名字是|オンラインランキングでの名前：
+I tempi in attesa partono appena torna la rete.|Waiting times will be sent as soon as you are back online.|Los tiempos pendientes se enviarán en cuanto vuelva la conexión.|Les temps en attente partiront dès le retour du réseau.|Wartende Zeiten werden gesendet, sobald du wieder online bist.|Os tempos pendentes serão enviados assim que a rede voltar.|Ожидающие результаты отправятся, как только появится сеть.|待上传的成绩会在恢复联网后自动发送。|保留中のタイムは、接続が戻りしだい送信されます。
+Cambia nome online|Change online name|Cambiar nombre en línea|Changer de nom en ligne|Online-Namen ändern|Mudar nome online|Сменить онлайн-имя|更改在线名字|オンライン名を変更
+Codice personale|Personal code|Código personal|Code personnel|Persönlicher Code|Código pessoal|Личный код|个人代码|個人コード
+Non partecipare più|Stop taking part|Dejar de participar|Ne plus participer|Nicht mehr teilnehmen|Deixar de participar|Больше не участвовать|不再参加|参加をやめる
+Cancella i miei tempi online|Delete my online times|Borrar mis tiempos en línea|Effacer mes temps en ligne|Meine Online-Zeiten löschen|Apagar meus tempos online|Удалить мои онлайн-результаты|删除我的在线成绩|自分のオンラインタイムを削除
+Cancello tutto: premi ancora per confermare|Delete everything: press again to confirm|Se borrará todo: pulsa otra vez para confirmar|Tout sera effacé : appuie encore pour confirmer|Alles wird gelöscht: Zum Bestätigen nochmal drücken|Tudo será apagado: pressione de novo para confirmar|Всё будет удалено: нажми ещё раз для подтверждения|将删除全部：再按一次确认|すべて削除します。もう一度押すと確定
+Nome nelle classifiche online|Name in the online leaderboards|Nombre en las clasificaciones en línea|Nom dans les classements en ligne|Name in den Online-Ranglisten|Nome nas classificações online|Имя в онлайн-рейтингах|在线排行榜中的名字|オンラインランキングでの名前
+Con questo codice usi lo stesso nome online su un altro computer o telefono.|With this code you can use the same online name on another computer or phone.|Con este código usas el mismo nombre en línea en otro ordenador o teléfono.|Avec ce code tu utilises le même nom en ligne sur un autre ordinateur ou téléphone.|Mit diesem Code nutzt du denselben Online-Namen auf einem anderen Computer oder Handy.|Com este código você usa o mesmo nome online em outro computador ou celular.|С этим кодом можно использовать то же онлайн-имя на другом компьютере или телефоне.|用此代码可在其他电脑或手机上使用同一在线名字。|このコードで、別のパソコンやスマホでも同じオンライン名を使えます。
+Non darlo a nessuno: chi lo conosce può mandare tempi a nome tuo.|Don't share it: anyone who knows it can send times in your name.|No se lo des a nadie: quien lo conozca puede enviar tiempos en tu nombre.|Ne le donne à personne : qui le connaît peut envoyer des temps à ton nom.|Gib ihn nicht weiter: Wer ihn kennt, kann Zeiten in deinem Namen senden.|Não dê a ninguém: quem o conhece pode enviar tempos em seu nome.|Никому его не сообщай: знающий код может отправлять результаты от твоего имени.|请勿告诉他人：知道代码的人可以用你的名义上传成绩。|だれにも教えないでください。知っている人はあなたの名前でタイムを送れます。
+Copiato|Copied|Copiado|Copié|Kopiert|Copiado|Скопировано|已复制|コピーしました
+Copia non riuscita: seleziona il codice a mano.|Copy failed: select the code by hand.|No se pudo copiar: selecciona el código a mano.|Copie impossible : sélectionne le code à la main.|Kopieren fehlgeschlagen: Markiere den Code von Hand.|Não foi possível copiar: selecione o código à mão.|Не удалось скопировать: выдели код вручную.|复制失败：请手动选择代码。|コピーできませんでした。手動で選択してください。
+Scrivi il codice che vedi sull'altro dispositivo, in «Codice personale»|Type the code shown on the other device under “Personal code”|Escribe el código que ves en el otro dispositivo, en «Código personal»|Écris le code affiché sur l'autre appareil, dans « Code personnel »|Gib den Code ein, der auf dem anderen Gerät unter „Persönlicher Code“ steht|Escreva o código que aparece no outro dispositivo, em “Código pessoal”|Введи код, показанный на другом устройстве в разделе «Личный код»|输入另一台设备“个人代码”中显示的代码|もう一方の端末の「個人コード」に表示されるコードを入力
+Scrivi il codice|Type the code|Escribir el código|Écrire le code|Code eingeben|Escrever o código|Ввести код|输入代码|コードを入力
+Decido un'altra volta|I'll decide later|Lo decido otro día|Je déciderai plus tard|Später entscheiden|Decido depois|Решу позже|以后再决定|あとで決める
+Sei nelle classifiche online|You're in the online leaderboards|Estás en las clasificaciones en línea|Tu es dans les classements en ligne|Du bist in den Online-Ranglisten|Você está nas classificações online|Ты в онлайн-рейтингах|你已加入在线排行榜|オンラインランキングに参加しました
+Cancellati i tuoi tempi online|Your online times have been deleted|Tus tiempos en línea se han borrado|Tes temps en ligne ont été effacés|Deine Online-Zeiten wurden gelöscht|Seus tempos online foram apagados|Твои онлайн-результаты удалены|你的在线成绩已删除|オンラインタイムを削除しました
+Un momento…|One moment…|Un momento…|Un instant…|Einen Moment…|Um momento…|Секунду…|请稍候…|お待ちください…
+Nessuna connessione: riprova fra poco.|No connection: try again shortly.|Sin conexión: inténtalo en un momento.|Pas de connexion : réessaie dans un instant.|Keine Verbindung: Versuche es gleich noch einmal.|Sem conexão: tente daqui a pouco.|Нет связи: попробуй чуть позже.|没有网络连接：请稍后再试。|接続がありません。しばらくしてからお試しください。
+Nessuna connessione: il nome si conferma appena torna la rete.|No connection: your name will be confirmed as soon as you are back online.|Sin conexión: el nombre se confirmará en cuanto vuelva la red.|Pas de connexion : le nom sera confirmé dès le retour du réseau.|Keine Verbindung: Der Name wird bestätigt, sobald du wieder online bist.|Sem conexão: o nome será confirmado assim que a rede voltar.|Нет связи: имя подтвердится, как только появится сеть.|没有网络连接：恢复联网后将确认名字。|接続がありません。接続が戻りしだい名前を確定します。
+Troppi tentativi: riprova più tardi.|Too many attempts: try again later.|Demasiados intentos: inténtalo más tarde.|Trop de tentatives : réessaie plus tard.|Zu viele Versuche: Probiere es später noch einmal.|Tentativas demais: tente mais tarde.|Слишком много попыток: попробуй позже.|尝试次数过多：请稍后再试。|試行回数が多すぎます。あとでお試しください。
+Nome non valido.|Invalid name.|Nombre no válido.|Nom non valide.|Ungültiger Name.|Nome inválido.|Недопустимое имя.|名字无效。|無効な名前です。
+Questo nome non si può usare: scegline un altro.|This name can't be used: choose another one.|Este nombre no se puede usar: elige otro.|Ce nom ne peut pas être utilisé : choisis-en un autre.|Dieser Name ist nicht erlaubt: Wähle einen anderen.|Este nome não pode ser usado: escolha outro.|Это имя нельзя использовать: выбери другое.|该名字不可用：请换一个。|この名前は使えません。別の名前を選んでください。
+Codice non riconosciuto.|Code not recognised.|Código no reconocido.|Code non reconnu.|Code nicht erkannt.|Código não reconhecido.|Код не распознан.|无法识别该代码。|コードを確認できません。
+Questo profilo è stato escluso dalle classifiche.|This profile has been excluded from the leaderboards.|Este perfil ha sido excluido de las clasificaciones.|Ce profil a été exclu des classements.|Dieses Profil wurde von den Ranglisten ausgeschlossen.|Este perfil foi excluído das classificações.|Этот профиль исключён из рейтингов.|该档案已被排行榜除名。|このプロフィールはランキングから除外されました。`;
 // frasi composte: {0}…{9} un numero o un tempo, {n} un testo da tradurre a sua volta (nome di un'auto, di una pista), {p} il nome di una persona (resta com'è), {k} come {n} ma di un pezzo solo, senza « · »
 const I18N_PAT_SRC=`
 Classifica {k}|{k} leaderboard|Clasificación {k}|Classement {k}|Rangliste {k}|Classificação {k}|Рейтинг: {k}|{k} 排行榜|{k} ランキング
@@ -24075,7 +24146,7 @@ function endFinish(){
 let lastStagePos=0,lastStageTime=0,lastStageEntry=null;
 // classifica nel riquadro del risultato: i primi 5, con la propria riga evidenziata (anche se è più in basso)
 function showResultBoard(title,list,entry,pos,time){
-  oBoard.innerHTML='<div class="oBoardHead">🏆 '+title+(pos&&pos<=10?' · '+pos+'° posto':'')+'</div>'+boardHTML(list,5,entry,pos,time);
+  oBoard.innerHTML='<div class="oBoardHead">🏆 '+title+(pos&&pos<=10?' · '+pos+'° posto':'')+'</div>'+boardHTML(list,5,entry,pos,time)+(OL.tappa&&!isTestPilot()?'<div class="oBoardAbs" id="olRiga">'+olRiga()+'</div>':'');
   oBoard.style.display='';
 }
 const TA_SBLOCCO=['⏱ Pista sbloccata nel Time Attack','⏱ Pista sbloccata nel Time Attack, in volo','⏱ Pista sbloccata nel Time Attack, con gli alieni','⏱ Pista sbloccata nel Time Attack, in volo con gli alieni'];
@@ -24123,7 +24194,7 @@ function showStageResult(){
       if(firstRun<=3) oP.appendChild(sbloccoRiga(firstRun===1?'Sbloccata: seconda run, tutta in volo':firstRun===2?'Sbloccata: terza run, a terra':'Sbloccate: la quarta run, in volo contro gli alieni, e la modalità volo nel Garage'));}
     oList.innerHTML=stageTimes.map((t,i)=>'<li><span>Stage '+(i+1)+'</span><span>'+t.toFixed(2)+'s</span></li>').join('');
     oList.style.display='block';
-    const pos=addCareerResult(total);
+    const pos=addCareerResult(total);OL.tappa=olTempo('0','r'+careerRun,total);
     showResultBoard(careerRun===4?'Classifica quarta run':careerRun===3?'Classifica terza run':careerRun===2?'Classifica seconda run':'Classifica storia',careerList(),lastEntryId,pos,total);
     oB.textContent=firstRun===1?'Scopri il bonus →':'Menu principale';
     oB.onclick=firstRun===1?()=>LOADUI.run(()=>{showTitle();openBonus();}):()=>LOADUI.run(showTitle);
@@ -31213,7 +31284,7 @@ const titleOpen=()=>!titleEl.classList.contains('hide');
 let titleSub='main',titleSel=0,savedCarId=curCarId;
 let titleBoot=true,onboarding=false,langReturn='main',pilotReturn='options';
 const titleTA=document.getElementById('titleTA');
-const TITLE_LISTS={load:document.getElementById('titleLoad'),replay:document.getElementById('titleReplay'),jukebox:document.getElementById('titleJukebox'),credits:document.getElementById('titleCredits'),splash:document.getElementById('titleSplash'),main:titleMain,options:titleOpts,graphics:document.getElementById('titleGraphics'),audio:document.getElementById('titleAudio'),car:titleGarage,ta:titleTA,run:document.getElementById('titleRun'),board:titleBoard,name:titleName,lang:document.getElementById('titleLang')};
+const TITLE_LISTS={load:document.getElementById('titleLoad'),replay:document.getElementById('titleReplay'),online:document.getElementById('titleOnline'),jukebox:document.getElementById('titleJukebox'),credits:document.getElementById('titleCredits'),splash:document.getElementById('titleSplash'),main:titleMain,options:titleOpts,graphics:document.getElementById('titleGraphics'),audio:document.getElementById('titleAudio'),car:titleGarage,ta:titleTA,run:document.getElementById('titleRun'),board:titleBoard,name:titleName,lang:document.getElementById('titleLang')};
 let carCtx={mode:'show'},afterName=null;
 // ---- nome del pilota (chiesto la prima volta che si sceglie una modalità; si cambia dalle opzioni) ----
 let pilotName='';try{pilotName=localStorage.getItem('rallyDriftPilot')||'';}catch(e){}
@@ -31449,6 +31520,7 @@ function confirmName(){
   pilotName=(pilotInput.value||'').trim().replace(/\s+/g,' ').slice(0,16)||'Pilota';
   try{localStorage.setItem('rallyDriftPilot',pilotName);}catch(e){}
   pilotInput.blur();updatePilotLabel();refreshUnlock();
+  olNuovoPilota();
   if(onboarding){onboarding=false;afterName=null;titleSub='main';titleSel=0;renderTitleSel();}
   else if(afterName){const n=afterName;afterName=null;openCars(n);}
   else{titleSub=pilotReturn;titleSel=0;renderTitleSel();}
@@ -31567,6 +31639,7 @@ const carBoard=(c,car)=>{const m=board.cars[c]||(board.cars[c]={});return m[car]
 function addStageResult(c,t){
   const pos=addBoardEntry(carBoard(c,recCar()),t),e=board.cars[c][recCar()].find(x=>x.id===lastEntryId)||{n:pilotName||'Pilota',car:recCar(),t:+t.toFixed(3),d:Date.now(),id:lastEntryId};
   lastGlobalPos=addBoardEntry(stageAbs(c),t,e);
+  OL.tappa=olTempo(String(c)+(TRACK_VER[c]>1?'.'+TRACK_VER[c]:''),(gameMode==='ta'&&alienTA()?'a':'')+(flying()?'v':''),t,curSplits);
   return pos;
 }
 // (terza run: l'auto senza "volo", gli stage sono di entrambi i tipi)
@@ -31575,19 +31648,147 @@ function boardHTML(list,max,hiId,hiPos,hiTime){
   if(!list||!list.length) return '<p class="bEmpty">Nessun tempo ancora: finisci la tappa per entrare in classifica.</p>';
   let h='<table class="bTable"><thead><tr><th class="bPos">#</th><th>Pilota</th><th>Auto</th><th class="bTime">Tempo</th></tr></thead><tbody>';
   // i tempi del giocatore (stesso nome) in azzurro; il suo migliore più marcato; quello appena fatto in oro (Nuovo)
-  const me=pilotName||'Pilota';let bestDone=false;
+  const me=pilotName||'Pilota';const on=list.online;let bestDone=false;
   list.slice(0,max).forEach((e,i)=>{
-    const mine=e.n===me,mb=mine&&!bestDone;if(mb) bestDone=true;
-    h+='<tr class="'+(e.id===hiId?'me':'')+(i===0?' first':'')+(mine?' mine':'')+(mb?' myBest':'')+'"><td class="bPos">'+(i+1)+'</td><td class="bName">'+escapeHTML(e.n)+(e.id===hiId?'<span class="bTag new">Nuovo</span>':mb?'<span class="bTag">★ Tuo record</span>':'')+'</td><td class="bCar">'+carName(e.car)+'</td><td class="bTime">'+fmtClock(e.t)+'</td></tr>';
+    const mine=on?e.io:e.n===me,mb=mine&&!bestDone;if(mb) bestDone=true;
+    h+='<tr class="'+(hiId&&e.id===hiId?'me':'')+(i===0?' first':'')+(mine?' mine':'')+(mb?' myBest':'')+'"><td class="bPos">'+(i+1)+'</td><td class="bName">'+escapeHTML(e.n)+(hiId&&e.id===hiId?'<span class="bTag new">Nuovo</span>':mb?'<span class="bTag">★ Tuo record</span>':'')+'</td><td class="bCar">'+carName(e.car)+'</td><td class="bTime">'+fmtClock(e.t)+'</td></tr>';
   });
   if(hiPos&&hiPos>max) h+='<tr class="me mine"><td class="bPos">'+(hiPos>10?'—':hiPos)+'</td><td class="bName">'+escapeHTML(pilotName||'Pilota')+'</td><td class="bCar">'+carName(recCar())+'</td><td class="bTime">'+fmtClock(hiTime)+'</td></tr>';
   return h+'</tbody></table>';
 }
 const carName=id=>{id=String(id);const v=/~v/.test(id),a=/~a/.test(id),k=id.replace(/~[va]/g,'');return (CARS.find(c=>c.id===k)||{name:'—'}).name+(v?' · volo':'')+(a?' · alieni':'');};
+// ======================= CLASSIFICHE ONLINE (server: classifiche/src, Cloudflare) =======================
+// Si partecipa solo dopo un sì. I tempi vanno in coda e partono appena c'è rete: senza connessione si gioca come sempre. Ogni pilota di questo
+// dispositivo ha la sua chiave (P): la conosce solo lui e vale come firma; gli omonimi il server li distingue con un hashtag che non si vede.
+// (url vuoto = niente online, e nel gioco non compare nulla)
+const OL=Object.assign({url:'https://dust-and-motors-classifiche.karmatv80.workers.dev',si:undefined,P:{},coda:[],dove:undefined,vista:'chiedi',da:'main',msg:'',tappa:null,vai:false,timer:0,visto:0,cache:new Map()},
+  (()=>{try{return JSON.parse(localStorage.getItem('dmOnline'))||{};}catch(e){return {};}})());
+const olSalva=()=>{try{localStorage.setItem('dmOnline',JSON.stringify({si:OL.si,P:OL.P,coda:OL.coda.map(({esito,attesa,...x})=>x)}));}catch(e){}};
+const olPil=()=>pilotName.trim().toLowerCase(),olIo=()=>OL.P[olPil()]||{};
+function olChiave(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',b=new Uint8Array(1);let k='';while(k.length<20){crypto.getRandomValues(b);if(b[0]<248) k+=A[b[0]%31];}return k;}
+async function olChiedi(cosa,d){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
+  try{return await (await fetch(OL.url+'/'+cosa,{method:'POST',body:JSON.stringify(d),signal:c.signal,cache:'no-store',credentials:'omit'})).json();}catch(e){return {err:'rete'};}finally{clearTimeout(t);}
+}
+// prende il nome per questo pilota (la chiave si salva prima di chiedere: se la risposta si perde, la volta dopo vale la stessa)
+async function olPrendi(pil,n,stesso){
+  const io=OL.P[pil]||(OL.P[pil]={k:olChiave()});olSalva();
+  const r=await olChiedi('nome',{n,k:io.k,stesso:!!stesso});if(r.ok){io.id=r.id;io.n=r.n;olSalva();OL.cache.clear();}
+  return r;
+}
+function olTempo(p,m,t,s){
+  if(!OL.url||!OL.si||isTestPilot()) return null;
+  const x={pil:olPil(),nome:pilotName,p,m,a:curCarId,t:Math.round(t*1000),d:Date.now(),s:s&&s.slice(0,4).map(v=>Math.round(v*1000))};
+  OL.coda=OL.coda.filter(y=>!(y.pil===x.pil&&y.p===p&&y.m===m&&y.a===x.a&&y.t>=x.t));OL.coda.push(x);while(OL.coda.length>150) OL.coda.shift();   // (in attesa basta il migliore)
+  olSalva();olSpedisci();return x;
+}
+async function olSpedisci(){
+  if(!OL.url||!OL.si||OL.vai||!OL.coda.length) return;
+  OL.vai=true;clearTimeout(OL.timer);let dopo=0;
+  try{while(OL.si&&OL.coda.length){
+    const pil=OL.coda[0].pil,L=OL.coda.filter(x=>x.pil===pil).slice(0,20);let io=OL.P[pil],r;
+    if(!io||!io.id){r=await olPrendi(pil,L[0].nome,true);if(r.err==='vietato'||r.err==='nome') r=await olPrendi(pil,'Rally '+(100+Math.floor(Math.random()*900)),true);io=OL.P[pil];}
+    if(io&&io.id) r=await olChiedi('tempi',{k:io.k,L:L.map(x=>({p:x.p,m:x.m,a:x.a,t:x.t,d:x.d,s:x.s}))});
+    if(r.err==='chiave'&&OL.P[pil]&&OL.P[pil].id){delete OL.P[pil];olSalva();continue;}   // (tempi cancellati da un altro dispositivo: si riparte con un'altra chiave)
+    if(r.ok||r.err==='bloccato'||r.err==='dati'){L.forEach((x,i)=>{x.esito=r.ok?r.R[i]:r;});OL.coda=OL.coda.filter(x=>!L.includes(x));olSalva();OL.cache.clear();olRigaOra();}
+    else{L.forEach(x=>{x.attesa=true;});olRigaOra();dopo=r.err==='piano'?600000:90000;break;}
+  }}finally{OL.vai=false;}
+  if(dopo) OL.timer=setTimeout(olSpedisci,dopo);
+}
+addEventListener('online',()=>olSpedisci());addEventListener('dm-boot-end',()=>setTimeout(olSpedisci,5000),{once:true});
+// riga sotto la classifica del risultato: posizione online con questa auto e con tutte
+function olRiga(){
+  const x=OL.tappa;if(!x) return '';
+  const r=x.esito,n=v=>'<b data-noi18n="1">'+v.pos+'° / '+v.tot+'</b>';
+  return '🌐 <span>Classifica online</span>: '+(!r?x.attesa?'<span>il tempo parte appena torna la rete</span>':'…':r.ok?n(r.auto)+' <span>con questa auto</span> · '+n(r.tutte)+' <span>con tutte le auto</span>':'<span>tempo non accettato</span>');
+}
+function olRigaOra(){const e=document.getElementById('olRiga');if(e) e.innerHTML=olRiga();}
+// tabella online: i primi 10 e, se è più in basso, il proprio posto
+async function olTabella(c,car){
+  const all=car.startsWith('all'),p=c?String(c)+(TRACK_VER[c]>1?'.'+TRACK_VER[c]:''):'0',a=all?'*':car.replace(/~v/,''),
+    m=c?(all?{all:'',allv:'v',alla:'a',allav:'av'}[car]:/~v/.test(car)?'v':''):all?{all:'r1',allv:'r2',all3:'r3',all4:'r4'}[car]:/~v/.test(car)?'r2':'r1',
+    io=olIo().id,K=[p,m,a,io].join('|'),nota=t=>{boardTable.innerHTML='<p class="bEmpty">'+t+'</p>';};OL.chiesta=K;
+  let v=OL.cache.get(K);
+  if(!v||performance.now()-v.q>60000){
+    nota('Carico la classifica…');const r=await olChiedi('classifica',{p,m,a,io});if(OL.chiesta!==K||titleSub!=='board'||!OL.dove) return;
+    if(!r.ok){nota(r.err==='rete'?'Classifica online non raggiungibile: controlla la connessione.':'Classifica online non disponibile: riprova fra poco.');return;}
+    v={q:performance.now(),r};OL.cache.set(K,v);
+  }
+  const r=v.r,volo=/v/.test(m)?'~v':'',L=r.top.map(e=>({n:e.n,car:e.a+volo,t:e.t/1000,io:e.id===io}));L.online=true;
+  if(!L.length){nota('Nessun tempo online: il primo posto è libero.');return;}
+  let h=boardHTML(L,10);
+  if(r.io&&r.io.pos>10) h=h.replace('</tbody>','<tr class="mine myBest fuori"><td class="bPos">'+r.io.pos+'</td><td class="bName" data-noi18n="1">'+escapeHTML(olIo().n)+'</td><td class="bCar">'+carName(r.io.a+volo)+'</td><td class="bTime">'+fmtClock(r.io.t/1000)+'</td></tr></tbody>');
+  boardTable.innerHTML=h+'<p class="bTot"><span>Piloti in classifica</span>: <span data-noi18n="1">'+r.tot+'</span></p>'+(OL.si&&io?'':'<p class="bTot">Per entrare anche tu: «Profilo online»</p>');
+}
+// ---- pagina «Classifiche online»: invito, nome (con gli omonimi), codice per usarlo altrove, uscita ----
+const olEl=document.getElementById('titleOnline');
+function olMostra(vista,msg){
+  OL.vista=vista;OL.msg=msg||'';OL.canc=false;olPagina();titleSub='online';titleSel=0;OL.visto=performance.now();renderTitleSel();
+  const I=document.getElementById('olInput');if(I&&!document.body.classList.contains('touch')&&padIndex===null) setTimeout(()=>{I.focus();I.select();},60);
+}
+function olPagina(){
+  const io=olIo(),b=(a,t,x)=>'<button data-act="'+a+'"'+(x||'')+'>'+t+'</button>',box=t=>'<div class="olTesto">'+t+'</div>',cod=(io.k||'').replace(/(.{5})(?=.)/g,'$1-');
+  const V={
+    chiedi:()=>box('<p>Vuoi confrontare i tuoi tempi con quelli di tutti gli altri giocatori?</p><p>Online vanno solo il nome scelto, l\'auto, i tempi e la data.</p><small>Puoi smettere o cancellare tutto quando vuoi. Le classifiche su questo dispositivo restano come sono.</small>')
+      +b('olSi','✓ Sì, partecipo')+b('olNo','No, solo su questo dispositivo')+b('olHo','🔑 Ho già un codice'),
+    preso:()=>box('<p><span>C\'è già un altro pilota che si chiama</span> <b data-noi18n="1">'+escapeHTML(OL.nuovo)+'</b>.</p><p>Scegli una variante, oppure tieni lo stesso nome: il gioco vi distingue lo stesso.</p>')
+      +OL.alt.map(n=>b('olVar','<span data-noi18n="1">'+escapeHTML(n)+'</span>',' data-n="'+escapeHTML(n)+'"')).join('')+b('olStesso','<span>Tieni</span> <span data-noi18n="1">'+escapeHTML(OL.nuovo)+'</span>')+b('olScrivi','✎ Scrivi un altro nome'),
+    dentro:()=>box('<p><span>Nelle classifiche online ti chiami</span> <b data-noi18n="1">'+escapeHTML(io.n||pilotName)+'</b></p>'+(OL.coda.length?'<small>I tempi in attesa partono appena torna la rete.</small>':''))
+      +b('olScrivi','✎ Cambia nome online')+b('olCodice','🔑 Codice personale')+b('olNo','Non partecipare più')+b('olCanc',OL.canc?'⚠ Cancello tutto: premi ancora per confermare':'🗑 Cancella i miei tempi online'),
+    scrivi:()=>box('<p>Nome nelle classifiche online</p><input id="olInput" class="pilotInput" type="text" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Nome nelle classifiche online" value="'+escapeHTML(OL.nuovo||io.n||pilotName)+'">')+b('olVk','⌨ Scrivi il nome',padIndex===null?' style="display:none"':'')+b('olOk','✓ Conferma'),
+    codice:()=>box('<p class="olCodice" data-noi18n="1">'+cod+'</p><p>Con questo codice usi lo stesso nome online su un altro computer o telefono.</p><small>Non darlo a nessuno: chi lo conosce può mandare tempi a nome tuo.</small>')+b('olCopia','Copia il codice')+b('olHo','🔑 Ho già un codice'),
+    ho:()=>box('<p>Scrivi il codice che vedi sull\'altro dispositivo, in «Codice personale»</p><input id="olInput" class="pilotInput" type="text" maxlength="23" autocomplete="off" spellcheck="false" aria-label="Codice personale">')+b('olVk','⌨ Scrivi il codice',padIndex===null?' style="display:none"':'')+b('olOk','✓ Conferma')};
+  olEl.innerHTML=V[OL.vista]()+'<p class="olMsg" role="status">'+OL.msg+'</p>'+b('back',OL.vista==='chiedi'&&OL.da==='main'&&OL.si===undefined?'Decido un\'altra volta':'← Indietro');
+}
+const OL_ERR={rete:'Nessuna connessione: riprova fra poco.',piano:'Troppi tentativi: riprova più tardi.',nome:'Nome non valido.',vietato:'Questo nome non si può usare: scegline un altro.',chiave:'Codice non riconosciuto.',bloccato:'Questo profilo è stato escluso dalle classifiche.'};
+const olDice=t=>{OL.msg=t;const e=olEl.querySelector('.olMsg');if(e) e.textContent=t;};
+async function olNome(n,stesso){
+  olDice('Un momento…');const r=await olPrendi(olPil(),n,stesso),qui=titleSub==='online';
+  if(r.ok){OL.nuovo='';OL.da=qui?OL.da:'board';olSpedisci();if(qui) olMostra('dentro','✓ Sei nelle classifiche online');}
+  else if(r.preso){OL.nuovo=r.n;OL.alt=r.alt;if(qui||titleSub==='main') olMostra('preso');}
+  else if(qui){if(r.err==='vietato'||r.err==='nome'){OL.nuovo='';olMostra('scrivi',OL_ERR[r.err]);}else if(r.err==='rete'&&OL.vista==='chiedi') olMostra('dentro','Nessuna connessione: il nome si conferma appena torna la rete.');else olDice(OL_ERR[r.err]||OL_ERR.rete);}
+}
+async function olAzione(act,b){
+  if(performance.now()-OL.visto<350) return;   // (la pagina è appena comparsa: un Invio premuto per altro non risponde al posto del giocatore)
+  if(act==='olPagina'){OL.da='board';olMostra(OL.si?'dentro':'chiedi');}
+  else if(act==='olSi'){OL.si=true;OL.dove=true;olSalva();if(olIo().id){olSpedisci();olMostra('dentro','✓ Sei nelle classifiche online');}else olNome(pilotName);}
+  else if(act==='olNo'){OL.si=false;OL.dove=false;OL.coda=[];olSalva();if(OL.da==='main') titleGoMain('play');else olMostra('chiedi');}
+  else if(act==='olVar') olNome(b.dataset.n);
+  else if(act==='olStesso') olNome(OL.nuovo,true);
+  else if(act==='olScrivi'||act==='olCodice'||act==='olHo'){if(act==='olScrivi') OL.nuovo='';olMostra({olScrivi:'scrivi',olCodice:'codice',olHo:'ho'}[act]);}
+  else if(act==='olVk') vkOpen(document.getElementById('olInput'),OL.vista==='ho'?23:16,()=>{titleSel=Math.max(0,titleBtns().findIndex(x=>x.dataset.act==='olOk'));renderTitleSel();});
+  else if(act==='olCopia'){const k=olEl.querySelector('.olCodice').textContent;try{await navigator.clipboard.writeText(k);olDice('✓ Copiato');}catch(e){olDice('Copia non riuscita: seleziona il codice a mano.');}}
+  else if(act==='olOk'){
+    const v=document.getElementById('olInput').value.trim();if(!v) return;
+    if(OL.vista==='scrivi'){OL.nuovo=v;OL.si=true;olSalva();olNome(v);return;}
+    const k=v.toUpperCase().replace(/[^A-Z0-9]/g,'');olDice('Un momento…');const r=await olChiedi('entra',{k});
+    if(r.ok){OL.P[olPil()]={k,id:r.id,n:r.n};OL.si=true;OL.dove=true;OL.cache.clear();olSalva();olSpedisci();if(titleSub==='online') olMostra('dentro','✓ Sei nelle classifiche online');}
+    else olDice(OL_ERR[r.err]||OL_ERR.rete);
+  }else if(act==='olCanc'){
+    if(!OL.canc){OL.canc=true;b.textContent='⚠ Cancello tutto: premi ancora per confermare';return;}
+    olDice('Un momento…');const io=olIo(),r=io.id?await olChiedi('cancella',{k:io.k}):{ok:1};
+    if(r.ok||r.err==='chiave'){delete OL.P[olPil()];OL.coda=[];OL.si=false;OL.dove=false;OL.cache.clear();olSalva();if(titleSub==='online') olMostra('chiedi','✓ Cancellati i tuoi tempi online');}
+    else{OL.canc=false;olPagina();olDice(OL_ERR[r.err]||OL_ERR.rete);}
+  }
+}
+function olIndietro(){
+  const base=OL.si?'dentro':'chiedi';
+  if(OL.vista!==base&&OL.vista!=='preso'){olMostra(base);return;}
+  if(OL.da==='main'){if(OL.si===undefined) OL.invitato=true;titleGoMain('play');}
+  else{titleSub='board';renderBoard();titleSel=Math.max(0,titleBtns().findIndex(b=>b.dataset.act==='olPagina'));renderTitleSel();}
+}
+// la domanda: una volta sola, nel menu principale, quando il pilota ha un nome
+function olInvita(){
+  if(OL.invitato||OL.prova) return;clearTimeout(olInvita.t);
+  olInvita.t=setTimeout(()=>{if(titleSub!=='main'||!titleOpen()||onboarding||titleBoot||LOADUI.occupato()||!pilotName.trim()||isTestPilot()||OL.si!==undefined||document.getElementById('duBox')?.getClientRects().length) return;OL.invitato=true;OL.da='main';olMostra('chiedi');},700);
+}
+// (pilota cambiato: se ha già un profilo non si chiede niente; se no si prende il nome, e solo se è di un altro compare la scelta)
+function olNuovoPilota(){if(OL.url&&OL.si&&!olIo().id&&!isTestPilot()){OL.da='main';olNome(pilotName);}}
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let boardIdx=0;   // 0 = carriera completa, poi le piste nell'ordine della carriera
 // secondo selettore: l'auto (prima la propria), oppure "Tutte le auto" (classifica assoluta)
 let boardCarIdx=0;
+const boardDoveBtn=document.getElementById('boardDove');
 const boardCarIds=()=>{const g=CARS.map(c=>c.id);if(!FLY_UNLOCK) return g.concat(['all']);
   return g.concat(['all'],g.map(i=>i+'~v'),['allv'],!boardIdx&&pilotRuns()>=2?['all3']:[],!boardIdx&&pilotRuns()>=3?['all4']:[],boardIdx&&taAny(3)?['alla']:[],boardIdx&&taAny(4)?['allav']:[]);};
 const boardAllName=a=>a==='alla'?'Alieni a terra':a==='allav'?'Alieni in volo':a==='all4'?'Quarta run':a==='all3'?'Terza run':a==='allv'?(boardIdx?'Tutte in volo':'Seconda run'):!FLY_UNLOCK?'Tutte le auto':boardIdx?'Tutte a terra':'Prima run';
@@ -31595,14 +31796,18 @@ function renderBoard(){
   const c=boardIdx?COURSE_ORDER[boardIdx-1]:0,ids=boardCarIds(),car=ids[boardCarIdx%ids.length];
   boardSelBtn.innerHTML='<span class="bsLbl">Pista</span>◀  '+(c?COURSES[c].name:'Storia completa')+'  ▶';
   boardCarBtn.innerHTML='<span class="bsLbl">Auto</span>◀  '+(car.startsWith('all')?'🏁 '+boardAllName(car):'🚗 '+carName(car))+'  ▶';
+  boardDoveBtn.style.display=document.getElementById('boardOl').style.display=OL.url?'':'none';
+  boardDoveBtn.innerHTML='<span class="bsLbl">Tempi</span>◀  '+(OL.url&&OL.dove?'🌐 <span>Online, di tutti i giocatori</span>':'💾 <span>Su questo dispositivo</span>')+'  ▶';
+  document.getElementById('boardHead').innerHTML='🏆 '+(c?COURSES[c].name:'Storia completa')+'<span class="bpSub">'+(OL.url&&OL.dove?'🌐 <span>Online</span> · ':'')+(car.startsWith('all')?'Classifica · '+boardAllName(car):'Classifica '+escapeHTML(carName(car)))+' · i 10 migliori tempi</span>';
+  if(OL.url&&OL.dove){olTabella(c,car);return;}
   const list=c?(car==='all'?board.stages[c]:car==='allv'?board.stagesV[c]:car==='alla'?board.stagesA[c]:car==='allav'?board.stagesAV[c]:(board.cars[c]||{})[car]):(car==='all'?board.career:car==='allv'?board.career2:car==='all4'?board.career4:car==='all3'?board.career3:(isFlyId(car)?board.career2:board.career).filter(e=>e.car===car));
   boardTable.innerHTML=boardHTML(list,10,lastEntryId);
-  document.getElementById('boardHead').innerHTML='🏆 '+(c?COURSES[c].name:'Storia completa')+'<span class="bpSub">'+(car.startsWith('all')?'Classifica · '+boardAllName(car):'Classifica '+escapeHTML(carName(car)))+' · i 10 migliori tempi</span>';
 }
 function cycleBoard(d){boardIdx=(boardIdx+d+COURSE_ORDER.length+1)%(COURSE_ORDER.length+1);renderBoard();}
 function cycleBoardCar(d){const n=boardCarIds().length;boardCarIdx=(boardCarIdx+d+n)%n;renderBoard();}
-function openBoard(){const ids=boardCarIds();boardIdx=0;boardCarIdx=Math.max(0,ids.indexOf(savedCarId+(flyMode()?'~v':'')));renderBoard();}
-const TITLE_HEAD={replay:'Replay salvati',load:'Storia · carica partita',jukebox:'Jukebox',credits:'Ringraziamenti',options:'Opzioni',graphics:'Grafica',audio:'Audio',ta:'Time Attack · scegli la pista',run:'Storia · scegli la run',plan:'Terza run · stage per stage',board:'Classifiche',name:'Pilota',lang:'🌐 Lingua · Language'};
+function cycleBoardDove(){OL.dove=!OL.dove;renderBoard();}
+function openBoard(){if(OL.dove===undefined) OL.dove=!!OL.si;olSpedisci();const ids=boardCarIds();boardIdx=0;boardCarIdx=Math.max(0,ids.indexOf(savedCarId+(flyMode()?'~v':'')));renderBoard();}
+const TITLE_HEAD={online:'Classifiche online',replay:'Replay salvati',load:'Storia · carica partita',jukebox:'Jukebox',credits:'Ringraziamenti',options:'Opzioni',graphics:'Grafica',audio:'Audio',ta:'Time Attack · scegli la pista',run:'Storia · scegli la run',plan:'Terza run · stage per stage',board:'Classifiche',name:'Pilota',lang:'🌐 Lingua · Language'};
 // una riga dell'elenco delle piste: nome, fondo, ora del giorno, meteo e record (la pista evidenziata aggiorna solo la scheda informativa)
 const TA_MODI=['','A terra','In volo','Alieni a terra','Alieni in volo'],TA_APRE=['','Storia','Seconda run','Terza run','Quarta run'];
 const taCome=c=>'Completa lo stage '+(COURSE_ORDER.indexOf(c)+1)+[,' della Storia',' della seconda run',' della terza run',' della quarta run'][taVista];
@@ -31661,7 +31866,7 @@ function renderTitleSel(){
   const head=titleSub==='car'?(carCtx.bonus?'Bonus sbloccato':carCtx.mode==='show'?'Garage':'Scegli l\'auto · '+(carCtx.mode==='ta'?COURSES[carCtx.course].name:carCtx.run===4?'Quarta run':carCtx.run===3?'Terza run':carCtx.run===2?'Seconda run':'Storia')):(onboarding&&titleSub==='name'?'Crea il tuo pilota':TITLE_HEAD[titleSub]);
   titleHead.style.display=head?'':'none';titleHead.textContent=head||'';
   titleEl.classList.toggle('wide',titleSub==='car'||titleSub==='board');
-  if(titleSub!=='main') qaSel=-1;
+  if(titleSub!=='main') qaSel=-1;else if(OL.url&&OL.si===undefined) olInvita();
   if(titleSub!=='jukebox') jkFocus=null;
   titleBtns().forEach((b,i)=>b.classList.toggle('sel',i===titleSel&&qaSel<0&&!(titleSub==='jukebox'&&jkFocus)));
   document.querySelectorAll('#jukePlayer [data-jp]').forEach(el=>el.classList.toggle('kf',el.dataset.jp===jkFocus));
@@ -31917,6 +32122,8 @@ function titleAction(act){
   else if(act==='board'){titleSub='board';titleSel=0;openBoard();renderTitleSel();}
   else if(act==='boardSel') cycleBoard(1);
   else if(act==='boardCar') cycleBoardCar(1);
+  else if(act==='boardDove') cycleBoardDove();
+  else if(/^ol[A-Z]/.test(act||'')) olAzione(act,titleBtns()[titleSel]);
   else if(act==='profile'){pilotReturn='main';openName(null);}
   else if(act==='pilot'){pilotReturn='options';openName(null);}
   else if(act==='nameOk') confirmName();
@@ -32006,6 +32213,7 @@ function mainNav(dx,dy){
 function moveTitle(d){
   // (barra rapida dell'audio: ▼▲ fra Musica ed Effetti, ▲ da Musica si torna al menu)
   if(titleSub==='jukebox'){jukeNav(0,d);return;}
+  if(titleSub==='board'){const n=titleBtns().length;titleSel=(titleSel+d+n)%n;renderTitleSel();titleBtns()[titleSel].scrollIntoView({block:'nearest'});return;}   // (pista e auto sono affiancate, ma ◀ ▶ le cambiano: ▲▼ passa da tutte)
   if(titleSub==='main'&&qaSel>=0&&(d>0?qaSel===0:qaSel===1)) qaSel+=d;
   else if(titleSub==='main') mainNav(0,d);
   else{titleNav(0,d);return;}
@@ -32019,6 +32227,7 @@ function titleBack(){
   if(titleSub==='car'&&carCtx.mode==='career'&&FLY_UNLOCK){const k=Math.min((carCtx.run||1)-1,3);setCar(savedCarId);FLY_FORCE=null;titleSub='run';titleSel=k;renderTitleSel();return;}
   if(titleSub==='name'&&onboarding) return;   // (il pilota si crea per primo: non si salta)
   if(titleSub==='main') return;
+  if(titleSub==='online'){olIndietro();return;}
   // scelta dell'auto per il Time Attack, o nome chiesto dopo la pista: si torna all'elenco delle piste
   const toTA=(titleSub==='car'&&carCtx.mode==='ta')||(titleSub==='name'&&afterName&&afterName.mode==='ta');
   if(toTA){
@@ -32045,6 +32254,7 @@ function titleSide(d){
   if(b&&b.dataset.act==='favColor'){cycleFavColor(d);return true;}
   if(b&&b.dataset.act==='boardSel'){cycleBoard(d);return true;}
   if(b&&b.dataset.act==='boardCar'){cycleBoardCar(d);return true;}
+  if(b&&b.dataset.act==='boardDove'){cycleBoardDove();return true;}
   titleNav(d,0);return true;
 }
 // conferma (Invio / A): sulla voce scelta, o sulla barra rapida dell'audio muto / attivo
@@ -32066,6 +32276,11 @@ function titleKey(e){
     else if(e.code==='ArrowDown'){e.preventDefault();pilotInput.blur();titleSel=0;renderTitleSel();}
     return;
   }
+  if(e.target.id==='olInput'){
+    if(['Enter','NumpadEnter'].includes(e.code)){e.preventDefault();if(!e.repeat) olAzione('olOk');}
+    else if(e.code==='ArrowDown'){e.preventDefault();e.target.blur();titleSel=0;renderTitleSel();}
+    return;
+  }
   if(titleSub==='load'&&(e.code==='Delete'||e.code==='Backspace')){e.preventDefault();loadDelete();return;}
   if(titleSub==='replay'&&(e.code==='Delete'||e.code==='Backspace')){e.preventDefault();if(!e.repeat) repElimina();return;}
   if(['ArrowUp','KeyW'].includes(e.code)){e.preventDefault();moveTitle(-1);}
@@ -32076,7 +32291,7 @@ function titleKey(e){
 // classifica: clic sulla parte sinistra di un selettore (◀) = indietro, altrove avanti
 titleBoard.addEventListener('click',e=>{const b=e.target.closest('#boardSel,#boardCar');if(!b) return;const r=b.getBoundingClientRect();
   if(e.clientX<r.left+r.width*0.35){e.stopPropagation();b.blur();titleSel=titleBtns().indexOf(b);renderTitleSel();b.id==='boardSel'?cycleBoard(-1):cycleBoardCar(-1);}},true);
-for(const list of [TITLE_LISTS.splash,TITLE_LISTS.load,TITLE_LISTS.jukebox,TITLE_LISTS.credits,titleMain,titleOpts,TITLE_LISTS.graphics,TITLE_LISTS.audio,titleGarage,titleTA,TITLE_LISTS.run,titleBoard,titleName,TITLE_LISTS.lang]){
+for(const list of [TITLE_LISTS.splash,TITLE_LISTS.online,TITLE_LISTS.load,TITLE_LISTS.jukebox,TITLE_LISTS.credits,titleMain,titleOpts,TITLE_LISTS.graphics,TITLE_LISTS.audio,titleGarage,titleTA,TITLE_LISTS.run,titleBoard,titleName,TITLE_LISTS.lang]){
   list.addEventListener('click',e=>{if(e.target.closest('.vBar')) return;const b=e.target.closest('button');if(b){b.blur();qaSel=-1;jkFocus=null;titleSel=titleBtns().indexOf(b);titleAction(b.dataset.act);}});
   list.addEventListener('focusin',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){titleSel=titleBtns().indexOf(b);renderTitleSel();}});
   list.addEventListener('pointermove',e=>{const b=e.target.closest('button');if(b&&titleBtns().includes(b)){const next=titleBtns().indexOf(b);if(next!==titleSel||qaSel>=0){qaSel=-1;titleSel=next;renderTitleSel();}}});
@@ -32685,7 +32900,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.426'),()=>window.__ALIENI);
+window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.427'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
@@ -32695,7 +32910,7 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.creat
   if(/[?&]canto\b/.test(location.search)){const sc=document.createElement('script');sc.src='canto.js?v='+Date.now();document.body.appendChild(sc);}
 }
 // (sfida a due giocatori: duello.js, solo nel programma per Windows; nel browser la voce del menu non c'è)
-if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.426',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
+if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.427',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
 updateScene();// app installata (PWA): il service worker conserva gioco e motore 3D per giocare anche offline (solo su https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 requestAnimationFrame(loop);},0);})();
