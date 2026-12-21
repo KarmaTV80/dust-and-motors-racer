@@ -1382,7 +1382,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.429 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.430 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -21097,6 +21097,9 @@ function partyBannerMats(){
   PARTY_MATS=[banner(T('GRANDE!'),'#ffffff','#c0392b'),banner(T('CAMPIONE!'),'#ffcf5c','#1b2418'),banner('DUST & MOTORS','#1f5fae','#ffffff'),banner(T('BRAVO!'),'#2e8b57','#ffffff')];PARTY_MATS.lang=LANG;
   return PARTY_MATS;
 }
+// al primo stacco della scena di fine stage (o della cerimonia) chi stava ancora camminando è già al suo posto: prima attraversava le
+// inquadrature e passava fra i piloti e davanti alla telecamera
+function partySnap(){for(const p of partySel||[]) if(p.state==='party_walk'){p.x=p.tx;p.yy=p.ty;p.path=[];p.partyDelay=0;p.state='party';p.moved=true;}}
 function startParty(){
   if(partyOn) return;
   partyOn=true;
@@ -21117,6 +21120,19 @@ function startParty(){
   if(!fin&&!demoMode&&!replayMode&&!flying()){let defs=null;const M=carModels[curCarId];if(M) M.root.traverse(o=>{if(!defs&&o.userData.crewDefs) defs=o.userData.crewDefs;});
     if(defs) SEQ.scelta=seqScegli(defs,defs.filter(Boolean).length);if(SEQ.scelta) vista=seqVista(SEQ.scelta);}
   const libero=(x,y)=>{if(!vista) return true;const dx=x-car.x,dy=y-car.y,c=Math.cos(car.angle),n=Math.sin(car.angle),k=S3/METRO;return vista((dx*n-dy*c)*k,(dx*c+dy*n)*k)&&!presi.some(q=>Math.hypot(q[0]-x,q[1]-y)<.62*METRO/S3);};
+  // (21-12-2026, utente: «il pubblico deve mettersi intorno ai piloti in modo ordinato»: con una scena i posti non sono più su un cerchio
+  //  attorno all'auto, spostato a caso dove una telecamera guarda, ma in file ordinate attorno al centro dei piloti di tutte le
+  //  inquadrature, a 0,8 m l'uno dall'altro e 0,85 fra le file; si saltano solo i posti sulle linee di vista, sull'auto o oltre le barriere.
+  //  Tutti guardano i piloti; al primo stacco della scena sono già al loro posto, vedi partySnap)
+  let file=null,fc=null;
+  if(vista&&!fin){const k=S3/METRO,sn=Math.sin(car.angle),cs=Math.cos(car.angle),toW=(x,z)=>[car.x+(x*sn+z*cs)/k,car.y+(-x*cs+z*sn)/k],A=[];
+    const CM=[];for(const i of SEQ.scelta.inq){for(const a of Object.values(i.att||{})) A.push([a.x,a.z]);const p1=i.cam.p,p2=i.cam.p2||p1;for(let f=0;f<=1;f+=0.25) CM.push([p1[0]+(p2[0]-p1[0])*f,p1[2]+(p2[2]-p1[2])*f]);}
+    if(A.length){const cx=A.reduce((v,a)=>v+a[0],0)/A.length,cz=A.reduce((v,a)=>v+a[1],0)/A.length,r0=Math.max(3.4,Math.max(...A.map(a=>Math.hypot(a[0]-cx,a[1]-cz)))+1.5);
+      file=[];fc=toW(cx,cz);
+      for(let row=0;row<9&&file.length<sel.length;row++){const r=r0+row*0.85,n=Math.floor(2*Math.PI*r/0.8),off=(row%2)*Math.PI/n;
+        for(let j=0;j<n&&file.length<sel.length;j++){const an=off+j*2*Math.PI/n,x=cx+Math.cos(an)*r,z=cz+Math.sin(an)*r;if(Math.abs(x)<1.4&&Math.abs(z)<2.7) continue;if(CM.some(c=>Math.hypot(x-c[0],z-c[1])<2)) continue;   // (nessuno attaccato all'obiettivo: anche fuori dalle linee di vista riempiva l'inquadratura)
+          const w=toW(x,z),lt=(w[0]-cw.x)*cnx+(w[1]-cw.y)*cny;if(Math.abs(lt)>lim||!libero(w[0],w[1])) continue;presi.push(w);file.push([w[0],w[1],row]);}}
+      if(file.length<sel.length){sel.length=file.length;partySel=sel;}}}
   sel.forEach((p,k)=>{
     const ring=k<n1?0:1,idx=ring?k-n1:k,cnt=ring?Math.max(1,sel.length-n1):n1;
     let a=idx/cnt*Math.PI*2+ring*(Math.PI/cnt)+(Math.random()-0.5)*0.08;
@@ -21125,9 +21141,10 @@ function startParty(){
     // (fine della run: i posti sono davanti al palco, in un blocco e due ali, e tutti guardano il palco; niente bandiere)
     if(fin&&k<fin.spots.length){tx=fin.spots[k][0]+(Math.random()-0.5)*0.8;ty=fin.spots[k][2]+(Math.random()-0.5)*0.8;p.lookW=fin.look;}
     {const lat=(tx-cw.x)*cnx+(ty-cw.y)*cny,cl=Math.max(-lim,Math.min(lim,lat));tx+=cnx*(cl-lat);ty+=cny*(cl-lat);}
-    if(vista){const a0=a;let ok=libero(tx,ty);for(let q=1;q<160&&!ok;q++){const R2=rad*(1+Math.floor(q/40)*.22),b=a0+(q%2?1:-1)*Math.ceil((q%40)/2)*.16,X=car.x+Math.cos(b)*R2,Y=car.y+Math.sin(b)*R2,lt=(X-cw.x)*cnx+(Y-cw.y)*cny;
+    if(file){tx=file[k][0];ty=file[k][1];p.lookW=[fc[0]*S3,fc[1]*S3];}
+    else if(vista){const a0=a;let ok=libero(tx,ty);for(let q=1;q<160&&!ok;q++){const R2=rad*(1+Math.floor(q/40)*.22),b=a0+(q%2?1:-1)*Math.ceil((q%40)/2)*.16,X=car.x+Math.cos(b)*R2,Y=car.y+Math.sin(b)*R2,lt=(X-cw.x)*cnx+(Y-cw.y)*cny;
       if(Math.abs(lt)<=lim&&libero(X,Y)){tx=X;ty=Y;ok=true;}}presi.push([tx,ty]);}
-    p.tx=tx;p.ty=ty;p.ring=ring;p.ringIdx=idx;
+    p.tx=tx;p.ty=ty;p.ring=file?Math.min(1,file[k][2]):ring;p.ringIdx=idx;
     const s=p.side||1,w0=wps[p.wi!==undefined?p.wi:gi],n0=w0.heading+Math.PI/2;
     p.path=[[w0.x+Math.cos(n0)*(w0.half+12.5)*s,w0.y+Math.sin(n0)*(w0.half+12.5)*s],gapPt(s,12.5),gapPt(s,4)];
     // (fine della run: chi entra oltre il palco lo aggira dal lato del suo posto, poi viene davanti; durante il cammino non ci
@@ -24777,22 +24794,22 @@ function passo3(dt,inp){
   const A=FIS3.auto,fdt=A.fixedDt||1/240;FIS3.acc=Math.min(FIS3.acc+dt,0.1);
   while(FIS3.acc>=fdt){A.step(fdt,inp,env3);FIS3.acc-=fdt;}
 }
-// ---- volo: gli ostacoli bassi si scavalcano ----
-// In volo un elemento di contorno basso (fino a FLY_STEP m sopra il suolo: massi, tronchi, balle, gomme, panchine,
-// transenne, auto ferme…) non è un muro: arrivandoci contro il cuscino si alza quanto basta per passarci sopra, poi
-// riscende. Palazzi, pali, distributori, alberi e ciò di cui non si conosce l'altezza (topY, misurata alla costruzione
-// in buildPropMeshes) restano ostacoli; guard-rail e parapetti pure, sono il bordo della pista.
+// ---- volo: gli ostacoli bassi ----
+// In volo un elemento di contorno basso (fino a FLY_STEP m sopra il suolo: massi, tronchi, balle, gomme, panchine, transenne, auto
+// ferme…) si sorvola se il fondo dell'auto gli passa sopra, altrimenti è un muro. Palazzi, pali, distributori, alberi e ciò di cui
+// non si conosce l'altezza (topY, misurata alla costruzione in buildPropMeshes) restano ostacoli; guard-rail e parapetti pure.
+// (21-12-2026, utente: «quando ci si avvicina ad un ostacolo alto l'auto scatta in alto»: prima arrivandoci contro il cuscino si
+//  alzava di colpo fino a 25 cm sopra l'oggetto, con la molla rigida. Ora non si alza più in anticipo; perché niente resti incastrato
+//  sotto il fondo, l'oggetto che l'auto ha già sotto di sé la sostiene come un gradino: non ci affonda dentro anche se il cuscino
+//  ondeggia o l'auto scende, e lo lascia appena ne esce)
 const FLY_STEP=1.4,FLY_LIFT={y:-1e9,t:0};
-// p: elemento con topY/baseY; true se l'auto è già più alta di lui (niente urto)
+// p: elemento con topY/baseY; true se si passa sopra (niente urto)
 function flyOver(p,cap){
   if(!(p.topY-p.baseY<=FLY_STEP)||p.type==='bush'||p.type==='drybush'||HOVER.fold<0.5||!flying()) return false;   // (i cespugli si attraversano)
-  const c=Math.cos(car.angle),s=Math.sin(car.angle),T=0.5,mx=(car.speed*c-car.vy*s)*T,my=(car.speed*s+car.vy*c)*T;
-  const q0=closestOnSeg(cap.ax,cap.ay,cap.bx,cap.by,p.x,p.y),q1=closestOnSeg(cap.ax+mx,cap.ay+my,cap.bx+mx,cap.by+my,p.x,p.y);
-  const R=cap.r+p.r;
-  // (lo tocca, o lo toccherà fra mezzo secondo: si alza in anticipo, senza fermarsi contro)
-  if(Math.hypot(q0[0]-p.x,q0[1]-p.y)>R+1&&Math.hypot(q1[0]-p.x,q1[1]-p.y)>R) return false;
-  FLY_LIFT.y=Math.max(FLY_LIFT.t>0?FLY_LIFT.y:-1e9,p.topY+0.25);FLY_LIFT.t=0.3;
-  return VB.y>=p.topY+0.05;
+  const q=closestOnSeg(cap.ax,cap.ay,cap.bx,cap.by,p.x,p.y),sopra=Math.hypot(q[0]-p.x,q[1]-p.y)<=(cap.r+p.r)*0.75;   // (sopra davvero, non solo a contatto del fianco)
+  // (già sopra, anche di poco sotto la cima per l'ondeggiare: lo si tiene sotto il fondo; di lato e più in basso è un muro)
+  if(sopra&&VB.y>=p.topY-0.15){FLY_LIFT.y=Math.max(FLY_LIFT.t>0?FLY_LIFT.y:-1e9,p.topY+0.06);FLY_LIFT.t=0.12;return true;}
+  return !sopra&&VB.y>=p.topY+0.05;
 }
 // gradino del terreno in salita (ux,uy): basso (non più di FLY_STEP entro ~5 m) = in volo ci si sale sopra
 function flyLedge(ux,uy){if(HOVER.fold<0.5||!flying()) return false;const g=groundAt(car.x,car.y);let m=g;
@@ -29321,7 +29338,7 @@ function seqVista(q){const att=[],linee=[];for(const i of q.inq){const A=Object.
   return (x,z)=>{for(const a of att) if(Math.hypot(x-a[0],z-a[1])<.95) return false;
     for(const [cx,cz,cy,bx,bz] of linee){const dx=bx-cx,dz=bz-cz,L=dx*dx+dz*dz||1,t=((x-cx)*dx+(z-cz)*dz)/L;if(t<-.25||t>1) continue;if(cy+(1.2-cy)*Math.max(0,t)>2.15) continue;
       if(Math.hypot(x-cx-dx*t,z-cz-dz*t)<.75) return false;}return true;};}
-function seqFinish(){if(demoMode||replayMode||(flying()&&!finRun())) return;const h=seqWorldHost(),posti=h.defs.filter(Boolean).length;
+function seqFinish(){if(demoMode||replayMode||(flying()&&!finRun())) return;const h=seqWorldHost(),posti=h.defs.filter(Boolean).length;partySnap();
   if(finRun()){if(!FIN_POD.placed) finPlace();const seq=finSeq(posti,isTestPilot()||pilotRuns()<careerRun?careerRun:0);h.hideOn=true;seqStart(seq,h);h.hide();
     SEQ.finPod=finPodium();h.parent.add(SEQ.finPod);SEQ.finFx=finFxMake(h.parent);SEQ.finN=-1;finAct(SEQ,'salita');finishEl.classList.remove('show');SEQ.skip=0;SEQ.padHeld=true;SEQ.noSkip=true;seqSkipHint(true);return;}   // (09-12-2026: la cerimonia di fine run non si salta)
   const seq=SEQ.scelta||seqScegli(h.defs,posti);SEQ.scelta=null;if(!seq){h.onStop();return;}
@@ -32953,7 +32970,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.429'),()=>window.__ALIENI);
+window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.430'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
@@ -32963,7 +32980,7 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.creat
   if(/[?&]canto\b/.test(location.search)){const sc=document.createElement('script');sc.src='canto.js?v='+Date.now();document.body.appendChild(sc);}
 }
 // (sfida a due giocatori: duello.js, solo nel programma per Windows; nel browser la voce del menu non c'è)
-if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.429',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
+if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.430',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
 updateScene();// app installata (PWA): il service worker conserva gioco e motore 3D per giocare anche offline (solo su https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 requestAnimationFrame(loop);},0);})();
