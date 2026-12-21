@@ -95,9 +95,9 @@ const start=()=>{
   const mk=(id,html)=>{const d=document.createElement('div');d.id=id;d.className='alP';d.innerHTML=html;document.body.appendChild(d);return d;};
   const D=mk('animLab',`<h3>Editor delle movenze</h3><div class="row"><select id="alSuit">${suits.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('')}</select></div>
     <div id="alClips"></div><div class="info" id="alInfo"></div>
-    <div class="row"><label><input type="checkbox" id="alSk"> scheletro</label><label><input type="checkbox" id="alH" checked> maniglie</label><br><label><input type="checkbox" id="alFu" checked> mobili</label><label><input type="checkbox" id="alIp" checked> sul posto</label><br><label><input type="checkbox" id="alEx"> movimenti aggiunti</label></div>
+    <div class="row"><label><input type="checkbox" id="alSk"> scheletro</label><label><input type="checkbox" id="alH" checked> maniglie</label><br><label><input type="checkbox" id="alFu" checked> mobili</label><label><input type="checkbox" id="alIp" checked> sul posto</label><br><label><input type="checkbox" id="alEx"> movimenti aggiunti</label><br><label><input type="checkbox" id="alBo"> bordi aperti (rosso)</label></div>
     <div class="row">${['Davanti','3/4','Lato','Dietro','Alto'].map((n,i)=>`<button data-v="${i}">${n}</button>`).join('')}<button id="alFeet" title="Avvicina la vista a piedi e gambe">Piedi</button></div>
-    <div class="info">A figura ferma trascina le maniglie: bianca bacino, azzurra sguardo, verdi polsi e gomiti, arancio caviglie, gialle ginocchia. Trascina lo sfondo per girare, rotella per avvicinarti.</div>`);
+    <div class="info">A figura ferma trascina le maniglie: bianca bacino, azzurra sguardo, verdi polsi e gomiti, arancio caviglie, gialle ginocchia. Trascina lo sfondo per girare, tasto destro (o Maiusc) per spostarti, rotella per avvicinarti, doppio clic su un punto per centrarlo (sullo sfondo: torna alla figura).</div>`);
   const TL=mk('animT',`<div class="row"><button id="alPrev" title="Chiave precedente">◀◆</button><button id="alPlay">Pausa</button><button id="alNext" title="Chiave successiva">◆▶</button>
     <select id="alSpeed"><option value=".25">×0,25</option><option value=".5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option></select>
     <button id="alKey" title="K">+ Chiave</button><button id="alDel" title="Canc">− Chiave</button><button id="alCopy">Copia posa</button><button id="alPaste">Incolla posa</button><button id="alUndo" title="Ctrl+Z">Annulla</button>
@@ -140,13 +140,20 @@ const start=()=>{
   addEventListener('pointerup',()=>{slBusy=null;});
   function slSync(p){for(const el of slEl){if(el===slBusy) continue;const v=SL[+el.dataset.s][3](p);el.value=v;el.nextElementSibling.textContent=v.toFixed(2);}}
   // ---- comandi ----
-  const O={yaw:.6,pitch:.18,dist:3.6,ty:.9,cx:0,cz:0},views=[[0,.12],[.7,.2],[Math.PI/2,.1],[Math.PI,.15],[.5,1.2]];let feetView=false;
+  const O={yaw:.6,pitch:.18,dist:3.6,ty:.9,cx:0,cz:0,px:0,py:0,pz:0},views=[[0,.12],[.7,.2],[Math.PI/2,.1],[Math.PI,.15],[.5,1.2]];let feetView=false;
   D.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=views[+b.dataset.v];O.yaw=v[0];O.pitch=v[1];});
   // (vista ravvicinata su piedi e gambe, per controllare gli appoggi; si rimette con lo stesso tasto)
   $('alFeet').onclick=()=>{feetView=!feetView;$('alFeet').classList.toggle('on',feetView);O.ty=feetView?.3:.9;O.dist=feetView?1.7:3.6;if(feetView) O.pitch=.12;};
   $('alSuit').onchange=e=>{suit=+e.target.value;build();};$('alPlay').onclick=()=>{play=!play;panelSync();};$('alSpeed').onchange=e=>speed=+e.target.value;
   $('alSk').onchange=e=>{showSk=e.target.checked;};$('alH').onchange=e=>{showH=e.target.checked;};$('alFu').onchange=e=>{showFurn=e.target.checked;reSet();};
   $('alIp').onchange=e=>{inPlace=e.target.checked;reSet();};$('alEx').onchange=e=>{extra=e.target.checked;};
+  // bordi aperti della pelle (lati di un solo triangolo, punti alla stessa posizione saldati), disegnati in rosso sulla posa: dove la tuta ha un buco
+  let showBo=false,boM=null,boE=null;$('alBo').onchange=e=>{showBo=e.target.checked;};
+  function bordiAperti(){const ms=[];fig.group.traverse(o=>{if(o.isSkinnedMesh&&o.geometry.attributes.position.count>2000&&o.geometry.index.count>1000*3) ms.push(o);});if(!ms.length) return null;
+    const key=(P,i)=>Math.round(P.getX(i)*1e4)+','+Math.round(P.getY(i)*1e4)+','+Math.round(P.getZ(i)*1e4),Ed=new Map();
+    for(const m of ms){const P=m.geometry.attributes.position,I=m.geometry.index.array;for(let t=0;t<I.length;t+=3) for(let e=0;e<3;e++){const a=I[t+e],b=I[t+(e+1)%3],ka=key(P,a),kb=key(P,b),k=ka<kb?ka+'|'+kb:kb+'|'+ka;const r=Ed.get(k);if(r) r.n++;else Ed.set(k,{n:1,m,a,b});}}
+    const L=[...Ed.values()].filter(r=>r.n===1),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(L.length*6),3));
+    const l=new T.LineSegments(g,new T.LineBasicMaterial({color:0xff2020,depthTest:false}));l.renderOrder=999;l.frustumCulled=false;fig.group.parent.add(l);return {l,L,fig};}
   const goKey=d=>{const K=clip().poses,t=curT();pauseNow();let i=d>0?K.findIndex(k=>k[0]>t+1e-3):-1;if(d<0) for(let j=K.length-1;j>=0;j--) if(K[j][0]<t-1e-3){i=j;break;}
     if(i<0) i=d>0?0:K.length-1;fig.t=K[i][0];sel=i;};
   $('alPrev').onclick=()=>goKey(-1);$('alNext').onclick=()=>goKey(1);
@@ -178,11 +185,17 @@ const start=()=>{
   const toNdc=e=>{const r=R.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));return r;};
   function pickH(e){if(!showH||play) return -1;const r=toNdc(e),HW=hWorld();let b=-1,bd=18;HW.forEach((p,i)=>{const q=p.clone().project(cam),x=(q.x+1)/2*r.width+r.left,y=(1-q.y)/2*r.height+r.top,d=Math.hypot(x-e.clientX,y-e.clientY);if(q.z<1&&d<bd){bd=d;b=i;}});
     if(b>=0) plane.setFromNormalAndCoplanarPoint(cam.getWorldDirection(V()),HW[b]);return b;}
-  R.domElement.addEventListener('pointerdown',e=>{const h=pickH(e);if(h>=0){dragH=h;hSel=h;snap();$('alHn').textContent=HN[h];}else drag=[e.clientX,e.clientY];});
+  R.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+  R.domElement.addEventListener('pointerdown',e=>{const h=e.button===0&&!e.shiftKey?pickH(e):-1;if(h>=0){dragH=h;hSel=h;snap();$('alHn').textContent=HN[h];}else drag=[e.clientX,e.clientY,e.button===2||e.shiftKey];});
+  // (doppio clic sulla figura: la vista gira attorno a quel punto e si avvicina; doppio clic sullo sfondo: torna sulla figura)
+  R.domElement.addEventListener('dblclick',e=>{toNdc(e);ray.setFromCamera(ndc,cam);const ms=[];fig.group.traverse(o=>{if(o.isMesh&&o.visible) ms.push(o);});const h=ray.intersectObjects(ms,false)[0];
+    if(h){O.px=h.point.x-O.cx;O.py=h.point.y-O.ty;O.pz=h.point.z-O.cz;O.dist=Math.min(O.dist,.7);}else{O.px=O.py=O.pz=0;}});
   addEventListener('pointerup',()=>{drag=null;dragH=-1;});
   addEventListener('pointermove',e=>{if(dragH>=0){toNdc(e);ray.setFromCamera(ndc,cam);const X=V();if(ray.ray.intersectPlane(plane,X)) hSet(dragH,X);return;}
-    if(!drag) return;O.yaw-=(e.clientX-drag[0])*.008;O.pitch=clamp(O.pitch+(e.clientY-drag[1])*.006,-.2,1.45);drag=[e.clientX,e.clientY];});
-  R.domElement.addEventListener('wheel',e=>{O.dist=clamp(O.dist*(e.deltaY>0?1.1:.9),.6,9);e.preventDefault();},{passive:false});
+    if(!drag) return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
+    if(drag[2]){const k=O.dist*.0018,r=V().setFromMatrixColumn(cam.matrixWorld,0),u=V().setFromMatrixColumn(cam.matrixWorld,1);O.px-=(r.x*dx-u.x*dy)*k;O.py-=(r.y*dx-u.y*dy)*k;O.pz-=(r.z*dx-u.z*dy)*k;}
+    else{O.yaw-=dx*.008;O.pitch=clamp(O.pitch+dy*.006,-1.45,1.5);}drag=[e.clientX,e.clientY,drag[2]];});
+  R.domElement.addEventListener('wheel',e=>{O.dist=clamp(O.dist*(e.deltaY>0?1.1:.9),.25,9);e.preventDefault();},{passive:false});
   addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range'&&e.target.type!=='checkbox'){e.stopImmediatePropagation();return;}
     const stop=()=>{e.preventDefault();e.stopImmediatePropagation();};
     if(e.code==='Space'){play=!play;panelSync();stop();}
@@ -211,11 +224,14 @@ const start=()=>{
     const d=c.dur,tt=curT();$('alTime').textContent=tt.toFixed(2)+' / '+d+' s · '+c.poses.length+' chiavi'+(keyIndex(tt)>=0?' · su una chiave':'');
     if(++frameN%5===0) slSync(p);drawTl();
     sk.visible=showSk;if(showSk) skeleton();
+    if(showBo&&(!boE||boE.fig!==fig)){if(boE){boE.l.parent.remove(boE.l);boE.l.geometry.dispose();}boE=bordiAperti();}
+    if(boE){boE.l.visible=showBo;if(showBo){const A=boE.l.geometry.attributes.position,v=V();fig.group.updateMatrixWorld(true);
+      boE.L.forEach((r,i)=>{for(const [j,ix] of [[0,r.a],[1,r.b]]){v.fromBufferAttribute(r.m.geometry.attributes.position,ix);r.m.applyBoneTransform(ix,v);v.applyMatrix4(r.m.matrixWorld);A.setXYZ(i*2+j,v.x,v.y,v.z);}});A.needsUpdate=true;}}
     hPts.visible=showH&&!play;if(hPts.visible){hWorld().forEach((q,i)=>{q.toArray(hP,i*3);hCol.set(i===hSel?[1,.2,.2]:HC[i],i*3);});hG.attributes.position.needsUpdate=hG.attributes.color.needsUpdate=true;}
     const w=innerWidth,h=innerHeight;cam.aspect=w/h;
     {const gp=fig.group.position,tx=gp.x+p.p[0],tz=gp.z+p.p[2],far=Math.hypot(tx-O.cx,tz-O.cz)>1.2;if(dragH<0){O.cx=far?tx:O.cx+(tx-O.cx)*.06;O.cz=far?tz:O.cz+(tz-O.cz)*.06;}}
-    cam.position.set(O.cx+Math.sin(O.yaw)*Math.cos(O.pitch)*O.dist,O.ty+Math.sin(O.pitch)*O.dist,O.cz+Math.cos(O.yaw)*Math.cos(O.pitch)*O.dist);
-    cam.lookAt(O.cx,O.ty,O.cz);cam.setViewOffset(w,h,20,50,w,h);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+    {const X=O.cx+O.px,Y=O.ty+O.py,Z=O.cz+O.pz;cam.position.set(X+Math.sin(O.yaw)*Math.cos(O.pitch)*O.dist,Y+Math.sin(O.pitch)*O.dist,Z+Math.cos(O.yaw)*Math.cos(O.pitch)*O.dist);
+    cam.lookAt(X,Y,Z);cam.near=Math.min(.05,O.dist*.1);}cam.setViewOffset(w,h,20,50,w,h);cam.updateProjectionMatrix();cam.updateMatrixWorld();
     R.shadowMap.needsUpdate=true;R.setRenderTarget(null);R.setViewport(0,0,R.domElement.width/R.getPixelRatio(),R.domElement.height/R.getPixelRatio());R.render(S,cam);}};
   build();window.__ANIM.on=true;
   // (movenze salvate e da motion capture: gioco/movenze/indice.json)
