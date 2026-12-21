@@ -1382,7 +1382,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.433 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.434 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -6526,11 +6526,11 @@ function disposeMaterial(mat){
 //  oltre cui il pubblico passa alla copia più leggera.
 // I livelli li cambia qltFrame, da solo, quando il PC non tiene i 60)
 const QLT={liv:0,riflessi:3,vicini:26,lontani:24,ombra:4,minuti:120};
-const QLT_LIV=[[3,26,24,4,120],[6,14,18,8,70],[1e9,8,14,14,48],[1e9,5,10,24,34]];   // (minuti: distanza oltre cui i pezzi piccoli dello scenario fuso non si disegnano)
+const QLT_LIV=[[3,26,24,4,120],[6,14,18,8,105],[1e9,8,14,14,85],[1e9,5,10,24,65]];   // (minuti: distanza oltre cui i pezzi piccoli dello scenario fuso non si disegnano; 21-12-2026: prima 70/48/34, «elementi in lontananza che compaiono»)
 // (dal livello 2: il terreno non fa ombra su se stesso e gli alberi non vicinissimi non la fanno; anche a ogni pista nuova)
 function qltOmbre(){if(LITE) return;const si=QLT.liv<2;if(groundMesh) groundMesh.traverse(o=>{if(o.isMesh) o.castShadow=si;});if(TREEX&&TREEX.lv&&TREEX.lv[1]) for(const k in TREEX.lv[1]) for(const m of TREEX.lv[1][k].meshes) m.castShadow=si;}
 function qltLivello(l){l=Math.max(0,Math.min(3,l));if(l===QLT.liv) return;QLT.liv=l;[QLT.riflessi,QLT.vicini,QLT.lontani,QLT.ombra,QLT.minuti]=QLT_LIV[l];
-  qltOmbre();}
+  if(!running) qltOmbre();}   // (21-12-2026, «le ombre anche vicino cambiano spesso»: in gara le ombre di terreno e alberi non si accendono e spengono; si allineano al prossimo stage)
 // ================= SCENARIO FUSO =================
 // Alla partenza e all'arrivo si disegnavano 1200-1400 pezzi a fotogramma (scena, ombre, riflessi), quasi tutti fermi e piccoli: pali, transenne, tavoli,
 // cornici, auto parcheggiate. A pista caricata quelli che non cambiano mai si fondono in poche mesh, a zone di FUSI_Z così l'inquadratura ne scarta lo stesso:
@@ -24001,7 +24001,7 @@ function loadStage(n,c){
   stageNumEl.textContent=n;surfEl.textContent=COURSES[course].name+' · '+surface.name+' · '+curLight.label;
   updateHudMode();
   timeEl.textContent='0.0s';
-  fondiScenario();scene.updateMatrixWorld(true);fermaScenario();markDetail();if(QLT.liv) qltOmbre();
+  fondiScenario();scene.updateMatrixWorld(true);fermaScenario();markDetail();qltOmbre();if(!LITE) ombreMisura(DYN.k<.75?2048:4096);   // (ombre: livello e risoluzione decisi qui, non in gara)
 }
 // le azioni del pannello valgono solo se il pannello è visibile (niente doppie conferme tastiera+click)
 function startGame(){if(overlay.classList.contains('hide')&&!titleOpen())return;mobileFS();hideTitle();initAudio();gameMode='career';oMenu.style.display='none';legend.style.display='none';stageTimes=[];overlay.classList.add('hide');oList.style.display='none';LOADUI.run(()=>{loadStage(1);running=true;beginCountdown();},1,COURSE_ORDER[0]);}
@@ -32152,7 +32152,7 @@ function titleViewOffset(){
 }
 // risoluzione adattiva (solo grafica leggera): ogni ~1,5 s guarda la durata media dei fotogrammi; se si scende
 // sotto i ~48 fps abbassa la risoluzione, se si viaggia pieni la rialza piano (dopo un calo aspetta un po')
-const DYN={k:1,acc:0,n:0,last:0,hold:0};
+const DYN={k:1,acc:0,n:0,last:0,hold:0,lenti:0};
 // sul computer (opzione «Fluidità automatica», accesa): stesso principio, al secondo. js = ms di processore del fotogramma, gpu = ms della scheda video
 // (misurati ogni tanto). Su: solo se c'è margine per il passo prima, e se poi si ricade si aspetta ogni volta il doppio. Quello che va bene si ricorda
 let OPT_AUTOQ=true;try{OPT_AUTOQ=localStorage.getItem('dmAutoQ')!=='0';const q=JSON.parse(localStorage.getItem('dmAutoQ2')||'null');if(OPT_AUTOQ&&!LITE&&q){DYN.k=Math.max(.5,Math.min(1,+q[0]||1));QLT._ini=q[1]|0;}}catch(e){}
@@ -32165,19 +32165,22 @@ function gpuInizia(){if(LITE||!OPT_AUTOQ) return false;const gl=renderer.getCont
 const gpuFine=()=>{renderer.getContext().endQuery(GPUM.x.TIME_ELAPSED_EXT);};
 function dynPC(now,d){
   if(QLT._ini!==undefined){const l=QLT._ini;QLT._ini=undefined;qltLivello(l);if(DYN.k<1) applyResolution();}
-  if(fusiGroup&&camFrame%20===0){const x=QLT.minuti,p=camera.position;for(const m of fusiGroup.children) if(m.userData.poco){const s=m.geometry.boundingSphere;m.visible=p.distanceToSquared(s.center)<(x+s.radius)*(x+s.radius);}}
+  if(fusiGroup&&camFrame%20===0){const x=QLT.minuti,p=camera.position;for(const m of fusiGroup.children) if(m.userData.poco){const s=m.geometry.boundingSphere,r=x+s.radius+(m.visible?12:0);m.visible=p.distanceToSquared(s.center)<r*r;}}   // (12 di margine: al bordo non compare e sparisce di continuo)
   if(titleOpen()) DYN.kno=false;
   const gara=(running||finishing||replayMode)&&!paused&&!titleOpen();if(!gara||d>120||document.hidden){DYN.acc=DYN.n=0;DYN.da=now+1500;return;}
   if(now<(DYN.da||0)) return;DYN.acc+=d;DYN.n++;if(DYN.acc<1000) return;const avg=DYN.acc/DYN.n;DYN.acc=DYN.n=0;const k0=DYN.k,l0=QLT.liv;
   // (prova: la risoluzione è appena scesa pur sembrando il processore il freno; se non è servito si torna dov'era e non si riprova fino al prossimo stage)
   if(DYN.prova){const q=DYN.prova;DYN.prova=null;if(avg>q.avg*.94){DYN.k=q.k;DYN.kno=true;DYN.hold=now+20000;}}
+  else if(avg>18&&++DYN.lenti<2){}   // (21-12-2026: si abbassa solo se resta lento per due secondi di fila, non per uno scatto)
   else if(avg>18){   // (sotto i 56 circa)
+    DYN.lenti=0;
     const cpu=DYN.js>avg*.62;
     if(!cpu&&DYN.k>.5) DYN.k=Math.max(.5,DYN.k-(avg>26?.16:.08));else if(QLT.liv<3) qltLivello(QLT.liv+1);else if(DYN.k>.5&&!DYN.kno){DYN.prova={k:DYN.k,avg};DYN.k=Math.max(.5,DYN.k-.16);}
     if(now-(DYN.su||-1e9)<12000) DYN.att=Math.min(240000,(DYN.att||20000)*2);DYN.hold=now+(DYN.att||20000);}
   else if(avg<17.4&&now>DYN.hold&&(DYN.k<1||QLT.liv)){const kk=Math.min(1,DYN.k+.08),g=DYN.gpu?DYN.gpu*(kk*kk)/(DYN.k*DYN.k):avg*.6;
     if(DYN.k<1&&g<12.5){DYN.k=kk;DYN.su=now;}else if(QLT.liv&&DYN.js<9.5){qltLivello(QLT.liv-1);DYN.su=now;}DYN.hold=now+(DYN.att||20000);}
-  if(DYN.k!==k0){ombreMisura(DYN.k<.75?2048:4096);applyResolution();}if(DYN.k!==k0||QLT.liv!==l0) dynSalva();}
+  if(avg<=18) DYN.lenti=0;
+  if(DYN.k!==k0) applyResolution();if(DYN.k!==k0||QLT.liv!==l0) dynSalva();}   // (la risoluzione delle ombre cambia solo al caricamento dello stage: in gara la nitidezza saltava)
 function ombreMisura(n){const S=sun.shadow;if(S.mapSize.x===n) return;S.mapSize.set(n,n);if(S.map){S.map.dispose();S.map=null;}}
 function dynResFrame(){
   if(camFrame%45===0&&FUSI_PILE.length) fusiPileGuarda();
@@ -33120,7 +33123,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.433'),()=>window.__ALIENI);
+window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.434'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
@@ -33130,7 +33133,7 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.creat
   if(/[?&]canto\b/.test(location.search)){const sc=document.createElement('script');sc.src='canto.js?v='+Date.now();document.body.appendChild(sc);}
 }
 // (sfida a due giocatori: duello.js, solo nel programma per Windows; nel browser la voce del menu non c'è)
-if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.433',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
+if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.434',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
 updateScene();// app installata (PWA): il service worker conserva gioco e motore 3D per giocare anche offline (solo su https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 requestAnimationFrame(loop);},0);})();
