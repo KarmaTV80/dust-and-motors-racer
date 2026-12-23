@@ -1382,7 +1382,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.436 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.437 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -6621,7 +6621,9 @@ function fondiScenario(){
 }
 // (dopo: lo scenario non si guarda più a ogni fotogramma per vedere se si è mosso. Solo i rami che ci sono adesso: quelli aggiunti in gara, come gli
 // striscioni della festa, si muovono come sempre)
-function fermaScenario(){for(const R of [decorGroup,crowdGroup,startGate,finishGate,splitGroup,structGroup,seaGroup,lampGroup,groundMesh,fusiGroup]) if(R){if(!R.isGroup||!R.children.length) R._fermo=true;else for(const k of R.children) k._fermo=true;}}
+function fermaScenario(){for(const R of [decorGroup,crowdGroup,startGate,finishGate,splitGroup,structGroup,seaGroup,lampGroup,groundMesh,fusiGroup]) if(R){if(!R.isGroup||!R.children.length) R._fermo=true;else for(const k of R.children) k._fermo=true;}
+  // (fari di Big Sur: la torre sta ferma, ma il fascio e la sua luce girano; prima restavano fermi con tutto il resto)
+  for(const p of COASTFX.lights) sveglia(p.parent);if(COASTFX.spot){sveglia(COASTFX.spot);sveglia(COASTFX.spot.target);}}
 function disposeObject(obj){
   if(!obj) return;
   scene.remove(obj);
@@ -15170,15 +15172,38 @@ function addWheels(model,list,noCoil){
     wh.pivot.position.set(wd.x,wd.r,wd.z);
     // ammortizzatore con la molla elicoidale, all'interno della ruota (si vede nel passaruota e da dietro);
     // (non sul buggy: lì le sospensioni a vista vanno dal telaio al mozzo, vedi buildBuggy)
-    if(!noCoil){const sd=Math.sign(wd.x),x0=-sd*(wd.w*0.5+0.045),h0=0.02,h1=wd.r*1.35,pts=[];
-     for(let k=0;k<=72;k++){const t=k/72,a=t*Math.PI*2*6;pts.push(new THREE.Vector3(x0+Math.cos(a)*0.032,h0+0.03+(h1-h0-0.06)*t,Math.sin(a)*0.032));}
-     part(wh.pivot,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),144,0.006,5),SPRING_MAT,0,0,0);
-     part(wh.pivot,new THREE.CylinderGeometry(0.016,0.016,h1-h0,8),CM.darkMetal,x0,(h0+h1)/2,0);
-     part(wh.pivot,new THREE.CylinderGeometry(0.04,0.04,0.012,12),CM.darkMetal,x0,h1-0.02,0);}
+    // (23-12-2026, utente: «si vedono le sospensioni che escono dalla carrozzeria»: la molla era un pezzo rigido alto 1,35 raggi che
+    // saliva con la ruota e già a riposo bucava il cofano di 3 cm. Ora la cima è ferma sotto la scocca, vedi molleFit, e la molla si
+    // accorcia e si allunga con la ruota, vedi molleAgg: g = molla e stelo, alti H a scala 1, cap = piattello in cima)
+    if(!noCoil){const sd=Math.sign(wd.x),x0=-sd*(wd.w*0.5+0.045),h0=0.02,H=wd.r*1.35-h0,pts=[];
+     for(let k=0;k<=72;k++){const t=k/72,a=t*Math.PI*2*6;pts.push(new THREE.Vector3(x0+Math.cos(a)*0.032,0.03+(H-0.06)*t,Math.sin(a)*0.032));}
+     const g=new THREE.Group();g.position.y=h0;wh.pivot.add(g);
+     part(g,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),144,0.006,5),SPRING_MAT,0,0,0);
+     part(g,new THREE.CylinderGeometry(0.016,0.016,H,8),CM.darkMetal,x0,H/2,0);
+     const cap=part(wh.pivot,new THREE.CylinderGeometry(0.04,0.04,0.012,12),CM.darkMetal,x0,h0+H-0.008,0);
+     wh.molla={g,cap,x0,h0,H,T:h0+H+wd.r};}
     wh.rest={x:wd.x,z:wd.z};wh.tw=wd.w;
     wh.front=wd.z>0;
     model.root.add(wh.pivot);model.wheels.push(wh);
   }
+}
+// cima delle molle sotto la scocca: dal centro della ruota un raggio verso l'alto sulla carrozzeria (cofano, passaruota interno);
+// la cima sta 2,5 cm sotto il primo punto toccato, mai più in alto di prima. I gruppi delle molle vanno in B.userData (così
+// mergeStaticParts li tiene interi e li unisce solo al loro interno)
+function molleFit(md){
+  const B=md.body,ms=[],rc=new THREE.Raycaster(),L=[];md.root.updateMatrixWorld(true);
+  B.traverse(o=>{if(o.isMesh&&o.visible&&!(o.material&&!Array.isArray(o.material)&&o.material.transparent&&o.material.opacity<0.6)) ms.push(o);});
+  for(const w of md.wheels){const q=w.molla;if(!q) continue;
+    const o=md.root.localToWorld(new THREE.Vector3(w.rest.x+q.x0,w.r+0.03,w.rest.z));rc.set(o,new THREE.Vector3(0,1,0).transformDirection(md.root.matrixWorld));rc.far=2;
+    const h=rc.intersectObjects(ms,false)[0];if(h){const y=md.root.worldToLocal(h.point.clone()).y-0.025;q.T=Math.min(q.T,y);}
+    L.push(q.g,q.cap);}
+  B.userData.molle=L;molleAgg(md);
+}
+// ogni fotogramma (placeWheels): molla e stelo dalla ruota alla cima ferma (che sale con la carrozzeria alzata nel disegno)
+function molleAgg(md){
+  const by=md.body.position.y;
+  for(const w of md.wheels){const q=w.molla;if(!q) continue;const L=Math.max(0.03,q.T+by-w.pivot.position.y-q.h0);
+    q.g.scale.y=L/q.H;q.cap.position.y=q.h0+L-0.008;}
 }
 // casco integrale da rally (centro in x,y,z, il davanti verso +z): calotta allungata e aperta sotto, mentoniera,
 // apertura della visiera con la visiera fumé e i perni, presa d'aria sulla fronte, spoiler dietro, riga nel colore
@@ -16304,7 +16329,20 @@ function racingDash(B,o,cock,yc,z1){
   // 3 cm sotto, dove stanno i perni dei tergicristalli, e 7 cm più avanti arriva a 1,5 cm sotto il cofano, senza mai uscirne)
   const ends=[0,0.14,0.28,0.42,0.56,0.7,0.85,1].map(q=>{const x=q*(o.inW-0.03);for(let z=0.28;z<0.6;z+=0.012){const h=bodyTopAt(B,x,z);if(h>0&&h<y+0.12){const h2=bodyTopAt(B,x,z+0.07);return [z,h-0.032,(h2>0?Math.min(h,h2):h)-0.016];}}return [z1,yc,yc];});
   const EQ=[0,0.14,0.28,0.42,0.56,0.7,0.85,1],endAt=(x,c)=>{const q=Math.min(1,Math.abs(x)/(o.inW-0.03));let i=0;while(i<6&&q>EQ[i+1]) i++;const f=(q-EQ[i])/(EQ[i+1]-EQ[i]),v=ends[i][c]+(ends[i+1][c]-ends[i][c])*f;return c===2?Math.min(v,ends[i][c]+0.004,ends[i+1][c]+0.004):v;};
-  part(B,gridGeo(xs.map(x=>Array.from({length:10},(_,k)=>{if(k===9) return [x,endAt(x,2),endAt(x,0)+0.07];const t=k/8,l=lip(x),s=t*t*(3-2*t);return [x,l+(endAt(x,1)-l)*s+0.004*Math.sin(Math.PI*Math.min(1,t*3)),FZ-0.006+(endAt(x,0)-FZ+0.006)*t];})),true),D.plastic,0,0,0);
+  // (23-12-2026, utente: «i buchi sono del piano della plancia, ai lati vicino ai montanti»: il bordo in fondo restava 2-3 cm sotto il cofano e
+  // di lato la plancia finiva prima della fiancata; di lì si vedevano gomme e strada. Ora in fondo un gradino sale fino a 3 mm sotto la
+  // lamiera, punto per punto, e ai lati un piano continua fino alla fiancata, lungo la plancia e sopra il pannello della portiera)
+  const sotto=(x,z,y)=>{let h=9;for(const dz of [-0.008,0,0.008]){const q=bodyTopAt(B,x,z+dz);if(q>0) h=Math.min(h,q);}return h<y+0.07?Math.max(y,h-0.003):y;};
+  const riga=(x,k)=>{if(k>=9){const z=endAt(x,0)+0.07,y=endAt(x,2);return k===9?[x,y,z]:[x,sotto(x,z+0.004,y),z+0.004];}const t=k/8,l=lip(x),s=t*t*(3-2*t);return [x,l+(endAt(x,1)-l)*s+0.004*Math.sin(Math.PI*Math.min(1,t*3)),FZ-0.006+(endAt(x,0)-FZ+0.006)*t];};
+  part(B,gridGeo(xs.map(x=>Array.from({length:11},(_,k)=>riga(x,k))),true),D.plastic,0,0,0);
+  {const bt=o.dashY+0.032,zp=o.aZ0+0.03,za=o.tubZ0||o.hoopZ-0.22;
+   // (fiancata alla quota y o poco sotto, dove il finestrino scende di più)
+   const fianco=(z,y)=>{for(let d=0;d<=0.1;d+=0.01){const h=bodyHalfAt(B,z,y-d);if(h!==null&&h>X1+0.004) return [h-0.01,y-d];}return [X1+0.004,y];};
+   for(const s of [-1,1]){const R=[];for(let k=0;k<8;k++){const z=za+(FZ-0.012-za)*k/8;R.push([X1-0.004,bt,z]);}
+     for(let k=0;k<=10;k++){const q=riga(X1,k);R.push([X1-0.004,q[2]<=zp+0.03?Math.max(q[1],bt):q[1],q[2]]);}
+     const A=R.map(q=>[s*q[0],q[1],q[2]]),E=R.map((q,i)=>{const f=fianco(q[2],q[1]),yy=i===R.length-1?sotto(f[0]-0.01,q[2],f[1]):f[1];return [s*f[0],yy,q[2]];});
+     const M=A.map((a,i)=>[(a[0]+E[i][0])/2,i===R.length-1?sotto((a[0]+E[i][0])/2,a[2],Math.min(a[1],E[i][1])):(a[1]+E[i][1])/2,a[2]]);
+     part(B,gridGeo([A,M,E],s>0),D.plastic,0,0,0);}}
   bentTube(B,INT.rubber,xs.filter((_,i)=>i%2===0).map(x=>[x,lip(x)-0.004,FZ-0.006]),0.0085,false,30);
   const pn=new THREE.Group();pn.position.set(0,y,FZ);B.add(pn);
   {const sh=new THREE.Shape();sh.moveTo(-X1,yb-y);sh.lineTo(X1,yb-y);for(const x of xs.slice().reverse()) sh.lineTo(x,lip(x)-0.004-y);part(pn,new THREE.ExtrudeGeometry(sh,{depth:0.008,bevelEnabled:false}),o.dashMat||INT.panel,0,0,0);}
@@ -17850,6 +17888,7 @@ function buildCarModel(c){
       if(SHARED_MATS.has(m)){if(!DS_COPY.has(m)){const d=m.clone();d.side=THREE.DoubleSide;carEnvMats.push(d);DS_COPY.set(m,d);}return DS_COPY.get(m);}
       m.side=THREE.DoubleSide;m.needsUpdate=true;return m;};
     o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material);});
+  molleFit(md);
   mergeStaticParts(md);md.root.traverse(o=>{if(o.isMesh) accorpaGruppi(o);});
   md.root.position.y=-CAR_BASE_Y+0.02;
   grimeAll(md.root);   // (sporco e neve sulla carrozzeria, vedi GRIME)
@@ -25413,10 +25452,10 @@ function roadSU(x,y){
 // (hoverStep) e, ferma nei menu, verticalInit; il replay lo rilegge dalla registrazione.
 // SUS: quanto le ruote disegnate salgono (up) e scendono (down) rispetto al riposo (mondo; up = spazio nel passaruota)
 const SUS={up:0.12,down:0.16};
-// (24-12-2026) quanto può salire la ruota (mondo, sopra la quota a riposo) prima che la gomma esca dalla carrozzeria: misurato a vista,
-// [davanti, dietro]. Utente: «la WRC con le sospensioni compenetrate nella macchina». Prima valeva SUS.up+0,03 = 0,15 per tutte: la WRC
-// tocca il parafango a 0,07, la Coupé buca il cofano da 0,11. Il buggy non ha parafanghi. Lo usa placeWheels (solo disegno)
-const PASSARUOTA={hatch:[0.065,0.065],classic:[0.10,0.12],raid:[0.11,0.11],buggy:[0.15,0.15]};
+// (23-12-2026) quanto può salire la ruota (mondo, sopra la quota a riposo) prima che la gomma esca dalla lamiera, [davanti, dietro]: misurato
+// vertice per vertice con luce_gomma.js, davanti anche a ruote sterzate, meno 4 mm. (Prima erano valori presi a vista: la Coupé a 0,10 bucava il
+// parafango col battistrada.) Il buggy non ha parafanghi. Lo usa placeWheels (solo disegno)
+const PASSARUOTA={hatch:[0.04,0.052],classic:[0.067,0.09],raid:[0.096,0.07],buggy:[0.15,0.15]};
 const passaruota=(id,dietro)=>(PASSARUOTA[id]||[SUS.up+0.03,SUS.up+0.03])[dietro?1:0];
 const VB={y:0,vy:0,p:0,vp:0,r:0,vr:0,init:false,contacts:4,ground:0,land:0};
 function wheelGround(w,c,s){
@@ -25468,6 +25507,7 @@ function placeWheels(){
   m.wheels.forEach((w,i)=>{if(X[i]===null) return;
     const yT=w.r+Math.max(-SUS.down+E,Math.min(passaruota(curCarId,w.rest.z<0)+E,X[i]));
     w.pivot.position.y+=(yT-w.pivot.position.y)*0.6;});
+  molleAgg(m);
 }
 
 // ================= BARICENTRO =================
@@ -33170,7 +33210,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.436'),()=>window.__ALIENI);
+window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.437'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
@@ -33180,7 +33220,7 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.creat
   if(/[?&]canto\b/.test(location.search)){const sc=document.createElement('script');sc.src='canto.js?v='+Date.now();document.body.appendChild(sc);}
 }
 // (sfida a due giocatori: duello.js, solo nel programma per Windows; nel browser la voce del menu non c'è)
-if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.436',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
+if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.437',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
 updateScene();// app installata (PWA): il service worker conserva gioco e motore 3D per giocare anche offline (solo su https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 requestAnimationFrame(loop);},0);})();
