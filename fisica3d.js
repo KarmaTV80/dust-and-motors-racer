@@ -190,7 +190,8 @@
     ];
     // bump stop: from the static compression (load / spring rate) plus the free travel above it
     this.axles[0].bumpStart = s.bumpStop > 0 ? loadF / kF + s.bumpStop : 0;
-    this.axles[1].bumpStart = s.bumpStop > 0 ? loadR / kR + s.bumpStop : 0;
+    var bsR = s.bumpStopRear > 0 ? s.bumpStopRear : s.bumpStop;   // (optional own value for the rear axle)
+    this.axles[1].bumpStart = bsR > 0 ? loadR / kR + bsR : 0;
     this.driveShareTotal = this.axles[0].driveShare + this.axles[1].driveShare;
     this.wheels = [this.axles[0].left, this.axles[0].right, this.axles[1].left, this.axles[1].right];
     for (var wi = 0; wi < 4; wi++) this.wheels[wi].index = wi;

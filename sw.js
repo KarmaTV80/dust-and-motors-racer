@@ -1,7 +1,7 @@
 // Dust & Motors: service worker per giocare anche senza connessione.
 // Il gioco (index.html) viene preso dalla rete quando c'è, così gli aggiornamenti arrivano subito;
 // offline si usa la copia salvata. Motore 3D, font e icone si salvano al primo avvio e poi restano.
-const CACHE = 'dust-motors-v11';   // v11: asfalto da fotografia
+const CACHE = 'dust-motors-v12';   // v12: foto di caricamento rifatte (gomme fuori dalla carrozzeria), fisica3d con tampone posteriore
 const CORE = [
   './',
   './index.html',
