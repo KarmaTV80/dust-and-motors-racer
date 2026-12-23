@@ -1188,7 +1188,7 @@ window.LOADUI=(()=>{
     // avanzamento vero dei modelli 3D (LoadingManager di three.js)
     progress(l,t){models=l;total=t;if(!ended){if(scriptDone) set(0.6+0.4*(t?l/t:1),0.3);bootCheck();}},
     // fine del codice del gioco: il menu è pronto, restano i modelli
-    script,senzaMotore,fisica:script('fisica3d.js?v=0.435',()=>window.VFAuto),   // (fisica dell'auto, vedi «FISICA 3D»)
+    script,senzaMotore,fisica:script('fisica3d.js?v=0.436',()=>window.VFAuto),   // (fisica dell'auto, vedi «FISICA 3D»)
     occupato:()=>busy,
     bootReady(){scriptDone=true;txt.textContent=TXT[lang()];set(0.6+0.4*(total?models/total:1),0.3);bootCheck();},
     run
@@ -1382,7 +1382,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.435 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.436 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -12637,6 +12637,9 @@ function bgCarParts(k){
     out.push({geo:o.geometry,mat,body,M:new THREE.Matrix4().multiplyMatrices(base,o.matrixWorld)});});
   return BGCAR_PARTS[n]=out;}
 const _ptb=new THREE.Box3();
+// (Costa Azzurra: il suolo vero del riferimento — strade e piazze del settore — dove c'è, se no il terreno disegnato; come le transenne del pubblico)
+const costaSuolo=(x,y)=>{const h=COSTA_SET.length?costaSecH(x,y):null;return h!==null&&h>=0.3?h:terrainMeshAt(x,y);};
+const PALI_A_TERRA=new Set(['fence','lamp','board','snowpole','bench','bin','gatepost']);
 function buildPropMeshes(props,theme){
   const grp=new THREE.Group(),dummy=new THREE.Object3D();dummy.rotation.order='YXZ';
   const lists=new Map();
@@ -12671,6 +12674,10 @@ function buildPropMeshes(props,theme){
     const X=p.x*S3,Z=p.y*S3,h=p.rot,ch=Math.cos(h),sh=Math.sin(h),yaw=-h;
     const s=p.s||1;
     let Y=terrainAt(p.x,p.y),gx=0,gz=0;
+    // (23-12-2026, utente: «questa staccionata di Big Sur è volante e l'auto si può incastrare dentro»: pali, lampioni, cartelloni e
+    //  paline sul terreno disegnato, dove la griglia è quella che si vede (vedi suoloVisto). Con la formula restavano sospesi fino a
+    //  1,9 m sui cigli di Big Sur e degli stage 14, 20, 23; ora che l'auto poggia sul terreno disegnato ci passava sotto)
+    if(PALI_A_TERRA.has(p.type)) Y=course===MONTE?costaSuolo(p.x,p.y):suoloVisto(p.x,p.y);
     // oggetti appoggiati: sul terreno così com'è disegnato (la griglia di triangoli, non la formula: prima tra le
     // due c'erano anche decine di centimetri e gli oggetti affondavano o restavano sospesi) e che seguono il
     // pendio: ogni pezzo sta alla quota del terreno sotto di sé (balle, tronchi e gomme si adagiano sulla scarpata)
@@ -14352,7 +14359,13 @@ function stdMat(o){const m=new THREE.MeshStandardMaterial(o);carEnvMats.push(m);
 // sporco sale dal basso (passaruota, minigonne, paraurti), è più fitto dietro, a schizzi e colature; la neve spazzata
 // dai cumuli si accumula sul muso, nei passaruota e sopra cofano e tetto. Lo fa lo shader di tutti i materiali
 // dell'auto, nelle coordinate del modello (uCarInv: dal mondo al modello dell'auto in uso)
-const GRIME={u:{uDirt:{value:0},uSnow:{value:0},uDirtCol:{value:new THREE.Color(0.45,0.37,0.27)},uDZ:{value:new THREE.Vector4()},uGSeed:{value:new THREE.Vector2()},uCarInv:{value:new THREE.Matrix4()}},bias:1};
+const GRIME={u:{uDirt:{value:0},uSnow:{value:0},uDirtCol:{value:new THREE.Color(0.45,0.37,0.27)},uDZ:{value:new THREE.Vector4()},uGSeed:{value:new THREE.Vector2()},uCarInv:{value:new THREE.Matrix4()},uCabMin:{value:new THREE.Vector3(9,9,9)},uCabMax:{value:new THREE.Vector3(-9,-9,-9)}},bias:1};
+// (23-12-2026, utente: «da dentro le auto i cruscotti hanno buchi e si intravede la pista»: erano le chiazze dello sporco sul cruscotto e
+//  sugli interni, che usano gli stessi materiali della carrozzeria. Dentro questo volume, nella terna del modello, niente sporco né neve:
+//  dalle portiere al tunnel, dal pavimento al tetto, da dietro i sedili alla base del parabrezza (misurati con raggi dagli occhi del pilota,
+//  prove cabina.js e vetri.js). Il buggy è aperto: niente volume, il roll-bar si sporca come fuori)
+const CABINA={hatch:[[-0.37,0.29,-0.9],[0.37,0.795,0.357]],classic:[[-0.4,0.276,-0.9],[0.4,0.785,0.339]],raid:[[-0.455,0.507,-0.9],[0.455,1.09,0.439]]};
+function cabinaSporco(id){const c=CABINA[id];if(c){GRIME.u.uCabMin.value.fromArray(c[0]);GRIME.u.uCabMax.value.fromArray(c[1]);}else{GRIME.u.uCabMin.value.set(9,9,9);GRIME.u.uCabMax.value.set(-9,-9,-9);}}
 function grimePatch(m){
   if(!m||m.userData.grime||!m.isMeshStandardMaterial||m.transparent&&m.opacity<0.6) return;
   m.userData.grime=m.onBeforeCompile===THREE.Material.prototype.onBeforeCompile||'proprio';   // (proprio: aveva già un suo shader; vedi autoNudo)
@@ -14368,11 +14381,11 @@ function grimePatch(m){
         #endif
         cw=modelMatrix*cw;vCarP=(uCarInv*cw).xyz;vCarN=normalize(mat3(uCarInv)*(mat3(modelMatrix)*cn));}`);
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-      uniform float uDirt;uniform float uSnow;uniform vec3 uDirtCol;uniform vec4 uDZ;uniform vec2 uGSeed;varying vec3 vCarP;varying vec3 vCarN;
+      uniform float uDirt;uniform float uSnow;uniform vec3 uDirtCol;uniform vec4 uDZ;uniform vec2 uGSeed;uniform vec3 uCabMin;uniform vec3 uCabMax;varying vec3 vCarP;varying vec3 vCarN;
       float gH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float gN(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.0-2.0*f);return mix(mix(gH(i),gH(i+vec2(1.0,0.0)),u.x),mix(gH(i+vec2(0.0,1.0)),gH(i+vec2(1.0,1.0)),u.x),u.y);}`)
       .replace('#include <roughnessmap_fragment>',`
-        vec3 GP=vCarP;vec3 GQ=GP+vec3(uGSeed,uGSeed.x*0.7);float gLow=1.0-smoothstep(0.12,0.8,GP.y),gRear=smoothstep(0.2,-1.1,GP.z);
+        vec3 GP=vCarP;vec3 GQ=GP+vec3(uGSeed,uGSeed.x*0.7);vec3 gC=step(uCabMin,GP)*step(GP,uCabMax);float gIn=gC.x*gC.y*gC.z;float gLow=1.0-smoothstep(0.12,0.8,GP.y),gRear=smoothstep(0.2,-1.1,GP.z);
         // (quanto sporco c'è in questo punto: una parte uguale dappertutto, il resto per zona (muso, coda, fiancate),
         // caricata dalla guida, vedi grimeUpdate)
         float gD=clamp(uDirt*0.5+uDZ.x*smoothstep(0.3,1.6,GP.z)+uDZ.y*smoothstep(-0.3,-1.6,GP.z)+uDZ.z*smoothstep(0.15,0.85,GP.x)+uDZ.w*smoothstep(-0.15,-0.85,GP.x),0.0,1.0);
@@ -14383,11 +14396,12 @@ function grimePatch(m){
         float gs=gn*0.7+gLow*0.85+gRear*0.25;
         float gSpl=step(0.8-0.08*gD,gN(GQ.zy*42.0+GQ.x*17.0))*smoothstep(0.75,0.2,GP.y)*smoothstep(0.1,0.4,gD);
         float gCov=clamp(smoothstep(1.55-gD*1.0,1.75-gD*1.0,gs)*0.92+gSpl*0.7+gD*0.1*(0.15+gLow),0.0,0.94);
+        gCov*=1.0-gIn;
         diffuseColor.rgb=mix(diffuseColor.rgb,uDirtCol*(0.7+0.55*gn),gCov);
         // neve a grumi sul muso, sul cofano e sul tetto (dove è piano), niente velo uniforme
         float sTop=smoothstep(0.45,0.8,vCarN.y)*smoothstep(1.3-uSnow*0.85,1.42-uSnow*0.85,gn+0.35)*(0.6+0.4*smoothstep(-0.3,0.8,GP.z));
         float sFr=smoothstep(0.55,1.05,GP.z)*smoothstep(0.85,0.25,GP.y)*smoothstep(1.15-uSnow*1.1,1.3-uSnow*1.1,gn+0.25);
-        float sCov=clamp(max(sTop,sFr),0.0,1.0);
+        float sCov=clamp(max(sTop,sFr),0.0,1.0)*(1.0-gIn);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.92,0.94,0.97),sCov);gCov=max(gCov,sCov);
         #include <roughnessmap_fragment>
         roughnessFactor=mix(roughnessFactor,0.92,gCov);`)
@@ -24695,7 +24709,7 @@ const GRIP3=2.5,GRAV3=9.81;
 const ENG3={idle:750,max:6700};   // (giri del motore di fisica3d.js: il suono li porta su IDLE_RPM…RED_RPM)
 // freno a mano: salita e discesa della forza (s), coppia per ruota posteriore (Nm, Hatch). Prova sulla ghiaia a 55 km/h in curva,
 // rotazione in più dopo 1 s: tocco di 0,2 s +4°, 0,35 s +26°, 0,6 s +33° (prima, tutto o niente a 8000 Nm: +21°, +35°, +40°)
-const HB3={sale:0.15,cala:0.08,coppia:4500};
+const HB3={sale:0.15,cala:0.08,coppia:3600};   // (23-12-2026, utente: «il freno a mano mi sembra ancora troppo aggressivo nel far girare il posteriore»: coppia 4500 -> 3600. WRC a 70 km/h, colpo di 0,3 s: +34° -> +13° di rotazione dopo 1 s rispetto al solo sterzo; prova freno_mano.js)
 const FIS3={auto:null,acc:0,scritto:null,cgRiposo:0,rest0:[],mw:null,geo:null,mu:1,dtUlt:1/60,spPrev:null,aria:false,vyMin:0,giu:0,hb:0};
 const _f3q=new THREE.Quaternion(),_f3qm=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2),
   _f3e=new THREE.Euler(0,0,0,'YXZ'),_f3v=new THREE.Vector3(),_f3qy=new THREE.Quaternion(),_f3ay=new THREE.Vector3(0,1,0);
@@ -24739,9 +24753,9 @@ function geometria3(){
     frontWeight:P.b/(P.a+P.b),driveRear:P.rear,gripScale:GRIP3,gravity:GRAV3,
     // tamponi di fine corsa poco prima che la ruota tocchi il passaruota disegnato (SUS.up): negli atterraggi forti la
     // sospensione non va oltre e la ruota disegnata non entra nel terreno
-    // (24-12-2026: per auto e per asse, 3,6 cm mondo prima del bordo del passaruota: nelle compressioni più forti il tampone cede ~3,5 cm.
-    //  Il buggy resta com'era; prima tutte a SUS.up*M_PER_W-0.05 = 0,088 mondo e la WRC arrivava a 0,11, gomma dentro al parafango)
-    bumpStop:id==='buggy'?SUS.up*M_PER_W-0.05:(passaruota(id,false)-0.036)*M_PER_W,bumpStopRear:id==='buggy'?0:(passaruota(id,true)-0.036)*M_PER_W,bumpStopRate:1e8*(CAR_MASS[id]||1230)/1230,   // (più rigidi sulle auto più pesanti)
+    // (23-12-2026: provati per un giorno tamponi a misura del passaruota di ogni auto; allo Stelvio la WRC su buche e cumuli schizzava in alto,
+    //  3 s in aria in 45 s contro 0,3. Tornati questi; la gomma non entra più nel parafango per la carrozzeria disegnata, vedi placeWheels)
+    bumpStop:SUS.up*M_PER_W-0.05,bumpStopRate:1e8*(CAR_MASS[id]||1230)/1230,   // (più rigidi sulle auto più pesanti)
     // freno a mano per ruota posteriore: tirato del tutto blocca anche sull'asfalto asciutto (aderenza ×2,5), a metà corsa solo
     // sui fondi smossi; cresce con il peso dell'auto e il raggio della ruota (la coppia che serve a bloccarla)
     maxHandbrakeTorque:HB3.coppia*(CAR_MASS[id]||1230)/1230*wr/0.35};
@@ -25401,7 +25415,7 @@ function roadSU(x,y){
 const SUS={up:0.12,down:0.16};
 // (24-12-2026) quanto può salire la ruota (mondo, sopra la quota a riposo) prima che la gomma esca dalla carrozzeria: misurato a vista,
 // [davanti, dietro]. Utente: «la WRC con le sospensioni compenetrate nella macchina». Prima valeva SUS.up+0,03 = 0,15 per tutte: la WRC
-// tocca il parafango a 0,07, la Coupé buca il cofano da 0,11. Il buggy non ha parafanghi. Lo usano la ruota disegnata e i tamponi della fisica
+// tocca il parafango a 0,07, la Coupé buca il cofano da 0,11. Il buggy non ha parafanghi. Lo usa placeWheels (solo disegno)
 const PASSARUOTA={hatch:[0.065,0.065],classic:[0.10,0.12],raid:[0.11,0.11],buggy:[0.15,0.15]};
 const passaruota=(id,dietro)=>(PASSARUOTA[id]||[SUS.up+0.03,SUS.up+0.03])[dietro?1:0];
 const VB={y:0,vy:0,p:0,vp:0,r:0,vr:0,init:false,contacts:4,ground:0,land:0};
@@ -25436,18 +25450,24 @@ function verticalInit(){
 // ruote: seguono il suolo entro la corsa della sospensione, in volo scendono a fine corsa
 function placeWheels(){
   const m=carModels[curCarId];
+  if(m&&m.body.position.y&&(flying()||HOVER.fold>0.001)) m.body.position.y=0;
   if(!m||flying()||HOVER.fold>0.001) return;   // (in volo le muove hoverVisual)
   const ta=replayMode?CARVIS.tip:0,crash=CRASH.on||!!CARVIS.q;   // (ta: auto su due ruote, solo nei replay registrati prima della 0.390)
+  // (23-12-2026) la gomma non entra nel parafango: le ruote (figlie di root, non della carrozzeria) seguono la fisica e restano a terra; quando
+  // una sale oltre il bordo del passaruota di quell'auto (PASSARUOTA), nel disegno si alza la carrozzeria (m.body) di quanto manca. Solo
+  // disegno: la fisica resta quella di sempre (con tamponi a misura del passaruota la WRC rimbalzava sulle buche dello Stelvio)
+  const X=[];let E=0;
   for(const w of m.wheels){
-    if(w.susX===undefined) continue;
+    if(w.susX===undefined){X.push(null);continue;}
     let x=w.susX;
     // ruote sollevate (lato alto su due ruote, o auto che rotola): sospensione a fine corsa
     if(crash||(Math.abs(ta)>0.03&&Math.sign(w.rest.x)===Math.sign(ta))) x=-SUS.down;
-    // (fino a 3 cm mondo oltre SUS.up: dove i tamponi della fisica 3D fermano gli atterraggi più forti della Rally Raid e del
-    //  buggy; nel passaruota c'è spazio, misurato a vista sulla Rally Raid a 23 cm)
-    const yT=w.r+Math.max(-SUS.down,Math.min(passaruota(curCarId,w.rest.z<0),x));   // (mai oltre il bordo del passaruota di quell'auto)
-    w.pivot.position.y+=(yT-w.pivot.position.y)*0.6;
+    X.push(x);E=Math.max(E,x-passaruota(curCarId,w.rest.z<0));
   }
+  E=Math.min(E,0.1);m.body.position.y+=(E-m.body.position.y)*0.6;
+  m.wheels.forEach((w,i)=>{if(X[i]===null) return;
+    const yT=w.r+Math.max(-SUS.down+E,Math.min(passaruota(curCarId,w.rest.z<0)+E,X[i]));
+    w.pivot.position.y+=(yT-w.pivot.position.y)*0.6;});
 }
 
 // ================= BARICENTRO =================
@@ -29804,7 +29824,7 @@ function updateScene(){
   OCC_U.uOccCam.value.copy(camera.position);
   // luci vere sulle lampade più vicine a ciò che si inquadra (poco davanti all'auto)
   lampFrame(cx+Math.cos(car.angle)*2.5,cz+Math.sin(car.angle)*2.5);
-  {const md=carModels[curCarId];if(md){md.root.updateWorldMatrix(true,false);GRIME.u.uCarInv.value.copy(md.root.matrixWorld).invert();}}   // (sporco: mondo → auto. Con i genitori: prima carGroup restava al fotogramma prima e lo sporco scivolava/sfarfallava sulla carrozzeria, fino a 79 cm in velocità)
+  {const md=carModels[curCarId];if(md){md.root.updateWorldMatrix(true,false);GRIME.u.uCarInv.value.copy(md.root.matrixWorld).invert();cabinaSporco(curCarId);}}   // (sporco: mondo → auto. Con i genitori: prima carGroup restava al fotogramma prima e lo sporco scivolava/sfarfallava sulla carrozzeria, fino a 79 cm in velocità)
 
   carProbeFrame();
   humVista();   // (pubblico entrato in quadro in questo fotogramma: vedi humVista)
@@ -30074,6 +30094,7 @@ window.addEventListener('keydown',e=>{if(e.code!=='F9') return;e.preventDefault(
 function postPass(mat,target){POST.quad.material=mat;renderer.setRenderTarget(target);renderer.render(POST.scene,POST.cam);}
 function postBlur(a,t){for(const [src,dst,x,y] of [[a,t,1,0],[t,a,0,1]]){PM_BLUR.uniforms.tD.value=src.texture;PM_BLUR.uniforms.uDir.value.set(x/src.width,y/src.height);postPass(PM_BLUR,dst);}}
 function bloomLevel(src,dst,tmp,th){PM_BRIGHT.uniforms.tD.value=src.texture;PM_BRIGHT.uniforms.uTh.value=th;postPass(PM_BRIGHT,dst);postBlur(dst,tmp);}
+const BLOOM_NEVE={soglia:0.92,forza:0.45};
 // al posto di renderer.render(scene,camera)
 function renderMain(cam){
   cam=cam||camera;
@@ -30083,9 +30104,13 @@ function renderMain(cam){
   renderer.setRenderTarget(POST.main);renderer.render(scene,cam);
   let src=POST.main;
   if(fx){fxPass(cam);if(!OPT_BLOOM){postPass(PM_FX,null);return;}postPass(PM_FX,POST.out);src=POST.out;}
-  bloomLevel(src,POST.b1,POST.b1t,0.8);bloomLevel(POST.b1,POST.b2,POST.b2t,-1);bloomLevel(POST.b2,POST.b3,POST.b3t,-1);
+  // (23-12-2026, utente: «allo Stelvio con il bloom la neve è talmente bianca che in alcuni tratti è troppo luminosa e si confonde»: sulla
+  //  neve quasi tutto supera la soglia di 0,8 e il bloom accendeva l'intero paesaggio, strada e bordi diventavano una cosa sola. Sulla neve
+  //  soglia più alta e bloom più debole: brillano luci e riflessi, non la neve. Prova neve_foto.js + bianco.py)
+  const neve=surface&&surface.scene==='snow'||!!(weatherOf(course).snow);
+  bloomLevel(src,POST.b1,POST.b1t,neve?BLOOM_NEVE.soglia:0.8);bloomLevel(POST.b1,POST.b2,POST.b2t,-1);bloomLevel(POST.b2,POST.b3,POST.b3t,-1);
   const U=PM_OUT.uniforms;U.tD.value=src.texture;U.tB1.value=POST.b1.texture;U.tB2.value=POST.b2.texture;U.tB3.value=POST.b3.texture;
-  U.uBl.value=curLight&&curLight.night?0.55:0.4;
+  U.uBl.value=(curLight&&curLight.night?0.55:0.4)*(neve?BLOOM_NEVE.forza:1);
   postPass(PM_OUT,null);
 }
 // --- aloni dei fari e dei fanalini ---
@@ -33145,7 +33170,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.435'),()=>window.__ALIENI);
+window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.436'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
@@ -33155,7 +33180,7 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.creat
   if(/[?&]canto\b/.test(location.search)){const sc=document.createElement('script');sc.src='canto.js?v='+Date.now();document.body.appendChild(sc);}
 }
 // (sfida a due giocatori: duello.js, solo nel programma per Windows; nel browser la voce del menu non c'è)
-if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.435',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
+if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.436',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
 updateScene();// app installata (PWA): il service worker conserva gioco e motore 3D per giocare anche offline (solo su https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 requestAnimationFrame(loop);},0);})();
