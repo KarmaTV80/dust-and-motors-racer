@@ -1382,7 +1382,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.437 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.438 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -1488,7 +1488,11 @@ window.LOADUI=(()=>{
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 <script type="module" onerror="LOADUI.senzaMotore()">
 import * as T from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {GLTFLoader as GLTFLoaderBase} from 'three/addons/loaders/GLTFLoader.js';
+// (modelli .glb compressi con gltfpack, originali in modelli-originali/. Il decoder sta nella cartella del gioco e non fra i file di three:
+// il programma per Windows ha solo quelli della sua cartella lib. Se non arriva il gioco parte lo stesso, coi modelli di riserva)
+let MeshoptDecoder=null;try{({MeshoptDecoder}=await import('./meshopt_decoder.module.js'));}catch(e){console.warn('decoder dei modelli non caricato:',e);}
+class GLTFLoader extends GLTFLoaderBase{constructor(m){super(m);if(MeshoptDecoder) this.setMeshoptDecoder(MeshoptDecoder);}}
 // colori come prima: niente conversioni automatiche, uscita lineare, luci con le intensità di una volta
 T.ColorManagement.enabled=false;
 // (luci vecchio stile: in three 0.160 la proprietà useLegacyLights scrive solo _useLegacyLights e stampa un avviso a ogni
@@ -12500,19 +12504,53 @@ function buildGrass(wps,theme){
   return grp;
 }
 const lift=(c,k)=>{const x=new THREE.Color(c).multiplyScalar(k);return new THREE.Color(Math.min(1,x.r),Math.min(1,x.g),Math.min(1,x.b)).getHex();};
+// (29-12-2026) case di campagna solo dove il terreno disegnato è quasi piano: sui pendii ripidi il basamento diventava una torre di pietra
+// alta anche 19 m. Chi ha più di CASA_DISL di dislivello sotto i muri si sposta nel punto libero più piano e vicino, girato semmai lungo il
+// pendio; se attorno non ce n'è, quella casa non si mette. Nessun numero a caso: stage sempre uguali. Va dopo buildGround e prima di buildDecor
+const CASA_DISL=1.3,CASA_K={farm:0.8,house:0.85,barn:0.78,chalet:0.82,shack:0.8};
+function caseInPiano(built){
+  const L=built.props,W=built.wps,X=XING.line,g=GROUND_GRID,NO=W.filter((w,k)=>k%2===0&&(w.tunnel||w.tunNear||w.noTree||w.struct));
+  const disl=(x,y,rot,p)=>{const k=CASA_K[p.type]/S3,a=p.w*k/2+3,b=p.d*k/2+3,c=Math.cos(rot),s=Math.sin(rot);let lo=1e9,hi=-1e9;
+    for(let u=-1;u<=1;u+=0.5) for(let v=-1;v<=1;v+=0.5){const h=terrainMeshAt(x+u*a*c-v*b*s,y+u*a*s+v*b*c);if(h<lo) lo=h;if(h>hi) hi=h;if(hi-lo>CASA_DISL) return 9;}return hi-lo;};
+  // (terreno tolto lontano dalla vista, vedi GROUND_TAGLI: lì niente case)
+  const tagliato=(x,y,m)=>{if(!g.cut) return false;for(const a of [-m,0,m]) for(const b of [-m,0,m]){const i=Math.floor((x+a-g.minX)/g.dx),j=Math.floor((y+b-g.minY)/g.dz);
+    if(i<0||j<0||i>=g.segX||j>=g.segZ||g.cut[j*g.segX+i]) return true;}return false;};
+  const raggio=p=>Math.max(p.fp||0,Math.hypot(p.w,p.d)/S3*0.45);
+  const libero=(x,y,p)=>{const R=raggio(p);if(tagliato(x,y,R+40)) return false;
+    if(COAST&&coastDc(x,y)<R+30) return false;let bd=1e9,bi=0;for(let k=0;k<W.length;k+=2){const w=W[k],d=Math.hypot(w.x-x,w.y-y)-w.half;if(d<bd){bd=d;bi=k;}}
+    if(bd<Math.max(60,R+25)||bd>260) return false;
+    for(const w of NO) if(Math.hypot(w.x-x,w.y-y)<w.half+76) return false;
+    if(course===MONTE&&(mtW(x,y)>0||costaSecIn(x,y)||monteReserved(x,y))) return false;   // (Costa Azzurra: solo fuori città, sulle montagne)
+    if(MONTE_CITY&&monteInBld(x,y,R+8)||JUNCS.length&&juncD(x,y)<R+10||rwWet(x,y,bi,bd)) return false;
+    for(const q of LEVELS) if(Math.hypot(q.x-x,q.y-y)<Math.max(q.w,q.d)*0.6+R) return false;
+    if(X) for(let s=X.s0;s<=X.s1;s+=30){const q=X.P(s);if(Math.hypot(q[0]-x,q[1]-y)<R+40) return false;}
+    for(const q of L) if(q!==p&&Math.hypot(q.x-x,q.y-y)<R+Math.max(q.fp||0,q.r||0,4)) return false;
+    return true;};
+  const via=new Set();
+  for(const p of L){if(!CASE_A_TERRA.has(p.type)||disl(p.x,p.y,p.rot,p)<=CASA_DISL&&!(MONTE_CITY&&monteInBld(p.x,p.y,raggio(p)))) continue;   // (via anche da dentro treni, monumenti ed edifici)
+    let best=null;
+    for(let d=16;d<=1200&&!(best&&d/200>best.v);d+=16) for(let k=0,n=Math.min(48,8+Math.floor(d/16)*2);k<n;k++){const a=k/n*6.2832+d,x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d,
+        pend=Math.atan2(terrainMeshAt(x,y+20)-terrainMeshAt(x,y-20),terrainMeshAt(x+20,y)-terrainMeshAt(x-20,y))+Math.PI/2;
+      for(const rot of [p.rot,pend]){const h=disl(x,y,rot,p),v=h+d/200;if(h<=CASA_DISL&&(!best||v<best.v)&&libero(x,y,p)) best={v,x,y,rot};}}
+    if(!best){via.add(p);continue;}
+    // (cortile di ~7 m senza alberi: i rami dei più grandi arrivavano ai muri)
+    p.x=best.x;p.y=best.y;p.rot=best.rot;const R=raggio(p),fuori=q=>Math.hypot(q.x-p.x,q.y-p.y)>R+(q.bush?8:42);built.trees=built.trees.filter(fuori);treesList=treesList.filter(fuori);bushesList=bushesList.filter(fuori);}
+  if(via.size) built.props=L.filter(p=>!via.has(p));
+}
 // ---------- edifici di campagna e di montagna: casolare, casa, fienile, baita, capanno ----------
 // In scala con auto e persone (porte da ~2 m, piani da ~3 m). Ogni edificio poggia su un basamento in pietra
 // che scende fino al punto più basso del terreno sotto di lui: sui pendii nessun angolo resta sospeso e il
 // pavimento è in piano. Dettagli: finestre con cornice, traversi, davanzale e persiane; porta con stipiti,
 // gradino e pensilina; spigoli in pietra, marcapiano, gronde, pluviali, comignolo, tetto sporgente con colmo.
 function buildHouse(p,part,ch,sh,Y){
-  const T=p.type,K={farm:0.8,house:0.85,barn:0.78,chalet:0.82,shack:0.8}[T]||0.8;
+  const T=p.type,K=CASA_K[T];
   const w=p.w*K,d=p.d*K,hh=(p.h||3)*K*(T==='farm'?0.92:1);
   const rnd=mulberry32((Math.floor(p.x*13.7)^Math.floor(p.y*7.3))|0);
-  // terreno sotto l'edificio (spigoli e mezzerie, un po' oltre i muri): quota più bassa e più alta
-  const gh=(lx,lz)=>terrainAt(p.x+(lx*ch-lz*sh)/S3,p.y+(lx*sh+lz*ch)/S3)-Y;
+  // terreno disegnato sotto l'edificio (griglia di punti, un po' oltre i muri): quota più bassa e più alta. (29-12-2026: prima
+  //  terrainAt, la formula: fino a ~1 m sopra o sotto il terreno che si vede, coi basamenti sospesi o la terra oltre il pavimento)
+  const gh=(lx,lz)=>terrainMeshAt(p.x+(lx*ch-lz*sh)/S3,p.y+(lx*sh+lz*ch)/S3)-Y;
   let b0=0,b1=0;
-  for(const [a,b] of [[1,1],[1,-1],[-1,1],[-1,-1],[0,1],[0,-1],[1,0],[-1,0]]){const v=gh(a*(w/2+0.35),b*(d/2+0.35));b0=Math.min(b0,v);b1=Math.max(b1,v);}
+  for(let a=-1;a<=1;a+=0.25) for(let b=-1;b<=1;b+=0.25){const v=gh(a*(w/2+0.35),b*(d/2+0.35));b0=Math.min(b0,v);b1=Math.max(b1,v);}
   const fl=b1+0.22;                                  // pavimento
   const stone=0x9c968b,stoneL=0xc9c2b4,frameC=0xece6da,glass=0x24303a,dark=0x3a2a1e;
   const wallC=T==='farm'?[0xecca92,0xf3dfb4,0xe8bea6,0xdcae80][p.col%4]:PROP_COL.wall[T==='farm'?'house':T][p.col%4];
@@ -12641,7 +12679,7 @@ function bgCarParts(k){
 const _ptb=new THREE.Box3();
 // (Costa Azzurra: il suolo vero del riferimento — strade e piazze del settore — dove c'è, se no il terreno disegnato; come le transenne del pubblico)
 const costaSuolo=(x,y)=>{const h=COSTA_SET.length?costaSecH(x,y):null;return h!==null&&h>=0.3?h:terrainMeshAt(x,y);};
-const PALI_A_TERRA=new Set(['fence','lamp','board','snowpole','bench','bin','gatepost']);
+const PALI_A_TERRA=new Set(['fence','lamp','board','snowpole','bench','bin','gatepost']),CASE_A_TERRA=new Set(['house','barn','chalet','shack','farm']);
 function buildPropMeshes(props,theme){
   const grp=new THREE.Group(),dummy=new THREE.Object3D();dummy.rotation.order='YXZ';
   const lists=new Map();
@@ -12680,6 +12718,7 @@ function buildPropMeshes(props,theme){
     //  paline sul terreno disegnato, dove la griglia è quella che si vede (vedi suoloVisto). Con la formula restavano sospesi fino a
     //  1,9 m sui cigli di Big Sur e degli stage 14, 20, 23; ora che l'auto poggia sul terreno disegnato ci passava sotto)
     if(PALI_A_TERRA.has(p.type)) Y=course===MONTE?costaSuolo(p.x,p.y):suoloVisto(p.x,p.y);
+    else if(CASE_A_TERRA.has(p.type)) Y=terrainMeshAt(p.x,p.y);   // (fienili, baite…: il terreno disegnato, vedi buildHouse)
     // oggetti appoggiati: sul terreno così com'è disegnato (la griglia di triangoli, non la formula: prima tra le
     // due c'erano anche decine di centimetri e gli oggetti affondavano o restavano sospesi) e che seguono il
     // pendio: ogni pezzo sta alla quota del terreno sotto di sé (balle, tronchi e gomme si adagiano sulla scarpata)
@@ -23980,6 +24019,7 @@ function loadStage(n,c){
   // cartelloni sotto un dosso o in cima a una scarpata rispetto alla strada: da lì non si vedrebbero, si tolgono
   {const L=built.props;for(let k=L.length-1;k>=0;k--){const p=L[k];if(p.type!=='board') continue;
     const n=nearestTrack(p.x,p.y),dh=terrainMeshAt(p.x,p.y)-n.elev;if(dh<-1.2||dh>2.5) L.splice(k,1);}}
+  caseInPiano(built);
   LAMPS.length=0;CASTERS.length=0;_lampOn.length=0;_lampDense=false;CROWD_FENCE.length=0;PACE.cur=null;PACE.from=0;PACE.i=-1;   // (lampioni, gallerie, torri faro, cartelloni e transenne del pubblico si registrano mentre si costruiscono)
   buildDecor(built.trees,built.posts,built.puddles,built.railRuns,built.props);
   buildRoadWear();   // (le tracce delle auto passate prima)
@@ -25513,7 +25553,7 @@ function placeWheels(){
 // ================= BARICENTRO =================
 // h: altezza del baricentro (mondo) di ogni auto: la usano la fisica 3D (abbassata con l'aderenza, vedi geometria3) e le
 // barre del garage. (tipOffset: l'auto su due ruote della vecchia fisica, solo per i replay registrati prima della 0.390)
-const ROLLOVER={hatch:{h:0.29},classic:{h:0.34},raid:{h:0.45},buggy:{h:0.3}};   // (23-12-2026, utente: «la WRC tende troppo facilmente ad andare su 2 ruote in curva»: baricentro -15%, una Rally1 vera lo ha molto basso)
+const ROLLOVER={hatch:{h:0.29},classic:{h:0.28},raid:{h:0.45},buggy:{h:0.3}};   // (23-12-2026, utente: «la WRC tende troppo facilmente ad andare su 2 ruote in curva»: baricentro -15%, una Rally1 vera lo ha molto basso; 30-12-2026: Coupé '70 0,34 -> 0,28, sull'asfalto si alzava in 9 manovre brusche su 12, ora in nessuna)
 function tipOffset(a,s,d){
   const cb=CAR_BASE_Y;
   return {dx:-s*d*(1-Math.cos(a))-cb*s*Math.sin(a),dy:d*Math.sin(a)-cb*(1-Math.cos(a))};
@@ -33210,7 +33250,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.437'),()=>window.__ALIENI);
+window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.438'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
@@ -33220,7 +33260,7 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.creat
   if(/[?&]canto\b/.test(location.search)){const sc=document.createElement('script');sc.src='canto.js?v='+Date.now();document.body.appendChild(sc);}
 }
 // (sfida a due giocatori: duello.js, solo nel programma per Windows; nel browser la voce del menu non c'è)
-if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.437',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
+if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.438',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
 updateScene();// app installata (PWA): il service worker conserva gioco e motore 3D per giocare anche offline (solo su https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 requestAnimationFrame(loop);},0);})();
