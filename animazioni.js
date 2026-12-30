@@ -16,7 +16,7 @@ const start=()=>{
   const R=G.renderer,S=new T.Scene();S.background=new T.Color(0xb9c3cc);S.fog=new T.Fog(0xb9c3cc,14,40);
   S.add(new T.HemisphereLight(0xdfe8f2,0x6a5f52,.5));const sun=new T.DirectionalLight(0xfff1dc,1.0);sun.position.set(3,6,4);sun.castShadow=true;
   // (bias largo: il corpo che si muove non fa strisce d'ombra tremolanti su sé stesso)
-  sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:.5,far:20});sun.shadow.bias=-.0015;sun.shadow.normalBias=.06;S.add(sun);
+  sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:.5,far:20});sun.shadow.bias=-.0015;sun.shadow.normalBias=.06;S.add(sun);
   // (pavimento a quadri di 50 cm)
   {const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#8f8d86';g.fillRect(0,0,512,512);
     g.strokeStyle='#77756f';g.lineWidth=2;for(let i=0;i<=512;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,512);g.moveTo(0,i);g.lineTo(512,i);g.stroke();}

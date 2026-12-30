@@ -1382,7 +1382,7 @@ window.LOADUI=(()=>{
   </div>
   <p class="titleRecord">Record: <b id="titleBest">--</b></p>
   <!-- numero di versione (0.NNN fino alla 1.0): si aggiorna a ogni pubblicazione -->
-  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.438 · beta</span></p>
+  <p class="titleVer" id="titleVer"><span>Versione</span> <span data-noi18n="1">0.439 · beta</span></p>
   <p class="titleFoot" id="titleFoot">▲▼ scegli · ◀▶ regola · Invio / A conferma · Esc / B indietro</p>
 </div>
 <div class="overlay hide" id="overlay">
@@ -16166,7 +16166,7 @@ function makePilot(o){
     toe.copy(ank);if(o.toes){const tv=o.toes[r.k>0?0:1];toe.x+=tv[0];toe.y+=tv[1];toe.z+=tv[2];}else{toe.x+=r.k*0.02*s;toe.y+=(0.108-0.085*(r.press||0))*s;toe.z+=0.22*s;}boneQuat(r.ft.quaternion,ank,toe,Yp);r.ft.position.copy(ank);r.ft.scale.setScalar(s);
     rel(r.th,_q1);half(r.hpH,hip,tRel,_q1);rel(r.sn,_q2);half(r.knH,knee,_q1,_q2);};
   // (tuta visibile anche dal rovescio, 21-12-2026: da una fessura si vedeva lo sfondo attraverso il pilota; ora si vede l'interno della tuta)
-  const suit=stdMat({map:suitTex(o.col,o.logos,o.size,!!G.collo),roughness:0.82,metalness:0.02,side:THREE.DoubleSide}),hm=physMat({map:helmTex({base:o.col.helm,acc:o.col.acc,c2:o.col.c2},o.logos[2],LITE?512:1024),metalness:0.35,roughness:0.28,clearcoat:1,clearcoatRoughness:0.05}),gl=stdMat({map:gloveTex(o.col),roughness:0.85});
+  const suit=stdMat({map:suitTex(o.col,o.logos,o.size,!!G.collo),roughness:0.82,metalness:0.02,side:THREE.DoubleSide}),hm=physMat({map:helmTex({base:o.col.helm,acc:o.col.acc,c2:o.col.c2},o.logos[2],LITE?512:1024),metalness:0.35,roughness:0.28,clearcoat:1,clearcoatRoughness:0.05,shadowSide:THREE.DoubleSide}),gl=stdMat({map:gloveTex(o.col),roughness:0.85});
   const skin=(geo,mat,sk)=>{const m=new THREE.SkinnedMesh(geo,mat);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;B.add(m);m.bind(sk,new THREE.Matrix4());m.userData.crew=1;return m;};
   const pilot={torso:skin(G.torso,suit,skel),limbs:skin(G.limbs,suit,skel),helm:skin(G.helm,hm,skel),visor:skin(G.visor,visorMat(),skel),gloves:[],torsoUpd,
     shoulder:(k,out)=>onTorso(J.sh,k,out),onTorso,L,R,
@@ -28274,7 +28274,8 @@ function makeRig(def,size=512,o={}){
   for(const b of RIG_BONES){const bn=new THREE.Bone();bn.name=b;const p=R0[b],pp=RIG_PAR[b]?R0[RIG_PAR[b]]:[0,0,0];bn.position.set(p[0]-pp[0],p[1]-pp[1],p[2]-pp[2]);
     (RIG_PAR[b]?bones[RIG_PAR[b]]:root).add(bn);bones[b]=bn;list.push(bn);inv.push(new THREE.Matrix4().makeTranslation(-p[0],-p[1],-p[2]));}
   const skel=new THREE.Skeleton(list,inv),col=Object.assign({},def,fem?CREW_FEM_COL:{});
-  const suit=stdMat({map:suitTex(col,def.logos,size,!!G0.collo),roughness:.82,metalness:.02,side:THREE.DoubleSide}),hm=physMat({map:helmTex({base:col.helm,acc:col.acc,c2:col.c2},def.logos[2],LITE?512:1024),metalness:.35,roughness:.28,clearcoat:1,clearcoatRoughness:.05}),gl=stdMat({map:gloveTex(col),roughness:.85});
+  // (casco: guscio aperto sotto, fa ombra con tutt'e due le facce; con le sole facce interne sul petto arrivava un anello sfrangiato)
+  const suit=stdMat({map:suitTex(col,def.logos,size,!!G0.collo),roughness:.82,metalness:.02,side:THREE.DoubleSide}),hm=physMat({map:helmTex({base:col.helm,acc:col.acc,c2:col.c2},def.logos[2],LITE?512:1024),metalness:.35,roughness:.28,clearcoat:1,clearcoatRoughness:.05,shadowSide:THREE.DoubleSide}),gl=stdMat({map:gloveTex(col),roughness:.85});
   const skin=(geo,mat,sk)=>{const m=new THREE.SkinnedMesh(geo,mat);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;root.add(m);m.bind(sk,new THREE.Matrix4());return m;};
   const visor=visorMat().clone(),meshes=[skin(G.torso,suit,skel),skin(G.limbs,suit,skel),skin(G.helm,hm,skel),skin(G.visor,visor,skel)];
   // mani: le articolazioni di makeHand (bare) e il guanto pelle unica, come in makePilot; seguono l'osso della mano
@@ -33250,7 +33251,7 @@ installI18n();   // traduzione del DOM nella lingua scelta (dopo che tutti i tes
 setTimeout(()=>{showTitle();LOADUI.bootReady();
 // (inseguimento alieno della terza run e scena di fine seconda run: alieni.js + navicelle.js, sempre; window.__GAME è l'aggancio
 //  con cui lavorano dentro il gioco. Il pannello di prova di alieni.js compare solo in locale con ?alieni)
-window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.438'),()=>window.__ALIENI);
+window.__scalda=scalda;window.__pubblico=()=>FOLLA.tipi?FOLLA.prom:null;window.__prima=c=>{const k=course,q=crowdThemeDi(c);if((FOLLA_CLIMA[q]||'')!==FOLLA.clima&&crowdGroup) crowdGroup.visible=false;return follaCarica(q);};window.__GAME={eval:s=>eval(s)};LOADUI.script('alieni.js?v='+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?Date.now():'0.439'),()=>window.__ALIENI);
 // (strumento Segnalazioni: solo aprendo il gioco in locale da questa cartella; né la pagina pubblicata né il programma lo caricano)
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.createElement('script');sg.src='segnalazioni.js?v='+Date.now();document.body.appendChild(sg);
   if(/[?&]animazioni\b/.test(location.search)){const sa=document.createElement('script');sa.src='animazioni.js?v='+Date.now();document.body.appendChild(sa);}
@@ -33260,7 +33261,7 @@ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){const sg=document.creat
   if(/[?&]canto\b/.test(location.search)){const sc=document.createElement('script');sc.src='canto.js?v='+Date.now();document.body.appendChild(sc);}
 }
 // (sfida a due giocatori: duello.js, solo nel programma per Windows; nel browser la voce del menu non c'è)
-if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.438',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
+if(IS_APP&&!LITE){LOADUI.script('duello.js?v=0.439',()=>window.__DUELLO);document.getElementById('sfidaBtn').hidden=false;}
 updateScene();// app installata (PWA): il service worker conserva gioco e motore 3D per giocare anche offline (solo su https)
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
 requestAnimationFrame(loop);},0);})();

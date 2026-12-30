@@ -15,7 +15,7 @@ const start=()=>{
   const U=G.SEQ_WU;   // (unità del gioco per metro di sequenza: i piloti sono alti come il pubblico, l'auto si ingrandisce di 1/U)
   const R=G.renderer,S=new T.Scene();S.background=new T.Color(0xb9c3cc);S.fog=new T.Fog(0xb9c3cc,30,90);
   S.add(new T.HemisphereLight(0xdfe8f2,0x6a5f52,.55));const sun=new T.DirectionalLight(0xfff1dc,1.0);sun.position.set(5,9,6);sun.castShadow=true;
-  sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:.5,far:30});sun.shadow.bias=-.0015;sun.shadow.normalBias=.06;S.add(sun);
+  sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:.5,far:30});sun.shadow.bias=-.0015;sun.shadow.normalBias=.06;S.add(sun);
   {const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#8f8d86';g.fillRect(0,0,512,512);
     g.strokeStyle='#77756f';g.lineWidth=2;for(let i=0;i<=512;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,512);g.moveTo(0,i);g.lineTo(512,i);g.stroke();}
     g.strokeStyle='#c9962c';g.lineWidth=4;g.beginPath();g.moveTo(256,0);g.lineTo(256,512);g.stroke();   // (la riga gialla è l'asse dell'auto)
